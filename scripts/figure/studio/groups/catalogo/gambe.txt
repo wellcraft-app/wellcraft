@@ -1,0 +1,186 @@
+codice | nome | muscolo | attrezzo
+back_squat | Squat | Quadricipiti | Bilanciere
+leg_press | Pressa | Quadricipiti | Macchina
+front_squat | Front squat | Quadricipiti | Bilanciere
+walking_lunge | Affondi | Quadricipiti | Manubri
+goblet_squat | Goblet squat | Quadricipiti | Kettlebell
+leg_extension | Leg extension | Quadricipiti | Macchina
+hack_squat | Hack squat | Quadricipiti | Macchina
+bulgarian_split_squat | Squat bulgaro | Quadricipiti | Manubri
+air_squat | Squat a corpo libero | Quadricipiti | Corpo libero
+step_up | Salita sul gradino | Quadricipiti | Corpo libero
+cable_squat | Squat al cavo basso | Quadricipiti | Cavi
+band_squat | Squat con elastico | Quadricipiti | Elastici
+lying_leg_curl | Leg curl | Femorali | Macchina
+seated_leg_curl | Leg curl da seduto | Femorali | Macchina
+nordic_curl | Nordic curl | Femorali | Corpo libero
+ball_leg_curl | Leg curl con palla | Femorali | Altro
+cable_leg_curl | Leg curl al cavo | Femorali | Cavi
+band_leg_curl | Leg curl con elastico | Femorali | Elastici
+hip_thrust | Hip thrust con bilanciere | Glutei | Bilanciere
+glute_bridge | Ponte glutei | Glutei | Corpo libero
+abductor_machine | Abductor machine | Glutei | Macchina
+band_lateral_walk | Camminata laterale con elastico | Glutei | Elastici
+single_leg_bridge | Ponte su una gamba | Glutei | Corpo libero
+standing_calf_machine | Calf in piedi alla macchina | Polpacci | Macchina
+seated_calf_machine | Calf da seduto | Polpacci | Macchina
+db_calf_raise | Calf con manubrio su una gamba | Polpacci | Manubri
+bodyweight_calf_raise | Sollevamenti sulle punte | Polpacci | Corpo libero
+barbell_calf_raise | Calf con bilanciere | Polpacci | Bilanciere
+turkish_get_up | Alzata turca | Altro | Kettlebell
+fx_backward_drag | Trascinamento all'indietro | Quadricipiti | Altro
+fx_balance_board | Tavoletta propriocettiva | Polpacci | Altro
+fx_band_hip_adductions | Adduzioni dell'anca con elastico | Quadricipiti | Elastici
+fx_barbell_glute_bridge | Ponte glutei con bilanciere | Glutei | Bilanciere
+fx_barbell_hack_squat | Hack squat con bilanciere | Quadricipiti | Bilanciere
+fx_barbell_lunge | Affondi con bilanciere | Quadricipiti | Bilanciere
+fx_barbell_seated_calf_raise | Calf seduto con bilanciere | Polpacci | Bilanciere
+fx_barbell_side_split_squat | Squat laterale con bilanciere | Quadricipiti | Bilanciere
+fx_barbell_squat_to_a_bench | Squat alla panca con bilanciere | Quadricipiti | Bilanciere
+fx_barbell_step_ups | Salita sul gradino con bilanciere | Quadricipiti | Bilanciere
+fx_barbell_walking_lunge | Affondi camminati con bilanciere | Quadricipiti | Bilanciere
+fx_bent_knee_hip_raise | Sollevamento bacino a ginocchia piegate | Addome | Corpo libero
+fx_bodyweight_walking_lunge | Affondi camminati a corpo libero | Quadricipiti | Corpo libero
+fx_box_squat | Box squat | Quadricipiti | Bilanciere
+fx_box_squat_with_bands | Box squat con elastici | Quadricipiti | Bilanciere
+fx_box_squat_with_chains | Box squat con catene | Quadricipiti | Bilanciere
+fx_butt_lift_bridge | Ponte glutei a terra | Glutei | Corpo libero
+fx_cable_hip_adduction | Adduzioni al cavo | Quadricipiti | Cavi
+fx_calf_machine_shoulder_shrug | Scrollate alla macchina polpacci | Schiena | Macchina
+fx_calf_press | Calf alla macchina | Polpacci | Macchina
+fx_calf_press_on_the_leg_press_machine | Calf alla pressa | Polpacci | Macchina
+fx_calf_raise_on_a_dumbbell | Calf su manubrio | Polpacci | Manubri
+fx_calf_raises_with_bands | Calf con elastico | Polpacci | Elastici
+fx_carioca_quick_step | Passi incrociati carioca | Quadricipiti | Corpo libero
+fx_chair_squat | Squat alla sedia | Quadricipiti | Macchina
+fx_conans_wheel | Conan's wheel | Quadricipiti | Altro
+fx_donkey_calf_raises | Calf donkey | Polpacci | Altro
+fx_double_leg_butt_kick | Calci ai glutei a gambe unite | Quadricipiti | Corpo libero
+fx_downward_facing_balance | Equilibrio a pancia in giù sulla palla | Glutei | Altro
+fx_dumbbell_rear_lunge | Affondo indietro con manubri | Quadricipiti | Manubri
+fx_dumbbell_seated_one_leg_calf_raise | Calf seduto a una gamba con manubrio | Polpacci | Manubri
+fx_dumbbell_squat | Squat con manubri | Quadricipiti | Manubri
+fx_dumbbell_squat_to_a_bench | Squat alla panca con manubri | Quadricipiti | Manubri
+fx_dumbbell_step_ups | Salita sul gradino con manubri | Quadricipiti | Manubri
+fx_elevated_back_lunge | Affondo indietro su rialzo | Quadricipiti | Bilanciere
+fx_floor_glute_ham_raise | Glute-ham raise a terra | Femorali | Corpo libero
+fx_flutter_kicks | Battiti di gambe | Glutei | Corpo libero
+fx_frankenstein_squat | Frankenstein squat | Quadricipiti | Bilanciere
+fx_front_barbell_squat_to_a_bench | Front squat alla panca | Quadricipiti | Bilanciere
+fx_front_leg_raises | Slanci frontali della gamba | Femorali | Corpo libero
+fx_front_squat_clean_grip | Front squat con presa da clean | Quadricipiti | Bilanciere
+fx_front_squats_with_two_kettlebells | Front squat con due kettlebell | Quadricipiti | Kettlebell
+fx_glute_ham_raise | Glute-ham raise | Femorali | Macchina
+fx_hip_extension_with_bands | Estensione dell'anca con elastico | Glutei | Elastici
+fx_hip_flexion_with_band | Flessione dell'anca con elastico | Quadricipiti | Elastici
+fx_hip_lift_with_band | Ponte con elastico | Glutei | Elastici
+fx_jefferson_squats | Jefferson squat | Quadricipiti | Bilanciere
+fx_kettlebell_pistol_squat | Pistol squat con kettlebell | Quadricipiti | Kettlebell
+fx_kettlebell_turkish_get_up_lunge_style | Alzata turca con kettlebell, in affondo | Spalle | Kettlebell
+fx_kneeling_squat | Squat in ginocchio | Glutei | Bilanciere
+fx_leg_lift | Sollevamento gamba | Glutei | Corpo libero
+fx_linear_3_part_start_technique | Tecnica di partenza lineare | Femorali | Corpo libero
+fx_linear_acceleration_wall_drill | Esercizio di accelerazione al muro | Femorali | Corpo libero
+fx_london_bridges | London bridges | Schiena | Altro
+fx_lunge_pass_through | Affondo con passaggio di kettlebell | Femorali | Kettlebell
+fx_lying_machine_squat | Squat sdraiato alla macchina | Quadricipiti | Macchina
+fx_monster_walk | Monster walk con elastico | Glutei | Elastici
+fx_moving_claw_series | Moving claw series | Femorali | Corpo libero
+fx_narrow_stance_hack_squats | Hack squat a piedi stretti | Quadricipiti | Macchina
+fx_narrow_stance_leg_press | Pressa a piedi stretti | Quadricipiti | Macchina
+fx_narrow_stance_squats | Squat a piedi stretti | Quadricipiti | Bilanciere
+fx_natural_glute_ham_raise | Glute-ham raise naturale | Femorali | Corpo libero
+fx_olympic_squat | Squat olimpico | Quadricipiti | Bilanciere
+fx_one_arm_overhead_kettlebell_squats | Squat con kettlebell sopra la testa a un braccio | Quadricipiti | Kettlebell
+fx_one_leg_barbell_squat | Squat a una gamba con bilanciere | Quadricipiti | Bilanciere
+fx_overhead_squat | Squat con bilanciere sopra la testa | Quadricipiti | Bilanciere
+fx_physioball_hip_bridge | Ponte con i piedi sulla palla | Glutei | Altro
+fx_platform_hamstring_slides | Scivolamenti per i femorali | Femorali | Altro
+fx_plie_dumbbell_squat | Squat plié con manubrio | Quadricipiti | Manubri
+fx_power_stairs | Power stairs | Femorali | Altro
+fx_prone_manual_hamstring | Leg curl manuale da prono | Femorali | Corpo libero
+fx_pull_through | Pull through al cavo | Glutei | Cavi
+fx_rear_leg_raises | Slanci della gamba indietro | Quadricipiti | Corpo libero
+fx_reverse_band_box_squat | Box squat con elastici inversi | Quadricipiti | Bilanciere
+fx_reverse_band_power_squat | Power squat con elastici inversi | Quadricipiti | Bilanciere
+fx_reverse_hyperextension | Estensione inversa | Femorali | Macchina
+fx_rocket_jump | Rocket jump | Quadricipiti | Corpo libero
+fx_rocking_standing_calf_raise | Calf in piedi oscillante | Polpacci | Bilanciere
+fx_seated_band_hamstring_curl | Leg curl con elastico da seduto | Femorali | Altro
+fx_side_to_side_box_shuffle | Spostamenti laterali sul box | Quadricipiti | Altro
+fx_single_leg_high_box_squat | Squat a una gamba sul box alto | Quadricipiti | Altro
+fx_single_leg_leg_extension | Leg extension a una gamba | Quadricipiti | Macchina
+fx_single_leg_butt_kick | Calci ai glutei su una gamba | Quadricipiti | Corpo libero
+fx_single_leg_push_off | Spinta su una gamba | Quadricipiti | Altro
+fx_smith_machine_calf_raise | Calf al multipower | Polpacci | Macchina
+fx_smith_machine_hip_raise | Sollevamento bacino al multipower | Addome | Macchina
+fx_smith_machine_leg_press | Pressa al multipower | Quadricipiti | Macchina
+fx_smith_machine_pistol_squat | Pistol squat al multipower | Quadricipiti | Macchina
+fx_smith_machine_reverse_calf_raises | Calf inverso al multipower | Polpacci | Macchina
+fx_smith_machine_squat | Squat al multipower | Quadricipiti | Macchina
+fx_smith_single_leg_split_squat | Squat bulgaro al multipower | Quadricipiti | Macchina
+fx_speed_box_squat | Box squat veloce | Quadricipiti | Bilanciere
+fx_speed_squats | Squat veloci | Quadricipiti | Bilanciere
+fx_split_squat_with_dumbbells | Squat in affondo statico con manubri | Quadricipiti | Manubri
+fx_squat_with_bands | Squat con elastici | Quadricipiti | Bilanciere
+fx_squat_with_chains | Squat con catene | Quadricipiti | Bilanciere
+fx_squat_with_plate_movers | Squat con maniglie per dischi | Quadricipiti | Bilanciere
+fx_stairmaster | Stair climber | Quadricipiti | Macchina
+fx_standing_barbell_calf_raise | Calf in piedi con bilanciere | Polpacci | Bilanciere
+fx_standing_dumbbell_calf_raise | Calf in piedi con manubri | Polpacci | Manubri
+fx_standing_leg_curl | Leg curl in piedi | Femorali | Macchina
+fx_step_up_with_knee_raise | Salita sul gradino con ginocchio alto | Glutei | Corpo libero
+fx_step_mill | Step mill | Quadricipiti | Macchina
+fx_suspended_split_squat | Squat bulgaro alle cinghie | Quadricipiti | Altro
+fx_thigh_adductor | Adductor machine | Quadricipiti | Macchina
+fx_walking_treadmill | Camminata sul tapis roulant | Quadricipiti | Macchina
+fx_weighted_sissy_squat | Sissy squat zavorrato | Quadricipiti | Bilanciere
+fx_weighted_squat | Squat zavorrato | Quadricipiti | Altro
+fx_wide_stance_barbell_squat | Squat a piedi larghi | Quadricipiti | Bilanciere
+fx_zercher_squats | Zercher squat | Quadricipiti | Bilanciere
+cable_glute_kickback_ankle | Kickback glutei alla cavigliera | Glutei | Cavi
+cable_hip_abduction | Abduzione dell'anca al cavo | Glutei | Cavi
+leg_press_45 | Leg press 45° | Quadricipiti | Macchina
+leg_press_single | Leg press a una gamba | Quadricipiti | Macchina
+leg_press_high_feet | Leg press piedi alti | Glutei | Macchina
+pendulum_squat | Pendulum squat | Quadricipiti | Macchina
+belt_squat | Squat con cintura alla macchina | Quadricipiti | Macchina
+vertical_leg_press | Pressa verticale | Quadricipiti | Macchina
+hip_thrust_machine | Hip thrust alla macchina | Glutei | Macchina
+glute_kickback_machine | Kickback glutei alla macchina | Glutei | Macchina
+standing_leg_curl_machine | Leg curl in piedi alla macchina | Femorali | Macchina
+calf_press_machine | Calf alla leg press | Polpacci | Macchina
+donkey_calf_machine | Donkey calf alla macchina | Polpacci | Macchina
+captain_chair_raise | Sollevamento gambe alla sedia romana | Addome | Macchina
+smith_squat_front | Squat frontale al multipower | Quadricipiti | Macchina
+smith_lunge | Affondi al multipower | Quadricipiti | Macchina
+smith_hip_thrust | Hip thrust al multipower | Glutei | Macchina
+kb_sumo_squat | Squat sumo con kettlebell | Quadricipiti | Kettlebell
+kb_lunge | Affondi con kettlebell | Quadricipiti | Kettlebell
+kb_cossack | Squat cosacco con kettlebell | Quadricipiti | Kettlebell
+kb_goblet_lunge | Affondo indietro goblet | Quadricipiti | Kettlebell
+band_hip_abduction | Abduzione dell'anca con elastico | Glutei | Elastici
+band_clamshell | Clamshell con elastico | Glutei | Elastici
+band_glute_bridge | Ponte glutei con elastico | Glutei | Elastici
+band_pull_through | Pull through con elastico | Glutei | Elastici
+band_squat_walk | Camminata in squat con elastico | Glutei | Elastici
+trx_squat | Squat alle cinghie | Quadricipiti | Altro
+trx_pistol | Pistol squat alle cinghie | Quadricipiti | Altro
+trx_hamstring_curl | Leg curl alle cinghie | Femorali | Altro
+trx_lunge | Affondo alle cinghie | Quadricipiti | Altro
+pistol_squat | Pistol squat | Quadricipiti | Corpo libero
+shrimp_squat | Shrimp squat | Quadricipiti | Corpo libero
+wall_sit | Sedia al muro | Quadricipiti | Corpo libero
+sissy_squat | Sissy squat | Quadricipiti | Corpo libero
+reverse_nordic | Reverse nordic | Quadricipiti | Corpo libero
+cossack_squat | Squat cosacco | Quadricipiti | Corpo libero
+reverse_lunge | Affondo indietro | Quadricipiti | Corpo libero
+lateral_lunge | Affondo laterale | Quadricipiti | Corpo libero
+curtsy_lunge | Affondo incrociato | Glutei | Corpo libero
+donkey_kick | Donkey kick | Glutei | Corpo libero
+fire_hydrant | Fire hydrant | Glutei | Corpo libero
+clamshell | Clamshell | Glutei | Corpo libero
+ghd_hip_extension | Estensione d'anca alla GHD | Glutei | Macchina
+overhead_walking_lunge | Affondi camminati con bilanciere sopra la testa | Quadricipiti | Bilanciere
+box_step_up | Salita sul box con peso | Quadricipiti | Manubri
+sandbag_squat | Squat con sacco di sabbia | Quadricipiti | Altro

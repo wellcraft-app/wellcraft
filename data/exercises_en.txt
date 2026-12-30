@@ -1,0 +1,322 @@
+# Nomi inglesi degli esercizi di base e di quelli aggiunti da noi. Gli altri usano il nome di free-exercise-db (data/exercises_it.txt).
+# Scritti il 24/12/2026. DA RILEGGERE da una persona di madrelingua. Colonne: codice|nome inglese
+bench_press|Bench press
+db_incline_press|Incline dumbbell press
+chest_press|Machine chest press
+push_up|Push-ups
+incline_bench_press|Incline barbell bench press
+db_bench_press|Dumbbell bench press
+pec_deck|Pec deck
+cable_fly|Cable fly
+db_fly|Dumbbell fly
+band_chest_press|Band chest press
+smith_bench_press|Smith machine bench press
+pull_up|Pull-ups
+barbell_row|Barbell row
+lat_machine|Lat pulldown
+db_row|Dumbbell row
+seated_cable_row|Seated cable row
+chin_up|Chin-ups
+deadlift|Deadlift
+machine_row|Machine row
+inverted_row|Inverted row
+straight_arm_pulldown|Straight-arm pulldown
+trx_row|Suspension strap row
+band_row|Band row
+kb_row|Kettlebell row
+back_extension|Back extension (Roman chair)
+barbell_overhead_press|Barbell overhead press
+machine_shoulder_press|Machine shoulder press
+db_shoulder_press|Dumbbell shoulder press
+lateral_raise|Lateral raise
+face_pull|Face pull
+cable_lateral_raise|Cable lateral raise
+rear_delt_raise|Dumbbell rear delt raise
+front_raise|Dumbbell front raise
+reverse_pec_deck|Reverse pec deck
+kb_press|Kettlebell overhead press
+pike_push_up|Pike push-ups
+band_pull_apart|Band pull-apart
+barbell_curl|Barbell curl
+db_curl|Dumbbell curl
+cable_curl|Low cable curl
+hammer_curl|Hammer curl
+preacher_curl_machine|Machine preacher curl
+incline_db_curl|Incline dumbbell curl
+band_curl|Band curl
+close_grip_bench|Close-grip bench press
+cable_pushdown|Triceps cable pushdown
+bar_dips|Parallel bar dips
+french_press|Skull crusher
+overhead_db_extension|Dumbbell overhead triceps extension
+db_kickback|Dumbbell triceps kickback
+bench_dips|Bench dips
+diamond_push_up|Diamond push-ups
+band_pushdown|Band triceps pushdown
+back_squat|Squat
+leg_press|Leg press
+front_squat|Barbell front squat
+walking_lunge|Lunges
+goblet_squat|Goblet squat
+leg_extension|Leg extension
+hack_squat|Hack squat
+bulgarian_split_squat|Bulgarian split squat
+air_squat|Bodyweight squat
+step_up|Step-up
+cable_squat|Low cable squat
+band_squat|Band squat
+romanian_deadlift|Romanian deadlift
+lying_leg_curl|Leg curl
+db_romanian_deadlift|Dumbbell Romanian deadlift
+seated_leg_curl|Seated leg curl
+nordic_curl|Nordic curl
+good_morning|Good morning
+ball_leg_curl|Stability ball leg curl
+cable_leg_curl|Cable leg curl
+band_leg_curl|Band leg curl
+hip_thrust|Barbell hip thrust
+kb_swing|Kettlebell swing
+glute_bridge|Glute bridge
+cable_kickback|Cable glute kickback
+abductor_machine|Hip abduction machine
+sumo_deadlift_kb|Kettlebell sumo deadlift
+band_lateral_walk|Lateral band walk
+single_leg_bridge|Single-leg glute bridge
+standing_calf_machine|Standing machine calf raise
+seated_calf_machine|Seated calf raise
+db_calf_raise|Single-leg dumbbell calf raise
+bodyweight_calf_raise|Bodyweight calf raise
+barbell_calf_raise|Barbell calf raise
+cable_crunch|Cable crunch
+crunch|Floor crunch
+plank|Plank
+hanging_knee_raise|Hanging knee raise
+side_plank|Side plank
+dead_bug|Dead bug
+pallof_press|Pallof press
+ab_wheel|Ab wheel rollout
+machine_crunch|Machine crunch
+russian_twist_kb|Kettlebell Russian twist
+farmer_walk|Farmer's walk
+turkish_get_up|Turkish get-up
+burpee|Burpee
+treadmill|Treadmill
+stationary_bike|Stationary bike
+rowing_machine|Rowing machine
+elliptical|Elliptical trainer
+jump_rope|Jump rope
+cat_cow|Cat-cow
+hip_flexor_stretch|Hip flexor stretch
+band_dislocate|Band shoulder dislocates
+foam_roll_thoracic|Upper back foam rolling
+lat_machine_close|Close-grip lat pulldown
+lat_machine_reverse|Underhand lat pulldown
+lat_machine_neutral|Neutral-grip lat pulldown
+cable_row_high|High cable row
+cable_row_single|Single-arm cable row
+low_row_machine|Machine low row
+t_bar_row_machine|Chest-supported T-bar row
+assisted_pull_up_machine|Assisted pull-up machine
+assisted_dip_machine|Assisted dip machine
+pullover_machine|Machine pullover
+incline_chest_press_machine|Incline machine chest press
+decline_chest_press_machine|Decline machine chest press
+cable_fly_single|Single-arm cable fly
+cable_pullover|Cable pullover
+cable_press_around|Standing cable press
+cable_triceps_overhead|Overhead cable triceps extension
+cable_triceps_single|Single-arm pushdown
+cable_lateral_single|Single-arm cable lateral raise
+cable_glute_kickback_ankle|Ankle-strap glute kickback
+cable_hip_abduction|Cable hip abduction
+cable_woodchop_low|Low-to-high cable woodchop
+cable_crunch_kneeling|Kneeling cable crunch
+leg_press_45|45° leg press
+leg_press_single|Single-leg press
+leg_press_high_feet|High-foot leg press
+pendulum_squat|Pendulum squat
+belt_squat|Belt squat machine
+vertical_leg_press|Vertical leg press
+hip_thrust_machine|Machine hip thrust
+glute_kickback_machine|Machine glute kickback
+standing_leg_curl_machine|Standing machine leg curl
+calf_press_machine|Leg press calf raise
+donkey_calf_machine|Machine donkey calf raise
+hammer_shoulder_press|Hammer Strength shoulder press
+lateral_raise_machine|Machine lateral raise
+rotary_torso_machine|Rotary torso machine
+back_extension_machine|Machine back extension
+captain_chair_raise|Captain's chair leg raise
+smith_squat_front|Smith machine front squat
+smith_row|Smith machine underhand row
+smith_lunge|Smith machine lunge
+smith_hip_thrust|Smith machine hip thrust
+kb_swing_american|American kettlebell swing
+kb_deadlift|Kettlebell deadlift
+kb_sumo_squat|Kettlebell sumo squat
+kb_lunge|Kettlebell lunge
+kb_cossack|Kettlebell Cossack squat
+kb_suitcase_carry|Kettlebell suitcase carry
+kb_rack_carry|Kettlebell front rack carry
+kb_waiter_walk|Kettlebell overhead carry
+kb_gorilla_row|Kettlebell gorilla row
+kb_clean_press|Kettlebell clean and press
+kb_curl|Kettlebell curl
+kb_skull_crusher|Kettlebell skull crusher
+kb_around_world|Kettlebell around the world
+kb_goblet_lunge|Goblet reverse lunge
+kb_single_leg_rdl|Single-leg kettlebell Romanian deadlift
+band_face_pull|Band face pull
+band_pulldown|Band lat pulldown
+band_pallof|Band Pallof press
+band_deadlift|Band deadlift
+band_hip_abduction|Band hip abduction
+band_clamshell|Band clamshell
+band_glute_bridge|Banded glute bridge
+band_pull_through|Band pull-through
+band_hammer_curl|Band hammer curl
+band_y_raise|Band Y raise
+band_squat_walk|Band squat walk
+band_woodchop|Band woodchop
+trx_chest_press|Suspension strap chest press
+trx_y_fly|Suspension strap Y fly
+trx_t_fly|Suspension strap T fly
+trx_face_pull|Suspension strap face pull
+trx_biceps_curl|Suspension strap biceps curl
+trx_triceps_extension|Suspension strap triceps extension
+trx_squat|Suspension strap squat
+trx_pistol|Suspension strap pistol squat
+trx_hamstring_curl|Suspension strap leg curl
+trx_pike|Suspension strap pike
+trx_mountain_climber|Suspension strap mountain climber
+trx_atomic_push_up|Suspension strap atomic push-up
+trx_lunge|Suspension strap lunge
+ring_row|Ring row
+ring_push_up|Ring push-ups
+ring_pull_up|Ring pull-ups
+ring_muscle_up|Ring muscle-up
+ring_support_hold|Ring support hold
+ring_fly|Ring fly
+ring_l_sit|Ring L-sit
+false_grip_hang|False-grip ring hang
+ring_skin_the_cat|Skin the cat
+front_lever|Front lever
+back_lever|Back lever
+planche|Planche
+tuck_planche|Tuck planche
+human_flag|Human flag
+l_sit|L-sit
+v_sit|V-sit
+handstand_hold|Handstand
+handstand_walk|Handstand walk
+pistol_squat|Pistol squat
+shrimp_squat|Shrimp squat
+dragon_flag|Dragon flag
+archer_push_up|Archer push-ups
+pseudo_planche_push_up|Pseudo planche push-ups
+clap_push_up|Clap push-ups
+hindu_push_up|Hindu push-ups
+knee_push_up|Knee push-ups
+wall_push_up|Wall push-ups
+spiderman_push_up|Spiderman push-ups
+typewriter_pull_up|Typewriter pull-up
+archer_pull_up|Archer pull-ups
+neutral_pull_up|Neutral-grip pull-ups
+wide_pull_up|Wide-grip pull-ups
+negative_pull_up|Negative pull-ups
+dead_hang|Dead hang
+scapular_push_up|Scapular push-ups
+toes_to_bar|Toes to bar
+windshield_wipers|Windshield wipers
+hollow_hold|Hollow body hold
+hollow_rock|Hollow rock
+arch_hold|Arch hold
+bear_plank|Bear plank
+bear_crawl|Bear crawl
+crab_walk|Crab walk
+wall_sit|Wall sit
+jump_squat|Jump squat
+tuck_jump|Tuck jump
+skater_jump|Skater jump
+jump_lunge|Jumping lunge
+sissy_squat|Sissy squat
+reverse_nordic|Reverse Nordic
+cossack_squat|Cossack squat
+reverse_lunge|Reverse lunge
+lateral_lunge|Lateral lunge
+curtsy_lunge|Curtsy lunge
+bird_dog|Bird dog
+donkey_kick|Donkey kick
+fire_hydrant|Fire hydrant
+clamshell|Clamshell
+hip_bridge_march|Glute bridge march
+leg_raise_lying|Lying leg raise
+v_up|V-up
+bicycle_crunch|Bicycle crunch
+plank_to_push_up|Plank to push-up
+plank_jack|Plank jack
+reverse_plank|Reverse plank
+side_plank_hip_dip|Side plank hip dip
+barbell_thruster|Barbell thruster
+db_thruster|Dumbbell thruster
+wall_ball|Wall ball
+double_under|Double under
+devil_press|Devil press
+db_snatch|Dumbbell snatch
+burpee_box_jump|Burpee box jump
+burpee_over_bar|Burpee over the bar
+chest_to_bar_pull_up|Chest-to-bar pull-ups
+kipping_pull_up|Kipping pull-ups
+butterfly_pull_up|Butterfly pull-ups
+ghd_sit_up|GHD sit-up
+ghd_hip_extension|GHD hip extension
+sumo_deadlift_high_pull|Sumo deadlift high pull
+overhead_walking_lunge|Barbell overhead walking lunge
+box_step_up|Weighted box step-up
+box_jump|Box jump
+hand_release_push_up|Hand-release push-ups
+shuttle_run|Shuttle run
+sprint|Sprint
+hill_sprint|Hill sprint
+sled_pull|Backward sled drag
+sandbag_squat|Sandbag squat
+sandbag_carry|Sandbag carry
+sandbag_clean|Sandbag clean
+log_press|Log press
+axle_clean_press|Axle clean and press
+stone_over_bar|Stone over bar
+medicine_ball_clean|Medicine ball clean
+medicine_ball_slam|Medicine ball slam
+medicine_ball_rotational_throw|Medicine ball rotational throw
+run_outdoor|Outdoor run
+interval_run|Interval run
+walking|Walking
+hiking|Hiking
+swimming|Swimming
+swimming_freestyle|Freestyle swimming
+road_cycling|Road cycling
+spin_class|Indoor cycling class
+ski_erg|SkiErg
+step_aerobics|Step aerobics
+hiit_circuit|High-intensity circuit
+high_knees|High knees
+butt_kicks|Butt kicks
+sun_salutation|Sun salutation
+downward_dog|Downward-facing dog
+cobra_stretch|Cobra stretch
+pigeon_stretch|Pigeon pose
+hip_90_90|90/90 hip mobility
+thoracic_rotation|Thoracic rotation
+thread_the_needle|Thread the needle
+deep_squat_hold|Deep squat hold
+couch_stretch|Couch stretch
+frog_stretch|Frog stretch
+ankle_mobility|Ankle mobility
+wrist_mobility|Wrist mobility
+neck_mobility|Neck mobility
+doorway_chest_stretch|Doorway chest stretch
+lat_stretch|Lat stretch
+spinal_twist|Supine spinal twist
+scorpion_stretch|Scorpion stretch
+butterfly_stretch|Butterfly stretch
+seated_forward_fold|Seated forward fold

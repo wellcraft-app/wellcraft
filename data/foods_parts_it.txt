@@ -1,0 +1,4669 @@
+(Boston butt)|(Boston butt)
+(approx. 65%)|(circa 65%)
+(basella)|(basella)
+(bay and sea)|(di baia e di mare)
+(bulb and lower leaf-portion)|(bulbo e parte bassa delle foglie)
+(bulb and lower-leaf portion)|(bulbo e parte bassa delle foglie)
+(bullock's-heart)|(cuore di bue)
+(cape-gooseberries or poha)|(alchechengi o poha)
+(chinese preserving melon)|(melone cinese da conserva)
+(chops)|(costolette)
+(corn and limas)|(mais e fagioli di Lima)
+(dried gourd strips)|(strisce di zucca essiccata)
+(fuki)|(fuki)
+(garbanzo beans, bengal gram)|(ceci)
+(globe or french)|(a globo o francese)
+(granadilla)|(granadilla)
+(includes cuts to be cured)|(include tagli da stagionare)
+(includes gluten)|(contiene glutine)
+(jambolan)|(jambolan)
+(light and dark)|(chiara e scura)
+(lox)|(lox)
+(mamey)|(mamey)
+(mandarin oranges)|(mandarini)
+(matai)|(matai)
+(natal-plum)|(prugna del Natal)
+(over 70%)|(oltre il 70%)
+(partially hydrogenated)|(parzialmente idrogenato)
+(partially hydrogenated) and cottonseed|(parzialmente idrogenato) e semi di cotone
+(peach and pear and apricot and pineapple and cherry)|(pesca, pera, albicocca, ananas e ciliegia)
+(peach and pineapple and pear and grape and cherry)|(pesca, ananas, pera, uva e ciliegia)
+(pepeao)|(pepeao)
+(pigeon)|(piccione)
+(pineapple and papaya and banana and guava)|(ananas, papaya, banana e guava)
+(poke)|(fitolacca)
+(starfruit)|(carambola)
+(surinam-cherry)|(ciliegia del Suriname)
+(sweetsop)|(annona)
+(tendergreen)|(tendergreen)
+(vegetable oyster)|(salsefica)
+(west indian cherry)|(ciliegia delle Indie occidentali)
+00|00
+1 minute cook time|cottura in 1 minuto
+1" steak|bistecca da 2,5 cm
+1% fat|1% di grassi
+1% milkfat|1% di grasso del latte
+1.5 ounce prepared with 1/2 cup milk|40 g preparati con 120 ml di latte
+10 grams protein per 8 ounce|10 g di proteine ogni 240 ml
+10 minute cooking|cottura 10 minuti
+10% protein|10% di proteine
+100 GRAND Bar|=
+100% Natural Granola|Granola 100% naturale @f
+100% juice|100% succo
+11.5% protein|11,5% di proteine
+11g protein/8 oz|11 g di proteine ogni 240 ml
+13% protein|13% di proteine
+14" pizza|pizza da 14 pollici
+15% fat|15% di grassi
+15% protein|15% di proteine
+2 1/2 minute cook time|cottura in 2 minuti e mezzo
+2% fat|2% di grassi
+2% milkfat|2% di grasso del latte
+2%fat|2% di grassi
+20 calories|20 calorie
+20 calories ready-to-feed Low iron|20 calorie pronto da bere, a basso contenuto di ferro
+20% fat|20% di grassi
+24 calories|24 calorie
+24 calories ready-to-feed Low iron|24 calorie pronto da bere, a basso contenuto di ferro
+25% less sodium|25% di sodio in meno
+2nd Foods|Secondo pasto
+3 MUSKETEERS Bar|=
+3-2-1 Plan|Piano 3-2-1
+3-2-1 plan|piano 3-2-1
+3.25% milkfat|3,25% di grasso del latte
+3.7% milkfat|3,7% di grasso del latte
+34 proof|34 gradi proof
+35-39% fat|35-39% di grassi
+3rd Foods|Terzo pasto
+40-49% fat|40-49% di grassi
+45- 59% cacao solids|45-59% di cacao
+50% less sodium|50% di sodio in meno
+51% whole wheat|51% di farina integrale
+53 proof|53 gradi proof
+5TH AVENUE Candy Bar|=
+60% fat|60% di grassi
+60-69% cacao solids|60-69% di cacao
+63 proof|63 gradi proof
+67-70% fat|67-70% di grassi
+7% fat|7% di grassi
+70% fat|70% di grassi
+70% lean meat / 30% fat|70% di magro e 30% di grasso
+70-85% cacao solids|70-85% di cacao
+72 proof|72 gradi proof
+72% lean / 28% fat|72% di magro e 28% di grasso
+75% lean meat / 25% fat|75% di magro e 25% di grasso
+8 inch|20 cm
+80 proof|80 gradi proof (40% vol.)
+80% diglycerides|80% di digliceridi
+80% fat|80% di grassi
+80% lean meat / 20% fat|80% di magro e 20% di grasso
+80% margarine|80% di margarina
+84% lean / 16% fat|84% di magro e 16% di grasso
+85% lean|85% di magro
+85% lean / 15% fat|85% di magro e 15% di grasso
+85% lean meat / 15% fat|85% di magro e 15% di grasso
+86 proof|86 gradi proof
+9 g protein/8 oz|9 g di proteine ogni 240 ml
+9 grams protein per 8 ounce|9 g di proteine ogni 240 ml
+9 oz house sirloin steak|bistecca di controfiletto da 255 g
+9% protein|9% di proteine
+90 Calorie Bar|Barretta da 90 calorie @f
+90% lean meat / 10% fat|90% di magro e 10% di grasso
+93% lean|93% di magro
+93% lean meat / 7% fat|93% di magro e 7% di grasso
+93% lean meat /7% fat|93% di magro e 7% di grasso
+93% lean/ 7% fat|93% di magro e 7% di grasso
+94% fat free|94% senza grassi
+95% lean meat / 5% fat|95% di magro e 5% di grasso
+96% lean / 4% fat|96% di magro e 4% di grasso
+97% fat-free|97% senza grassi
+97% lean meat / 3% fat|97% di magro e 3% di grasso
+97% lean meat /3% fat|97% di magro e 3% di grasso
+98% Fat Free Chocolate|Cioccolato 98% senza grassi
+98% Fat Free Vanilla|Vaniglia 98% senza grassi
+98% fat free|98% senza grassi
+98% fat-free|98% senza grassi
+ADVANCE with iron|=
+AFTER EIGHT Mints|=
+ALMOND JOY Candy Bar|=
+Abiyuch|Abiyuch @m
+Acai Berry|Bacche di açaí @fp
+Acai berry drink|Bevanda alle bacche di açaí @f
+Acerola|Acerola @f
+Acerola juice|Succo di acerola @m
+Alaska|Alaska
+Alcoholic Beverage|Bevanda alcolica @f
+Alcoholic beverage|Bevanda alcolica @f
+Alcoholic beverages|Bevande alcoliche @fp
+Alfalfa seeds|Semi di erba medica @mp
+All Natural Light French Chocolate|=
+All Natural Light French Vanilla|=
+All Natural Light Mint Chocolate Chip|=
+All Natural Light Vanilla|=
+All Natural Light Vanilla Chocolate Strawberry|=
+Almond butter|Burro di mandorle @m
+Almond milk|Latte di mandorla @m
+Amaranth grain|Amaranto in chicchi @m
+Amaranth leaves|Foglie di amaranto @fp
+America's Beef Roast|=
+American|american{o}
+American or Cheddar cheese base|Base di formaggio americano o cheddar
+Andrea's|=
+Animal fat|Grasso animale @m
+Anjou|Anjou
+Apple ZINGS|=
+Apple and Cinnamon|Mela e cannella
+Apple juice|Succo di mela @m
+Apple juice drink|Bevanda al succo di mela @f
+Apple juice light|Succo di mela light @m
+Apples|Mele @fp
+Applesauce|Salsa di mele @f
+Apricot|Albicocca @f
+Apricot nectar|Nettare di albicocca @m
+Apricots|Albicocche @fp
+Archway Home Style Cookies|=
+Arrowhead|Sagittaria @f
+Arrowroot|Arrowroot @m
+Arrowroot flour|Farina di arrowroot @f
+Arroz con frijoles negros (rice and black beans)|Riso con fagioli neri @m
+Arroz con grandules (rice and pigeonpeas)|Riso con piselli d'angola @m
+Arroz con habichuelas colorados (Rice And Red Beans)|Riso con fagioli rossi @m
+Artichokes|Carciofi @mp
+Artificial Blueberry Muffin Mix|Preparato per muffin ai mirtilli (artificiale) @m
+Artificial Flavor|Aroma artificiale
+Artificially Flavored|Aromatizzat{o} artificialmente
+Arugula|Rucola @f
+Asparagus|Asparagi @mp
+Ataulfo|Ataulfo
+Atlantic|Atlantico
+Atlantic and Pacific|Atlantico e Pacifico
+Aust. marble score 4/5|Australia, marezzatura 4/5
+Aust. marble score 9|Australia, marezzatura 9
+Australian|australian{o}
+Avocado|Avocado @m
+Avocados|Avocado @mp
+B.L.T. sub on white bread with bacon|Panino BLT con bacon su pane bianco @m
+BABY RUTH Bar|=
+BENECOL Light Spread|=
+BETTY CROCKER Fruit Roll Ups|=
+BIG DADDY'S LS 16" 51% Whole Grain Rolled Edge Cheese Pizza|=
+BIG DADDY'S LS 16" 51% Whole Grain Rolled Edge Turkey Pepperoni Pizza|=
+BIG MAC (without Big Mac Sauce)|=
+BIT-O'-HONEY Candy Chews|=
+BURRITO SUPREME with beef|=
+BURRITO SUPREME with chicken|=
+BURRITO SUPREME with steak|=
+BUTTERFINGER Bar|=
+BUTTERFINGER Crisp|=
+Baby MUM MUM Rice Biscuits|=
+Babyfood|Alimenti per l'infanzia @mp
+Bacon|Pancetta @f
+Bacon Egg & Cheese Biscuit|Biscotto con bacon, uovo e formaggio @m
+Bacon Ranch Salad with Grilled Chicken|Insalata con bacon, ranch e pollo grigliato @f
+Bacon Ranch Salad without chicken|Insalata con bacon e ranch senza pollo @f
+Bacon and beef sticks|Bastoncini di bacon e manzo @mp
+Bacon bits|Granella di bacon @f
+Bagels|Bagel @mp
+Baked Snack Crackers|Cracker da snack al forno @mp
+Baking chocolate|Cioccolato da cucina @m
+Balsam-pear (bitter gourd)|Melone amaro @m
+Bamboo shoots|Germogli di bambù @mp
+Banana Bread|Banana bread @m
+Banana with orange medley|Banana e arancia
+Bananas|Banane @fp
+Baobab powder|Polvere di baobab @f
+Barbecue loaf|Polpettone barbecue @m
+Barbera|Barbera @m
+Barley|Orzo @m
+Barley flour or meal|Farina d'orzo @f
+Barley malt flour|Farina di malto d'orzo @f
+Basil|Basilico @m
+Bean Burrito|Burrito ai fagioli @m
+Beans|Fagioli @mp
+Beef|Manzo
+Beef Pot Pie|Torta salata di manzo @f
+Beef composite|Manzo, composto di tagli @m
+Beef macaroni with tomato sauce|Maccheroni con manzo e pomodoro @mp
+Beef stew|Stufato di manzo @m
+Beerwurst|Beerwurst @f
+Beet greens|Foglie di barbabietola @fp
+Beets|Barbabietole @fp
+Berliner|Berliner @m
+Berry Blend|Mix di frutti di bosco @m
+Beverage|Bevanda @f
+Beverages|Bevande @fp
+Bimbo Bakeries USA|=
+Biscuits|Biscotti all'americana @mp
+Bison|Bisonte @m
+Black (0% moisture)|Neri (0% di umidità)
+Blackberries|More @fp
+Blackberry|Mora @f
+Blackberry juice|Succo di mora @m
+Blackeye pea|Fagioli dall'occhio @mp
+Blood sausage|Sanguinaccio @m
+Blueberries|Mirtilli @mp
+Blueberry|Mirtillo @m
+Blueberry MUFFIN TOPS Cereal|=
+Blueberry Mini SPOONERS|=
+Bockwurst|Bockwurst @m
+Bologna|Mortadella @f
+Bologna (beef)|Mortadella di manzo @f
+Boneless Pork Loin|Lonza di maiale disossata @f
+Boost plus|=
+Borage|Borragine @f
+Boysenberries|More boysen @fp
+Bratwurst|Bratwurst @f
+Braunschweiger (a liver sausage)|Salsiccia di fegato (braunschweiger) @f
+Braunschweiger Liver Sausage (sliced)|Salsiccia di fegato affettata (braunschweiger) @f
+Bread|Pane @m
+Breadfruit|Frutto del pane @m
+Breakfast bar|Barretta da colazione @f
+Breakfast bars|Barrette da colazione @fp
+Breast|Petto @m
+Broadbeans|Fave @fp
+Broadbeans (fava beans)|Fave @fp
+Broccoli|Broccoli @mp
+Broccoli raab|Cime di rapa broccolo @fp
+Brown (0% moisture)|Marroni (0% di umidità)
+Brown Sugar|Zucchero di canna @m
+Brownberry Sage and Onion Stuffing Mix|=
+Brussels sprouts|Cavoletti di Bruxelles @mp
+Buckwheat|Grano saraceno @m
+Buckwheat flour|Farina di grano saraceno @f
+Buckwheat groats|Grano saraceno decorticato @m
+Bulgur|Bulgur @m
+Burdock root|Radice di bardana @f
+Burgundy|Borgogna @m
+Burrito|Burrito @m
+Butter|Burro @m
+Butter Pecan|Burro e noci pecan
+Butter flavor|Gusto burro
+Butter oil|Olio di burro @m
+Butter replacement|Sostituto del burro @m
+Butterbur|Farfaraccio @m
+Buttermilk|Latticello @m
+Buttermilk Biscuits|Biscotti al latticello @mp
+C and E|C ed E
+CANOLA HARVEST Soft Spread (canola, palm and palm kernel oils)|=
+CAP'N CRUNCH with CRUNCHBERRIES|=
+CAP'N CRUNCH'S Halloween Crunch|=
+CARAMELLO Candy Bar|=
+CHUNKY Bar|=
+CLASSIC SINGLE Hamburger|=
+COCOAVIA Blueberry and Almond Chocolate Bar|=
+COCOAVIA Chocolate Bar|=
+COCOAVIA Chocolate Covered Almonds|=
+COCOAVIA Crispy Chocolate Bar|=
+COMBOS Snacks Cheddar Cheese Pretzel|=
+CREAMSICLE Pops|=
+CROISSAN'WICH with Egg and Cheese|=
+CROISSAN'WICH with Sausage|=
+CROISSAN'WICH with Sausage and Cheese|=
+CROISSANT POCKETS Chicken|=
+CRUNCH Bar and Dessert Topping|=
+Cabbage|Cavolo @m
+Cabernet Franc|Cabernet Franc @m
+Cabernet Sauvignon|Cabernet Sauvignon @m
+Cake|Torta @f
+California|California
+California and Arizona|California e Arizona
+Canada Goose|Oca del Canada @f
+Canadian|Canadese
+Canadian Cultivated EMI-TSUNOMATA|Alga coltivata canadese (EMI-TSUNOMATA) @f
+Canadian bacon|Bacon canadese @m
+Candied fruit|Frutta candita @f
+Candies|Caramelle e dolciumi @fp
+Cane|Canna da zucchero
+Cap'n Crunch's OOPS! All Berries Cereal|=
+Capers|Capperi @mp
+Carambola|Carambola @f
+Caramel Nut Rush|Caramello e noci
+Carbonated beverage|Bevanda gassata @f
+Cardoon|Cardo @m
+Carignane|Carignan @m
+Carioca (0% moisture)|Carioca (0% di umidità)
+Carissa|Carissa @f
+Carob flour|Farina di carrube @f
+Carob-flavor beverage mix|Preparato per bevanda al carrubo @m
+Carrot|Carota @f
+Carrot juice|Succo di carota @m
+Carrots|Carote @fp
+Cassava|Manioca @f
+Catsup|Ketchup @m
+Cauliflower|Cavolfiore @m
+Celeriac|Sedano rapa @m
+Celery|Sedano @m
+Celtuce|Lattuga-sedano (celtuce) @f
+Center Cut Chops|Costolette di lombo centrale @fp
+Cereals|Cereali @mp
+Cereals ready-to-eat|Cereali pronti da mangiare @mp
+Chanterelle|Gallinacci @mp
+Chard|Bietole @fp
+Chardonnay|Chardonnay @m
+Chayote|Chayote @m
+Cheddar|Cheddar @m
+Cheese|Formaggio
+Cheese food|Formaggio fuso @m
+Cheese product|Prodotto a base di formaggio @m
+Cheese puffs and twists|Snack soffiati al formaggio @mp
+Cheese sauce|Salsa al formaggio @f
+Cheese spread|Formaggio spalmabile @m
+Cheese substitute|Sostituto del formaggio @m
+Cheeseburger|Cheeseburger @m
+Cheesefurter|Würstel al formaggio @mp
+Chenin Blanc|Chenin Blanc @m
+Cherimoya|Cherimoya @f
+Cherries|Ciliegie @fp
+Cherry juice|Succo di ciliegia @m
+Chewing gum|Gomma da masticare @f
+Chia seeds|Semi di chia @mp
+Chick-n-Strips|=
+Chicken|Pollo
+Chicken Breast (honey glazed)|Petto di pollo (glassato al miele) @m
+Chicken McNUGGETS|=
+Chicken Noodle Soup|Zuppa di pollo e tagliatelle @f
+Chicken Nuggets|Nuggets di pollo @mp
+Chicken Strips|Straccetti di pollo @mp
+Chicken breast|Petto di pollo @m
+Chicken breast tenders|Straccetti di petto di pollo @mp
+Chicken patty|Hamburger di pollo @m
+Chicken pot pie|Torta salata di pollo @f
+Chicken spread|Crema spalmabile di pollo @f
+Chicken tenders|Straccetti di pollo @mp
+Chickpea flour (besan)|Farina di ceci (besan) @f
+Chickpeas|Ceci @mp
+Chickpeas (garbanzo beans, bengal gram)|Ceci @mp
+Chicory|Cicoria @f
+Chicory greens|Cicoria da foglia @f
+Chicory roots|Radici di cicoria @fp
+Child formula|Latte per bambini @m
+Chili|Chili @m
+Chili con carne with beans|Chili con carne e fagioli @m
+Chili with beans|Chili con fagioli @m
+Chinese|cinese
+Chinese restaurant|Ristorante cinese
+Chives|Erba cipollina @f
+Chocolate|Cioccolato @m
+Chocolate Almond Snack Bar|Barretta al cioccolato e mandorle @f
+Chocolate Blueberry Snack Bar|Barretta al cioccolato e mirtilli @f
+Chocolate Caramel|Cioccolato e caramello
+Chocolate Chip Cookies|Biscotti con gocce di cioccolato @mp
+Chocolate Chip Ice Box|Dolce freddo con gocce di cioccolato @m
+Chocolate Covered|Ricopert{o} di cioccolato
+Chocolate Eclair|Éclair al cioccolato @m
+Chocolate Vanilla Creme|Crema cioccolato e vaniglia
+Chocolate-flavored drink|Bevanda al cioccolato @f
+Chocolate-flavored hazelnut spread|Crema spalmabile alla nocciola e cioccolato @f
+Christmas Crunch|=
+Chrysanthemum|Crisantemo @m
+Chrysanthemum leaves|Foglie di crisantemo @fp
+Cinnamon Rolls with Icing|Rotoli alla cannella con glassa @mp
+Cinnamon Spice|Cannella e spezie
+Cinnamon Swirl|Girella alla cannella
+Cinnamon buns|Girelle alla cannella @fp
+Cinnamon-Spice|Cannella e spezie
+Citrus|Agrumi
+Clam and tomato juice|Succo di pomodoro e vongole @m
+Claret|Claret @m
+Clarified butter (ghee)|Burro chiarificato (ghee) @m
+Classic Chicken Noodle Soup|Zuppa classica di pollo e tagliatelle @f
+Classic French Dinner Rolls|Panini classici alla francese @mp
+Classic Hand-Tossed Crust|Base classica sottile stesa a mano
+Classic Malt powder|Polvere di malto classica @f
+Classic White Bread|Pane bianco classico @m
+Classic White Rolls|Panini bianchi classici @mp
+Clementines|Clementine @fp
+Clif Z bar|=
+Cloud ears|Orecchie di nuvola (funghi) @fp
+Coating for Pork|Panatura per maiale @f
+Cocktail mix|Mix per cocktail @m
+Cocoa|Cacao @m
+Cocoa DYNO-BITES|=
+Cocoa mix|Preparato per cacao @m
+Coconut Macaroon|Amaretto al cocco @m
+Coconut water|Acqua di cocco @f
+Coleslaw|Insalata di cavolo (coleslaw) @f
+Collards|Cavolo collard @m
+Commercially Prepared|Preparato industrialmente
+Concord Grape|Uva Concord @f
+Continental Mills|=
+Cookie|Biscotto @m
+Cookie Crumb Topping|Copertura di briciole di biscotto @f
+Cookie-type|Tipo biscotto
+Cookies|Biscotti @mp
+Coriander (cilantro) leaves|Foglie di coriandolo @fp
+Corn|Mais @m
+Corn bran|Crusca di mais @f
+Corn dogs|Corn dog @mp
+Corn flour|Farina di mais @f
+Corn grain|Mais in chicchi @m
+Corn pudding|Budino di mais @m
+Corn with red and green peppers|Mais con peperoni rossi e verdi @m
+Corned beef loaf|Polpettone di manzo in scatola @m
+Cornmeal|Farina di mais @f
+Cornsalad|Valerianella @f
+Cornstarch|Amido di mais @m
+Cottage cheese|Fiocchi di latte (cottage cheese) @mp
+Country Bacon flavor|Gusto bacon country
+Couscous|Cuscus @m
+Cowpeas|Fagioli dall'occhio @mp
+Cowpeas (blackeyes)|Fagioli dall'occhio @mp
+Crabapples|Mele selvatiche @fp
+Cracker|Cracker @m
+Crackers|Cracker @mp
+Cran Cherry|Mirtillo rosso e ciliegia
+Cran Grape|Mirtillo rosso e uva
+Cran Lemonade|Mirtillo rosso e limonata
+Cran Pomegranate|Mirtillo rosso e melograno
+Cran Raspberry Juice Drink|Bevanda al succo di mirtillo rosso e lampone @f
+Cran-Energy|=
+Cranberries|Mirtilli rossi @mp
+Cranberry (0% moisture)|Borlotti rossi (0% di umidità)
+Cranberry Energy Juice Drink|Bevanda energetica al succo di mirtillo rosso @f
+Cranberry juice|Succo di mirtillo rosso @m
+Cranberry juice blend|Succo di mirtillo rosso misto @m
+Cranberry juice cocktail|Cocktail di succo di mirtillo rosso @m
+Cranberry sauce|Salsa di mirtilli rossi @f
+Cranberry-Apple Juice Drink|Bevanda al succo di mirtillo rosso e mela @f
+Cranberry-orange relish|Salsa di mirtillo rosso e arancia @f
+Cream|Panna @f
+Cream cheese|Formaggio spalmabile @m
+Cream of Mushroom Soup|Crema di funghi @f
+Cream puff|Bignè alla crema @m
+Cream puff shell|Guscio di bignè @m
+Cream substitute|Sostituto della panna @m
+Creamsicle|=
+Creamy dressing|Condimento cremoso @m
+Cress|Crescione @m
+Crispy|Croccante
+Crispy Chicken Sandwich|Panino al pollo croccante @m
+Crispy Chicken Strips|Straccetti di pollo croccanti @mp
+Crispy Rice|Riso croccante @m
+Crispy Six Whole Grain + Four Seed Baked Crackers|Cracker al forno croccanti, sei cereali integrali e quattro semi @mp
+Croissants|Cornetti @mp
+Croutons|Crostini @mp
+Crunchmaster|=
+Crunchy Almond/Brown Sugar|Mandorle e zucchero di canna croccanti
+Crunchy Thin Crust|Base sottile croccante
+Crustaceans|Crostacei @mp
+Crusty French Loaf|Filone francese croccante @m
+Cucumber|Cetriolo @m
+Cure 81 Ham|Prosciutto cotto Cure 81 @m
+Currants|Ribes @mp
+Custard-apple|Annona @f
+DAVE'S Hot 'N Juicy 1/4 LB|=
+DHA and ARA|DHA e ARA
+DIGIORNO Pizza|=
+DOMINO'S 14" Cheese Pizza|=
+DOMINO'S 14" EXTRAVAGANZZA FEAST Pizza|=
+DOMINO'S 14" Pepperoni Pizza|=
+DOMINO'S 14" Sausage Pizza|=
+DOUBLE QUARTER POUNDER with Cheese|=
+DOVE Dark Chocolate|=
+DOVE Milk Chocolate|=
+Dairy drink mix|Preparato per bevanda al latte @m
+Dandelion greens|Foglie di tarassaco @fp
+Danish pastry|Pasta danese @f
+Dark Red Kidney (0% moisture)|Fagioli rossi scuri (0% di umidità)
+Date & Pecan|Dattero e noce pecan
+Date Filled Oatmeal|Biscotti d'avena ripieni di datteri @mp
+Dates|Datteri @mp
+Deluxe Breakfast|Colazione completa @f
+Denver Cut|taglio Denver
+Dessert topping|Topping per dessert @m
+Desserts|Dessert @mp
+Diarrhea|Per diarrea
+Diet Berry Blend|Mix di frutti di bosco dietetico @m
+Diet Cran Cherry|Mirtillo rosso e ciliegia dietetico
+Diet Cranberry Juice|Succo di mirtillo rosso dietetico @m
+Diet Fruit Medley|Frutta mista dietetica @f
+Diet Strawberry Kiwi|Fragola e kiwi dietetico
+Diet Tropical Blend|Mix tropicale dietetico @m
+Dill weed|Aneto @m
+Dip|Salsa da intingolo (dip) @f
+Dock|Romice @m
+Double Cheeseburger|Doppio cheeseburger @m
+Double Crunch Shrimp|Gamberi doppia panatura @mp
+Double Stack|=
+Doughnuts|Ciambelle fritte @fp
+Dove|=
+Dressing|Condimento @m
+Drumstick|Fuso @m
+Drumstick leaves|Foglie di moringa @fp
+Drumstick pods|Baccelli di moringa @mp
+Dry|Secco
+Duck|Anatra @f
+Dulce de Leche|Dulce de leche @m
+Dumpling|Gnocco ripieno @m
+Durian|Durian @m
+Dutch Apple|Mela all'olandese
+Dutch Cocoa|Cacao olandese @m
+Dutch brand loaf|Salume affettato olandese @m
+EAS soy protein powder|=
+EAS whey protein powder|=
+ENFAGROW PREMIUM (formerly ENFAMIL, LIPIL, NEXT STEP)|=
+Edamame|Edamame @mp
+Egg|Uovo @m
+Egg & Cheese McGRIDDLES|=
+Egg McMUFFIN|=
+Egg and Cheese|Uovo e formaggio
+Egg custards|Creme all'uovo @fp
+Egg rolls|Involtini primavera @mp
+Egg substitute|Sostituto dell'uovo @m
+Eggnog|Zabaione al latte (eggnog) @m
+Eggnog-flavor mix|Preparato gusto eggnog @m
+Eggplant|Melanzane @fp
+Eggs|Uova @fp
+Einkorn|Farro monococco @m
+Elderberries|Bacche di sambuco @fp
+Emu|Emù @m
+Endive|Indivia @f
+Energy Drink|Bevanda energetica @f
+Energy Drink with carbonated water and high fructose corn syrup|Bevanda energetica gassata con sciroppo di glucosio-fruttosio @f
+Energy drink|Bevanda energetica @f
+Enfagrow|=
+Enfamil 24|=
+Enfamil Enspire Powder|=
+Enfamil Premature 30 Calories|=
+Enfamil Premature High Protein 24 Calories|=
+Enfamil Reguline|=
+Enfamil Reguline Powder|=
+Enfamil for Supplementing|=
+English|inglese
+English muffins|Muffin inglesi @mp
+Epazote|Epazote @m
+Eppaw|Eppaw @m
+Escarole|Scarola @f
+Expert Care|=
+Explosive Pizza|Pizza esplosiva @f
+Extra Firm Tofu|Tofu extra sodo @m
+FARLEY Fruit Snacks|=
+FIBER 7 Flakes|=
+FILET-O-FISH (without tartar sauce)|=
+FRIDAY'S Shrimp|=
+FUDGSICLE pops|=
+Falafel|Falafel @m
+Farina Hot Wheat Cereal|Cereale caldo di frumento @m
+Farro|Farro @m
+Fast Food|Fast food
+Fast Foods|Fast food
+Fast food|Fast food @m
+Fast foods|Fast food
+Fat|Grasso @m
+Fat free ice cream|Gelato senza grassi @m
+Feijoa|Feijoa @f
+Fennel|Finocchio @m
+Fiddlehead ferns|Felci commestibili @fp
+Figs|Fichi @mp
+Fireweed|Epilobio @m
+Firm Tofu|Tofu sodo @m
+Fish|Pesce
+Fish broth|Brodo di pesce @m
+Fish oil|Olio di pesce @m
+Flan|Flan @m
+Flaxseed|Semi di lino @mp
+Flor de Mayo (0% moisture)|Flor de Mayo (0% di umidità)
+Florida|Florida
+Flour|Farina @f
+Fluid replacement|Reintegratore di liquidi @m
+Focaccia|Focaccia @f
+Fonio|Fonio @m
+For Spit Up|Per rigurgito
+Formulated Bar|Barretta formulata @f
+Formulated bar|barretta formulata
+Frankfurter|Würstel @mp
+French Lentil|Lenticchie francesi @fp
+French Vanilla|Vaniglia francese
+French Vanilla Cafe|Caffè alla vaniglia francese @m
+French onion flavor|Gusto cipolla alla francese
+French toast|French toast @m
+Fresh Pork|Maiale fresco @m
+Fried Chicken|Pollo fritto @m
+Frijoles rojos volteados (Refried beans, red, canned)|Fagioli rossi rifritti in scatola @mp
+Frog legs|Cosce di rana @fp
+Frosted Flakes|=
+Frosted Mini SPOONERS|=
+Frostings|Glasse @fp
+Frosty Dairy Dessert|Dessert freddo al latte @m
+Frosty Lemon|Limone ghiacciato
+Frozen novelties|Dolci gelati @mp
+Frozen yogurts|Yogurt gelato @m
+Fruit 'n Yogurt Parfait|Parfait di frutta e yogurt @m
+Fruit 'n Yogurt Parfait (without granola)|Parfait di frutta e yogurt senza granola @m
+Fruit Medley|Frutta mista @f
+Fruit and Creme|Frutta e crema
+Fruit butters|Burri di frutta @mp
+Fruit cocktail|Macedonia di frutta @f
+Fruit flavored drink|Bevanda aromatizzata alla frutta @f
+Fruit flavored drink containing less than 3% fruit juice|Bevanda aromatizzata alla frutta con meno del 3% di succo @f
+Fruit juice smoothie|Frullato di frutta @m
+Fruit on Bottom|Frutta sul fondo
+Fruit punch drink|Bevanda punch alla frutta @f
+Fruit salad|Macedonia @f
+Fruit syrup|Sciroppo di frutta @m
+Fruity DYNO-BITES|=
+Fume Blanc|Fumé Blanc @m
+Fungi|Funghi @mp
+G performance O 2|=
+GEROLSTEINER BRUNNEN GmbH & Co. KG|=
+GEROLSTEINER BRUNNEN GmbH & Co. KG (Gerolsteiner)|=
+GOOBERS Chocolate Covered Peanuts|=
+GOOD START 2 Soy|=
+GRADUATES Lil Biscuits Vanilla Wheat|=
+GRAPE-NUTS Cereal|=
+GRAPE-NUTS Flakes|=
+GREAT GRAINS Crunchy Pecan Cereal|=
+Gamay|Gamay @m
+Game meat|Selvaggina @f
+Gamesa Sabrosas|=
+Garlic|Aglio @m
+Garlic bread|Pane all'aglio @m
+Gatorade|=
+Gatorade G2|=
+Gelatin desserts|Dessert di gelatina @mp
+Gelatins|Gelatine @fp
+Gentlease|=
+Genuine Chocolate Flavored|Gusto cioccolato
+George Weston Bakeries|=
+Gerolsteiner naturally sparkling mineral water|Acqua minerale naturalmente gassata Gerolsteiner @f
+Gewurztraminer|Gewürztraminer @m
+Ginger root|Radice di zenzero @f
+Glaceau Vitamin Water|=
+Gluten Free|Senza glutine
+Gluten Free Cookies|Biscotti senza glutine @mp
+Gluten Free Soft Dinner Roll|Panino morbido senza glutine @m
+Gluten Free Vanilla Sandwich Cookies|Biscotti sandwich alla vaniglia senza glutine @mp
+Gluten Free Wafers|Wafer senza glutine @mp
+Gluten-Free|Senza glutine
+Gluten-Free Bakery|=
+Glutino|=
+Goji berries|Bacche di goji @fp
+Golden Maple|Acero dorato
+Goldfish|=
+Goose|Oca @f
+Gooseberries|Uva spina @f
+Gourd|Zucca @f
+Goya Crackers|=
+Grade A|Grado A
+Graham Cracker|Cracker graham @m
+Granola bar|Barretta di granola @f
+Grape juice|Succo d'uva @m
+Grape leaves|Foglie di vite @fp
+Grapefruit|Pompelmo @m
+Grapefruit juice|Succo di pompelmo @m
+Grapes|Uva @f
+Gravy|Sugo di carne @m
+Great Northern (0% moisture)|Fagioli bianchi (0% di umidità)
+Greek|alla greca
+Greek Minestrone|Minestrone alla greca @m
+Greenland|Groenlandia
+Grilled|Grigliat{o}
+Ground|Macinato @m
+Groundcherries|Alchechengi @mp
+Guanabana nectar|Nettare di guanabana @m
+Guava Passion Fruit|Guava e frutto della passione
+Guava nectar|Nettare di guava @m
+Guava sauce|Salsa di guava @f
+Guavas|Guave @fp
+Guinea hen|Faraona @f
+Gums|Gomme @fp
+HEALTHY CHOICE Chicken Noodle Soup|=
+HEALTHY CHOICE Chicken and Rice Soup|=
+HEALTHY CHOICE Garden Vegetable Soup|=
+HEINZ Home Style|=
+HERSHEY'S European Style Cocoa|=
+HERSHEY'S Genuine Chocolate Flavored Lite Syrup|=
+HERSHEY'S POT OF GOLD Almond Bar|=
+HERSHEY'S SKOR Toffee Bar|=
+HERSHEY'S Sugar free|=
+HONEY BUNCHES OF OATS with vanilla bunches|=
+HORMEL Canadian Style Bacon|=
+HOT POCKETS Ham 'N Cheese Stuffed Sandwich|=
+HOUSE FOODS Premium Firm Tofu|=
+HOUSE FOODS Premium Soft Tofu|=
+Ham|Prosciutto @m
+Ham 'n' Cheese flavor|Gusto prosciutto e formaggio
+Ham (chopped with natural juice)|Prosciutto tritato con succo naturale @m
+Ham N Cheddar|Prosciutto e cheddar @m
+Ham and cheese loaf or roll|Polpettone o rotolo di prosciutto e formaggio @m
+Ham and cheese spread|Crema spalmabile di prosciutto e formaggio @f
+Ham salad spread|Crema spalmabile di insalata di prosciutto @f
+Hamburger|Hamburger @m
+Hand-Tossed Crust|Base sottile stesa a mano
+Harvest Cheddar flavor|Gusto cheddar harvest
+Hash Brown|Rösti di patate @mp
+Hash Brown Rounds|Tondini di patate rösti @mp
+Hass|Hass
+Headcheese|Soppressata di testa @f
+Hearts of palm|Cuori di palma @mp
+Hearty Beef Barley Soup|Zuppa sostanziosa di manzo e orzo @f
+Heinz|=
+Hi-C Flashin' Fruit Punch|=
+High Protein Shake|Frullato proteico @m
+Homestyle Chicken Fillet Sandwich|Panino al filetto di pollo @m
+Hominy|Mais decorticato (hominy) @m
+Honey|Miele @m
+Honey BUZZERS|=
+Honey Nut SCOOTERS|=
+Honey Nut Shredded Wheat|Frumento sfilacciato al miele e noci @m
+Honey Nut TOASTY O'S|=
+Honey roll sausage|Salume al miele @m
+Honeycomb Cereal|=
+Horchata|Horchata @f
+Hormel Pillow Pak Sliced Turkey Pepperoni|=
+Horned melon (Kiwano)|Melone cornuto (kiwano) @m
+Horseradish|Rafano @m
+Hot Caramel Sundae|Coppa gelato con caramello caldo @f
+Hot Cocoa Mix Rich Chocolate With Marshmallows|Preparato per cioccolata calda con marshmallow @m
+Hot Fudge Sundae|Coppa gelato con cioccolato caldo @f
+Hotcakes (plain)|Pancake (semplici) @mp
+Hotcakes (with 2 pats margarine & syrup)|Pancake (con margarina e sciroppo) @mp
+Hotcakes and Sausage|Pancake e salsiccia @mp
+Hummus|Hummus @m
+Hush puppies|Crocchette di mais fritte @fp
+Hyacinth beans|Fagioli giacinto @mp
+Hyacinth-beans|Fagioli giacinto @mp
+Ice cream|Gelato @m
+Ice cream bar|Barretta di gelato @f
+Ice cream cone|Cono gelato @m
+Ice cream cones|Coni gelato @mp
+Ice cream cookie sandwich|Biscotto gelato @m
+Ice cream sandwich|Gelato sandwich @m
+Ice cream sundae cone|Cono gelato con topping @m
+Ice creams|Gelati @mp
+Iced Molasses|Biscotti alla melassa glassati @mp
+Iced Oatmeal|Biscotti d'avena glassati @mp
+Imitation cheese|Formaggio vegetale @m
+Incaparina|Incaparina @f
+Indian Bean Masala|Fagioli masala @mp
+Infant|per lattanti
+Infant Formula|Latte artificiale per lattanti @m
+Infant formula|Latte artificiale per lattanti @m
+Instant Grits|Semola di mais istantanea @f
+Instant Grits Product with American Cheese Flavor|Semola di mais istantanea al formaggio @f
+Instant Oatmeal|Fiocchi d'avena istantanei @mp
+Instant Oatmeal Organic|Fiocchi d'avena istantanei biologici @mp
+Intermuscular fat|Grasso intermuscolare @m
+Interstate Brands Corp|=
+Italian|italian{o}
+Italian flatbread|Focaccia italiana @f
+Italian four cheese lasagna|Lasagne ai quattro formaggi @fp
+Italian lasagna|Lasagne all'italiana @fp
+Italian style|Stile italiano
+Jackfruit|Jackfruit @m
+Jams|Marmellate @fp
+Jams and preserves|Marmellate e confetture @fp
+Java-plum|Prugna di Giava @f
+Jellies|Gelatine di frutta @fp
+Jellyfish|Medusa @f
+Jerusalem-artichokes|Topinambur @mp
+Jew's ear|Orecchio di Giuda (fungo) @m
+Jr. Hamburger|Hamburger junior @m
+Juice|Succo @m
+Jujube|Giuggiola @f
+Jute|Iuta (foglie) @f
+KAMUT khorasan|=
+KASHI TLC Bar|=
+KUDOS Whole Grain Bar|=
+Kale|Cavolo riccio @m
+Kanpyo|Kanpyo @m
+Keebler|=
+Kefir|Kefir @m
+Keikitos (muffins)|Keikitos (muffin) @mp
+Ketchup|Ketchup @m
+Khorasan|Grano khorasan @m
+Kielbasa|Kielbasa @f
+Kiwi Strawberry Juice Drink|Bevanda al succo di kiwi e fragola @f
+Kiwifruit|Kiwi @m
+Kiwifruit (kiwi)|Kiwi @m
+Knackwurst|Knackwurst @m
+Kohlrabi|Cavolo rapa @m
+Kraft|=
+Kraft Foods|=
+Krusteaz Almond Poppyseed Muffin Mix|=
+Kumquats|Kumquat @mp
+LITTLE CAESARS 14" Cheese Pizza|=
+La Moderna Rikis Cream Crackers|=
+La Ricura|=
+Lamb|Agnello
+Lambsquarters|Farinello @m
+Lard|Strutto @m
+Large|Grande
+Large Deep Dish Crust|Base grande spessa in teglia
+Lasagna|Lasagne @fp
+Lasagna with meat & sauce|Lasagne al ragù @fp
+Lasagna with meat sauce|Lasagne al ragù @fp
+Latino|latino
+Latino bakery item|Prodotto da forno latino @m
+Latino restaurant|Piatto da ristorante latino @m
+Lean Pockets|=
+Leavening agents|Agenti lievitanti @mp
+Lebanon bologna|Mortadella affumicata (Lebanon) @f
+Leeks|Porri @mp
+Leg Cap Steak|Bistecca di coscia (cap) @f
+Leg sirloin tip roast|Arrosto di noce di coscia @m
+Lemberger|Lemberger @m
+Lemon Flavored|Gusto limone
+Lemon Garlic-Flavored|Gusto limone e aglio
+Lemon grass (citronella)|Citronella @f
+Lemon juice|Succo di limone @m
+Lemon juice from concentrate|Succo di limone da concentrato @m
+Lemon peel|Scorza di limone @f
+Lemonada|Limonata @f
+Lemonade|Limonata @f
+Lemonade fruit juice drink light|Bevanda light al succo di limonata @f
+Lemons|Limoni @mp
+Lentils|Lenticchie @fp
+Lettuce|Lattuga @f
+Light Cranberry|Mirtillo rosso light @m
+Light Cranberry and Raspberry Flavored Juice|Succo light gusto mirtillo rosso e lampone @m
+Light Ice Cream|Gelato light @m
+Light Red Kidney (0% moisture)|Fagioli rossi chiari (0% di umidità)
+Light Tan (0% moisture)|Beige chiari (0% di umidità)
+Light ice cream|Gelato light @m
+Lima beans|Fagioli di Lima @mp
+Lime juice|Succo di lime @m
+Limeade|Limonata al lime @f
+Limes|Lime @mp
+Liquid concentrate|Concentrato liquido @m
+Litchis|Litchi @mp
+Lite Silken Tofu|Tofu vellutato light @m
+Lite Syrup|Sciroppo light @m
+Little Debbie Nutty Bars|=
+Liver cheese|Formaggio di fegato (leberkäse) @m
+Liver sausage|Salsiccia di fegato @f
+Liverwurst spread|Crema spalmabile di salsiccia di fegato @f
+Loganberries|More di Logan @fp
+Longans|Longan @mp
+Loquats|Nespole giapponesi @fp
+Lotus root|Radice di loto @f
+Low Fat 100% Natural Granola with Raisins|Granola 100% naturale con uvetta, povera di grassi @f
+Luncheon meat|Carne in scatola (luncheon meat) @f
+Luncheon sausage|Salume da panino @m
+Luncheon slices|Fette di salume da panino @fp
+Lupins|Lupini @mp
+Luxury loaf|Salume affettato di lusso @m
+Macaroni|Maccheroni @mp
+Macaroni & Cheese|Maccheroni al formaggio @mp
+Macaroni and Cheese|Maccheroni al formaggio @mp
+Macaroni and cheese|Maccheroni al formaggio @mp
+Macaroni and cheese dinner with dry sauce mix|Maccheroni al formaggio con salsa in polvere @mp
+Macaroni and cheese loaf|Polpettone di maccheroni al formaggio @m
+Macaroni or noodles with cheese|Maccheroni o tagliatelle al formaggio @mp
+Malabar spinach|Spinaci del Malabar @mp
+Malt beverage|Bevanda al malto @f
+Malt liquor beverage|Bevanda alcolica di malto @f
+Malted drink mix|Preparato per bevanda al malto @m
+Mammy-apple|Mamey @m
+Mandarin|Mandarino @m
+Mango|Mango @m
+Mango Peach|Mango e pesca
+Mango nectar|Nettare di mango @m
+Mangos|Mango @mp
+Mangosteen|Mangostano @m
+Manzanilla|Manzanilla @f
+Maple & Brown Sugar Hot Wheat Cereal|Cereale caldo di frumento con acero e zucchero di canna @m
+Maraschino cherries|Ciliegie al maraschino @fp
+Margarine|Margarina @f
+Margarine Spread|Margarina spalmabile @f
+Margarine-like|simil-margarina
+Margarine-like shortening|Grasso solido simil-margarina @m
+Margarine-like spread|Spalmabile simil-margarina @m
+Margarine-like spread with yogurt|Spalmabile simil-margarina con yogurt @m
+Margarine-like vegetable-oil spread|Spalmabile di olio vegetale simil-margarina @m
+Marie biscuit|Biscotto Marie @m
+Marmalade|Marmellata di agrumi @f
+Martha White Foods|=
+Martha White's Buttermilk Biscuit Mix|=
+Martha White's Chewy Fudge Brownie Mix|=
+Mary's Gone Crackers|=
+Mayonnaise|Maionese @f
+Mayonnaise dressing|Condimento tipo maionese @m
+McDONALD'S|=
+Mckee Baking|=
+Meal replacement|Sostituto del pasto @m
+Meal supplement drink|Bevanda integratrice del pasto @f
+Meat extender|Estensore di carne @m
+Meatballs|Polpette @fp
+Meatballs & Mozzarella|Polpette e mozzarella @fp
+Medium Red (0% moisture)|Rossi medi (0% di umidità)
+Melon balls|Palline di melone @fp
+Melons|Meloni @mp
+Merlot|Merlot @m
+Mexican|messican{o}
+Mexican blend|Mix messicano @m
+Mexican rice|Riso alla messicana @m
+Mild|Delicato
+Mild Chicken Strips|Straccetti di pollo delicati @mp
+Milk|Latte @m
+Milk Chocolate|Cioccolato al latte @m
+Milk and cereal bar|Barretta di latte e cereali @f
+Milk dessert|Dessert al latte @m
+Milk dessert bar|Barretta dessert al latte @f
+Milk shakes|Frappè @mp
+Milk substitutes|Sostituti del latte @mp
+Millet|Miglio @m
+Millet flour|Farina di miglio @f
+Minute Maid|=
+Miso|Miso @m
+Mission Flour Tortillas|=
+Mission Foods|=
+Mixed Berry|Frutti di bosco misti
+Mixed Berry Bar|Barretta ai frutti di bosco @f
+Mixed vegetable and fruit juice drink|Bevanda di succo di verdura e frutta @f
+Molasses|Melassa @f
+Mollusks|Molluschi @mp
+Monster|=
+Moroccan Chick Pea|Ceci alla marocchina @mp
+Mortadella|Mortadella @f
+Mothbeans|Fagioli moth @mp
+Mother's loaf|Salume affettato @m
+Mountain yam|Igname di montagna @m
+Mouvedre|Mourvèdre @m
+Muffin|Muffin @m
+Muffins|Muffin @mp
+Mulberries|Gelsi @mp
+Muller Thurgau|Müller-Thurgau @m
+Multi-Grain Crisps|Crostini multicereali @mp
+Multigrain Snack|Snack multicereali @m
+Multigrain whole grain cereal|Cereale integrale multicereali @m
+Mung beans|Fagioli mung @mp
+Mungo beans|Fagioli mungo @mp
+Muscat|Moscato @m
+Muscle Milk|=
+Muscle Milk Light|=
+Mushroom|Funghi @mp
+Mushrooms|Funghi @mp
+Mustard|Senape @f
+Mustard greens|Senape verde (foglie) @fp
+Mustard spinach|Spinaci di senape @mp
+Nabisco|=
+Nabisco Grahams Crackers|=
+Nabisco Oreo Crunchies|=
+Nabisco Ritz Crackers|=
+Nabisco Snackwell's Fat Free Devil's Food Cookie Cakes|=
+Nachos|Nachos @mp
+Nachos Supreme|Nachos supreme @mp
+Nance|Nance @m
+Naranjilla (lulo) pulp|Polpa di naranjilla (lulo) @f
+Nasoya Lite Firm Tofu|=
+Natreon canola|=
+Natto|Natto @m
+Natural Granola Apple Cranberry Almond|Granola naturale con mela, mirtillo rosso e mandorle @f
+Navy (0% moisture)|Cannellini (0% di umidità)
+Nectarines|Pesche noci @fp
+New England Clam Chowder|Zuppa di vongole del New England @f
+New York State|Stato di New York
+New Zealand|Nuova Zelanda
+New Zealand spinach|Spinaci della Nuova Zelanda @mp
+New england brand|Marca del New England
+New zealand spinach|Spinaci della Nuova Zelanda @mp
+Newborn|Per neonati
+No Sugar Added|Senza zuccheri aggiunti
+No pulp|Senza polpa
+Noodles|Tagliatelle all'uovo @fp
+Nopales|Fichi d'India (pale) @mp
+Nutritional Shake|Frullato nutrizionale @m
+Nutritional supplement for people with diabetes|Integratore nutrizionale per diabetici @m
+Nuts|Frutta secca @f
+Oat Bran|Crusca d'avena @f
+Oat bran|Crusca d'avena @f
+Oat flour|Farina d'avena @f
+Oat milk|Latte d'avena @m
+Oatmeal|Farina d'avena @f
+Oatmeal Raisin|Avena e uvetta
+Oatmeal Squares|=
+Oats|Avena @f
+Oheloberries|Bacche di ohelo @fp
+Oil|Olio
+Okara|Okara @f
+Okra|Gombo @m
+Old Fashioned Molasses|Melassa all'antica @f
+Old Fashioned Vegetable Beef Soup|Zuppa all'antica di manzo e verdure @f
+Old Fashioned Windmill Cookies|Biscotti mulino all'antica @mp
+Olive loaf|Salume affettato con olive @m
+Olives|Olive @fp
+Omega Plus light|Omega Plus light
+Onion Rings|Anelli di cipolla @mp
+Onion rings|Anelli di cipolla @mp
+Onions|Cipolle @fp
+Oolong|Oolong @m
+Orange Pineapple|Arancia e ananas
+Orange Pineapple Juice Blend|Succo misto di arancia e ananas @m
+Orange drink|Bevanda all'arancia @f
+Orange juice|Succo d'arancia @m
+Orange juice drink|Bevanda al succo d'arancia @f
+Orange peel|Scorza d'arancia @f
+Orange-flavor drink|Bevanda all'arancia @f
+Orange-grapefruit juice|Succo di arancia e pompelmo @m
+Oranges|Arance @fp
+Orchard Blend|Mix di frutta da frutteto
+Organic Gluten Free|Biologico senza glutine
+Organic Nasoya Extra Firm Tofu|=
+Organic Nasoya Firm Tofu|=
+Organic Nasoya Silken Tofu|=
+Organic Nasoya Super Firm Cubed Tofu|=
+Original|Originale
+Original Chicken Sandwich|Panino originale al pollo @m
+Original Crackers|Cracker originali @mp
+Original Crust|Base originale
+Original Sandwich Bread|Pane da sandwich originale @m
+Original Taco with beef|Taco originale con manzo @m
+Original fruits|Frutta originale @f
+Oscar Mayer|=
+Ostrich|Struzzo @m
+PAPA JOHN'S 14" Cheese Pizza|=
+PIZZA HUT 12" Cheese Pizza|=
+PIZZA HUT 12" Pepperoni Pizza|=
+PIZZA HUT 14" Cheese Pizza|=
+PIZZA HUT 14" Pepperoni Pizza|=
+PIZZA HUT 14" Sausage Pizza|=
+Pacific|Pacifico
+Pacific and jack|Pacifico e jack
+Pan Crust|Base spessa in teglia
+Pan Dulce|Pan dulce @m
+Pancakes|Pancake @mp
+Pancakes plain|Pancake semplici @mp
+Panque Casero|Panque casero @m
+Papad|Papad @m
+Papaya|Papaya @f
+Papaya nectar|Nettare di papaya @m
+Papayas|Papaya @fp
+Parmesan|Parmigiano @m
+Parmesan cheese topping|Parmigiano da condimento @m
+Parsley|Prezzemolo @m
+Parsnips|Pastinaca @f
+Passion-fruit|Frutto della passione @m
+Passion-fruit juice|Succo di frutto della passione @m
+Pasta|Pasta @f
+Pasta mix|Preparato per pasta @m
+Pasta with Sliced Franks in Tomato Sauce|Pasta al pomodoro con würstel a rondelle @f
+Pasta with tomato sauce|Pasta al pomodoro @f
+Pastelitos de Guava (guava pastries)|Pastelitos di guava (dolcetti alla guava) @mp
+Pastrami|Pastrami @m
+Pastry|Pasticceria @f
+Pate|Paté @m
+Pate de foie gras|Paté di fegato grasso (foie gras) @m
+Peach Mango|Pesca e mango
+Peach nectar|Nettare di pesca @m
+Peaches|Pesche @fp
+Peanut Butter|Burro di arachidi @m
+Peanut butter|Burro di arachidi @m
+Peanut butter with omega-3|Burro di arachidi con omega-3 @m
+Peanut flour|Farina di arachidi @f
+Peanut spread|Crema spalmabile di arachidi @f
+Peanuts|Arachidi @fp
+Pear|Pera @f
+Pear nectar|Nettare di pera @m
+Pears|Pere @fp
+Peas|Piselli @mp
+Peas and carrots|Piselli e carote @mp
+Peas and onions|Piselli e cipolle @mp
+Pectin|Pectina @f
+Pepeao|Pepeao @m
+Pepper|Pepe @m
+Peppercorn-Flavored|Gusto pepe in grani
+Peppered loaf|Salume affettato al pepe @m
+Pepperidge Farm|=
+Peppermint|Menta piperita @f
+Pepperoni|Salame piccante (pepperoni) @m
+Peppers|Peperoni @mp
+Persimmons|Cachi @mp
+Petite Sirah|Petite Sirah @m
+Pheasant|Fagiano @m
+Phyllo dough|Pasta fillo @f
+Pickle and pimiento loaf|Salume affettato con sottaceti e peperoni @m
+Pickle relish|Salsa di sottaceti (relish) @f
+Pickles|Sottaceti @mp
+Picnic loaf|Salume affettato da picnic @m
+Pie|Torta salata @f
+Pie Crust|Pasta per torta @f
+Pie crust|Pasta per torta salata @f
+Pie fillings|Ripieni per torte @mp
+Pigeon peas (red gram)|Piselli d'angola @mp
+Pigeonpeas|Piselli d'angola @mp
+Pillsbury|=
+Pillsbury Golden Layer Buttermilk Biscuits|=
+Pillsbury Grands|=
+Pimento|Peperone dolce (pimento) @m
+Pineapple|Ananas @m
+Pineapple juice|Succo di ananas @m
+Pink (0% moisture)|Rosa (0% di umidità)
+Pinot Blanc|Pinot bianco @m
+Pinot Gris (Grigio)|Pinot grigio @m
+Pinot Noir|Pinot nero @m
+Pinto (0% moisture)|Borlotti (0% di umidità)
+Pitanga|Pitanga @f
+Pizza|Pizza @f
+Pizza Chain|Catena di pizzerie
+Pizza rolls|Rotolini di pizza @mp
+Plantains|Platani (banane da cottura) @mp
+Plum|Prugna @f
+Plums|Prugne @fp
+Poi|Poi @m
+Pokeberry shoots|Germogli di fitolacca @mp
+Polish|Salsiccia polacca @f
+Polish sausage|Salsiccia polacca @f
+Pomegranate|Melograno @m
+Pomegranate juice|Succo di melograno @m
+Pomegranates|Melograni @mp
+Popcorn|Popcorn @m
+Popcorn Chicken|Pollo in bocconcini croccanti @m
+Popovers|Popover @mp
+Pork|Maiale
+Pork Loin Filets|Filetti di lonza di maiale @mp
+Pork Tenderloin|Filetto di maiale @m
+Pork loin|Lonza di maiale @f
+Pork sausage|Salsiccia di maiale @f
+Pork sausage rice links|Salsicce di maiale e riso @fp
+Post|=
+Potato chips|Patatine in sacchetto @fp
+Potato flour|Farina di patate @f
+Potato pancakes|Frittelle di patate @fp
+Potato puffs|Crocchette di patate @fp
+Potato salad|Insalata di patate @f
+Potato salad with egg|Insalata di patate con uovo @f
+Potato soup|Zuppa di patate @f
+Potato wedges|Patate a spicchi @fp
+Potatoes|Patate @fp
+Potsticker or wonton|Ravioli cinesi (potsticker o wonton) @mp
+Poultry|Pollame @m
+Poultry salad sandwich spread|Crema spalmabile di insalata di pollame @f
+Powerade Zero Ion4|=
+Pregestimil 20 Calories|=
+Pregestimil 24 Calories|=
+Premature|immaturo
+Premium|Premium
+Premium Fish Sandwich|Panino al pesce premium @m
+Premium LIPIL|=
+Pretzel|Pretzel @m
+Pretzels|Pretzel @mp
+Prickly pears|Fichi d'India @mp
+Propel Zero|=
+Protein powder soy based|Proteine in polvere a base di soia @fp
+Protein powder whey based|Proteine in polvere a base di siero di latte @fp
+Protein supplement|Integratore proteico @m
+Prune juice|Succo di prugna @m
+Prune puree|Purea di prugne @f
+Prunes|Prugne secche @fp
+Pudding|Budino @m
+Puddings|Budini @mp
+Puff pastry|Pasta sfoglia @f
+Pulled pork in barbecue sauce|Maiale sfilacciato in salsa barbecue @m
+Pummelo|Pomelo @m
+Pumpkin|Zucca @f
+Pumpkin Granola|Granola alla zucca @f
+Pumpkin flowers|Fiori di zucca @mp
+Pumpkin leaves|Foglie di zucca @fp
+Pumpkin pie mix|Preparato per torta di zucca @m
+PurAmino|=
+PurAmino Toddler Powder|=
+Purslane|Portulaca @f
+QUAKER MultiGrain Oatmeal|=
+QUAKER/MOTHER'S Oat Bran|=
+Quail|Quaglia @f
+Quick Oats|Fiocchi d'avena rapidi @mp
+Quick Oats with Iron|Fiocchi d'avena rapidi con ferro @mp
+Quinces|Mele cotogne @fp
+Quinoa|Quinoa @f
+Radicchio|Radicchio @m
+Radish seeds|Semi di ravanello @mp
+Radishes|Ravanelli @mp
+Raisin|Uvetta @f
+Raisin Bran Cereal|Cereali crusca e uvetta @mp
+Raisin and Spice|Uvetta e spezie
+Raisins|Uvetta @f
+Rambutan|Rambutan @m
+Raspberries|Lamponi @mp
+Raspberry Filled|Ripien{o} di lampone
+Raspberry juice concentrate|Concentrato di succo di lampone @m
+Ravioli|Ravioli @mp
+Ready Crust|=
+Ready-To-Drink|Pronto da bere
+Ready-to-Drink|Pronto da bere
+Ready-to-drink|Pronto da bere
+Real Fruit Bars|Barrette di frutta vera @fp
+Red (0% moisture)|Rossi (0% di umidità)
+Reddi Wip Fat Free Whipped Topping|=
+Redeye Gravy & Country Ham flavor|Gusto prosciutto country e sugo redeye
+Reduced Fat Ginger Snaps|Biscotti allo zenzero a ridotto contenuto di grassi @mp
+Refried beans|Fagioli rifritti @mp
+Regular|Normale
+Regular Crust|Base normale
+Rennin|Caglio @m
+Restaurant|Ristorante
+Revive Fruit Punch|=
+Rhubarb|Rabarbaro @m
+Rice|Riso @m
+Rice and Wheat cereal bar|Barretta di cereali riso e frumento @f
+Rice and vermicelli mix|Preparato di riso e vermicelli @m
+Rice bowl with chicken|Ciotola di riso con pollo @f
+Rice bran|Crusca di riso @f
+Rice cake|Galletta di riso @f
+Rice crackers|Cracker di riso @mp
+Rice flour|Farina di riso @f
+Rice mix|Preparato di riso @m
+Rice noodles|Noodle di riso @mp
+Rich Chocolate Hot Cocoa Mix|Preparato per cioccolata calda fondente @m
+Riesling|Riesling @m
+Roast beef|Roast beef @m
+Roast beef spread|Crema spalmabile di roast beef @f
+Rolls|Panini @mp
+Rose-apples|Mele rosa @fp
+Roselle|Ibisco (roselle) @m
+Rosemary|Rosmarino @m
+Rowal|Rowal @m
+Ruby Red cranberry|Mirtillo rosso Ruby Red @m
+Ruby Red grapefruit juice blend (grapefruit, grape, apple)|Succo misto di pompelmo rosa (pompelmo, uva, mela) @m
+Rudi's|=
+Ruffed Grouse|Gallo cedrone americano @m
+Russet|Russet
+Rutabagas|Rutabaga @fp
+Rye flour|Farina di segale @f
+Rye grain|Segale in chicchi @f
+SLIMFAST Shake Mix|=
+STARBURST Fruit Chews|=
+Sage Valley|=
+Salad Dressing|Condimento per insalata @m
+Salad dressing|Condimento per insalata @m
+Salami|Salame @m
+Salami (hard)|Salame stagionato @m
+Salisbury Steak With Gravy|Bistecca Salisbury con sugo @f
+Salisbury steak with gravy|Bistecca Salisbury con sugo @f
+Salmon|Salmone @m
+Salmon nuggets|Bocconcini di salmone @mp
+Salpora de Arroz con Azucar|Salpora di riso e zucchero @f
+Salsify|Salsefica @f
+Salt|Sale @m
+Sandwich spread|Crema spalmabile per sandwich @f
+Sangiovese|Sangiovese @m
+Santa Fe Corn Chowder|Zuppa di mais Santa Fe @f
+Sapodilla|Sapotiglia @f
+Sapote|Sapote @f
+Sauce|Salsa @f
+Sauerkraut|Crauti @mp
+Sausage|Salsiccia @f
+Sausage Biscuit|Biscotto con salsiccia @m
+Sausage Biscuit with Egg|Biscotto con salsiccia e uovo @m
+Sausage Burrito|Burrito con salsiccia @m
+Sauvignon Blanc|Sauvignon blanc @m
+Schar|=
+School Lunch|Mensa scolastica @f
+Scrapple|Scrapple @m
+Seasoning mix|Miscela di condimenti @f
+Seaweed|Alghe @fp
+Seeds|Semi @mp
+Semillon|Sémillon @m
+Semolina|Semola @f
+Sesame butter|Burro di sesamo @m
+Sesbania flower|Fiori di sesbania @mp
+Shake|Frappè @m
+Shake N Bake Original Recipe|=
+Shallots|Scalogno @m
+Sherbet|Sorbetto al latte @m
+Shortening|Grasso vegetale solido @m
+Shortening bread|Grasso solido per pane @m
+Shortening cake mix|Grasso solido per torte @m
+Shortening confectionery|Grasso solido per pasticceria @m
+Shortening frying (heavy duty)|Grasso da frittura (uso intensivo) @m
+Shortening household soybean (hydrogenated) and palm|Grasso solido domestico di soia (idrogenata) e palma @m
+Shortening industrial|Grasso vegetale solido industriale @m
+Shoulder breast|Spalla e petto
+Shoulder petite tender|Piccolo filetto di spalla @m
+Shredded Wheat|Frumento soffiato a strisce (Shredded Wheat) @m
+Shredded Wheat n' Bran|Frumento sfilacciato e crusca @m
+Side Salad|Insalata di contorno @f
+Silken Tofu|Tofu vellutato @m
+Skin and Breading|Pelle e impanatura
+Skin and breading from all pieces|Pelle e panatura di tutti i pezzi
+Small Red (0% moisture)|Rossi piccoli (0% di umidità)
+Small White (0% moisture)|Bianchi piccoli (0% di umidità)
+Smokies Sausage Little Cheese (pork, turkey)|Salsicce affumicate al formaggio (maiale, tacchino) @fp
+Snack|Snack
+Snack Crackers|Cracker da snack @mp
+Snacks|Snack
+Soft & Delicious White Sandwich Bread|Pane bianco da sandwich morbido @m
+Soft & Hearty Whole Grain Bread|Pane integrale morbido @m
+Soft Taco|Taco morbido @m
+Soft Taco with beef|Taco morbido con manzo @m
+Soft Taco with chicken|Taco morbido con pollo @m
+Soft Taco with steak|Taco morbido con bistecca @m
+Soft Tofu|Tofu morbido @m
+Sorghum|Sorgo @m
+Sorghum bran|Crusca di sorgo @f
+Sorghum flour|Farina di sorgo @f
+Sorghum grain|Sorgo in chicchi @m
+Soup|Zuppa @f
+Sour cream|Panna acida @f
+Sour dressing|Condimento acidulo @m
+Soursop|Guanabana @f
+Southern Style Chicken Biscuit|Biscotto con pollo alla sudista @m
+Soy|Soia @f
+Soy flour|Farina di soia @f
+Soy meal|Farina di soia @f
+Soy milk|Latte di soia @m
+Soy protein concentrate|Concentrato di proteine di soia @m
+Soy protein isolate|Isolato di proteine di soia @m
+Soy sauce|Salsa di soia @f
+Soy sauce made from hydrolyzed vegetable protein|Salsa di soia da proteine vegetali idrolizzate @f
+Soy sauce made from soy (tamari)|Salsa di soia (tamari) @f
+Soy sauce made from soy and wheat (shoyu)|Salsa di soia (shoyu) @f
+Soybean|Soia @f
+Soybeans|Soia @f
+Soymilk|Latte di soia @m
+Soymilk (All flavors)|Latte di soia (tutti i gusti) @m
+Soymilk (all flavors)|Latte di soia (tutti i gusti) @m
+Spaghetti|Spaghetti @mp
+Spaghetti with meat sauce|Spaghetti al ragù @mp
+Spanish rice mix|Preparato di riso alla spagnola @m
+Spearmint|Menta verde @f
+Spelt|Farro @m
+Spices|Spezie @fp
+Spicy Chicken Strips|Straccetti di pollo piccanti @mp
+Spinach|Spinaci @mp
+Spinach souffle|Soufflé di spinaci @m
+Split pea soup|Zuppa di piselli secchi @f
+Split pea with ham soup|Zuppa di piselli secchi e prosciutto @f
+Squab|Piccione giovane @m
+Squash|Zucca @f
+Stickless Bar|=
+Stove Top Stuffing Mix Chicken Flavor|=
+Strawberries|Fragole @fp
+Strawberry|Fragola @f
+Strawberry Banana|Fragola e banana
+Strawberry Filled|Ripien{o} di fragola
+Strawberry Kiwi|Fragola e kiwi
+Strawberry Sundae|Coppa gelato alla fragola @f
+Strawberry-flavor beverage mix|Preparato per bevanda alla fragola @m
+Strudel|Strudel @m
+Stuffed Crust|Bordo ripieno
+Succotash|Succotash (mais e fagioli di Lima) @m
+Sugar|Zucchero @m
+Sugar Free|Senza zucchero
+Sugar Free Oatmeal|Farina d'avena senza zucchero @f
+Sugar-apples|Annone @fp
+Sugars|Zuccheri @mp
+Sweet Potato puffs|Crocchette di patate dolci @fp
+Sweet Potatoes|Patate dolci @fp
+Sweet potato|Patata dolce @f
+Sweet potato leaves|Foglie di patata dolce @fp
+Sweet potatoes|Patate dolci @fp
+Sweet rolls|Rotoli dolci @mp
+Sweetener|Dolcificante @m
+Sweeteners|Dolcificanti @mp
+Swiss|Svizzero
+Swisswurst|Swisswurst @m
+Syrah|Syrah @m
+Syrup|Sciroppo @m
+Syrups|Sciroppi @mp
+THIN 'N CRISPY Crust|=
+Taco Salad|Insalata taco @f
+Taco shells|Gusci per taco @mp
+Tamarind|Tamarindo @m
+Tamarind nectar|Nettare di tamarindo @m
+Tamarinds|Tamarindi @mp
+Tan (0% moisture)|Beige (0% di umidità)
+Tangerine juice|Succo di mandarancio @m
+Tangerines|Mandarini @mp
+Tapioca|Tapioca @f
+Taquitos|Taquitos @mp
+Taro|Taro @m
+Taro leaves|Foglie di taro @fp
+Taro shoots|Germogli di taro @mp
+Tart|Crostata @f
+Teff|Teff @m
+Tempeh|Tempeh @m
+Teriyaki-Flavored|Gusto teriyaki
+Thai Coconut Curry|Curry thai al cocco @m
+The COCA-COLA company|=
+The Perfect 10|=
+Thigh|Sovracoscia @f
+Thin Crust|Base sottile
+Thomas English Muffins|=
+Thuringer|Thüringer @m
+Thyme|Timo @m
+Toasted Multigrain Crisps|Crostini multicereali tostati @mp
+Toaster Pastries|Dolcetti da tostapane @mp
+Toaster pastries|Dolcetti da tostapane @mp
+Toddler Transitions|Per bambini piccoli (transizione)
+Toddler drink|Bevanda per bambini piccoli @f
+Toddler formula|Latte per bambini piccoli @m
+Toddler ready-to-feed|Per bambini piccoli, pronto da bere
+Toddler transitions|Per bambini piccoli (transizione)
+Tofu|Tofu @m
+Tofu Plus Extra Firm|Tofu Plus extra sodo
+Tofu Plus Firm|Tofu Plus sodo
+Tofu Plus Super Firm|Tofu Plus super sodo
+Tofu yogurt|Yogurt di tofu @m
+Tomatillos|Tomatillo @mp
+Tomato|Pomodoro @m
+Tomato Soup|Zuppa di pomodoro @f
+Tomato and vegetable juice|Succo di pomodoro e verdure @m
+Tomato juice|Succo di pomodoro @m
+Tomato powder|Pomodoro in polvere @m
+Tomato products|Derivati del pomodoro @mp
+Tomato sauce|Salsa di pomodoro @f
+Tomatoes|Pomodori @mp
+Tommy Atkins|Tommy Atkins
+Topping|Topping @m
+Toppings|Topping @mp
+Tortellini|Tortellini @mp
+Tortilla chips|Tortilla chips @fp
+Tortillas|Tortillas @fp
+Tostada shells|Gusci per tostada @mp
+Totally Original Pancakes|Pancake originali @mp
+Totally Original Waffles|Waffle originali @mp
+Tree fern|Felce arborea @f
+Triticale|Triticale @m
+Triticale flour|Farina di triticale @f
+Tropical|Tropicale
+Tropical Blend|Mix tropicale @m
+Tropical Colada|Colada tropicale @f
+Tropical Punch|Punch tropicale @m
+Tropical fruits|Frutta tropicale @f
+Turkey|Tacchino
+Turkey Pot Pie|Torta salata di tacchino @f
+Turkey and gravy|Tacchino con sugo @m
+Turkey breast|Petto di tacchino @m
+Turkey from whole|Tacchino intero
+Turkey roast|Arrosto di tacchino @m
+Turkey sticks|Bastoncini di tacchino @mp
+Turkey thigh|Coscia di tacchino @f
+Turnip greens|Cime di rapa @fp
+Turnip greens and turnips|Cime di rapa e rape @fp
+Turnips|Rape @fp
+Turnover|Fagottino @m
+Turtle|Tartaruga @f
+USDA choice|USDA Choice
+USDA select|USDA Select
+Udi's|=
+Ultimate Chicken Grill Sandwich|Panino al pollo alla griglia @m
+Ultimate Deep Dish Crust|Base ultra spessa in teglia
+V8 SPLASH Juice Drinks|=
+V8 SPLASH Smoothies|=
+V8 V-FUSION Juices|=
+Van's|=
+Vanilla|Vaniglia @f
+Vanilla Chocolate Strawberry|Vaniglia, cioccolato e fragola
+Vanilla Creme|Crema alla vaniglia @f
+Vanilla Fudge Twirl|Gelato vaniglia e fudge
+Vanilla Reduced Fat Ice Cream Cone|Cono gelato alla vaniglia a ridotto contenuto di grassi @m
+Vanilla Shake|Frappè alla vaniglia @m
+Vanilla extract|Estratto di vaniglia @m
+Veal|Vitello
+Vegetable|Verdure @fp
+Vegetable and fruit juice drink|Bevanda di succo di verdura e frutta @f
+Vegetable juice|Succo di verdura @m
+Vegetable juice cocktail|Cocktail di succo di verdure @m
+Vegetable oil|Olio vegetale @m
+Vegetable oil-butter spread|Crema spalmabile di olio vegetale e burro @f
+Vegetables|Verdure @fp
+Vegetarian fillets|Filetti vegetariani @mp
+Vegetarian meatloaf or patties|Polpettone o burger vegetariani @m
+Veggie burgers or soyburgers|Burger vegetali o di soia @mp
+Vermicelli|Vermicelli @mp
+Vienna|Vienna
+Vietnamese Carrot Lemongrass|Carota e citronella alla vietnamita @f
+Vinegar|Aceto @m
+Vinespinach|Spinaci rampicanti @mp
+Vital wheat gluten|Glutine di frumento @m
+Vitasoy Light Vanilla Soymilk|=
+Vitasoy Organic Classic Original Soymilk|=
+Vitasoy Organic Creamy Original Soymilk|=
+Vitasoy USA|=
+Vitasoy USA Azumaya|=
+Vitasoy USA Organic Nasoya|=
+Wafers with Peanut Butter|Wafer al burro di arachidi @mp
+Waffle|Waffle @m
+Waffle Crisp|=
+Waffles|Waffle @mp
+Wagyu|=
+Wasabi|Wasabi @m
+Water|Acqua @f
+Water convolvulus|Spinacio d'acqua @m
+Water with added vitamins and minerals|Acqua con vitamine e minerali aggiunti @f
+Waterchestnuts|Castagne d'acqua @fp
+Watercress|Crescione @m
+Watermelon|Anguria @f
+Waxgourd|Zucca cerosa @f
+Weight Control Instant Oatmeal|=
+Weight Watcher|=
+Wheat|Frumento @m
+Wheat and Honey|Frumento e miele
+Wheat bran|Crusca di frumento @f
+Wheat flour|Farina di frumento @f
+Wheat flours|Farine di frumento @fp
+Wheat germ|Germe di grano @m
+Wheat-Free|Senza frumento
+Whey|Siero di latte @m
+Whey protein powder isolate|Isolato di proteine del siero in polvere @m
+Whipped cream substitute|Sostituto della panna montata @m
+Whipped topping|Topping montato @m
+Whiskey sour mix|Preparato per whiskey sour @m
+White Cranberry Peach|Mirtillo rosso bianco e pesca
+White Cranberry Strawberry Flavored Juice Drink|Bevanda al succo di mirtillo rosso bianco e fragola @f
+White Pekin|Pechino bianca
+Whole Grain Dinner Rolls|Panini integrali @mp
+Whole Wheat Natural Cereal|Cereale naturale integrale @m
+Wieners (beef franks)|Würstel (di manzo) @mp
+Wild rice|Riso selvatico @m
+Wine|Vino @m
+Wing|Ala @f
+Winged bean|Fagiolo alato @m
+Winged bean leaves|Foglie di fagiolo alato @fp
+Winged bean tuber|Tubero di fagiolo alato @m
+Winged beans|Fagioli alati @mp
+Wonder Hamburger Rolls|=
+Wonton wrappers (includes egg roll wrappers)|Sfoglie per wonton (incl. involtini primavera) @fp
+Yachtwurst|Yachtwurst @m
+Yam|Igname @m
+Yambean (jicama)|Jicama @f
+Yardlong bean|Fagiolo asparago @m
+Yardlong beans|Fagiolo asparago @mp
+Yautia (tannier)|Yautía (tannia) @f
+Yeast extract spread|Estratto di lievito spalmabile @m
+Yellow rice with seasoning|Riso giallo condito @m
+Yogurt|Yogurt @m
+Yogurt parfait|Parfait di yogurt @m
+Yokan|Yōkan @m
+Zero|Zero
+Zinfandel|Zinfandel @m
+Zwieback|Fette biscottate (zwieback) @fp
+abalone|abalone
+acid|acid{o}
+acorn|zucca a ghianda
+acorn flour|farina di ghiande
+acorns|ghiande
+active dry|secc{o} attivo
+added ascorbic acid|con acido ascorbico aggiunto
+added calcium|con calcio aggiunto
+added peanuts and chocolate sauce|con arachidi e salsa al cioccolato
+added phosphorus|con fosforo aggiunto
+added vitamin C|con vitamina C aggiunta
+adzuki|adzuki
+agar|agar
+agave|agave
+air-popped|soffiat{o} ad aria
+air-popped (Unsalted)|soffiat{o} ad aria (non salat{o})
+alaska king|king (Alaska)
+alcohol|alcol
+alfredo mix|preparato per salsa alfredo
+all|tutti
+all (gin, rum, vodka, whiskey) 100 proof|tutti (gin, rum, vodka, whisky) 100 gradi proof
+all (gin, rum, vodka, whiskey) 80 proof|tutti (gin, rum, vodka, whisky) 80 gradi proof
+all (gin, rum, vodka, whiskey) 86 proof|tutti (gin, rum, vodka, whisky) 86 gradi proof
+all (gin, rum, vodka, whiskey) 90 proof|tutti (gin, rum, vodka, whisky) 90 gradi proof
+all (gin, rum, vodka, whiskey) 94 proof|tutti (gin, rum, vodka, whisky) 94 gradi proof
+all areas|tutte le zone
+all classes|tutte le classi
+all commercial varieties|tutte le varietà commerciali
+all flavors|tutti i gusti
+all flavors except chocolate|tutti i gusti tranne il cioccolato
+all flavors except macadamia|tutti i gusti tranne macadamia
+all grades|tutte le qualità
+all purpose|multiuso
+all purpose salad or cooking|multiuso per insalata o cottura
+all styles|tutti gli stili
+all types|tutti i tipi
+all varieties|tutte le varietà
+all-purpose|per tutti gli usi
+allspice|pimento (spezia)
+almond|mandorla
+almond butter|burro di mandorle
+almond milk|latte di mandorla
+almond paste|pasta di mandorle
+almonds|mandorle
+aloe vera juice drink|bevanda al succo di aloe vera
+amaranth|amaranto
+american|american{o}
+american cheddar|cheddar americano
+american or cheddar|americano o cheddar
+american type (slip skin)|tipo americano (buccia che si stacca)
+analyzed 2006|analizzat{o} nel 2006
+ancho|ancho
+anchovy|acciuga
+and Cheddar Stuffed Sandwich|e cheddar, panino ripieno
+and Cheese Breakfast Biscuit|e formaggio, biscotto da colazione
+and E|ed E
+and Raisins|e uvetta
+and bacon|e pancetta
+and beef|e manzo
+and canadian bacon|e bacon canadese
+and celery|e sedano
+and chicken|e pollo
+and chocolate coating|e copertura di cioccolato
+and condiments|e condimenti
+and corn starch|e amido di mais
+and eggs|e uova
+and giblets and neck|con rigaglie e collo
+and ham|e prosciutto
+and mayonnaise|e maionese
+and olive|e olive
+and potassium|e potassio
+and potato starch|e fecola di patate
+and ranch sauce|e salsa ranch
+and rice flour|e farina di riso
+and sausage|e salsiccia
+and sorghum flour|e farina di sorgo
+and soy|e soia
+and spareribs|e puntine
+and sugar|e zucchero
+and tomato club sandwich|e pomodoro, club sandwich
+and tomato on white bread|e pomodoro su pane bianco
+and tomatoes|e pomodori
+and turkey|e tacchino
+and vegetable-filled|e ripien{o} di verdure
+and vegetables|e verdure
+and/or tapioca|e/o tapioca
+angelfood|angel food cake
+anhydrous|anidr{o}
+animal|animale
+animal crackers (includes arrowroot, tea biscuits)|biscotti a forma di animali (incl. arrowroot e biscotti da tè)
+anise seed|semi di anice
+antelope|antilope
+any flavor|qualsiasi gusto
+any flavors|qualsiasi gusto
+apple|mela
+apple - cherry|mela e ciliegia
+apple and blueberry|mela e mirtillo
+apple and cinnamon|mela e cannella
+apple and grape|mela e uva
+apple and grape blend|mix di mela e uva
+apple and peach|mela e pesca
+apple and prune|mela e prugna
+apple and raspberry|mela e lampone
+apple and sweet potato|mela e patata dolce
+apple crisp|crumble di mele
+apple walnut|mela e noci
+apple yogurt dessert|dessert di yogurt e mela
+apple-banana juice|succo di mela e banana
+apple-sweet potato|mela e patata dolce
+apples|mele
+apples and chicken|mele e pollo
+apples and cinnamon|mele e cannella
+apples with ham|mele con prosciutto
+applesauce|salsa di mele
+applesauce and apricots|salsa di mele e albicocche
+applesauce and cherries|salsa di mele e ciliegie
+applesauce and pineapple|salsa di mele e ananas
+applesauce with banana|salsa di mele con banana
+approximately 37% fat|circa 37% di grassi
+approximately 40% fat|circa 40% di grassi
+apricot|albicocca
+apricot kernel|mandorla di albicocca
+apricot with tapioca|albicocca con tapioca
+arepa (unleavened cornmeal bread)|arepa (pane di mais azzimo)
+arm|braccio
+arm picnic|spalla (arm picnic)
+arm pot roast|arrosto di spalla (arm pot roast)
+arrowroot|arrowroot
+arroz con leche (rice pudding)|arroz con leche (budino di riso)
+as purchased|come acquistato
+as served in restaurant|come servito al ristorante
+asian|asiatic{o}
+aspartame|aspartame
+assorted|assortit{o}
+assorted brands including CREAM OF WHEAT|marche assortite (incl. Cream of Wheat)
+assorted flavors|gusti assortiti
+assorted fruit flavors|gusti di frutta assortiti
+assorted vegetables|verdure assortite
+au gratin|gratinat{o}
+au jus|al sugo di cottura
+avocado|avocado
+babassu|babassu
+baby|baby
+back|schiena
+back meat only|solo carne del dorso
+back ribs|costine
+backfat|lardo di dorso
+backribs|costine alte
+bacon|pancetta
+bacon and tomato|bacon e pomodoro
+bacon and tomato club sandwich|club sandwich con bacon e pomodoro
+bacon grease|grasso di bacon
+bagel|bagel
+bagel chips|chips di bagel
+bagged cereal|cereali in sacchetto
+baked|al forno
+baked in skin|cott{o} al forno con la buccia
+baked or broiled|al forno o alla griglia
+baked product|prodotto da forno
+baked whole grain corn snack|snack di mais integrale al forno
+baked without fat|al forno senza grassi
+baker's|da pasticceria
+baking powder|lievito in polvere
+baking soda|bicarbonato di sodio
+balsamic|balsamico
+banana|banana
+banana and strawberry|banana e fragola
+banana apple dessert|dessert di banana e mela
+banana bread|banana bread
+banana chips|chips di banana
+banana cream|crema alla banana
+banana juice with low fat yogurt|succo di banana con yogurt magro
+banana no tapioca|banana senza tapioca
+banana pudding|budino alla banana
+banana with mixed berries|banana con frutti di bosco
+banana yogurt|yogurt alla banana
+bananas and pineapple with tapioca|banane e ananas con tapioca
+bananas and rice|banane e riso
+bananas with apples and pears|banane con mele e pere
+bananas with tapioca|banane con tapioca
+bar or stick|barretta o stick
+barbecue|barbecue
+barbecue flavored|aromatizzat{o} al barbecue
+barbecue-flavor|gusto barbecue
+barley|orzo
+bartlett|Williams (bartlett)
+basil|basilico
+basil pesto|pesto al basilico
+bass|spigola
+batter|pastella
+batter-dipped and fried|in pastella e fritt{o}
+battered|in pastella
+battered or breaded|in pastella o impanat{o}
+bay leaf|foglia di alloro
+bean|fagioli
+bean & ham|fagioli e prosciutto
+bean and cheese|fagioli e formaggio
+bean with bacon|fagioli con bacon
+bean with frankfurters|fagioli con würstel
+bean with ham|fagioli con prosciutto
+bean with pork|fagioli con maiale
+beans|fagioli
+bear|orso
+beaver|castoro
+beech|faggio
+beechnuts|faggiole
+beef|manzo
+beef and bean|manzo e fagioli
+beef and cheese|manzo e formaggio
+beef and mushroom|manzo e funghi
+beef and pork|manzo e maiale
+beef and rice|manzo e riso
+beef and tomato sauce|manzo e salsa di pomodoro
+beef and turkey|manzo e tacchino
+beef and vegetables|manzo e verdure
+beef barley|manzo e orzo
+beef broth|brodo di manzo
+beef broth bouillon and consomme|brodo di manzo, dado e consommé
+beef broth or bouillon|brodo o dado di manzo
+beef broth or bouillon canned|brodo di manzo o dado in scatola
+beef flavor|gusto manzo
+beef jerky|carne di manzo essiccata (jerky)
+beef lasagna|lasagne al manzo
+beef mushroom|manzo e funghi
+beef noodle|manzo e tagliatelle
+beef sticks|bastoncini di manzo
+beef stroganoff|manzo alla stroganoff
+beef tallow|sego di manzo
+beef tallow and cottonseed|sego di manzo e olio di semi di cotone
+beef with chicken|manzo con pollo
+beef with vegetables|manzo con verdure
+beefalo|beefalo
+beer|birra
+beer salami|salame alla birra
+beets|barbabietole
+bell|(peperone dolce)
+belly|pancetta (ventresca)
+berry flavored|gusto frutti di bosco
+beverage|bevanda
+biscuit|biscotto all'americana
+biscuit-type|tipo biscotto
+bison|bisonte
+black|ner{o}
+black and green|nero e verde
+black and red|nero e rosso
+black bean|fagioli neri
+black bean soup|zuppa di fagioli neri
+black forest ham sub on white bread with lettuce and tomato|panino con prosciutto della Foresta Nera, lattuga e pomodoro su pane bianco
+black turtle|fagioli neri (black turtle)
+blade|lama
+blade (chops or roasts)|lama (costolette o arrosti)
+blade (chops)|lama (costolette)
+blade (roasts)|lama (arrosti)
+blade (steaks)|lama (bistecche)
+blade chop|costoletta di lama
+blade roast|arrosto di lama
+blade roll|rotolo di lama
+blanched|sbollentat{o}
+bleached|sbiancat{o}
+blend|miscela
+blended with cookie pieces|mescolat{o} con pezzi di biscotto
+blended with milk chocolate candies|mescolat{o} con caramelle al cioccolato al latte
+block|a blocco
+blue|blu
+blue (harina de maiz morado)|blu (farina di mais viola)
+blue or roquefort cheese|formaggio blu o roquefort
+blue or roquefort cheese dressing|condimento al formaggio blu o roquefort
+blue swimming|granchio blu
+blueberry|mirtillo
+blueberry hazelnut|mirtillo e nocciola
+blueberry yogurt|yogurt ai mirtilli
+bluefin|tonno rosso
+bluefish|pesce serra
+boar|cinghiale
+boiled|bollit{o}
+boiled and steamed|bollit{o} e al vapore
+boiled with salt|lessat{o} con sale
+boiled. drained|lessat{o}, scolat{o}
+bok choy|pak choi
+bolar blade|lama bolar
+bollilo|bollilo
+bologna|mortadella
+bolted|setacciat{o}
+bone in|con osso
+bone removed|senza osso
+bone-in|con osso
+boneless|disossat{o}
+boneless pieces|pezzi disossati
+boneless separable lean and fat|disossat{o}, magro e grasso separabili
+boneless separable lean only|disossat{o}, solo magro separabile
+bosc|bosc
+boston (roasts)|Boston (arrosti)
+boston (steaks)|Boston (bistecche)
+boston brown|pane bruno di Boston
+boston cream pie|torta Boston con crema
+bottled|in bottiglia
+bottles|bottiglie
+bottom|fondo
+bottom round|sottofesa
+bottom round roast|arrosto di sottofesa
+bottom round steak/roast|bistecca o arrosto di sottofesa
+bottom sirloin|controfiletto basso
+bottom sirloin butt|controfiletto basso (butt)
+bouillon|brodo concentrato
+bouillon cubes and granules|dadi e granulare per brodo
+box mix with cheese sauce|preparato in scatola con salsa al formaggio
+boxed|in scatola
+brain|cervello
+brains|cervella
+braised|brasat{o}
+brazilnuts|noci del Brasile
+bread|pane
+breaded|impanat{o}
+breaded and fried|impanat{o} e fritt{o}
+breadfruit seeds|semi di albero del pane
+breadnut tree seeds|semi di albero del pane (breadnut)
+breadstick|grissino
+breakfast|colazione
+breakfast blend|miscela per colazione
+breakfast burrito|burrito da colazione
+breakfast links|salsicce per colazione
+breakfast sausage|salsiccia per colazione
+breakfast strips|strisce per colazione
+breakfast type|per colazione
+breast|petto
+breast meat|carne di petto
+breast meat only|solo carne di petto
+brewed|preparat{o} per infusione
+brick|brick
+brie|brie
+brine pack|in salamoia
+brisket|punta di petto
+brisket navel end|punta di petto (navel)
+brisket point end|punta di petto (estremità a punta)
+broccoli and chicken|broccoli e pollo
+broccoli cheese|broccoli e formaggio
+broiled|alla griglia
+broiler|da carne (broiler)
+broiler or fryers|da carne (broiler)
+broilers or fryers|da carne (broiler)
+brook|di torrente
+brown|integrale
+brown and serve|da rosolare e servire
+brown instant|integrale istantane{o}
+brown rice|riso integrale
+brown rice chips|chips di riso integrale
+brown rice flour|farina di riso integrale
+brown-sugar-cinnamon|zucchero di canna e cannella
+brownies|brownies
+buckwheat|grano saraceno
+buffalo|bufalo
+bulb|bulbo
+bulk|sfus{o}
+bunuelos (fried yeast bread)|buñuelos (frittelle di pasta lievitata)
+burbot|bottatrice
+burrito|burrito
+butter|burro
+butter (includes fresh and frozen)|burro (incl. fresco e surgelato)
+butter or sugar|burro o zucchero
+butter-margarine blend|miscela di burro e margarina
+butterfish|pesce burro
+butterhead (includes boston and bibb types)|lattuga a cappuccio (incl. tipi Boston e Bibb)
+buttermilk|latticello
+butternut|zucca butternut
+butternut squash and corn|zucca butternut e mais
+butternuts|noci cinerine
+butterscotch|caramello al burro (butterscotch)
+butterscotch or caramel|caramello o butterscotch
+caesar|caesar
+caesar dressing|condimento caesar
+caffeine free|senza caffeina
+cake|torta
+cake or wafer-type|tipo cono o cialda
+cake-type|tipo torta
+cake-type (includes trolley cakes)|tipo torta
+cakes|torte
+calcium|calcio
+calcium fortified (fat free or skim)|fortificat{o} con calcio (scremat{o})
+calcium reduced|a ridotto contenuto di calcio
+calcium-fortified|fortificat{o} con calcio
+california red|rosso (California)
+calorie-free|senza calorie
+camembert|camembert
+candied|candit{o}
+candy bar|barretta di cioccolato
+candy bits|granella di caramelle
+candy rolls|rotolini di caramelle
+canned|in scatola
+canned (goose liver pate)|in scatola (paté di fegato d'oca)
+canned (jumbo-super colossal)|in scatola (jumbo-super colossale)
+canned (liquid expressed from grated meat and water)|in scatola (liquido spremuto da polpa grattugiata e acqua)
+canned (small-extra large)|in scatola (piccolo-extra grande)
+canned entree|piatto pronto in scatola
+canned in oil|in scatola sott'olio
+canned in tomato sauce|in scatola in salsa di pomodoro
+canned in water|in scatola al naturale
+canned or bottled|in scatola o in bottiglia
+canned with pork|in scatola con maiale
+cannellini|cannellini
+canola|colza (canola)
+canola (partially hydrogenated) oil for deep fat frying|olio di colza (parzialmente idrogenato) per frittura
+canola for salads|olio di colza per insalate
+canola with antifoaming agent|olio di colza con antischiuma
+cantaloupe|melone cantalupo
+cap off|senza copertina
+capons|capponi
+caramel|caramello
+caramel custard|crema al caramello
+caramel with nuts|caramello con noci
+caramel-coated|ricopert{o} di caramello
+caramels|caramelle mou
+caraway|cumino dei prati
+caraway seed|semi di cumino dei prati
+carbonated|gassat{o}
+carcass|carcassa
+cardamom|cardamomo
+caribou|caribù
+carob|carruba
+carp|carpa
+carrot|carota
+carrot and squash|carota e zucca
+carrots|carote
+carrots and beef|carote e manzo
+casaba|melone casaba
+cashew butter|burro di anacardi
+cashew nuts|anacardi
+cassava|manioca
+catfish|pesce gatto
+catjang|catjang
+caviar|caviale
+celery seed|semi di sedano
+cellophane or long rice (mung beans)|noodle di cellofan (fagioli mungo)
+center loin (chops)|lombo centrale (costolette)
+center loin (roasts)|lombo centrale (arrosti)
+center rib (chops or roasts)|costata centrale (costolette o arrosti)
+center rib (chops)|costolette centrali
+center rib (roasts)|costata centrale (arrosti)
+center slice|fetta centrale
+cereal|cereali
+cereal grain beverage|bevanda di cereali
+cervelat|cervelat
+chamomile|camomilla
+channel|channel
+chapati or roti|chapati o roti
+charged citrus|agrumi energizzanti
+cheddar|cheddar
+cheddar cheese flavor|gusto cheddar
+cheddar or American|cheddar o americano
+cheddar or colby|cheddar o colby
+cheese|formaggio
+cheese and lettuce|con formaggio e lattuga
+cheese and salsa- medium|formaggio e salsa, media
+cheese enchilada|enchilada al formaggio
+cheese filled|ripien{o} di formaggio
+cheese flavor|gusto formaggio
+cheese quesadilla|quesadilla al formaggio
+cheese ravioli with marinara sauce|ravioli al formaggio con salsa marinara
+cheese sauce mix|preparato per salsa al formaggio
+cheese smokie|salsiccia affumicata al formaggio
+cheese stuffed crust|bordo ripieno di formaggio
+cheese tamales|tamales al formaggio
+cheese topping|copertura al formaggio
+cheese with tomato sauce|formaggio con salsa di pomodoro
+cheese-filled|ripien{o} di formaggio
+cheese-flavor|gusto formaggio
+cheeseburger|cheeseburger
+cheeseburger; double|cheeseburger, doppio
+cheeseburger; single|cheeseburger, singolo
+cheesecake|cheesecake
+cherry|ciliegia
+cherry cobbler|cobbler di ciliegie
+cherry fudge with chocolate frosting|ciliegia e fudge con glassa al cioccolato
+cherry pistachio|ciliegia e pistacchio
+cherry vanilla pudding|budino ciliegia e vaniglia
+chervil|cerfoglio
+cheshire|cheshire
+chestnut|castagna
+chestnuts|castagne
+chewy|morbid{o} e mast{o}
+chia seeds|semi di chia
+chicken|pollo
+chicken and cheese|pollo e formaggio
+chicken and rice|pollo e riso
+chicken and vegetable|pollo e verdure
+chicken and vegetables|pollo e verdure
+chicken broth|brodo di pollo
+chicken broth cubes|dadi di brodo di pollo
+chicken broth or bouillon|brodo o dado di pollo
+chicken chow mein|chow mein di pollo
+chicken corn chowder|zuppa di pollo e mais
+chicken fillet sandwich|panino al filetto di pollo
+chicken fingers|bastoncini di pollo
+chicken flavor|gusto pollo
+chicken gumbo|gumbo di pollo
+chicken liver|fegato di pollo
+chicken mushroom|pollo e funghi
+chicken noodle|con pollo e tagliatelle
+chicken nuggets|nuggets di pollo
+chicken or turkey|pollo o tacchino
+chicken parmesan without cavatappi pasta|pollo alla parmigiana senza pasta cavatappi
+chicken parmesan without pasta|pollo alla parmigiana senza pasta
+chicken parmigiana without pasta|pollo alla parmigiana senza pasta
+chicken patty|hamburger di pollo
+chicken rice|pollo e riso
+chicken sandwich|panino al pollo
+chicken soup|zuppa di pollo
+chicken stew|stufat{o} di pollo
+chicken sticks|bastoncini di pollo
+chicken strips|straccetti di pollo
+chicken tenderloin platter|piatto di filetti di pollo
+chicken tenders|straccetti di pollo (tenders)
+chicken tenders platter|piatto di straccetti di pollo
+chicken vegetable|pollo e verdure
+chicken vegetable with potato and cheese|pollo e verdure con patate e formaggio
+chicken with rice|pollo con riso
+chicken- or turkey-|a base di pollo o tacchino
+chicory|cicoria
+chili|chili
+chili beef|chili di manzo
+chili powder|peperoncino in polvere
+chili with meat and beans|chili con carne e fagioli
+chilled|refrigerat{o}
+chinese|cinese
+chinese (pak-choi)|cavolo cinese (pak choi)
+chinese (pe-tsai)|cavolo cinese (pe-tsai)
+chinook|salmone chinook
+chips|chips
+chitterlings|trippa di maiale
+chocolate|cioccolato
+chocolate almond milk|latte di mandorla al cioccolato
+chocolate and other flavors|cioccolato e altri gusti
+chocolate beverage|bevanda al cioccolato
+chocolate chip|con gocce di cioccolato
+chocolate chip sandwich|sandwich con gocce di cioccolato
+chocolate coated|ricopert{o} di cioccolato
+chocolate covered|ricoperto di cioccolato
+chocolate cream covered biscuit sticks|bastoncini di biscotto ricoperti di crema al cioccolato
+chocolate creme|crema al cioccolato
+chocolate drink|bevanda al cioccolato
+chocolate flavor|gusto cioccolato
+chocolate malt|malto al cioccolato
+chocolate malt powder|polvere di malto al cioccolato
+chocolate marshmallow|marshmallow al cioccolato
+chocolate mousse|mousse al cioccolato
+chocolate or caramel covered|ricopert{o} di cioccolato o caramello
+chocolate powder|cioccolato in polvere
+chocolate sandwich|sandwich al cioccolato
+chocolate syrup|sciroppo di cioccolato
+chocolate wafer|wafer al cioccolato
+chocolate wafers|wafer al cioccolato
+chocolate with frosting|al cioccolato con glassa
+chocolate-coated|ricopert{o} di cioccolato
+chocolate-coated (includes marshmallow pies)|ricopert{o} di cioccolato (incl. torte di marshmallow)
+chocolate-coated or frosted|ricopert{o} di cioccolato o glassat{o}
+chocolate-covered|ricopert{o} di cioccolato
+chocolate-flavor|gusto cioccolato
+chocolate-flavor beverage mix|preparato per bevanda al cioccolato
+chocolate-flavor beverage mix for milk|preparato al cioccolato per latte
+chocolate-flavor roll|rotolo al cioccolato
+chocolate-flavored frosted puffed corn|mais soffiato glassato al cioccolato
+chocolate-flavored soda|bibita gassata al cioccolato
+choice|qualità Choice
+cholesterol-free|senza colesterolo
+chop|costoletta
+chopped|tritat{o}
+chopped and formed|tritat{o} e format{o}
+chopped or leaf|tritat{o} o in foglie
+chorizo|chorizo
+chow mein|chow mein
+chowchow|chowchow
+chuck|spalla
+chuck eye Country-Style ribs|costine di spalla (chuck eye, country-style)
+chuck eye roast|arrosto di spalla (chuck eye)
+chuck eye roll|rotolo di spalla (chuck eye roll)
+chuck eye steak|bistecca di spalla (chuck eye)
+chuck for stew|spalla per stufato
+chum|salmone keta (chum)
+chump|codone
+chump off|senza codone
+chunk style|a bocconi
+chunks|a pezzi
+chunky|a pezzi
+chunky beef|manzo a pezzi
+chunky chicken noodle|pollo e tagliatelle a pezzi
+chunky style|stile a pezzi
+chunky vegetable|verdure a pezzi
+cider|sidro
+cinnamon|cannella
+cinnamon with crumb topping|alla cannella con copertura di briciole
+cinnamon-raisin|cannella e uvetta
+cisco|coregone (cisco)
+citrus|agrumi
+citrus flavor|gusto agrumi
+citrus fruit juice drink|bevanda al succo di agrumi
+clam|vongola
+clam chowder|zuppa di vongole (clam chowder)
+classic|classic{o}
+classic beef|manzo classico
+classic cheeseburger macaroni|maccheroni cheeseburger classici
+classic chicken|pollo classico
+classic sirloin steak (10 oz)|bistecca di controfiletto classica (280 g)
+clod roast|arrosto di spalla (clod)
+clod steak|bistecca di spalla
+cloves|chiodi di garofano
+club soda|acqua di seltz
+coarse and semi-coarse|grossolan{o} e semi-grossolan{o}
+coated|rivestit{o}
+cocktail|cocktail
+cocoa butter|burro di cacao
+cocoa mix|preparato al cacao
+coconut|cocco
+coconut (hydrogenated)|cocco (idrogenato)
+coconut (hydrogenated) and or palm kernel (hydrogenated)|cocco (idrogenato) e/o palmisto (idrogenato)
+coconut (include granola bar)|cocco (incl. barretta di granola)
+coconut bar|barretta al cocco
+coconut blend|miscela al cocco
+coconut cream|crema di cocco
+coconut creme|crema di cocco
+coconut custard|crema al cocco
+coconut macaroon|amaretto al cocco
+coconut meat|polpa di cocco
+coconut milk|latte di cocco
+coconut water (liquid from coconuts)|acqua di cocco (liquido delle noci di cocco)
+coconut-nut|cocco e noci
+cod|merluzzo
+cod liver|fegato di merluzzo
+coffee|caffè
+coffee and cocoa|caffè e cacao
+coffee substitute|surrogato del caffè
+coffee with cream|caffè con panna
+coffeecake|torta da caffè (coffeecake)
+coho|salmone coho
+cola|cola
+cola or pepper-type|tipo cola o pepper
+cola or pepper-types|tipo cola o pepper
+colby|colby
+cold cut on white bread with lettuce and tomato|affettati su pane bianco con lattuga e pomodoro
+cold cut sub on white bread with lettuce and tomato|panino con affettati, lattuga e pomodoro su pane bianco
+cold pack|a freddo
+cold pressed|spremut{o} a freddo
+coleslaw|insalata di cavolo (coleslaw)
+commercial|commerciale
+commercially prepared|preparato industrialmente
+commercially prepared (Includes mini-muffins)|preparato industrialmente (incl. mini muffin)
+commercially prepared (includes brown-and-serve)|preparato industrialmente (incl. da rosolare)
+commercially prepared (includes soft bread crumbs)|preparato industrialmente (incl. mollica fresca)
+commercially prepared with chocolate frosting|preparato industrialmente con glassa al cioccolato
+commercially prepared with raisins|preparato industrialmente con uvetta
+common|comune
+common (blackeyes, crowder, southern)|comune (dall'occhio, crowder, southern)
+common (danish, domestic, and pointed types)|comune (danese, domestica e a punta)
+complete|complet{o}
+complete (includes buttermilk)|complet{o} (incl. latticello)
+composite|composto
+composite of cuts|composto di tagli
+composite of separable fat|composto di grasso separabile
+composite of trimmed leg|composto di coscia rifilata
+composite of trimmed retail cuts|composto di tagli rifilati al dettaglio
+composite of trimmed retail cuts (leg, loin, and shoulder)|composto di tagli rifilati (coscia, lombo e spalla)
+composite of trimmed retail cuts (leg, loin, shoulder)|composto di tagli rifilati (coscia, lombo, spalla)
+composite of trimmed retail cuts (leg, loin, shoulder, and spareribs)|composto di tagli rifilati (coscia, lombo, spalla e puntine)
+composite of trimmed retail cuts (loin and shoulder blade)|composto di tagli rifilati (lombo e lama di spalla)
+compressed|compress{o}
+concentrated|concentrat{o}
+conch|conchiglia (lumaca di mare)
+condensed|condensat{o}
+cone|cono
+cones|coni
+confection fat|grasso per confetteria
+confectioner's coating|copertura per confetteria
+confectioners coating|copertura da pasticceria
+confectionery|da confetteria
+consomme|consommé
+contains added sliced flaxseed|contiene semi di lino aggiunti
+contains caffeine|contiene caffeina
+contains caffeine and sweeteners|contiene caffeina e dolcificanti
+contains sugar and sucralose|contiene zucchero e sucralosio
+contains wheat flour and rice flour|contiene farina di frumento e di riso
+cooked|cott{o}
+cooked (includes squab)|cott{o} (incl. piccione)
+cooked as purchased|cott{o} come acquistat{o}
+cooked in skin|cott{o} con la buccia
+cooked simmered|cott{o} a fuoco lento
+cooked with water|cott{o} con acqua
+cooked with water (includes boiling and microwaving)|cott{o} con acqua (bollitura e microonde)
+cooked without salt|cott{o} senza sale
+cooked without skin|cott{o} senza pelle
+cooked-roasted|cott{o} arrosto
+cookie|biscotto
+cookie-like|simile a biscotto
+cookie-type|tipo biscotto
+cookies|biscotti
+cooking|da cucina
+cooking and salad|da cucina e insalata
+coriander & annatto|coriandolo e annatto
+coriander leaf|foglia di coriandolo
+coriander seed|semi di coriandolo
+corn|mais
+corn and canola|mais e colza
+corn and rice flour|farina di mais e di riso
+corn and sweet potatoes|mais e patate dolci
+corn based|a base di mais
+corn cakes|gallette di mais
+corn flake crust with fruit|base di corn flakes con frutta
+corn flour and quinoa flour|farina di mais e di quinoa
+corn grits|semola di mais
+corn starch|amido di mais
+corn-based|a base di mais
+cornbread|pane di mais
+corned beef|manzo in salamoia (corned beef)
+corned beef hash|hash di manzo in scatola
+cornish game hens|galletti (cornish)
+cornnuts|mais tostato (corn nuts)
+cos or romaine|lattuga romana
+cotija|cotija
+cottage|cottage
+cottage-cut|a taglio rustico (cottage)
+cottonseed|semi di cotone
+cottonseed flour|farina di semi di cotone
+cottonseed kernels|semi di cotone sgusciati
+cottonseed meal|farina di semi di cotone
+country fried shrimp platter|piatto di gamberi fritti stile country
+country-style|stile country
+country-style ribs|costine all'americana (country-style)
+covered with chocolate and nuts|ricopert{o} di cioccolato e noci
+crab|granchio
+crab cakes|crocchette di granchio
+cracked-wheat|grano spezzato
+cracker (include hain mini rice cakes)|cracker (incl. mini gallette di riso)
+crackers|cracker
+cranberry (roman)|borlotti rossi (cranberry)
+cranberry-apple juice drink|bevanda al succo di mirtillo rosso e mela
+cranberry-apricot juice drink|bevanda al succo di mirtillo rosso e albicocca
+cranberry-grape juice drink|bevanda al succo di mirtillo rosso e uva
+crayfish|gamberi di fiume
+cream|panna
+cream cheese base|base di formaggio spalmabile
+cream cheese-flavor|gusto formaggio spalmabile
+cream of asparagus|crema di asparagi
+cream of celery|crema di sedano
+cream of chicken|crema di pollo
+cream of mushroom|crema di funghi
+cream of onion|crema di cipolle
+cream of potato|crema di patate
+cream of shrimp|crema di gamberi
+cream of tartar|cremor tartaro
+cream of vegetable|crema di verdure
+cream soda|bibita gassata alla crema
+cream style|a crema
+cream topping|topping alla crema
+creamed|alla crema
+creamy|cremos{o}
+creme de menthe|crema di menta
+creme-filled|ripien{o} di crema
+creme-filled with chocolate frosting|ripien{o} di crema con glassa al cioccolato
+crimini|champignon crimini
+crinkle or regular cut|taglio ondulato o normale
+crispbread|pane croccante
+crisped rice bar|barretta di riso soffiato
+crispy bar with peanut butter filling|barretta croccante ripiena di burro di arachidi
+crispy chicken|pollo croccante
+crispy chicken filet sandwich|panino al filetto di pollo croccante
+crispy chicken in tortilla|pollo croccante in tortilla
+croaker|corvina
+croissant|cornetto
+crookneck and straightneck|collo storto e collo dritto
+cross cut|taglio trasversale
+crosscut|taglio trasversale
+crude|grezz{o}
+crumbled|sbriciolat{o}
+crumbles|sbriciolat{o}
+crumbs|briciole
+crunchy|croccante
+crunchy onion rings|anelli di cipolla croccanti
+crushed|schiacciat{o}
+cube roll|rotolo di costata (cube roll)
+cubed|a cubetti
+cubed for stew (leg and shoulder)|a cubetti per stufato (coscia e spalla)
+cubed for stew or kabob (leg and shoulder)|a cubetti per stufato o spiedini (coscia e spalla)
+cucumber|cetriolo
+cultured|fermentat{o}
+cumin seed|semi di cumino
+cupu assu|cupuaçu
+curd cheese|formaggio fresco
+cured|stagionat{o}
+curry powder|curry in polvere
+cusk|brosmio
+custard or cream filled|ripien{o} di crema
+custard pudding|budino alla crema
+cut off cob|sgranat{o}
+cutlet|cotoletta
+cuttlefish|seppia
+daiquiri|daiquiri
+dairy based.|a base di latte
+dairy drink mix|preparato per bevanda al latte
+dark|scur{o}
+dark and white meat|carne scura e bianca
+dark chocolate coated coffee beans|chicchi di caffè ricoperti di cioccolato fondente
+dark meat|carne scura
+dark meat from whole|carne scura da animale intero
+dark red|ross{o} scur{o}
+dates and walnuts|datteri e noci
+decaffeinated|decaffeinat{o}
+deep dish|base spessa in teglia
+deer|cervo
+defatted|sgrassat{o}
+degermed|decorticat{o} del germe
+deglet noor|deglet noor
+dehydrated|disidratat{o}
+dehydrated (low moisture)|disidratat{o} (a basso contenuto di umidità)
+dehydrated (low-moisture)|disidratat{o} (a basso contenuto di umidità)
+dehydrated flakes|fiocchi disidratati
+deli|di gastronomia
+deli cut|taglio da gastronomia
+deli meat (96%fat free, water added)|affettato (96% senza grassi, con acqua aggiunta)
+deli style|stile gastronomia
+denuded|privat{o} del grasso
+dessert|dessert
+diced|a dadini
+dices|a dadini
+diet|dietetic{o}
+dietetic|dietetic{o}
+dietetic or low calorie (sorbitol)|dietetic{o} o ipocalorico (sorbitolo)
+dill|aneto
+dill or kosher dill|all'aneto o kosher
+dill seed|semi di aneto
+dill weed|aneto
+diluted with 3 volume water|diluit{o} con 3 volumi di acqua
+diluted with 3 volume water without added ascorbic acid|diluit{o} con 3 volumi di acqua, senza acido ascorbico aggiunto
+dinner|cena
+dishcloth (towelgourd)|luffa
+distilled|distillat{o}
+divinity|divinity (dolce zuccherino)
+domesticated|domestic{o}
+double|doppi{o}
+double-acting|a doppia azione
+drained|scolat{o}
+drained and rinsed|scolat{o} e sciacquat{o}
+drained solids|solidi scolati
+drained solids with bone|solidi scolati con osso
+drained without salt|scolat{o} senza sale
+dried|essiccat{o}
+dried (decorticated)|essiccat{o} (decorticat{o})
+dried (desiccated)|essiccat{o} (disidratat{o})
+dried (prunes)|essiccat{o} (prugne secche)
+dried and salted|essiccat{o} e salat{o}
+dried-frozen (koyadofu)|essiccat{o} e congelat{o} (koyadofu)
+drink mix|preparato per bevanda
+drinking|da bere
+drum|tamburo (pesce)
+drumstick|fuso
+dry|secc{o}
+dry form|in forma secca
+dry fortified|secc{o} fortificat{o}
+dry grated|grattugiat{o} secc{o}
+dry heat|calore secco
+dry heat (may contain additives to retain moisture)|calore secco (può contenere additivi per trattenere l'umidità)
+dry mix|preparato secco
+dry mix (corn and soy flours)|preparato secco (farine di mais e di soia)
+dry or hard|secc{o} o dur{o}
+dry packet mix|preparato secco in bustina
+dry powder|polvere secca
+dry powdered mix|preparato secco in polvere
+dry roasted|tostat{o} a secco
+dry white|bianco secco
+dry-roasted|tostat{o} a secco
+duck|anatra
+dungeness|granchio dungeness
+durum|grano duro
+dutch apple|torta di mele olandese
+ears|orecchie
+eastern|orientale
+eclair|éclair
+edam|edam
+edible-podded|con baccello commestibile
+eel|anguilla
+egg|uovo
+egg and cheese breakfast biscuit|biscotto da colazione con uovo e formaggio
+egg and onion|uovo e cipolla
+egg custard|crema all'uovo
+egg drop|zuppa all'uovo
+egg rolls|involtini primavera
+egg white|albume
+egg whole|uovo intero
+egg yolk|tuorlo
+egg yolk and water|tuorlo e acqua
+egg yolks and bacon|tuorli e bacon
+elk|alce
+empanadas|empanadas
+enchilada|enchilada
+energy drink|bevanda energetica
+english|ingles{e}
+english muffin|muffin inglese
+enhanced|arricchit{o}
+enoki|enoki
+enriched|arricchit{o}
+enriched (includes apple, cinnamon, raisin, lemon, raspberry, strawberry)|arricchit{o} (incl. mela, cannella, uvetta, limone, lampone, fragola)
+enriched (includes corn muffin mix)|arricchit{o} (incl. preparato per muffin al mais)
+enriched (includes honey buns)|arricchit{o} (incl. panini al miele)
+enriched (n x 6.25)|arricchit{o} (N x 6,25)
+enriched flour|farina arricchita
+entree|piatto principale
+espresso|espresso
+european|europe{o}
+european black|nero europeo
+evaporated|evaporat{o}
+excluding seeds|esclusi i semi
+exposed to ultraviolet light|esposto a luce ultravioletta
+external fat|grasso esterno
+external fat only|solo grasso esterno
+extra firm|extra sod{o}
+extra heavy syrup|in sciroppo extra denso
+extra heavy syrup pack|in sciroppo extra denso
+extra lean|extra magro
+extra lean (approximately 4% fat)|extra magro (circa 4% di grassi)
+extra lean (approximately 5% fat)|extra magro (circa 5% di grassi)
+extra lean and regular|extra magro e normale
+extra light|extra leggero
+extra light syrup|in sciroppo extra leggero
+extra light syrup pack|in sciroppo extra leggero
+extra sweet variety|varietà extra dolce
+extra virgin|extra vergine
+extruded|estruso
+eye|occhio
+eye of round|girello (eye of round)
+eye of round roast|arrosto di girello (eye of round)
+eye of round steak|bistecca di girello (eye of round)
+eye round|girello (eye round)
+family size|formato famiglia
+family style|stile familiare
+fan|a ventaglio
+fan fillet|filetto a ventaglio
+farina|farina di grano (farina)
+farm raised|d'allevamento
+farm raised catfish platter|piatto di pesce gatto d'allevamento
+farmed|da allevamento
+fast food|fast food
+fast fried|fritt{o} velocemente
+fast roasted|arrostit{o} velocemente
+fast-food cola|cola da fast food
+fat free|senza grassi
+fat-free|senza grassi
+fava|fava
+feet|piedini
+fennel seed|semi di finocchio
+fenugreek seed|semi di fieno greco
+feta|feta
+fig bars|barrette ai fichi
+filled|ripien{o}
+filled cream-type|tipo ripieno di crema
+filled with egg|ripien{o} di uovo
+filling fat|grasso per ripieni
+filling fat (non-hydrogenated)|grasso per ripieni (non idrogenato)
+fine|fine
+fine meal|farina fine
+finger snacks|snack da mangiare con le dita
+finger snacks cereal fortified|snack da mangiare con le dita, cereali fortificati
+firm|sod{o}
+fish|pesce
+fish fillet|filetto di pesce
+fish sandwich|panino al pesce
+fish sticks|bastoncini di pesce
+fish-shaped|a forma di pesce
+flaked|in scaglie
+flakes|fiocchi
+flakes without milk|fiocchi senza latte
+flan|flan
+flank|punta di falda
+flap|falda
+flat|piatt{o}
+flat fillet|filetto piatto
+flat half|metà piatta
+flatfish (flounder and sole species)|pesci piatti (passera e sogliola)
+flavored|aromatizzat{o}
+flavored and sweetened|aromatizzat{o} e dolcificat{o}
+flavors not chocolate|gusti diversi dal cioccolato
+flavors other than chocolate|gusti diversi dal cioccolato
+flaxseed|semi di lino
+flesh|polpa
+flesh and skin|polpa e pelle
+florida|Florida
+flour|farina
+flower clusters|grappoli di fiori
+flowers|fiori
+fluffy|soffice
+fluid|liquid{o}
+fondant|fondente (glassa)
+fontina|fontina
+for baking|da forno
+for flaky pastries|per sfoglie
+for woks and light frying|per wok e frittura leggera
+fordhook|fordhook
+fore|anteriore
+fore-shank|stinco anteriore
+foreshank|stinco anteriore
+formed and thinly sliced|format{o} e affettat{o} sottile
+formulated|formulat{o}
+fortified|fortificat{o}
+fortified cereal bar|barretta di cereali fortificata
+fortified only with iron|fortificat{o} solo con ferro
+fortified with Vitamin C|fortificat{o} con vitamina C
+fortified with calcium|fortificat{o} con calcio
+fortified with vitamin C|fortificat{o} con vitamina C
+fortified with vitamin D|fortificat{o} con vitamina D
+fortified with vitamin D2 and E|fortificat{o} con vitamine D2 ed E
+fortified with vitamin E and C|fortificat{o} con vitamine E e C
+fortified with vitamins A|fortificat{o} con vitamina A
+fortified with vitamins B6 and B12|fortificat{o} con vitamine B6 e B12
+fortified with vitamins C|fortificat{o} con vitamina C
+fortune|fortune (biscotto della fortuna)
+fractionated palm|palma frazionat{o}
+freeze-dried|liofilizzat{o}
+french|alla francese
+french crullers|ciambelle francesi (crullers)
+french dressing|condimento alla francese
+french fried|fritt{o} (patatine fritte)
+french fried in vegetable oil|fritt{o} in olio vegetale (stile francese)
+french fries|patatine fritte
+french or vienna|francese o viennese
+french or vienna (includes sourdough)|francese o viennese (incl. pasta madre)
+french toast sticks|bastoncini di french toast
+french vanilla|vaniglia francese
+frenched|frenched (costine pulite)
+fresh|fresc{o}
+fresh water|d'acqua dolce
+fresh-refrigerated|fresc{o} refrigerat{o}
+freshly harvest|appena raccolt{o}
+freshwater|d'acqua dolce
+fried|fritt{o}
+fried mozzarella|mozzarella fritta
+fried mozzarella sticks|bastoncini di mozzarella fritti
+fried pies|fagottini fritti
+fried rice|riso fritto
+from backs and necks with skin|da dorsi e colli con pelle
+from backs and necks without skin|da dorsi e colli senza pelle
+from concentrate|da concentrato
+from dark meat|da carne scura
+from kid's menu|dal menù bambini
+from kids' menu|dal menù bambini
+from mature hens|da galline mature
+from raw and stone ground kernels|da chicchi crudi macinati a pietra
+from retail parts|da parti al dettaglio
+from roasted and toasted kernels (most common type)|da chicchi tostati (tipo più comune)
+from turkey frames|da carcasse di tacchino
+from unroasted kernels (non-chemically removed seed coat)|da chicchi non tostati (tegumento rimosso senza chimica)
+from whole bird|da animale intero
+frosted (include apples, blueberry, cherry, strawberry)|glassat{o} (incl. mela, mirtillo, ciliegia, fragola)
+frosted (includes honey buns)|glassat{o} (incl. panini al miele)
+frosted oat cereal with marshmallows|cereali d'avena glassati con marshmallow
+frozen|surgelat{o}
+frozen (liquid expressed from grated meat and water)|surgelat{o} (liquido spremuto da polpa grattugiata e acqua)
+frozen as packaged|surgelat{o} come confezionat{o}
+frozen concentrate|concentrato surgelato
+frozen concentrate.|concentrato surgelato
+frozen entree|piatto pronto surgelato
+frozen mixture|miscela surgelata
+fructose|fruttosio
+fruit|frutta
+fruit (includes apple, blueberry, cherry, strawberry)|frutta (incl. mela, mirtillo, ciliegia, fragola)
+fruit and cream|frutta e crema
+fruit and cream variety|varietà frutta e crema
+fruit and juice bars|barrette di frutta e succo
+fruit and vegetable|frutta e verdura
+fruit dessert|dessert di frutta
+fruit filling|ripien{o} di frutta
+fruit flavored|aromatizzat{o} alla frutta
+fruit flavored with high vitamin C|aromatizzat{o} alla frutta, ad alto contenuto di vitamina C
+fruit juice drink|bevanda al succo di frutta
+fruit leather|fruit leather (frutta essiccata in fogli)
+fruit medley|frutta mista
+fruit pudding|budino alla frutta
+fruit punch|punch di frutta
+fruit punch drink|bevanda punch di frutta
+fruit punch juice drink|bevanda al succo di frutta punch
+fruit punch-flavor drink|bevanda al gusto punch di frutta
+fruit snacks|snack di frutta
+fruit supreme dessert|dessert supreme di frutta
+fruit variety|frutta varia
+fruit-filled|ripien{o} di frutta
+fruit-flavored|aromatizzat{o} alla frutta
+fruit-flavored drink|bevanda aromatizzata alla frutta
+fruitcake|dolce di frutta candita
+fryer-roasters|polli da frittura e arrosto
+fudge|fudge
+fudge-type|tipo fudge
+fuji|fuji
+full cut|taglio intero
+full fat|a pieno contenuto di grassi
+full rump|codone intero
+full-fat|a pieno contenuto di grassi
+fully cooked|completamente cott{o}
+fully hydrogenated|completamente idrogenat{o}
+gala|gala
+garden|da orto
+garden vegetable|verdure dell'orto
+garland|crisantemo commestibile
+garlic powder|aglio in polvere
+gefiltefish|gefilte fish
+general tso's chicken|pollo del generale Tso
+generic|generic{o}
+giblets|rigaglie
+ginger|zenzero
+ginger ale|bibita gassata allo zenzero
+gingerbread|pan di zenzero
+gingersnaps|biscotti allo zenzero
+ginkgo nuts|noci di ginkgo
+ginseng and honey|ginseng e miele
+gizzard|ventriglio
+gjetost|gjetost
+glaze|glassa
+glazed|glassat{o}
+glucose reduced|a ridotto contenuto di glucosio
+gluten- free made with cornstarch and potato flour|senza glutine, con amido di mais e farina di patate
+gluten-free|senza glutine
+glutinous|glutinos{o}
+goat|capra
+gold|oro
+golden|dorat{o}
+golden delicious|golden delicious
+golden fried shrimp|gamberi fritti dorati
+goose|oca
+goose liver|fegato d'oca
+gouda|gouda
+graham and marshmallow|graham e marshmallow
+graham cracker|cracker graham
+graham crackers|graham cracker
+grain|cereale
+granny smith|granny smith
+granola|granola
+granola bar|barretta di cereali
+granola bars|barrette di cereali
+granola bites|bocconcini di granola
+granular|granulare
+granulated|granulat{o}
+granules with milk|granuli con latte
+granules without milk|granuli senza latte
+grape|uva
+grape and pear blend|mix di uva e pera
+grape drink|bevanda all'uva
+grape juice|succo d'uva
+grape juice drink|bevanda al succo d'uva
+grape soda|bibita gassata all'uva
+grapeseed|vinacciolo
+grass-fed|alimentato a erba
+grated|grattugiat{o}
+great northern|fagioli bianchi (great northern)
+greater than 3% fruit juice|con più del 3% di succo di frutta
+greater than 3% juice|con più del 3% di succo
+green|verde
+green (includes baby and lesuer types)|verde (incl. baby e lesuer)
+green anjou|anjou verde
+green beans|fagiolini
+green beans and potatoes|fagiolini e patate
+green beans and turkey|fagiolini e tacchino
+green goddess|green goddess
+green leaf|lattuga a foglia verde
+green peppers|peperoni verdi
+greenland|della Groenlandia
+grenadine|granatina
+griddle cake sandwich|sandwich di frittelle
+grilled|alla griglia
+grilled chicken|pollo alla griglia
+grilled chicken filet sandwich|panino al filetto di pollo grigliato
+grilled chicken in tortilla|pollo grigliato in tortilla
+grilled sirloin steak|bistecca di controfiletto alla griglia
+ground|macinat{o}
+ground beef|manzo macinato
+ground lamb|agnello macinato
+grouper|cernia
+gruyere|gruviera
+guava and papaya with tapioca|guava e papaya con tapioca
+gum drops|gommose
+gumdrops|gommose
+haddock|eglefino
+halavah|halva
+half and half|metà latte e metà panna
+half the caffeine|metà caffeina
+halibut|ippoglosso
+halves|a metà
+ham|prosciutto
+ham -- water added|prosciutto con acqua aggiunta
+ham and water product|prodotto di prosciutto e acqua
+ham on white bread with lettuce and tomato|prosciutto su pane bianco con lattuga e pomodoro
+ham with natural juices|prosciutto con succhi naturali
+hamburger|hamburger
+hamburger or hot dog|per hamburger o hot dog
+hamburger or hotdog|per hamburger o hot dog
+hamburger; double|hamburger doppio
+hamburger; single|hamburger, singolo
+hand battered|in pastella a mano
+hard|dur{o}
+hard (includes kaiser)|dur{o} (incl. kaiser)
+hard chocolate coated|ricopert{o} di cioccolato duro
+hard cider|sidro alcolico
+hard lemonade|limonata alcolica
+hard red spring|grano rosso duro primaverile
+hard red winter|grano rosso duro invernale
+hard shell|guscio duro
+hard type|tipo duro
+hard white|grano bianco duro
+hard-boiled|sod{o}
+harvard|harvard
+hash brown|rösti di patate
+hash browns|rösti di patate
+hawaii|Hawaii
+hawaiian style|stile hawaiano
+hazelnut|nocciola
+hazelnuts or filberts|nocciole
+heart|cuore
+heated|riscaldat{o}
+heated (conventional oven)|riscaldat{o} (forno tradizionale)
+heated (microwave)|riscaldat{o} (microonde)
+heated in oven|riscaldat{o} al forno
+heavy|dens{o}
+heavy syrup|in sciroppo denso
+heavy syrup pack|in sciroppo denso
+heavy whipping|panna da montare grassa
+heel on|con tallone
+hemp seed|semi di canapa
+herb|con erbe aromatiche
+herbal extract powder from Stevia leaf|estratto in polvere dalle foglie di stevia
+herring|aringa
+hi-fat or breakfast|ad alto contenuto di grassi o da colazione
+hibiscus|ibisco
+hickorynuts|noci di hickory
+high caffeine|ad alto contenuto di caffeina
+high fiber|ad alto contenuto di fibre
+high oleic|alto oleico
+high oleic (70% and over)|alto oleico (70% e oltre)
+high oleic (70%)|alto oleico (70%)
+high oleic (primary safflower oil of commerce)|alto oleico (olio di cartamo più comune in commercio)
+high protein|ad alto contenuto proteico
+high stability|ad alta stabilità
+high vitamin C|ad alto contenuto di vitamina C
+high vitamin C and added thiamin|ad alto contenuto di vitamina C e tiamina aggiunta
+high-fat|ad alto contenuto di grassi
+high-fructose|ad alto contenuto di fruttosio
+higher alcohol|a più alto contenuto alcolico
+higher fat|a più alto contenuto di grassi
+hind|posteriore
+hind shin|stinco posteriore
+hind-shank|stinco posteriore
+hindshank|stinco posteriore
+hoisin|hoisin
+home baked style|stile fatto in casa
+home prepared|preparato in casa
+home preserved|conservat{o} in casa
+home recipe|ricetta casalinga
+home-prepared|fatt{o} in casa
+home-prepared from recipe using butter|preparato in casa con burro
+home-prepared from recipe using margarine|preparato in casa con margarina
+home-prepared with butter|preparato in casa con burro
+home-prepared with margarine|preparato in casa con margarina
+homemade|fatt{o} in casa
+hominy grits|semola di mais decorticato
+honey|miele
+honey mustard|miele e senape
+honey mustard dressing|condimento al miele e senape
+honey roasted|tostat{o} al miele
+honey-combed|a nido d'ape
+honeycrisp|honeycrisp
+honeydew|melone invernale (honeydew)
+horse|cavallo
+horseradish|rafano
+hot|piccante
+hot and sour|agropiccante
+hot chile|peperoncino piccante
+hot chili|peperoncino piccante
+hot cocoa|cioccolata calda
+hot dog|hot dog
+hot fudge|fudge caldo
+hot pickled|sott'aceto piccante
+household|per uso domestico
+hubbard|zucca hubbard
+hulled|decorticat{o}
+human|umano
+hungarian|ungheres{e}
+hush puppies|crocchette di mais fritte
+ice cream type|tipo gelato
+ice type|tipo ghiaccio
+iceberg|iceberg
+iceberg (includes crisphead types)|iceberg (incl. lattughe a cappuccio croccanti)
+iced|ghiacciat{o}
+imitation|imitazione
+immature green|verde immaturo
+immature seeds|semi immaturi
+imported|importat{o}
+in pod|con baccello
+in skin|con la buccia
+in-store bakery|di panetteria del negozio
+includes Spam (Hormel)|include Spam (Hormel)
+includes Spam Lite|include Spam Lite
+includes from concentrate|include il concentrato
+includes non-alcoholic beer|include birra analcolica
+includes regular and hydrogenated corn and soybean oils|include oli di mais e di soia normali e idrogenati
+includes regular and light entrees|include piatti normali e light
+includes skin|con pelle
+incomplete|incompleto
+incomplete (includes buttermilk)|incomplet{o} (incl. latticello)
+indian buffalo|bufalo indiano
+industrial|industriale
+industrial and retail|industriale e al dettaglio
+inside|interno
+inside drum|interno del tamburo
+inside drums|interno dei tamburi
+inside leg|coscia interna
+inside skirt|diaframma interno
+inside skirt steak|bistecca di diaframma interno
+inside strip|striscia interna
+instant|istantane{o}
+instant beef|manzo istantaneo
+instant breakfast powder|polvere per colazione istantanea
+instant fortified|istantane{o} fortificat{o}
+instant turkey|tacchino istantaneo
+intermediate grade product|prodotto di qualità intermedia
+intermuscular fat|grasso intermuscolare
+iodized|iodat{o}
+irish soda|bibita irlandese
+irishmoss|muschio d'Irlanda
+italian|italian{o}
+italian dressing|condimento all'italiana
+italian style|stile italiano
+jack|jack
+jalapeno|jalapeño
+japanese|giapponese
+japanese style|stile giapponese
+jellied|in gelatina
+jellybeans|caramelle gelatinose
+jowl|guanciale
+juice|succo
+juice pack|in succo
+juice treats|dolcetti al succo
+juice type|tipo succo
+juice with cream|succo con panna
+junior|per bambini (junior)
+kelp|alga kelp
+kernel|chicco
+kernels|chicchi
+kernels cut off cob|chicchi staccati dalla pannocchia
+kernels on cob|chicchi sulla pannocchia
+key lime blend|miscela di lime
+kidney|rognone
+kidneys|rognoni
+kimchi|kimchi
+king|king
+king oyster|cardoncello
+kippered|affumicat{o} (kippered)
+knockwurst|knockwurst
+knuckle|nodello
+kung pao chicken|pollo kung pao
+lactose reduced|a ridotto contenuto di lattosio
+ladyfingers|savoiardi
+lamb|agnello
+lard and vegetable oil|strutto e olio vegetale
+large|grande
+large end (ribs 6-9)|estremità grande (costole 6-9)
+large or small curd|a grana grande o piccola
+large patty; plain|hamburger grande, semplice
+large patty; with condiments|hamburger grande, con condimenti
+lasagna classico|lasagne classiche
+lasagna with meat|lasagne alla carne
+lasagne|lasagne
+late harvest|vendemmia tardiva
+laver|alga laver
+leaf|in foglie
+leaf fat|grasso di rognone
+leafy tips|cime fogliose
+lean and fat|magr{o} e grasso
+lean only|solo magro
+leaves|foglie
+leg|coscia
+leg (ham)|coscia (prosciutto)
+leg (top round)|coscia (fesa)
+leg cap steak|bistecca di coscia (cap)
+leg chop/steak|costoletta o bistecca di coscia
+lemon|limone
+lemon blend|miscela al limone
+lemon chicken|pollo al limone
+lemon meringue|meringa al limone
+lemon pepper flavor|gusto limone e pepe
+lemon wafer|wafer al limone
+lemon-flavored|aromatizzat{o} al limone
+lemon-lime|limone e lime
+lemon-lime flavored|gusto limone e lime
+lemon-lime soda|bibita gassata limone e lime
+lemonade|limonata
+lemonade-flavor drink|bevanda al gusto di limonata
+lentil with ham|lenticchie con prosciutto
+less sodium|a minor contenuto di sodio
+less than 3% juice|con meno del 3% di succo
+less/reduced sodium|a ridotto contenuto di sodio
+lettuce|lattuga
+lettuce and cheese|lattuga e formaggio
+lettuce and tomato|con lattuga e pomodoro
+light|leggero
+light (baked with less oil)|light (cott{o} al forno con meno olio)
+light (coffee cream or table cream)|leggera (panna da caffè o da tavola)
+light and dark meat|carne chiara e scura
+light meat|carne chiara
+light meat without skin|carne chiara senza pelle
+light or dark meat|carne chiara o scura
+light red|ross{o} chiar{o}
+light syrup|in sciroppo leggero
+light syrup pack|in sciroppo leggero
+light whipping|panna da montare leggera
+lightly frosted|leggermente glassat{o}
+lightly salted|leggermente salat{o}
+limburger|limburger
+lime|lime
+limeade|limonata al lime
+ling|molva
+lingcod|lingcod
+link|salsiccia
+link or ground|in salsiccia o macinat{o}
+link/patty|salsiccia o hamburger
+links|salsicce
+linoleic|ad alto contenuto di acido linoleico
+linoleic (less than 1%)|linoleico (meno dell'1%)
+linoleic (less than 60%)|linoleico (meno del 60%)
+lion's mane|criniera di leone (fungo)
+lip off|senza grasso di copertura
+lip-on|con grasso di copertura
+liqueur|liquore
+liquid|liquid{o}
+liquid concentrate|concentrato liquido
+liquid concentrate not reconstituted|concentrato liquido non ricostituito
+liquid from stewed kidney beans|liquido di cottura dei fagioli rossi
+liquid or frozen|liquido o surgelat{o}
+lite|light
+lite extra firm|light extra sodo
+lite firm|light sodo
+liver|fegato
+liverwurst|salsiccia di fegato
+loaded cherry|ciliegia ricca
+loaf|a pagnotta
+lobster|astice
+loin|lombata
+loin chop|costoletta di lombata
+loin saddle|sella di lombata
+long grain|a chicco lungo
+long-grain|a chicco lungo
+lotus seeds|semi di loto
+low calorie|a basso contenuto calorico
+low calorie or diet|ipocalorico o dietetico
+low carb|a basso contenuto di carboidrati
+low carbohydrate|a basso contenuto di carboidrati
+low cholesterol|a basso contenuto di colesterolo
+low fat|a basso contenuto di grassi
+low fat (glandless)|magr{o} (senza ghiandole)
+low fat and sodium|magr{o} e a basso contenuto di sodio
+low fat.|magr{o}
+low iron|a basso contenuto di ferro
+low linolenic|a basso contenuto di linolenico
+low moisture|a basso contenuto di umidità
+low salt|a basso contenuto di sale
+low salt (includes oyster, soda, soup)|a basso contenuto di sale (incl. per ostriche, soda, zuppa)
+low sodium|a basso contenuto di sodio
+low sodium (includes bread and butter pickles)|a basso contenuto di sodio (incl. sottaceti dolci)
+low sodium no salt|a basso contenuto di sodio, senza sale
+low sugar or low calorie|a basso contenuto di zuccheri o ipocalorico
+low-fat|a basso contenuto di grassi
+low-sodium|a basso contenuto di sodio
+lower fat|a più basso contenuto di grassi
+lower sodium|a più basso contenuto di sodio
+lowfat|a basso contenuto di grassi
+lowfat milk|latte parzialmente scremato
+lump|a pezzi
+luncheon meat|carne in scatola (luncheon meat)
+lungs|polmoni
+macadamia nuts|noci di macadamia
+macaroni|maccheroni
+macaroni & cheese|maccheroni al formaggio
+macaroni and cheese|maccheroni al formaggio
+macaroni and tomato and beef|maccheroni, pomodoro e manzo
+macaroni n' cheese|maccheroni al formaggio
+macaroni n' cheese plate|piatto di maccheroni al formaggio
+mace|macis
+mackerel|sgombro
+made from coconut|a base di cocco
+made from dried potatoes|preparato con patate disidratate
+made from dried potatoes (preformed)|da patate disidratate (preformat{o})
+made from garden vegetables|a base di verdure dell'orto
+made from hydrolyzed vegetable protein|da proteine vegetali idrolizzate
+made from lowfat milk|da latte parzialmente scremato
+made from peanut butter|a base di burro di arachidi
+made from powdered mix|da preparato in polvere
+made from reduced fat packaged mix|da preparato confezionato a ridotto contenuto di grassi
+made from soy|a base di soia
+made from surimi|a base di surimi
+made with brown rice flour|con farina di riso integrale
+made with butter|con burro
+made with corn starch and white rice flour|con amido di mais e farina di riso bianco
+made with egg|con uovo
+made with enriched flour|con farina arricchita
+made with enriched masa flour|con farina masa arricchita
+made with light ice cream|con gelato light
+made with low fat (2%) milk|preparato con latte parzialmente scremato (2%)
+made with margarine|con margarina
+made with nonfat dry milk|con latte scremato in polvere
+made with olestra|con olestra
+made with palm oil|con olio di palma
+made with partially hydrogenated oil|con olio parzialmente idrogenato
+made with partially hydrogenated soybean oil|con olio di soia parzialmente idrogenato
+made with potato extract|con estratto di patate
+made with rice cereal|con cereali di riso
+made with rice flour|con farina di riso
+made with sour cream and/or buttermilk and oil|con panna acida e/o latticello e olio
+made with tapioca starch and brown rice flour|con amido di tapioca e farina di riso integrale
+made with tofu|con tofu
+made with unenriched flour|con farina non arricchita
+made without egg|senza uovo
+mahimahi|corifena (mahi mahi)
+maitake|maitake
+malt|malto
+malt beer|birra di malto
+malted drink mix|preparat{o} per bevanda al malto
+mamey|mamey
+mango|mango
+mango and kiwi|mango e kiwi
+mango with tapioca|mango con tapioca
+manhattan|manhattan
+manhattan style|stile Manhattan
+manufacturing beef|manzo da lavorazione
+maple|acero
+maple and brown sugar|acero e zucchero di canna
+margarine-butter blend|miscela di margarina e burro
+margarine-like vegetable oil spread|crema spalmabile di olio vegetale simil-margarina
+margarine-type vegetable oil spread|crema spalmabile di olio vegetale tipo margarina
+marjoram|maggiorana
+marmalade|marmellata di agrumi
+marmalades|marmellate di agrumi
+marshmallow|marshmallow
+marshmallow cream|crema di marshmallow
+marshmallows|marshmallow
+masa|masa (impasto di mais)
+masa harina|farina di mais per masa
+mashed|schiacciat{o} (purè)
+mashed cheddar potatoes and broccoli|purè di patate al cheddar con broccoli
+mashed potatoes w/gravy|purè di patate con sugo
+mature|matur{o}
+mature cooked|matur{o} cott{o}
+mature red|ross{o} matur{o}
+mature seed|seme matur{o}
+mature seeds|semi maturi
+matzo|azzima (matzo)
+mayonnaise|maionese
+mayonnaise and mayonnaise-type|maionese e tipo maionese
+mayonnaise type|tipo maionese
+mayonnaise-like|simile a maionese
+mayonnaise-type|tipo maionese
+meal|farina
+meal replacement|sostituto del pasto
+meat|carne
+meat and cheese|carne e formaggio
+meat and poultry|carne e pollame
+meat and skin|carne e pelle
+meat and skin and breading|carne, pelle e impanatura
+meat and skin and giblets and neck|carne, pelle, rigaglie e collo
+meat and skin with breading|carne e pelle impanate
+meat and vegetable topping|con carne e verdure
+meat only|solo carne
+meat or poultry|carne o pollame
+meat sticks|bastoncini di carne
+meat topping|condimento di carne
+meat- and cheese-filled|ripien{o} di carne e formaggio
+meat-filled|ripien{o} di carne
+meatball marinara on white bread|polpette alla marinara su pane bianco
+meatball marinara sub on white bread (no toppings)|panino con polpette alla marinara su pane bianco (senza topping)
+meatballs & mozzarella stuffed sandwich|panino ripieno di polpette e mozzarella
+meatless|senza carne
+mechanically deboned|disossat{o} meccanicamente
+mechanically separated|separat{o} meccanicamente
+mechanically separated beef|manzo separato meccanicamente
+medallion|medaglione
+medium|medio
+medium-grain|a chicco medio
+medjool|medjool
+melba toast|toast melba
+menhaden|menhaden
+mesquite flavor|gusto mesquite
+mexican|messican{o}
+microwavable|per microonde
+microwavable bowls|ciotole per microonde
+microwave|al microonde
+microwave (includes buttermilk)|microonde (incl. latticello)
+microwaveable|per microonde
+microwaved|cott{o} al microonde
+mid-oleic|medio oleico
+mild|delicato
+milk|latte
+milk and soy based|a base di latte e soia
+milk based|a base di latte
+milk beverage|bevanda al latte
+milk chocolate|cioccolato al latte
+milk chocolate coated|ricopert{o} di cioccolato al latte
+milk chocolate coated coffee beans|chicchi di caffè ricoperti di cioccolato al latte
+milk chocolate coated peanuts|arachidi ricoperte di cioccolato al latte
+milk chocolate coated raisins|uvetta ricoperta di cioccolato al latte
+milk chocolate coating|copertura al cioccolato al latte
+milk chocolate covered|ricopert{o} di cioccolato al latte
+milk chocolate peanut|cioccolato al latte e arachidi
+milk chocolate peanut butter and soft nougats|cioccolato al latte, burro di arachidi e torrone morbido
+milk chocolate with honey and almond nougat|cioccolato al latte con torrone al miele e mandorle
+milk cream|panna di latte
+milk-fat free|senza grasso del latte
+milkfish|chanos
+mince|tritat{o}
+minced|tritat{o} finemente
+mineral bottled water|acqua minerale in bottiglia
+minestrone|minestrone
+miniature cinnamon rolls|mini girelle alla cannella
+mix|preparato
+mix vegetables junior|verdure miste junior
+mix vegetables strained|verdure miste passate
+mixed|misto
+mixed (corn, lima beans, peas, green beans, carrots) canned|misto (mais, fagioli di Lima, piselli, fagiolini, carote) in scatola
+mixed berry blend|mix di frutti di bosco
+mixed flavors|gusti misti
+mixed fruit|frutta mista
+mixed fruit juice with low fat yogurt|succo di frutta misto con yogurt magro
+mixed fruit yogurt|yogurt alla frutta mista
+mixed grain|multicereali
+mixed nuts|frutta secca mista
+mixed species|specie miste
+mixed vegetable|verdure miste
+mixed-grain|multicereali
+mixed-grain (includes granola)|multicereali (incl. granola)
+mocha|mocha
+mock tender steak|bistecca di fesone (mock tender)
+moist heat|calore umido
+moist heat (may contain additives to retain moisture)|calore umido (può contenere additivi per trattenere l'umidità)
+molasses|melassa
+monkfish|rana pescatrice
+monterey|monterey
+monterey jack|monterey jack
+moose|alce americano
+morel|spugnola
+mousse|mousse
+mozzarella|mozzarella
+mozzarella cheese sticks|bastoncini di mozzarella
+mozzarella sticks|bastoncini di mozzarella
+muenster|muenster
+mullet|cefalo
+multi-grain|multicereali
+multi-grain (includes whole-grain)|multicereali (incl. integrale)
+multi-seeded and multigrain|multisemi e multicereali
+multigrain|multicereali
+multigrain and vegetable|multicereali e verdure
+multigrain cereal and added iron fortified|cereali multicereali fortificati con ferro
+multipurpose|multiuso
+multiuse for non-dairy butter flavor|multiuso, gusto burro non caseario
+mung|mungo
+municipal|di rubinetto comunale
+muscadine|uva muscadine
+mushroom|funghi
+mushroom barley|funghi e orzo
+mushroom with beef stock|funghi con brodo di manzo
+muskrat|topo muschiato
+mussel|cozza
+mustard|senape
+mustard seed|semi di senape
+naan|naan
+nacho cheese|formaggio per nachos
+nacho-flavor|gusto nachos
+nachos|nachos
+napa|cavolo cinese napa
+native|nativ{o}
+natural|naturale
+natural fruit flavors|aromi naturali di frutta
+naturally sparkling|naturalmente gassat{o}
+navels|navel
+navy|cannellini (navy)
+neck|collo
+neck chops|costolette di collo
+netted shoulder|spalla legata a rete
+neufchatel|neufchâtel
+new england|new england
+new zealand|della Nuova Zelanda
+niacin|niacina
+no added sodium|senza sodio aggiunto
+no alcohol|senza alcol
+no beans|senza fagioli
+no broth|senza brodo
+no caffeine|senza caffeina
+no cheese|senza formaggio
+no cholesterol|senza colesterolo
+no meat|senza carne
+no pulp|senza polpa
+no salt|senza sale
+no salt added|senza sale aggiunto
+no sodium added|senza sodio aggiunto
+no sugar|senza zucchero
+no sugar (with sodium saccharin)|senza zucchero (con saccarina sodica)
+no sugar added|senza zuccheri aggiunti
+no sugar or low calorie (sorbitol)|senza zucchero o ipocalorico (sorbitolo)
+no trans fat|senza grassi trans
+no-bake type|tipo senza cottura
+non trans|senza trans
+non-alcoholic|analcolic{o}
+non-butterfat|senza grasso del latte
+non-carbonated|non gassat{o}
+non-dairy|senza latticini
+non-fat|senza grassi
+non-soy|senza soia
+nonfat|scremat{o}
+nonfat milk|latte scremato
+nonfat or fat free|scremat{o} o senza grassi
+noodles and chicken|tagliatelle e pollo
+northern|fagioli bianchi (northern)
+not breaded|non impanat{o}
+not canned|non in scatola
+not chocolate|non al cioccolato
+not chocolate covered|non ricopert{o} di cioccolato
+not fortified|non fortificat{o}
+not fortified with vitamin C|non fortificat{o} con vitamina C
+not from concentrate|non da concentrato
+not prepared|non preparat{o}
+not reconstituted|non ricostituit{o}
+not reheated|non riscaldat{o}
+not specified|non specificat{o}
+not sweetened|non zuccherat{o}
+nougat|torrone
+nuggets|nuggets
+nut and raisin|noci e uvetta
+nutmeg|noce moscata
+nutmeg butter|burro di noce moscata
+nutritional drink|bevanda nutrizionale
+nutritional shake mix|preparato per frullato nutrizionale
+nuts in syrup|noci in sciroppo
+o'brien|o'brien (con peperoni e cipolle)
+oat|avena
+oat bran|crusca d'avena
+oatmeal|farina d'avena
+oatmeal cereal with fruit|cereali d'avena con frutta
+oatmeal sandwich|sandwich all'avena
+oats|avena
+oats and chocolate|avena e cioccolato
+oaxaca|oaxaca
+ocean|oceanico
+ocean perch|scorfano di mare
+octopus|polpo
+oil|olio
+oil roasted|tostat{o} in olio
+oil sprays|olio spray
+oil-popped|scoppiat{o} in olio
+oil-roasted|tostat{o} in olio
+old fashioned|all'antica
+olive|oliva
+omelet|frittata
+onion|cipolla
+onion powder|cipolla in polvere
+onion rings|anelli di cipolla
+onion-flavor|gusto cipolla
+opossum|opossum
+or baked|o al forno
+or banana powder|o banana in polvere
+or crimini|o champignon crimini
+orange|arancia
+orange and apple|arancia e mela
+orange and apple and banana|arancia, mela e banana
+orange and apricot|arancia e albicocca
+orange and apricot juice drink|bevanda al succo di arancia e albicocca
+orange and banana|arancia e banana
+orange and pineapple|arancia e ananas
+orange breakfast drink|bevanda da colazione all'arancia
+orange chicken|pollo all'arancia
+orange drink|bevanda all'arancia
+orange flavor|gusto arancia
+orange flesh|polpa arancione
+orange mango|arancia e mango
+orange-carrot|arancia e carota
+orange-flavor drink|bevanda al gusto di arancia
+oregano|origano
+organic|biologic{o}
+oriental|orientale
+oriental mix|mix orientale
+oriental style|stile orientale
+original|originale
+original and vanilla|originale e vaniglia
+original bar|barretta originale
+original big biscuit|biscotto grande originale
+original flavor|gusto originale
+original seasoning|condimento originale
+original spoon-size|originale a cucchiaio
+osso buco|ossobuco
+other than all butter|diverso da solo burro
+other than chamomile|diverso da camomilla
+other than cola or pepper|diverso da cola o pepper
+outside drum|esterno del tamburo
+outside leg|esterno della coscia
+outside round|fesa esterna
+outside skirt|diaframma esterno
+outside skirt steak|bistecca di diaframma esterno
+outside strip|striscia esterna
+oven heated|riscaldat{o} in forno
+oven roasted chicken on white bread with lettuce and tomato|pollo arrosto al forno su pane bianco con lattuga e pomodoro
+oven roasted chicken sub on white bread with lettuce and tomato|panino con pollo arrosto al forno, lattuga e pomodoro su pane bianco
+oven-heated|riscaldat{o} al forno
+oven-roasted|arrostit{o} al forno
+overripe|troppo matur{o}
+oyster|ostrica
+oyster blade|lama (oyster blade)
+oyster stew|zuppa di ostriche
+packaged|confezionat{o}
+packed in oil|sott'olio
+packed in tomato juice|in succo di pomodoro
+packets|bustine
+palm|palma
+palm (hydrogenated)|palma (idrogenato)
+palm and palm kernel|palma e palmisto
+palm kernel|palmisto
+palm kernel (hydrogenated)|olio di palmisto (idrogenato)
+pan de torta salvadoran|pane di torta salvadoregno
+pan dulce|pan dulce
+pan fried in canola oil|fritt{o} in padella in olio di colza
+pan-broil|saltat{o} in padella
+pan-broiled|saltat{o} in padella
+pan-broiled crumbles|sbriciolat{o} cott{o} in padella
+pan-browned|rosolat{o} in padella
+pan-fried|saltat{o} in padella
+pan-fried in canola oil|fritt{o} in padella in olio di colza
+pan-fried or roasted|fritt{o} in padella o arrostit{o}
+pancake|pancake
+pancreas|pancreas
+pantothenic acid|acido pantotenico
+papaya and applesauce with tapioca|papaya e salsa di mele con tapioca
+paprika|paprica
+par fried|parzialmente frittо
+paratha|paratha
+parboiled|parboiled
+parmesan|parmigiano
+parmesan garlic|parmigiano e aglio
+parsley|prezzemolo
+part skim milk|latte parzialmente scremato
+part-skim|parzialmente scremat{o}
+partially debranned|parzialmente decorticat{o}
+partially defatted|parzialmente sgrassat{o}
+partially defatted (glandless)|parzialmente sgrassat{o} (senza ghiandole)
+pasilla|pasilla
+pasta|pasta
+pasta with cheese filling|pasta ripiena di formaggio
+pasta with vegetables|pasta con verdure
+paste|concentrato
+pasteurized|pastorizzat{o}
+pasteurized process|a pasta fusa (pastorizzato)
+pasteurized process cheese food or product|prodotto o formaggio fuso pastorizzato
+pastrami|pastrami
+pastry|pasticceria
+patties|hamburger
+patty|hamburger
+patty cooked|hamburger cott{o}
+patty or link|hamburger o salsiccia
+pea|piselli
+peach|pesca
+peach almond|pesca e mandorla
+peach cobbler|cobbler di pesche
+peach melba|pesca melba
+peach yogurt|yogurt alla pesca
+peaches|pesche
+peanut|arachidi
+peanut bar|barretta di arachidi
+peanut brittle|croccante di arachidi
+peanut butter|burro di arachidi
+peanut butter and chocolate chip|burro di arachidi e gocce di cioccolato
+peanut butter filled|ripien{o} di burro di arachidi
+peanut butter sandwich|sandwich al burro di arachidi
+peanut flavor|gusto arachidi
+peanuts|arachidi
+pear|pera
+pearl|perla
+pearled|perlat{o}
+pears|pere
+pears and pineapple|pere e ananas
+peas|piselli
+peas and brown rice|piselli e riso integrale
+pecan|noce pecan
+pecan bunches|grappoli di noci pecan
+pecans|noci pecan
+peeled|sbucciat{o}
+pepper|pepe
+pepper or hot|pepe o piccante
+pepper-type|tipo pepper
+peppercorn dressing|condimento al pepe in grani
+pepperoni topping|con peperoni piccanti (pepperoni)
+peppers|peperoni
+perch|pesce persico
+pesto|pesto
+pesto with basil|pesto al basilico
+petite tender|piccolo filetto
+phosphorus|fosforo
+pickled|sottaceto
+pickled pork hocks|stinchi di maiale sott'aceto
+pieces|a pezzi
+pike|luccio
+pilinuts|noci pili
+pimento|peperone dolce (pimento)
+pina colada|piña colada
+pine nuts|pinoli
+pineapple|ananas
+pineapple and grapefruit juice drink|bevanda al succo di ananas e pompelmo
+pineapple and orange juice drink|bevanda al succo di ananas e arancia
+pineapple upside-down|torta all'ananas capovolta
+pineapple-coconut|ananas e cocco
+pink|rosa
+pink and red|rosa e rosso
+pink and red and white|rosa, rosso e bianco
+pink or red|rosa o rosso
+pinto|borlotti
+pinyon|pinoli di pinyon
+pioppini|pioppini
+pistachio nuts|pistacchi
+pita|pita
+pita chips|chips di pita
+pitted|snocciolat{o}
+pizza|pizza
+plain|naturale
+plain (includes unsugared, old-fashioned)|naturale (incl. non zuccherat{o}, all'antica)
+plain or buttermilk|naturale o al latticello
+plain or honey|naturale o al miele
+plain or honey (includes cinnamon)|naturale o al miele (incl. cannella)
+plain or vegetarian|naturale o vegetariano
+plain with pickles|semplice con sottaceti
+plantain chips|chips di platano
+plate|punta (plate)
+plate half|mezzo piatto
+plate steak|bistecca di punta
+plum|prugna
+plums|prugne
+plums with tapioca|prugne con tapioca
+poached|in camicia
+pods|baccelli
+point half|metà punta
+pollock|merluzzo carbonaro (pollock)
+pomegranate with anti-oxidants|melograno con antiossidanti
+pompano|pompano
+pop|bibita gassata
+popcorn|popcorn
+poppy seed|semi di papavero
+poppyseed|semi di papavero
+pork|maiale
+pork and beef|maiale e manzo
+pork and beef (nonfat dry milk added)|maiale e manzo (con latte scremato in polvere)
+pork and chicken|maiale e pollo
+pork and turkey|maiale e tacchino
+pork and vegetable|maiale e verdure
+pork skins|cotenne di maiale
+pork with ham|maiale con prosciutto
+port de salut|port-salut
+portabella|portabella
+porterhouse steak|bistecca porterhouse
+potassium|potassio
+potassium type|tipo al potassio
+potato|patata
+potato chips|patatine in sacchetto (chips)
+potato sticks|bastoncini di patate
+potato- or cheese-filled|ripien{o} di patate o formaggio
+potatoes|patate
+potherb|erba da minestra
+poultry seasoning|condimento per pollame
+pound|pound cake
+pound cake type|tipo pound cake
+pourable clear fry|olio da frittura trasparente versabile
+pourable liquid fry shortening|grasso liquido da frittura versabile
+pout|merluzzetto
+powder|in polvere
+powder not reconstituted|polvere non ricostituita
+powdered|in polvere
+praline|pralina
+pre-basted|pre-irrorat{o}
+pre-cooked|precott{o}
+pre-packaged|preconfezionat{o}
+pre-sliced|già affettat{o}
+precooked|precott{o}
+precooked or instant|precott{o} o istantane{o}
+prepackaged|preconfezionat{o}
+prepackaged or deli|preconfezionat{o} o di gastronomia
+prepared|preparat{o}
+prepared (includes fried, teriyaki, and sweet and sour varieties)|preparat{o} (incl. fritto, teriyaki e agrodolce)
+prepared (microwaved or boiling water added)|preparat{o} (al microonde o con acqua bollente)
+prepared (with canola/vegetable oil blend or diced tomatoes and margarine)|preparat{o} (con olio di colza/vegetale o pomodori a dadini e margarina)
+prepared from adzuki beans and sugar|preparat{o} con fagioli adzuki e zucchero
+prepared from flakes without milk|preparat{o} da fiocchi senza latte
+prepared from granules|preparat{o} da granuli
+prepared from granules with milk|preparat{o} da granuli con latte
+prepared from granules without milk|preparat{o} da granuli senza latte
+prepared from item 14028|preparat{o} da prodotto 14028
+prepared from liquid concentrate|preparat{o} da concentrato liquido
+prepared from mix|preparat{o} da miscela
+prepared from powder|preparat{o} da polvere
+prepared from recipe|preparat{o} da ricetta
+prepared from recipe with coconut frosting|preparat{o} da ricetta con glassa al cocco
+prepared from recipe without frosting|preparat{o} da ricetta senza glassa
+prepared with 1% milk|preparat{o} con latte all'1%
+prepared with 2% milk|preparat{o} con latte al 2%
+prepared with 2% milk and 80% stick margarine from dry mix|preparat{o} con latte al 2% e margarina all'80% da preparato secco
+prepared with 80% margarine|preparat{o} con 80% di margarina
+prepared with butter|preparat{o} con burro
+prepared with calcium sulfate|preparat{o} con solfato di calcio
+prepared with calcium sulfate and magnesium chloride (nigari)|preparat{o} con solfato di calcio e cloruro di magnesio (nigari)
+prepared with distilled water|preparat{o} con acqua distillata
+prepared with equal volume low fat (2%) milk|preparat{o} con latte parzialmente scremato (2%) in volume uguale
+prepared with equal volume milk|preparat{o} con latte in volume uguale
+prepared with equal volume water|preparat{o} con acqua in volume uguale
+prepared with fat free milk|preparat{o} con latte scremato
+prepared with garlic and parmesan cheese|preparat{o} con aglio e parmigiano
+prepared with margarine|preparat{o} con margarina
+prepared with nigari|preparat{o} con nigari
+prepared with sugar|preparat{o} con zucchero
+prepared with tap water|preparat{o} con acqua del rubinetto
+prepared with water|preparat{o} con acqua
+prepared with water (boiling water added or microwaved)|preparat{o} con acqua (bollente o al microonde)
+prepared with water and ice|preparat{o} con acqua e ghiaccio
+prepared with water or ready-to serve|preparat{o} con acqua o pronto da servire
+prepared with water or ready-to-serve|preparat{o} con acqua o pronto da servire
+prepared with whole milk|preparat{o} con latte intero
+prepared-by-recipe|preparat{o} da ricetta
+prepared-from-recipe|preparat{o} da ricetta
+preserves|confettura
+pressurized|in bomboletta
+presweetened with nuts and fruits|pre-zuccherat{o} con noci e frutta
+pretzels|pretzel
+prime|qualità Prime
+principal use as a tortilla shortening|uso principale: grasso per tortilla
+principal use flaky pastries|uso principale: sfoglie
+principal uses candy coatings|uso principale: coperture di caramelle
+principal uses icings and fillings|uso principale: glasse e ripieni
+principal uses popcorn and flavoring vegetables|uso principale: popcorn e aromatizzazione di verdure
+principal uses salads|uso principale: insalate
+processed with alkali|trattat{o} con alcali
+produced by acid wash|prodotto con lavaggio acido
+produced by alcohol extraction|prodotto per estrazione con alcol
+producer|produttore
+protein|proteine
+protein (includes gluten)|proteine (incl. glutine)
+protein fortified|fortificat{o} con proteine
+protein-fortified|fortificat{o} con proteine
+provolone|provolone
+prune and orange|prugna e arancia
+prunes|prugne secche
+prunes with tapioca|prugne secche con tapioca
+pudding-type|tipo budino
+puffed|soffiat{o}
+puffs or twists|soffiat{o} o intrecciat{o}
+pumpernickel|pane nero (pumpernickel)
+pumpkin|zucca
+pumpkin and squash seed kernels|semi di zucca sgusciati
+pumpkin and squash seeds|semi di zucca
+pumpkin pie spice|spezie per torta di zucca
+pumpkin seed|semi di zucca
+pumpkin seeds (pepitas)|semi di zucca (pepitas)
+pupusas con frijoles (pupusas, bean)|pupusas ai fagioli
+pupusas con queso (pupusas, cheese)|pupusas al formaggio
+pupusas del cerdo (pupusas, pork)|pupusas di maiale
+puree|purè
+purple|viola
+quail|quaglia
+queen|regina
+quesadilla|quesadilla
+queso anejo|queso añejo
+queso asadero|queso asadero
+queso blanco|queso blanco
+queso chihuahua|queso chihuahua
+queso cotija|queso cotija
+queso fresco|queso fresco
+queso seco|queso seco
+quick|rapido
+quick (1-3 minutes)|rapido (1-3 minuti)
+quinoa|quinoa
+rabbit|coniglio
+raccoon|procione
+rack|carré
+rack - fully frenched|carré pulito completamente (frenched)
+rack - partly frenched|carré pulito in parte (frenched)
+rainbow|iridea
+raisin|uvetta
+raisin-cinnamon|uvetta e cannella
+raisin-cinnamon (includes apple-cinnamon)|uvetta e cannella (incl. mela e cannella)
+raisins|uvetta
+ramen noodle|noodle ramen
+ranch dressing|condimento ranch
+ranch style|stile ranch
+ranch-flavor|gusto ranch
+raspberry|lampone
+ravioli|ravioli
+raw|crud{o}
+raw (liquid expressed from grated meat and water)|crud{o} (liquido spremuto da polpa grattugiata e acqua)
+raw (liquid expressed from grated meat)|crud{o} (liquido spremuto da polpa grattugiata)
+raw (may contain additives to retain moisture)|crud{o} (può contenere additivi per trattenere l'umidità)
+raw (may have been previously frozen)|crud{o} (può essere stat{o} surgelat{o})
+raw or frozen|crud{o} o surgelat{o}
+raw or unheated|crud{o} o non riscaldat{o}
+ready -to-heat|pronto da scaldare
+ready to drink|pronto da bere
+ready to feed|pronto da bere
+ready to serve|pronto da servire
+ready-to-bake|pronto da infornare
+ready-to-bake or -fry|pronto da infornare o friggere
+ready-to-drink|pronto da bere
+ready-to-drink.|pronto da bere
+ready-to-eat|pronto da mangiare
+ready-to-feed|pronto da bere
+ready-to-heat|pronto da riscaldare
+ready-to-heat (includes buttermilk)|pronto da scaldare (incl. latticello)
+ready-to-serve|pronto da servire
+reconstituted|ricostituit{o}
+red|ross{o}
+red and white|ross{o} e bianc{o}
+red anjou|anjou rossa
+red delicious|red delicious
+red leaf|lattuga a foglia rossa
+red or cayenne|rosso o cayenna
+red or green (European type, such as Thompson seedless)|rosso o verde (tipo europeo, come Thompson senza semi)
+red wine|vino rosso
+reduced calorie|a ridotto contenuto calorico
+reduced fat|a ridotto contenuto di grassi
+reduced sodium|a ridotto contenuto di sodio
+reduced sugar|a ridotto contenuto di zuccheri
+reduced-calorie|a ridotto contenuto calorico
+reduced-calorie or diet|a ridotto contenuto calorico o dietetic{o}
+reduced/low sodium|a ridotto o basso contenuto di sodio
+refined|raffinat{o}
+refiner|raffinatore
+refried beans|fagioli rifritti
+refrigerated|refrigerat{o}
+refrigerated dough|impasto refrigerato
+refrigerated dough with frosting|impasto refrigerato con glassa
+regular|normale
+regular (10 minute)|normale (10 minuti)
+regular (approximately 11% fat)|normale (circa 11% di grassi)
+regular (approximately 13% fat)|normale (circa 13% di grassi)
+regular (butter) flavor|gusto normale (burro)
+regular (includes vanilla)|normale (incl. vaniglia)
+regular and quick|normale e rapido
+regular and quick and instant|normale, rapido e istantaneo
+regular crust|base normale
+regular flavor|gusto normale
+regular pack|confezione normale
+regular patty|hamburger normale
+regular patty and bun|hamburger normale con panino
+regular patty; double decker bun with condiments and special sauce|hamburger normale, panino doppio con condimenti e salsa speciale
+regular patty; plain|hamburger normale, semplice
+regular patty; with condiments|hamburger normale, con condimenti
+reheated|riscaldat{o}
+rehydrated|reidratat{o}
+remaining enriched semolina|semola arricchita residua
+remaining unenriched semolina|semola non arricchita residua
+rendered fat|grasso fuso
+rennin|caglio
+restaurant|ristorante
+restaurant-prepared|preparato al ristorante
+restructured|ristrutturat{o}
+retail cuts|tagli al dettaglio
+retail parts|parti al dettaglio
+rib|costata
+rib chop|costoletta di costata
+rib chop/rack roast|costoletta o arrosto di carré
+rib eye|costata disossata (rib eye)
+rib eye roast|arrosto di costata disossata (rib eye)
+rib eye steak|bistecca di costata disossata (rib eye)
+rib eye steak/roast|bistecca o arrosto di costata disossata (rib eye)
+rib roast|arrosto di costata
+ribeye|costata disossata (rib eye)
+ribeye  petite roast/filet|piccolo arrosto o filetto di costata disossata (rib eye)
+ribeye cap steak|bistecca di copertina di costata
+ribeye filet|filetto di costata disossata (rib eye)
+ribeye petite roast|piccolo arrosto di costata disossata (rib eye)
+ribeye steak/roast lip-on|bistecca o arrosto di costata disossata con grasso di copertura
+ribs prepared|costine preparate
+rice|riso
+rice (sake)|riso (sakè)
+rice and apples|riso e mele
+rice bran|crusca di riso
+rice cakes|gallette di riso
+rice cereal|cereali di riso
+rice cracker brown rice|cracker di riso integrale
+rice flour and rice bran extract|farina di riso ed estratto di crusca di riso
+rice milk|latte di riso
+rice pilaf flavor|gusto riso pilaf
+rice starch|amido di riso
+rice with pears and apple|riso con pere e mela
+rice-based|a base di riso
+rich|rich{o}
+rich chocolate|cioccolato fondente
+ricotta|ricotta
+rinsed in tap water|sciacquat{o} con acqua del rubinetto
+rinsed with tap water|sciacquat{o} con acqua di rubinetto
+ripe|matur{o}
+ripe and slightly ripe|matur{o} e poco matur{o}
+rising crust|a lievitazione in forno
+roast|arrosto
+roast beef and ham on white bread with lettuce and tomato|roast beef e prosciutto su pane bianco con lattuga e pomodoro
+roast beef on white bread with lettuce and tomato|roast beef su pane bianco con lattuga e pomodoro
+roast beef sandwich|panino al roast beef
+roast beef sub on white bread with lettuce and tomato|panino con roast beef, lattuga e pomodoro su pane bianco
+roasted|arrosto
+roasted (glandless)|tostat{o} (senza ghiandole)
+roasted and toasted|tostat{o} e abbrustolit{o}
+roasting|da arrosto
+roasting nuts|frutta secca da tostare
+rockfish|scorfano
+roe|uova di pesce
+roll|panino
+rolled|in fiocchi
+rolled-type|tipo arrotolat{o}
+rolls|panini
+roma|roma
+romaine|lattuga romana
+romano|romano
+root|radice
+root beer|root beer
+roquefort|roquefort
+rose|rosa
+rosemary|rosmarino
+rotisserie|allo spiedo
+rotisserie seasoned|condit{o} per rosticceria
+roughy|pesce specchio (roughy)
+round|girello
+round pieces or patty|pezzi rotondi o hamburger
+royal red|royal red
+rum|rum
+rump|codone
+rump centre|centro del codone
+rump half|metà codone
+rusk toast|fette biscottate
+russet|russet
+russian dressing|condimento russo
+rye|segale
+rye (includes pumpernickel)|segale (incl. pane nero)
+sablefish|merluzzo nero (sablefish)
+saccharin (sodium saccharin)|saccarina (saccarina sodica)
+saccharin and corn sweetener|saccarina e dolcificante di mais
+safflower|cartamo
+safflower seed kernels|semi di cartamo sgusciati
+safflower seed meal|farina di semi di cartamo
+saffron|zafferano
+sage|salvia
+salad or cooking|da insalata o da cucina
+salmon|salmone
+salsa|salsa messicana
+salsa con queso|salsa al formaggio (con queso)
+salt|sale
+salt added|con sale aggiunto
+salt added in processing|con sale aggiunto in lavorazione
+salt not added in processing|senza sale aggiunto in lavorazione
+salt pork|pancetta salata
+salted|salat{o}
+salted and fermented (fuyu)|salat{o} e fermentat{o} (fuyu)
+salted nuts and seeds|frutta secca e semi salati
+saltines|cracker salati (saltines)
+saltines (includes oyster, soda, soup)|cracker salati (incl. per ostriche, soda, zuppa)
+salvadoran sweet cheese (quesadilla salvadorena)|formaggio dolce salvadoregno (quesadilla salvadoregna)
+sandwich|sandwich
+sandwich steaks|bistecche per sandwich
+sandwich-type|tipo sandwich
+sandwich-type with cheese filling|tipo sandwich con ripieno di formaggio
+sandwich-type with peanut butter filling|tipo sandwich con ripieno di burro di arachidi
+sardine|sardina
+sauce|salsa
+sauces and candy|salse e caramelle
+sausage|salsiccia
+sausage patty|hamburger di salsiccia
+sausage topping|con salsiccia
+sauteed|saltat{o}
+savory|salat{o}
+savory beef|manzo saporito
+savoy|verza
+sazon|sazón
+scallop|capasanta
+scalloped|gratinat{o} alla panna
+scrambled|strapazzat{o}
+scup|scup
+sea bass|spigola
+seam fat|grasso interno
+seam fat only|solo grasso interno
+seasoned|condit{o}
+seatrout|trota di mare
+sections|a spicchi
+seed gums (includes locust bean, guar)|gomme di semi (incl. carruba, guar)
+seeded|con semi
+seedless|senza semi
+select|qualità Select
+self-rising|autolievitante
+semi solid|semisolid{o}
+semisoft type|tipo semimorbido
+semisweet chocolate|cioccolato semidolce
+semolina|semola
+separable fat|solo grasso separabile
+separable fat (from ham and arm picnic)|grasso separabile (da prosciutto e spalla)
+separable lean and fat|magr{o} e grasso
+separable lean and fat only|solo magro e grasso separabili
+separable lean only|solo magro
+serrano|serrano
+sesame|sesamo
+sesame butter|burro di sesamo
+sesame chicken|pollo al sesamo
+sesame crunch|croccante al sesamo
+sesame flour|farina di sesamo
+sesame meal|farina di sesamo
+sesame seed|semi di sesamo
+sesame seed dressing|condimento ai semi di sesamo
+sesame seed kernels|semi di sesamo sgusciati
+sesame seeds|semi di sesamo
+sesame sticks|bastoncini di sesamo
+shad|alosa
+shake|frappè
+shank|stinco
+shank (fore and hind)|stinco (anteriore e posteriore)
+shank crosscuts|rosette di stinco
+shank half|metà stinco
+shank off|senza stinco
+shark|squalo
+shark fin|pinna di squalo
+sharp|stagionat{o}
+sheanut|noce di karité
+sheep|pecora
+sheepshead|sargo testa di pecora
+shelf stable|a lunga conservazione
+shelf-stable|a lunga conservazione
+shellie|fagioli freschi sgranati
+shiitake|shiitake
+shoestring|a fiammifero
+shoots|germogli
+short loin|lombo corto
+short ribs|costine corte
+short-grain|a chicco corto
+shortbread|frollino (shortbread)
+shortcake|pasta frolla
+shortribs|costine corte
+shoulder|spalla
+shoulder clod|spalla (clod)
+shoulder pot roast|arrosto di spalla (pot roast)
+shoulder pot roast or steak|arrosto o bistecca di spalla
+shoulder steak|bistecca di spalla
+shoulder tender|filetto di spalla
+shoulder top and center steaks|bistecche di spalla alta e centrale
+shoulder top blade steak|bistecca di lama alta di spalla
+shredded|sfilacciat{o}
+shrimp|gamberi
+shrimp and vegetables|gamberi e verdure
+shrimp cracker|cracker di gamberi
+silken|setoso
+simmered|lessat{o} a fuoco lento
+single|singol{o}
+single brand|marca singola
+single patty|hamburger singolo
+singles|fette singole
+sirloin|controfiletto
+sirloin (chops or roasts)|controfiletto (costolette o arrosti)
+sirloin (chops)|controfiletto (costolette)
+sirloin (roasts)|controfiletto (arrosti)
+sirloin chops|costolette di controfiletto
+sirloin half|metà di controfiletto
+sirloin steak|bistecca di controfiletto
+sisymbrium sp. seeds|semi di sisymbrium
+skim milk|latte scremato
+skin|pelle
+skin (drumsticks and thighs)|pelle (fusi e sovracosce)
+skin (light and dark)|pelle (chiara e scura)
+skin and bone removed|senza pelle e senza ossa
+skin and breading removed|senza pelle e senza impanatura
+skin from whole|pelle da pollo intero
+skin from whole (light and dark)|pelle da pollo intero (chiara e scura)
+skin only|solo pelle
+skin with salt|pelle con sale
+skinless|senza pelle
+skipjack|tonnetto striato
+slice|fetta
+sliced|affettat{o}
+slow roasted|arrostit{o} lentamente
+small end (ribs 10- 12) separable lean only|estremità piccola (costole 10-12), solo magro separabile
+small end (ribs 10-12)|estremità piccola (costole 10-12)
+small end rib steak/roast|bistecca o arrosto di costata (estremità piccola)
+small white|fagioli bianchi piccoli
+smelt|sperlano
+smoke flavor|aroma di fumo
+smoked|affumicat{o}
+smoked link sausage|salsiccia affumicata
+smooth|lisci{o}
+smooth style|stile liscio
+snack|snack
+snack cakes|merendine
+snail|lumaca
+snap|fagiolino
+snapper|lutiano
+soaked and fried|ammollat{o} e fritt{o}
+soaked and simmered|ammollat{o} e lessat{o}
+soba|soba
+sockeye|salmone rosso (sockeye)
+sodium|sodio
+sodium added|con sodio aggiunto
+sodium aluminum sulfate|solfato di sodio e alluminio
+sodium-citrate and salt|citrato di sodio e sale
+sofrito|soffritto
+soft|morbid{o}
+soft fruit and nut squares|quadrotti morbidi di frutta e noci
+soft nougats|torrone morbido
+soft red winter|grano tenero rosso invernale
+soft serve|gelato soft
+soft taco with ground beef|taco morbido con manzo macinato
+soft type|tipo morbido
+soft wheat|grano tenero
+soft white|grano bianco tenero
+soft-serve|gelato soft
+soft-serve ice cream|gelato soft
+soft-type|tipo morbido
+solid|solid{o}
+solids and liquid|solidi e liquido
+solids and liquids|solidi e liquidi
+solids with bone and liquid|solidi con osso e liquido
+somen|somen
+sorghum|sorgo
+sour|acid{o}
+sour-cream and onion-flavor|gusto panna acida e cipolla
+sour-cream-and-onion-flavor|gusto panna acida e cipolla
+soy|soia
+soy ( partially hydrogenated)|soia (parzialmente idrogenata)
+soy (partially hydrogenated )|soia (parzialmente idrogenata)
+soy (partially hydrogenated ) and corn for frying|soia (parzialmente idrogenata) e mais per frittura
+soy (partially hydrogenated ) and soy (winterized)|soia (parzialmente idrogenata) e soia (invernizzata)
+soy (partially hydrogenated ) for baking and confections|soia (parzialmente idrogenata) per prodotti da forno e dolciumi
+soy (partially hydrogenated)|olio di soia (parzialmente idrogenato)
+soy (partially hydrogenated)  and cottonseed|soia (parzialmente idrogenata) e semi di cotone
+soy and partially hydrogenated soy oil|soia e olio di soia parzialmente idrogenato
+soy chips or crisps|chips o crocchette di soia
+soy oil (partially hydrogenated )|olio di soia (parzialmente idrogenato)
+soy sauce|salsa di soia
+soybean|soia
+soybean (hydrogenated)|olio di soia (idrogenato)
+soybean (hydrogenated) and cottonseed|soia (idrogenata) e semi di cotone
+soybean (hydrogenated) and cottonseed (hydrogenated)|soia (idrogenata) e semi di cotone (idrogenato)
+soybean (hydrogenated) and palm (hydrogenated)|soia (idrogenata) e palma (idrogenata)
+soybean (hydrogenated) palm and cottonseed|soia (idrogenata), palma e semi di cotone
+soybean (partially hydrogenated)-cottonseed (partially hydrogenated)|soia (parzialmente idrogenata) e semi di cotone (parzialmente idrogenato)
+soybean and partially hydrogenated soybean|soia e soia parzialmente idrogenata
+soybean and safflower oil|olio di soia e di cartamo
+soybean lecithin|lecitina di soia
+soybean oil|olio di soia
+soybean oil and butter|olio di soia e burro
+soybean without cholesterol|soia senza colesterolo
+soymilk|latte di soia
+spaghetti|spaghetti
+spaghetti and meatballs|spaghetti con polpette
+spaghetti and tomato and meat|spaghetti al pomodoro e carne
+spaghetti with meat sauce|spaghetti al ragù
+spaghetti with pomodoro sauce|spaghetti al pomodoro
+spaghetti with pomodoro sauce (no meat)|spaghetti al pomodoro (senza carne)
+spaghetti/marinara|spaghetti alla marinara
+spanish|spagnol{o}
+spanish rice|riso alla spagnola
+spanish style|stile spagnolo
+spareribs|puntine (spareribs)
+spears|a lance
+special dietary|per alimentazione speciale
+special dietary (includes lemon-flavored)|dietetic{o} speciale (incl. al limone)
+special purpose for baking|speciale per pasticceria
+special purpose for cakes and frostings|speciale per torte e glasse
+spelt|farro
+spiced|speziat{o}
+spinach|spinaci
+spiny lobster|aragosta
+spiral slice|a fette a spirale
+spirulina|spirulina
+spleen|milza
+split|spaccat{o}
+split with ham|spaccat{o} con prosciutto
+sponge|pan di spagna
+spoon-size|a cucchiaio
+spot|spot (pesce)
+spray-style dressing|condimento spray
+spread|spalmabile
+spring or scallions (includes tops and bulb)|cipollotto (incl. parte verde e bulbo)
+sprouted|germogliat{o}
+square-cut shoulder|spalla a taglio quadrato
+square-cut shoulder chops|costolette di spalla a taglio quadrato
+squares|quadrat{o}
+squash|zucca
+squid|calamaro
+squirrel|scoiattolo
+sriracha|sriracha
+stabilized|stabilizzat{o}
+stalks|gambi
+standard snack-type|tipo snack standard
+standard-type|tipo standard
+star shaped|a forma di stella
+starch jelly pieces|pezzi di gelatina d'amido
+steak|bistecca
+steak & cheese sub on white bread with American cheese|panino con bistecca e formaggio americano su pane bianco
+steak and cheese on white bread with cheese|bistecca e formaggio su pane bianco con formaggio
+steak cut|taglio a bistecca
+steak fries|patate a spicchi
+steamed|al vapore
+steel cut|tagliat{o} con lama d'acciaio
+stewed|stufat{o}
+stewing|da stufato
+stick|stecca
+stick or nugget|stick o bocconcino
+stick or tub|stick o vaschetta
+stick/tub/bottle|in stecca, vaschetta o bottiglia
+sticks|bastoncini
+stir-fried|saltat{o} in wok
+stock|brodo
+stomach|stomaco
+store brand|marca del supermercato
+stored|conservat{o}
+stove-top|da cuocere sul fornello
+straight phosphate|fosfato puro
+strained|passat{o}
+straw|paglia
+strawberry|fragola
+strawberry banana|fragola e banana
+strawberry banana smoothie made with ice and low-fat yogurt|frullato fragola e banana con ghiaccio e yogurt magro
+strip steaks|bistecche a striscia
+striped|striat{o}
+striploin|controfiletto (striploin)
+stuffed crust|bordo ripieno
+stuffed with pimiento|ripien{o} di peperone
+stuffing|ripien{o}
+sturgeon|storione
+subcutaneous fat|grasso sottocutaneo
+submarine sandwich|panino sub (submarine)
+sucker|pesce succhiatore
+sucralose|sucralosio
+suet|sugna
+sugar|zucchero
+sugar added|con zucchero aggiunto
+sugar free|senza zucchero
+sugar substitute|dolcificante
+sugar syrup/caramel|sciroppo di zucchero/caramello
+sugar wafer|wafer zuccherato
+sugar wafers with creme filling|wafer zuccherati con ripieno di crema
+sugar-coated almonds|mandorle zuccherate (confetti)
+sugar-free|senza zucchero
+sugar-free with guarana|senza zucchero con guaranà
+sugared|zuccherat{o}
+sugared or glazed|zuccherat{o} o glassat{o}
+sugarless|senza zucchero
+sulfured|solforat{o}
+summer|estiv{o}
+summer berry|frutti di bosco estivi
+summer sausage|salame estivo
+sun-dried|essiccat{o} al sole
+sundae|sundae
+sunfish|pesce sole
+sunflower|girasole
+sunflower seed|semi di girasole
+sunflower seed butter|burro di semi di girasole
+sunflower seed flour|farina di semi di girasole
+sunflower seed kernels|semi di girasole sgusciati
+sunflower seed kernels from shell|semi di girasole sgusciati
+supreme topping|condimento supreme
+surimi|surimi
+sweet|dolce
+sweet (includes bread and butter pickles)|dolce (incl. sottaceti dolci)
+sweet and sour|agrodolce
+sweet and sour chicken|pollo in agrodolce
+sweet and sour pork|maiale in agrodolce
+sweet chocolate|cioccolato dolce
+sweet chocolate coated fondant|fondente ricoperto di cioccolato dolce
+sweet onion chicken teriyaki on white bread with lettuce|pollo teriyaki con cipolla dolce su pane bianco con lattuga
+sweet onion chicken teriyaki sub on white bread with lettuce|panino con pollo teriyaki, cipolla dolce e lattuga su pane bianco
+sweet potato chips|chips di patate dolci
+sweet potatoes|patate dolci
+sweet potatoes and chicken|patate dolci e pollo
+sweet potatoes strained|patate dolci passate
+sweet recipe|ricetta dolce
+sweet yeast bread|pane dolce lievitato
+sweetbread|animelle
+sweetened|zuccherat{o}
+sweetened with fruit juice|dolcificat{o} con succo di frutta
+sweetened with low calorie sweetener|dolcificat{o} con dolcificante a basso contenuto calorico
+sweetened with low-calorie sweetener|dolcificat{o} con dolcificante a basso contenuto calorico
+sweetened with sodium saccharin|dolcificat{o} con saccarina sodica
+sweetened without sugar|dolcificat{o} senza zucchero
+swiss|svizzero
+swordfish|pesce spada
+syrup|sciroppo
+syrup pack|in sciroppo
+t-bone steak|bistecca alla fiorentina (T-bone)
+table|da tavola
+table blends|miscele da tavola
+tabletop|da tavola
+tablets|compresse
+taco|taco
+taco with beef|taco con manzo
+taco with chicken|taco con pollo
+taco-flavor|gusto taco
+taffy|caramella mou
+tahini|tahina
+tahitian|tahitian{o}
+tail|coda
+tamale|tamal
+tap|di rubinetto
+tapioca|tapioca
+tapioca starch|amido di tapioca
+taro chips|chips di taro
+tarragon|dragoncello
+tart|crostata
+tartar|tartaro
+tea|tè
+teaseed|semi di tè
+tenderloin|filetto
+tenderloin roast|arrosto di filetto
+tenderloin steak|bistecca di filetto
+tenderloin steak/roast|bistecca o arrosto di filetto
+tequila sunrise|tequila sunrise
+teriyaki|teriyaki
+testes|testicoli
+thick|dens{o}
+thick chocolate|cioccolato denso
+thick crust|base spessa
+thick vanilla|vaniglia densa
+thick-cut|taglio spesso
+thigh|sovracoscia
+thighs|cosce
+thin|sottile
+thin crispy crust|base sottile croccante
+thin crust|base sottile
+thin seeded (baby)|a semi sottili (baby)
+thompson seedless|thompson senza semi
+thousand island|thousand island
+thousand island dressing|condimento thousand island
+thyme|timo
+thymus|timo (ghiandola)
+tilapia|tilapia
+tilefish|pesce tile
+tilsit|tilsit
+tip center|punta centrale
+tip round|noce
+tip side|punta laterale
+tip trimmed|punta rifilata
+toast thins|fette tostate sottili
+toasted|tostat{o}
+toasted (include apple, blueberry, cherry, strawberry)|tostat{o} (incl. mela, mirtillo, ciliegia, fragola)
+toasted (includes apple-cinnamon)|tostat{o} (incl. mela e cannella)
+toasted (includes sourdough)|tostat{o} (incl. pasta madre)
+toasted (includes whole-grain)|tostat{o} (incl. integrale)
+toaster-type|da tostapane
+toaster-type with raisins|da tostapane con uvetta
+toddler|per bambini piccoli
+toddler fortified|fortificat{o} per bambini piccoli
+toddlers|per bambini piccoli
+toffee|toffee
+tomato|pomodoro
+tomato and spread|pomodoro e spalmabile
+tomato and sweet onion sauce|salsa di pomodoro e cipolla dolce
+tomato based|a base di pomodoro
+tomato beef with noodle|pomodoro e manzo con tagliatelle
+tomato bisque|vellutata di pomodoro
+tomato chili sauce|salsa di pomodoro e peperoncino
+tomato rice|riso al pomodoro
+tomato-based sauce|salsa a base di pomodoro
+tomatoseed|semi di pomodoro
+tongue|lingua
+tongue - swiss cut|lingua, taglio svizzero
+tonic water|acqua tonica
+top blade|lama alta
+top loin|lombo alto
+top loin (chops)|lombo alto (costolette)
+top loin (roasts)|lombo alto (arrosti)
+top loin filet|filetto di lombo alto
+top loin petite roast|piccolo arrosto di lombo alto
+top loin petite roast/filet|piccolo arrosto o filetto di lombo alto
+top loin steak|bistecca di lombo alto
+top loin steak/roast|bistecca o arrosto di lombo alto
+top round|fesa
+top round cap-off steak/roast|bistecca o arrosto di fesa senza copertina
+top round roast|arrosto di fesa
+top round steak|bistecca di fesa
+top sirloin|controfiletto alto
+top sirloin cap steak|bistecca di copertina di controfiletto
+top sirloin cap-off steak/roast|bistecca o arrosto di controfiletto alto senza copertina
+top sirloin filet|filetto di controfiletto alto
+top sirloin petite roast|piccolo arrosto di controfiletto alto
+top sirloin petite roast/filet|piccolo arrosto o filetto di controfiletto alto
+top sirloin steak|bistecca di controfiletto alto
+tops only|solo parte verde
+tortilla chips|tortilla chips
+tortilla mix|preparato per tortilla
+total can contents|contenuto totale della lattina
+total edible|totale commestibile
+traditional|tradizionale
+traditional style|stile tradizionale
+traditional varieties|varietà tradizionali
+trail mix|miscela energetica (trail mix)
+tri-tip roast|arrosto di punta di codone (tri-tip)
+tri-tip steak|bistecca tri-tip
+trimmed to 0" fat|grasso rifilato a 0 mm
+trimmed to 1/4" fat|grasso rifilato a 6 mm
+trimmed to 1/8" fat|grasso rifilato a 3 mm
+trimmed to 1/8"fat|rifilat{o} a 3 mm di grasso
+tripe|trippa
+tripe cooked|trippa cotta
+tripe soup|zuppa di trippa
+tripe uncooked|trippa cruda
+tropical|tropicale
+tropical fruit|frutta tropicale
+tropical fruit medley|frutta tropicale mista
+trotter off|senza zampetto
+trout|trota
+truffle flavor|gusto tartufo
+truffles|tartufi
+tub|in vaschetta
+tuna|tonno
+tuna on white bread with lettuce and tomato|tonno su pane bianco con lattuga e pomodoro
+tuna salad|insalata di tonno
+tuna sub on white bread with lettuce and tomato|panino con tonno, lattuga e pomodoro su pane bianco
+tunnel-boned leg|coscia disossata a tunnel
+turbinado|zucchero turbinado
+turbot|rombo
+turkey|tacchino
+turkey and beef|tacchino e manzo
+turkey and pork|tacchino e maiale
+turkey and rice|tacchino e riso
+turkey breast on white bread with lettuce and tomato|petto di tacchino su pane bianco con lattuga e pomodoro
+turkey breast sub on white bread with lettuce and tomato|panino con petto di tacchino, lattuga e pomodoro su pane bianco
+turkey noodle|tacchino e tagliatelle
+turkey sticks|bastoncini di tacchino
+turkey vegetable|tacchino e verdure
+turmeric|curcuma
+tutti frutti|tutti frutti
+type of kernels unspecified|tipo di chicchi non specificato
+typical basis for ice cream coatings|base tipica per coperture di gelato
+ucuhuba butter|burro di ucuhuba
+ultra low linolenic|a bassissimo contenuto di linolenico
+unbaked|non cott{o} al forno
+unblanched|non sbollentat{o}
+unbleached|non sbiancat{o}
+uncoated|non rivestit{o}
+uncooked|non cott{o}
+uncreamed|non scremat{o} (senza panna)
+under blade center steak|bistecca di lama bassa centrale
+under blade pot roast|arrosto di lama bassa (pot roast)
+under blade pot roast or steak|arrosto o bistecca di lama bassa
+under blade steak|bistecca di lama bassa
+underripe|poco matur{o}
+undiluted|non diluit{o}
+unenriched|non arricchit{o}
+unenriched (includes apple, cinnamon, raisin, strawberry)|non arricchit{o} (incl. mela, cannella, uvetta, fragola)
+unenriched (includes corn muffin mix)|non arricchit{o} (incl. preparato per muffin al mais)
+unenriched (includes honey buns)|non arricchit{o} (incl. panini al miele)
+unenriched flour|farina non arricchita
+unflavored|non aromatizzat{o}
+unfortified|non fortificat{o}
+unheated|non riscaldat{o}
+unpeeled|non sbucciat{o}
+unprepared|non preparat{o}
+unsalted|non salat{o}
+unsalted nuts and seeds|frutta secca e semi non salati
+unsalted tops (includes oyster, soda, soup)|cracker senza sale in superficie (incl. per ostriche, soda, zuppa)
+unspecified|non specificat{o}
+unspecified fat content|contenut{o} di grassi non specificato
+unspecified oils|oli non specificati
+unspecified type|tipo non specificato
+unsweetened|non zuccherat{o}
+use for baking|per pasticceria
+used for whipped toppings|usat{o} per topping montati
+used for whipped toppings and coffee whiteners|usat{o} per topping montati e latte per caffè
+uses similar to 95 degree hard butter|usi simili al burro duro a 95 gradi
+uses similar to high quality cocoa butter|usi simili al burro di cacao di alta qualità
+vacuum pack|sottovuoto
+valencia|valencia
+valencias|valencia
+vanilla|vaniglia
+vanilla cream|crema alla vaniglia
+vanilla flavor|gusto vaniglia
+vanilla ice cream|gelato alla vaniglia
+vanilla or lemon flavor|gusto vaniglia o limone
+vanilla sandwich|sandwich alla vaniglia
+vanilla sandwich with creme filling|sandwich alla vaniglia con crema
+vanilla wafer|wafer alla vaniglia
+vanilla wafers|wafer alla vaniglia
+vanilla with caramel|vaniglia con caramello
+vanilla with nuts|vaniglia con noci
+variety meats and by-products|frattaglie e sottoprodotti
+variety meats and by-products liver|frattaglie e sottoprodotti, fegato
+variety of flavors|vari gusti
+veal|vitello
+vegetable|vegetale
+vegetable and brown rice|verdure e riso integrale
+vegetable and fruit juice blend|miscela di succo di verdura e frutta
+vegetable beef|manzo e verdure
+vegetable broth|brodo vegetale
+vegetable chicken|verdure e pollo
+vegetable chips|chips di verdure
+vegetable chow mein|chow mein di verdure
+vegetable lo mein|lo mein di verdure
+vegetable oil spread|spalmabile vegetale
+vegetable oil-butter spread|crema spalmabile di olio vegetale e burro
+vegetable soup|zuppa di verdure
+vegetable with beef broth|verdure con brodo di manzo
+vegetables|verdure
+vegetables and beef|verdure e manzo
+vegetables and chicken|verdure e pollo
+vegetables and dumplings and beef|verdure, gnocchetti e manzo
+vegetables and lamb|verdure e agnello
+vegetables and mayonnaise|verdure e maionese
+vegetables and noodles and turkey|verdure, tagliatelle e tacchino
+vegetables and turkey|verdure e tacchino
+vegetables chicken|verdure e pollo
+vegetarian|vegetariano
+vegetarian vegetable|verdure vegetariano
+verde|verde
+very low sodium|a bassissimo contenuto di sodio
+vinegar and oil|aceto e olio
+virginia|Virginia
+vitamin A and vitamin D|vitamina A e vitamina D
+vitamin A and vitamin D (fat free or skim)|vitamina A e vitamina D (scremat{o})
+vitamin C|vitamina C
+vitamin D fortified|fortificat{o} con vitamina D
+vitamin and mineral fortified|fortificat{o} con vitamine e minerali
+vitamins A|vitamina A
+vitamins A and D|vitamine A e D
+vitamins B6 and B12|vitamine B6 e B12
+vodka|vodka
+wafers|wafer
+wakame|alga wakame
+walleye|lucioperca
+walnut|noce
+walnuts|noci
+wasabi-flavored|gusto wasabi
+water|acqua
+water and margarine added|con acqua e margarina aggiunte
+water biscuits|biscotti all'acqua
+water pack|in acqua
+watermelon seed kernels|semi di anguria sgusciati
+wedge cut|taglio a spicchi
+weight control|per il controllo del peso
+well|ben cott{o}
+welsh|gallese
+wheat|frumento
+wheat and bran|frumento e crusca
+wheat bran|crusca di frumento
+wheat germ|germe di grano
+wheat-based|a base di frumento
+wheat/cracked wheat|frumento/grano spezzato
+whelk|buccino
+whey and milk based|a base di siero e latte
+whey powder|siero di latte in polvere
+whipped|montat{o}
+whiskey|whisky
+whiskey and powder mix|whisky e preparato in polvere
+whiskey sour|whiskey sour
+white|bianc{o}
+white (industrial)|bianc{o} (industriale)
+white and wild|bianco e selvatico
+white button|champignon
+white chocolate|cioccolato bianco
+white corn|mais bianco
+white icicle|ravanello bianco allungato
+white meat|carne bianca
+white or yellow|bianc{o} o giall{o}
+white popcorn|popcorn bianco
+white wheat|grano bianco
+white-flowered (calabash)|a fiori bianchi (calabash)
+whitefish|coregone
+whiting|merlano
+whole|inter{o}
+whole (arm and blade)|inter{o} (braccio e lama)
+whole (ribs 6-12)|inter{o} (costole 6-12)
+whole (shank and sirloin)|inter{o} (stinco e lombata)
+whole grain|integrale
+whole grain breaded|impanat{o} con cereali integrali
+whole grain white|bianco a cereale intero
+whole kernel|a chicchi interi
+whole milk|latte intero
+whole milk added|con latte intero aggiunto
+whole milk and butter|latte intero e burro
+whole milk and butter added|con latte intero e burro aggiunti
+whole milk and margarine|latte intero e margarina
+whole milk and margarine added|con latte intero e margarina aggiunti
+whole wheat|integrale
+whole wheat (includes multi-grain)|integrale (incl. multicereali)
+whole wheat hot natural cereal|cereale caldo naturale integrale
+whole-grain|integrale
+whole-groat|chicco intero
+whole-wheat|integrale
+whole-wheat including both salted and unsalted|integrale, salato e non salato
+wild|selvatic{o}
+wild caught|pescat{o} in natura
+wine|vino
+wing|ala
+winter|invernale
+with 2% maple|con 2% di acero
+with ARA and DHA|con ARA e DHA
+with DHA and ARA|con DHA e ARA
+with Fluoride|con fluoro
+with added ascorbic acid|con acido ascorbico aggiunto
+with added ascorbic acid and calcium|con acido ascorbico e calcio aggiunti
+with added caffeine|con caffeina aggiunta
+with added calcium|con calcio aggiunto
+with added calcium and vitamin D|con calcio e vitamina D aggiunti
+with added calcium and vitamins A|con calcio e vitamina A aggiunti
+with added fiber|con fibre aggiunte
+with added ingredients|con ingredienti aggiunti
+with added nonfat milk solids|con solidi del latte scremato aggiunti
+with added nonfat milk solids and vitamin A and vitamin D|con solidi del latte scremato e vitamine A e D aggiunti
+with added nutrients|con nutrienti aggiunti
+with added oil|con olio aggiunto
+with added potassium|con potassio aggiunto
+with added potassium and sodium|con potassio e sodio aggiunti
+with added salt|con sale aggiunto
+with added solution|con soluzione aggiunta
+with added solution cooked|con soluzione aggiunta, cott{o}
+with added sugar|con zucchero aggiunto
+with added vitamin A|con vitamina A aggiunta
+with added vitamin A and vitamin D|con vitamina A e vitamina D aggiunte
+with added vitamin A and vitamin D (fat free and skim)|con vitamine A e D aggiunte (scremat{o})
+with added vitamin A and vitamin D (fat free or skim)|con vitamina A e vitamina D aggiunte (scremato)
+with added vitamin C|con vitamina C aggiunta
+with added vitamin C and calcium|con vitamina C e calcio aggiunti
+with added vitamin D|con vitamina D aggiunta
+with added vitamin D and without added vitamin A|con vitamina D aggiunta e senza vitamina A aggiunta
+with added vitamins A|con vitamina A aggiunta
+with additives|con additivi
+with almonds|con mandorle
+with apple and orange|con mela e arancia
+with apples|con mele
+with applesauce and bananas|con salsa di mele e banane
+with artificial sweetener|con dolcificante artificiale
+with aspartame|con aspartame
+with bananas|con banane
+with beans|con fagioli
+with beans and beef|con fagioli e manzo
+with beans and cheese|con fagioli e formaggio
+with beef|con manzo
+with blend of hydrogenated vegetable oils|con miscela di oli vegetali idrogenati
+with breakfast steak|con bistecca da colazione
+with broth|con brodo
+with butter|con burro
+with butter sauce|con salsa al burro
+with ca prop (includes sourdough)|con propionato di calcio (incl. pasta madre)
+with calcium|con calcio
+with calcium propionate (includes onion, poppy, sesame)|con propionato di calcio (include cipolla, papavero, sesamo)
+with calcium propionate (includes sourdough)|con propionato di calcio (include pasta madre)
+with cauliflower onion mustard|con cavolfiore, cipolla e senape
+with cheddar cheese|con cheddar
+with cheese|con formaggio
+with cheese and sausage|con formaggio e salsiccia
+with cheese filling|con ripieno di formaggio
+with chicken|con pollo
+with chicory|con cicoria
+with chocolate chips|con gocce di cioccolato
+with chocolate frosting|con glassa al cioccolato
+with chocolate icing or filling|con glassa o ripieno al cioccolato
+with chopped pickle|con sottaceti tritati
+with cinnamon and spice|con cannella e spezie
+with coconut|con cocco
+with condiments|con condimenti
+with condiments and vegetables|con condimenti e verdure
+with cone|con cono
+with corn syrup and/or sugar and low calorie sweetener|con sciroppo di mais e/o zucchero e dolcificante a basso contenuto calorico
+with cream style corn|con crema di mais
+with creme filling|con ripieno di crema
+with crispy chicken fillet|con filetto di pollo croccante
+with crunch coating|con panatura croccante
+with egg|con uovo
+with egg and bacon|con uovo e bacon
+with egg and ham|con uovo e prosciutto
+with egg and sausage|con uovo e salsiccia
+with egg yolks|con tuorli d'uovo
+with eggs|con uova
+with extra creme filling|con doppio ripieno di crema
+with franks|con würstel
+with frosting or icing|con glassa
+with fruit|con frutta
+with fruit and granola|con frutta e granola
+with green chilies|con peperoncini verdi
+with ham|con prosciutto
+with herbs and cheese|con erbe e formaggio
+with high vitamin C|ad alto contenuto di vitamina C
+with high vitamin C with other added vitamins|ad alto contenuto di vitamina C con altre vitamine aggiunte
+with honey|con miele
+with hydrogenated vegetable oil and soy protein|con olio vegetale idrogenato e proteine di soia
+with icing or coating|con glassa o copertura
+with icing or filling|con glassa o ripieno
+with iron|con ferro
+with iron and fiber|con ferro e fibre
+with jelly filling|con ripieno di gelatina
+with juice and pulp|con succo e polpa
+with lauric acid oil|con olio di acido laurico
+with lauric acid oil and sodium caseinate|con olio di acido laurico e caseinato di sodio
+with lemon juice and rind|con succo e scorza di limone
+with lettuce|con lattuga
+with lettuce and mayonnaise|con lattuga e maionese
+with low calorie sweetener|con dolcificante a basso contenuto calorico
+with low-calorie sweetener|con dolcificante a basso contenuto calorico
+with low-calorie sweeteners|con dolcificanti a basso contenuto calorico
+with meatballs in tomato sauce|con polpette al pomodoro
+with mushrooms|con funghi
+with no added salt|senza sale aggiunto
+with non dairy creamer|con panna non casearia
+with nuts|con frutta secca
+with olive oil|con olio d'oliva
+with onions|con cipolle
+with peanut butter|con burro di arachidi
+with peanut butter filling|con ripieno di burro di arachidi
+with peanuts|con arachidi
+with peel|con buccia
+with pistachio nuts|con pistacchi
+with pork|con maiale
+with pork and sweet sauce|con maiale e salsa dolce
+with pork and tomato sauce|con maiale e salsa di pomodoro
+with potato|con patate
+with pulp|con polpa
+with raisins|con uvetta
+with raisins and spice|con uvetta e spezie
+with real strawberries|con fragole vere
+with rice cereal|con cereali di riso
+with rice cereal and chocolate chips|con cereali di riso e gocce di cioccolato
+with salt|con sale
+with salt added|con sale aggiunto
+with salt added (decorticated)|con sale aggiunto (decorticat{o})
+with sausage|con salsiccia
+with seeds|con semi
+with skin|con pelle
+with sodium saccharin|con saccarina sodica
+with sucralose|con sucralosio
+with sugar|con zucchero
+with swiss cheese|con formaggio svizzero
+with syrup and margarine|con sciroppo e margarina
+with tartar sauce|con salsa tartara
+with tartar sauce and cheese|con salsa tartara e formaggio
+with tomato sauce|con salsa di pomodoro
+with tomato sauce or meat sauce|con salsa di pomodoro o ragù
+with tomato tidbits|con pezzetti di pomodoro
+with vanilla frosting|con glassa alla vaniglia
+with vegetables|con verdure
+with vitamin C|con vitamina C
+with vitamin C added|con vitamina C aggiunta
+with vitamin E added|con vitamina E aggiunta
+with vitamins A|con vitamina A
+with water|con acqua
+with wheat flour added|con farina di frumento aggiunta
+with whitener|con latte in polvere per caffè
+with whitener and low calorie sweetener|con latte in polvere per caffè e dolcificante a basso contenuto calorico
+with whole kernel corn|con chicchi di mais interi
+with whole wheat|con frumento integrale
+with yogurt coating|con copertura allo yogurt
+without added ascorbic acid|senza acido ascorbico aggiunto
+without added calcium|senza calcio aggiunto
+without added fluoride|senza fluoro aggiunto
+without added nutrients|senza nutrienti aggiunti
+without added salt|senza sale aggiunto
+without added sodium|senza sodio aggiunto
+without added sodium or vitamin A|senza sodio né vitamina A aggiunti
+without added sugar|senza zucchero aggiunto
+without added vitamin A|senza vitamina A aggiunta
+without added vitamin A and vitamin D|senza vitamina A e vitamina D aggiunte
+without added vitamin A and vitamin D (fat free or skim)|senza vitamine A e D aggiunte (scremat{o})
+without added vitamin D|senza vitamina D aggiunta
+without ascorbic acid|senza acido ascorbico
+without caffeine|senza caffeina
+without calcium propionate (includes onion, poppy, sesame)|senza propionato di calcio (incl. cipolla, papavero, sesamo)
+without calcium propionate (includes sourdough)|senza propionato di calcio (incl. pasta madre)
+without calcium propionate(includes onion, poppy, sesame)|senza propionato di calcio (incl. cipolla, papavero, sesamo)
+without calcium propionate(includes sourdough)|senza propionato di calcio (incl. pasta madre)
+without cheese|senza formaggio
+without fat|senza grassi
+without lemon juice and rind|senza succo e scorza di limone
+without meat|senza carne
+without meat or noodles|senza carne né tagliatelle
+without milk|senza latte
+without peanuts|senza arachidi
+without peel|senza buccia
+without raisins|senza uvetta
+without salt|senza sale
+without salt added|senza sale aggiunto
+without salt added (decorticated)|senza sale aggiunto (decorticat{o})
+without skin|senza pelle
+without skin and bones|senza pelle e senza ossa
+without vitamin c|senza vitamina C
+witloof|indivia belga
+woks and light frying|wok e frittura leggera
+wolffish|bavosa lupo
+wonton|wonton
+worcestershire|salsa worcestershire
+year round average|media annuale
+yeast|lievito
+yeast-leavened|lievitat{o} con lievito
+yellow|giall{o}
+yellow and white kernels|chicchi gialli e bianchi
+yellow fleshed|a polpa gialla
+yellow green colored citrus soft drink with caffeine|bibita agli agrumi giallo-verde con caffeina
+yellowfin|tonno pinna gialla
+yellowtail|ricciola
+yogurt|yogurt
+yogurt covered with vitamin C|ricopert{o} di yogurt con vitamina C
+yogurt-covered|ricopert{o} di yogurt
+yolk|tuorlo
+young duckling|anatroccolo giovane
+young green|verde giovane
+young hen|gallina giovane
+young pods with seeds|baccelli giovani con semi
+yucca (cassava) chips|chips di yucca (manioca)
+yumberry|yumberry
+zante|zante
+zero calories|zero calorie
+zucchini|zucchine

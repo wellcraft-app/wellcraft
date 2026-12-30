@@ -1,0 +1,347 @@
+# Valori letti sulle etichette dei produttori (schede dei loro siti ufficiali), una riga per voce e produttore.
+# Colonne: voce|produttore|pagina letta|data di lettura|proteine|carboidrati|grassi|fibre|zuccheri|saturi|sale (g per 100 g; vuoto = non indicato)
+# Fonti ammesse: solo i siti dei produttori. Vietati CREA, BDA IEO, Open Food Facts e qualsiasi banca dati o aggregatore.
+# Le voci con almeno 2 produttori diversi hanno nel catalogo la media di questi valori; quelle con 1 produttore o nessuna restano «stima». Marchi dello stesso gruppo contano come un produttore (Misura e Sapori 1832 = Colussi).
+# I valori vengono estratti dalla pagina con uno script e ricontrollati a campione; saturi e zuccheri sono lasciati vuoti quando la pagina era ambigua.
+Bresaola|Rovagnati|https://www.rovagnati.it/it/prodotti/bresaole/2238/bresaola-della-valtellina-igp-ginestrella-sottofesa|2026-12-09|34|0|3.5||0|1.2|3.4
+Bresaola|Galbani|https://www.galbani.it/prodotti/il-mio-salumiere/vaschetta-galbresaola|2026-12-09|32|0.5|3||0.5|1.3|4.2
+Speck|Rovagnati|https://www.rovagnati.it/it/prodotti/altre-specialita/2269/speck|2026-12-09|29|0.7|15||0|5.9|4.4
+Speck|Galbani|https://www.galbani.it/prodotti/il-mio-salumiere/speck|2026-12-09|29|0.5|23||0.5|8.9|5
+Coppa stagionata|Rovagnati|https://www.rovagnati.it/it/prodotti/altre-specialita/107/coppa-artigianale-emiliana|2026-12-09|28|0|29||0|11|4.5
+Coppa stagionata|Galbani|https://www.galbani.it/prodotti/il-mio-salumiere/affettato-coppa-di-parma-igp|2026-12-09|27|0.5|28||0.5|12|4
+'Nduja|Galbani|https://www.galbani.it/prodotti/il-mio-salumiere/nduja|2026-12-09|12|2.5|58||0.9|22|2
+Mortadella|Rovagnati|https://www.rovagnati.it/it/prodotti/mortadelle/5061/mortadella-bologna|2026-12-09|15|0|25||0|8.8|2
+Mortadella|Galbani|https://www.galbani.it/prodotti/salumi-galbani-banco-taglio/mortadella-augustissima|2026-12-09|16|0.5|24||0.5|9.3|2.7
+Prosciutto crudo|Rovagnati|https://www.rovagnati.it/it/prodotti/prosciutti-crudi/2189/prosciutto-crudo|2026-12-09|27|0|16||0|5.6|5.3
+Prosciutto crudo|Galbani|https://www.galbani.it/prodotti/il-mio-salumiere/vaschetta-galbacrudo|2026-12-09|27|0.5|14||0|6|6
+Prosciutto cotto di alta qualità|Rovagnati|https://www.rovagnati.it/it/prodotti/prosciutti-cotti/2187/prosciutto-cotto-alta-qualita|2026-12-09|20|0.6|6.5||0.6|2.3|1.7
+Prosciutto cotto di alta qualità|Galbani|https://www.galbani.it/prodotti/salumi-galbani-banco-taglio/prosciutto-cotto-fetta-golosa-alta-qualita|2026-12-09|19|0.5|6.5||0.5|2.5|2.1
+Salame Milano|Rovagnati|https://www.rovagnati.it/it/prodotti/salami/2192/salame-milano|2026-12-09|25|0|30||0|11|3.9
+Salame Milano|Galbani|https://www.galbani.it/prodotti/salumi-galbani-banco-taglio/milano|2026-12-09|25|0.5|29||0.5|11|4.1
+Salame piccante|Rovagnati|https://www.rovagnati.it/it/prodotti/salami/120/spianata-piccante|2026-12-09|24|0|32||0|12|4.2
+Salame piccante|Galbani|https://www.galbani.it/prodotti/affettati/salame-piccante-pizza|2026-12-09|27|2.8|30||1|12|4.6
+Finocchiona|Rovagnati|https://www.rovagnati.it/it/prodotti/salami/5580/salame-rustico-ai-semi-di-finocchio|2026-12-09|22|1.1|32||0.8|13|4.3
+Pancetta stesa|Rovagnati|https://www.rovagnati.it/it/prodotti/pancette/2266/pancetta-stagionata-tesa|2026-12-09|23|0.9|44||0|24|3.5
+Pancetta stesa|Galbani|https://www.galbani.it/prodotti/salumi-galbani-libero-servizio/pancetta-selezione-egidio-galbani|2026-12-09|22|0.5|25||0.5|8|4
+Guanciale|Galbani|https://www.galbani.it/prodotti/il-mio-salumiere/petali-di-guanciale-selezione-egidio-galbani|2026-12-09|10|1|62||1|29|2.7
+Porchetta|Rovagnati|https://www.rovagnati.it/it/prodotti/altre-specialita/4030/porchetta-nostrana|2026-12-09|14|1.5|26||1.5|9.1|1.5
+Würstel di suino e bovino|Rovagnati|https://www.rovagnati.it/it/prodotti/altre-specialita/3679/wurstel-di-puro-suino|2026-12-09|12|1.5|28||0.5|11|1.9
+Würstel di suino e bovino|Galbani|https://www.galbani.it/prodotti/altri-salumi/wurstel-puro-suino|2026-12-09|12|1|23||1|9.2|2
+Cotechino|Rovagnati|https://www.rovagnati.it/it/prodotti/altre-specialita/3720/gran-cotechino|2026-12-09|22|0|24||0|8.4|2.3
+Cotechino|Galbani|https://www.galbani.it/prodotti/altri-salumi/cotechino-precotto-galbani|2026-12-09|22|0.5|24||0.5|7.9|1.8
+Salame Napoli|Rovagnati|https://www.rovagnati.it/it/prodotti/salami/5586/salame-napoli|2026-12-09|28|0|28||0|9.9|4.1
+Salame Napoli|Galbani|https://www.galbani.it/prodotti/salumi-galbani-banco-taglio/napoli|2026-12-09|25|0.5|29||0.5|10|4.2
+Prosciutto crudo di Parma DOP|Rovagnati|https://www.rovagnati.it/it/prodotti/prosciutti-crudi/2246/prosciutto-di-parma-18-mesi|2026-12-09|25|0|21||0|7.4|4.7
+Prosciutto crudo di Parma DOP|Galbani|https://www.galbani.it/prodotti/salumi-galbani-banco-taglio/prosciutto-crudo-di-parma-18-mesi-dop|2026-12-09|26|0.5|18||0|6.1|4.4
+Prosciutto crudo di San Daniele DOP|Rovagnati|https://www.rovagnati.it/it/prodotti/prosciutti-crudi/2249/prosciutto-di-san-daniele-dop|2026-12-09|26|0|19||0|6.5|4.4
+Prosciutto crudo di San Daniele DOP|Galbani|https://www.galbani.it/prodotti/salumi-galbani-banco-taglio/prosciutto-crudo-san-daniele-dop|2026-12-09|26|0|14||0|6|6
+Bacon affumicato|Galbani|https://www.galbani.it/prodotti/il-mio-salumiere/bacon-a-fette|2026-12-09|14|1|45||1|18|3.4
+Lardo|Rovagnati|https://www.rovagnati.it/it/prodotti/altre-specialita/2277/lardo-aromatizzato-alle-erbe|2026-12-09|4.2|0|79||0|28|2.5
+Mozzarella fior di latte|Galbani|https://www.galbani.it/prodotti/santa-lucia/mozzarella-santa-lucia|2026-12-09|17|2|16||1|11|0.7
+Mozzarella di bufala campana|Ambrosi|https://www.ambrosi.it/en/products/mozzarella-di-bufala-campana-250g-art-40472-in-busta/|2026-12-09|14|0.5|22||0.5|15|0.7
+Burrata|Galbani|https://www.galbani.it/prodotti/santa-lucia/burrata-santa-lucia-120gr|2026-12-09|11|2|20||2|14|0.55
+Burrata|Ambrosi|https://www.ambrosi.it/prodotti/burrata-200g/|2026-12-09|14|0.8|17||0.8|12|0.33
+Crescenza|Galbani|https://www.galbani.it/prodotti/certosa/certosa-250g|2026-12-09|12|2.5|24||2|16|0.8
+Stracchino|Galbani|https://www.galbani.it/prodotti/santa-lucia/stracchino-santa-lucia-100g|2026-12-09|12|2.5|24||2|16|0.8
+Stracchino|Nonno Nanni|https://www.nonnonanni.it/en/recipe-by-product/fior-di-stracchino/|2026-12-09|13|1.8|27||1.7||1.1
+Mascarpone|Galbani|https://www.galbani.it/prodotti/santa-lucia/mascarpone-santa-lucia|2026-12-09|4|4|39||3.4|27|0.1
+Mascarpone|Ambrosi|https://www.ambrosi.it/en/products/mascarpone-500g/|2026-12-09|4.7|2.8|47.7||2.8|32.5|
+Mascarpone|Brazzale|https://www.brazzale.com/prodotto/mascarpone-brazzale/|2026-12-09|4.1|5.6|35||||0.12
+Gorgonzola dolce|Galbani|https://www.galbani.it/prodotti/dolcelatte/gorgonzola-d-o-p-dolcelatte|2026-12-09|19|1.5|26||0|18|1.4
+Gorgonzola dolce|Ambrosi|https://www.ambrosi.it/en/products/gorgonzola-dolce-1-8-di-forma/|2026-12-09|19|0.1|27||0.1|19|
+Gorgonzola piccante|Ambrosi|https://www.ambrosi.it/en/products/gorgonzola-piccante-1-8-di-forma/|2026-12-09|20|0|26||0||1.5
+Taleggio|Ambrosi|https://www.ambrosi.it/prodotti/taleggio-forma/|2026-12-09|19|0.5|26||0.5|18|2.1
+Taleggio|Brazzale|https://www.brazzale.com/prodotto/taleggio-brazzale/|2026-12-09|19|0.4|26||||2.1
+Fontina valdostana DOP|Ambrosi|https://www.ambrosi.it/en/products/fontina-forma/|2026-12-09|25|0.8|31||0.8|22|1.9
+Asiago pressato|Ambrosi|https://www.ambrosi.it/prodotti/asiago-pressato-forma/|2026-12-09|22|1.3|32||1.3|23|1.8
+Asiago pressato|Brazzale|https://www.brazzale.com/prodotto/asiago-pressato-zogi/|2026-12-09|24|0.5|30||||1.7
+Provolone dolce|Ambrosi|https://www.ambrosi.it/prodotti/provolone-valpadana-dolce-pancette/|2026-12-09|25.1||26.4|||18|1.7
+Provolone dolce|Brazzale|https://www.brazzale.com/prodotto/provolone-valpadana-dop-zogi/|2026-12-09|24|1|30||||2
+Provolone piccante|Ambrosi|https://www.ambrosi.it/prodotti/provolone-valpadana-piccante/|2026-12-09|27.4||29.7|||18.5|0.8
+Scamorza|Ambrosi|https://www.ambrosi.it/en/products/scamorza-250g/|2026-12-09|22|0.5|25||0.5|18|
+Scamorza|Brazzale|https://www.brazzale.com/prodotto/scamorze-alpilatte/|2026-12-09|22|0|22||||1
+Pecorino romano|Ambrosi|https://www.ambrosi.it/en/products/pecorino-romano-grattugiato-100g/|2026-12-09|25|1|32||0|19.5|
+Pecorino toscano|Ambrosi|https://www.ambrosi.it/prodotti/pecorino-toscano/|2026-12-09|21|0.7|33||0.7|23.8|1.4
+Grana Padano|Brazzale|https://www.brazzale.com/prodotto/grana-padano-sottovuoto-brazzale/|2026-12-09|33|0|29||||1.5
+Parmigiano Reggiano|Ambrosi|https://www.ambrosi.it/en/products/parmigiano-reggiano-22-mesi-1-8-di-forma/|2026-12-09|33|0|30||0|20|1.6
+Montasio|Brazzale|https://www.brazzale.com/prodotto/montasio-zogi/|2026-12-09|24|0.5|30||||1
+Fiocchi di latte|Galbani|https://www.galbani.it/prodotti/santa-lucia/fiocchi-santa-lucia|2026-12-09|9.8|1.6|6||1|4.4|0.8
+Burro|Galbani|https://www.galbani.it/prodotti/santa-lucia/burro-panetto-santa-lucia|2026-12-09|0.4|1.1|83||1.1|58|0.02
+Burro|Ambrosi|https://www.ambrosi.it/en/products/burro-multipack-125x8g/|2026-12-09|0.5|0.5|83||0.5|53|0.03
+Burro|Brazzale|https://www.brazzale.com/prodotto/burro-fratelli-brazzale-burro-delle-alpi/|2026-12-09|0.6||84||||
+Yogurt intero bianco|Galbani|https://www.galbani.it/prodotti/yogurt-galbani/yogurt-intero|2026-12-09|3.9|4|4||4|2.7|0.1
+Olio extravergine di oliva|Bertolli|https://www.bertolli.it/prodotto/gentile/|2026-12-09|0|0|91||0|14|0
+Olio extravergine di oliva|Carapelli|https://www.carapelli.it/prodotti/il-nobile/|2026-12-09|0|0|91||0|15|0
+Yogurt magro alla frutta|Galbani|https://www.galbani.it/prodotti/yogurt-galbani/yogurt-magro-cremoso-frutta-in-pezzi|2026-12-09|3.8|13|0.5||12|0.1|0.1
+Pandoro|Bauli|https://www.bauli.it/it/prodotto/pandoro-di-verona|2026-12-09|7.6|49|19|1.4|24|12|0.61
+Panettone|Bauli|https://www.bauli.it/it/prodotto/panettone-classico|2026-12-09|6.5|56|12|2.9|29|7.4|0.47
+Colomba pasquale|Bauli|https://www.bauli.it/it/prodotto/colomba-classica|2026-12-09|7|57|14|2.6|33|7.5|0.37
+Pandoro|Paluani|https://paluani.it/dolci-natalizi/pandoro/pandoro-classico/|2026-12-09|6.8|52|17||||0.57
+Panettone|Paluani|https://paluani.it/dolci-natalizi/panettone/panettone-classico/|2026-12-09|6.2|54|12||||0.59
+Colomba pasquale|Paluani|https://paluani.it/dolci-pasquali/colomba/colomba-classica/|2026-12-09|5.7|54|13||||0.45
+Pesto alla genovese|Saclà|https://sacla.it/prodotti/pesti/vasetti-pesto/pesto-alla-genovese/|2026-12-09|3.9|9.3|45||4.8|6.1|2.9
+Pesto alla genovese|Divella|https://www.divella.it/en/products/classic-pesto-genovese/|2026-12-09|4.4|2.8|46.2|||6.3|3.1
+Robiola|Vallelata|https://www.vallelata.it/prodotto/robiola-fresca/|2026-12-09|6.5|2.3|32||1.7|22|0.8
+Robiola|Nonno Nanni|https://www.nonnonanni.it/en/recipe-by-product/lactose-free-spreadable-cheese-robiola/|2026-12-09|6.8|2.3|31||2.1||0.68
+'Nduja|Levoni|https://www.levoni.it/en-us/products/the-specialities/nduja|2026-12-10|8|1|58||1|24|2.3
+Acciughe sott'olio|Cordero 1958|https://www.cordero1958.com/product-page/filetti-di-acciughe-in-olio-di-oliva|2026-12-10|13.9|0|15.2||0|3.8|5.2
+Acciughe sott'olio|Rizzoli Emanuelli|https://www.rizzoliemanuelli.com/it/filetti-di-alici-in-olio-extra-vergine-di-oliva/|2026-12-10|24|0|13||0|2.4|14
+Acciughe sott'olio|Terre di Levante|https://terredilevante.com/prodotto/filetti-di-acciuga/|2026-12-10|22.4|0|16.0||0|2.78|15.43
+Amaretti morbidi|Biscottificio Belli|https://outletbelli.it/ingredienti-pasticceria-morbida-alla-mandorla/|2026-12-10|13|46|25||45.5|2|0.1
+Amaretti morbidi|Galbusera|https://shop.galbusera.it/amaretti-alla-mandorla|2026-12-10|12|47|24||40|1.7|0.10
+Baccalà ammollato|Ghezzi|https://ghezziitalia.com/en/product/soaked-cod-fillet-1000-up-gadus-morhua/|2026-12-10|16|0|0||0|0|1.1
+Bacon affumicato|Beretta|https://www.fratelliberetta.com/en/prodotto/cubetti-pancetta-affumicata-100g/|2026-12-10|18|0.5|31|0|0|13|3.3
+Bacon affumicato|Levoni|https://www.levoni.it/en-us/products/the-specialities/smoked-belly|2026-12-10|21|0.5|29||0.5|12|3.3
+Bacon affumicato|Rovagnati|https://www.rovagnati.it/it/prodotti/cubetti/4787/cubetti-di-pancetta-affumicata|2026-12-10|16|0.5|32||0.5|11|3.5
+Barretta di cereali al cioccolato|Nature Valley|https://www.nature-valley.it/product/crunchy-oats-dark-chocolate/|2026-12-10|8.7|61.5|19.8|7|26.8|3.4|0.65
+Biscotti integrali|Balocco|https://www.balocco.it/prodotti/frollini/integrali/cruschelle|2026-12-10|8.5|64|14|8.7|20|1.4|0.89
+Biscotti integrali|Colussi|https://www.misura.it/prodotto/biscotti-integrali/|2026-12-10|8.6|59|17|12|20|1.9|0.67
+Bombolone alla crema|Sammontana|https://www.ilpasticcere.it/prodotti/lievitati/bombolo-crema.html|2026-12-10|5.3|40|18||19|9.7|0.60
+Bottarga di muggine|La Bottega di MGM|https://www.bottegamgm.it/negozio/bottarga-muggine-intera/|2026-12-10|41|0|25||0|6.1|4.8
+Brodo vegetale (dado)|Bauer|https://www.bauer.it/wp-content/uploads/2026/09/VEG19_NewVegetalbrodo_Rev.18_01.2026.pdf|2026-12-10|11|16|7|2.1|3.5|1|55.5
+Caciotta|Lattebusche|https://www.lattebusche.com/prodotto/caciotta/|2026-12-10|23|1.1|28||0.9|18|1.1
+Cantucci|Colussi|https://sapori.it/prodotti/cantuccini-toscani-igp-alle-mandorle/|2026-12-10|10|65|17|4.0|33|4.6|0.65
+Cantucci|Fratelli Lunardi|https://shop.fratellilunardi.it/it/prodotto/16592/HDNOPRDF/cantucci-toscani-igp-con-le-mandorle-400g|2026-12-10|8.4|69.5|15.6||40.5|4.8|0.6
+Cantucci|Terre dei Gigli|https://www.terredeigigli.it/cantuccini_toscani|2026-12-10|9.7|66|15||32|3.2|0.15
+Carciofini sott'olio|Il Tomolo|https://www.iltomolo.it/it/carciofini-interi-aromatizzati-in-olio-extra-vergine-di-oliva.html|2026-12-10|3.1|3.6|5.9||2||0.6
+Carciofini sott'olio|LaSelva|https://www.laselva-bio.it/carciofini-sottolio-doliva-bio-280g/|2026-12-10|3.2|3.1|5.2|6.6|2.4|0.8|1.6
+Carciofini sott'olio|Peccianti|https://www.peccianti.com/prodotto/la-signora-pomodoro/carciofini-sottolio/|2026-12-10|3.3|3.1|5.3||2.4|0.7|1.7
+Cassata siciliana|Rico Dolce|https://www.ricodolce.it/prodotto/cassata-siciliana/|2026-12-10|6.1|48|16.2||26.2|6.9|0.3
+Castelmagno|Caseificio Valvaraita|https://caseificiovalvaraita.com/home/126-castelmagno-di-montagna.html|2026-12-10|24.1|1.58|34.83||0.1|19.9|1.89
+Castelmagno|Cooperativa La Poiana|https://cooperativalapoiana.it/products/castelmagno-di-montagna-dop|2026-12-10|24.1|1.6|34.8||0|19.9|1.9
+Ceci secchi|Probios|https://shop.probios.it/prodotti/legumi/legumi-secchi/ceci.html|2026-12-10|21.8|54.3|4.9|14.7|3.7|0.62|0.01
+Ciambella da colazione|Dolci Azzolin|https://www.dolciazzolin.it/prodotti/ciambella/|2026-12-10|7.62|61.23|16.08||25.51|8.41|0.01
+Cioccolato fondente 70%|Lindt|https://www.lindt.it/tavoletta-di-cioccolato-fondente-excellence-70-100g|2026-12-10|9.5|34|41||29|24|0.10
+Confettura di albicocche|Hero|https://italia.hero.it/prodotti/hero/confettura-hero-di-stagione-albicocche|2026-12-10|0.6|50|0.2|1.1|49|0.0|0.0
+Confettura di albicocche|Santa Rosa|https://santarosa.it/confetture-classiche/albicocche-2/|2026-12-10||49|||43|0|
+Cornetto alla crema|Bauli|https://www.bauli.it/it/prodotto/croissant-crema-pasticcera|2026-12-10|7.1|48|22|1.8|19|9.6|0.51
+Cornetto alla marmellata|Bauli|https://www.bauli.it/it/prodotto/croissant-albicocca|2026-12-10|6.2|55|18|1.9|21|7.9|0.45
+Cornetto vuoto|Bauli|https://www.bauli.it/it/prodotto/croissant-classico|2026-12-10|7.4|48|23|1.9|14|10|0.54
+Cornetto vuoto|Colussi|https://www.misura.it/prodotto/cornetti-classici/|2026-12-10|7.8|50|21|4.1|12|8.8|0.62
+Cous cous precotto|Divella|https://www.divella.it/en/products/cous-cous/|2026-12-10|12|70|1.5||2.5|0.4|0.002
+Crackers integrali|Colussi|https://www.misura.it/prodotto/crackers-integrali/|2026-12-10|11|61|9.6|14|7.1|1.0|1.8
+Crackers salati|Crich|https://www.crich.it/mobile/index.php?area=3&menu=59&page=781&CTLGIDC=4&CTLGIDP=107&lingua=4|2026-12-10|11|72|12|2.4|2.4|1.1|2.3
+Crema spalmabile alla nocciola e cacao|Nutella|https://www.nutella.com/int/en/products/nutella|2026-12-10|6.3|57.5|30.9||56.3|10.6|0.107
+Crescentine (tigelle)|La Pasta di Celestino|https://www.lapastadicelestino.it/portfolio-item/le-crescentine-per-tigelle/|2026-12-10|7.7|51.4|5.7|0.6|1.1|2.3|1.5
+Crostata alla marmellata|Galbusera|https://shop.galbusera.it/cuor-di-forno-galbusera-crostata-allalbicocca-450g|2026-12-10|4.8|61.7|18.1|1.4|35.6|11.2|0.14
+Culatello|Levoni|https://www.levoni.it/en-us/products/the-specialities/culatello-di-zibello-dop-protected-designation-of-origin|2026-12-10|30|0|24||0|9.7|3.4
+Fagioli borlotti secchi|Probios|https://shop.probios.it/prodotti/legumi-e-semi-oleagi/legumi-secchi/fagioli-borlotti.html|2026-12-10|20|48|2|16|3.5|0.1|
+Fagioli cannellini secchi|Probios|https://shop.probios.it/prodotti/legumi-e-semi-oleagi/legumi-secchi/fagioli-cannellini.html|2026-12-10|23|46|1.6|18|2.9|0.1|0.01
+Farina per polenta (bramata)|Divella|https://www.divella.it/en/products/instant-polenta/|2026-12-10|6.3|77.4|1.5||0.8|0.3|0.002
+Farina per polenta (bramata)|Polenta Valsugana|https://www.polentavalsugana.it/prodotti/classica/|2026-12-10|7.2|77.4|1.2|3.3|0.39|0.33|0
+Farro perlato crudo|Probios|https://shop.probios.it/prodotti/grandi-formati/cereali-e-derivati/farro-perlato-5kg-italia.html|2026-12-10|15.1|67.1|2.5|6.8|2.7||0.05
+Fette biscottate classiche|Colussi|https://www.misura.it/prodotto/fette-biscottate/|2026-12-10|13|72|5.4|9.3|4.0|0.7|0.06
+Finocchiona|Levoni|https://levoni.it/en-us/products/salami/salami-finocchiona|2026-12-10|23|0|30||0|12|3.7
+Fiocchi d'avena|Probios|https://shop.probios.it/prodotti/cereali-colazne/fiocchi-e-crusca/fiocchi-di-avena-500g.html|2026-12-10|8|67|7.5|8.3|0.6|1.33|0.08
+Focaccia genovese|Grissitalia|https://www.grissitalia.it/prodotto/focaccia-genovese/?lang=en|2026-12-10|8.9|59|23|2.3|3.2|3.4|2.6
+Focaccia genovese|Pasta Zini|https://www.pastazinistore.it/shop/focacce/focaccia-genovese/|2026-12-10|9.2|42|21||2.2|3.6|1.7
+Focaccia genovese|Zanini|https://www.zaninialimentare.com/prodotto/la-focaccia-genovese/|2026-12-10|10|47|18||0.5|2.9|2.64
+Fontina valdostana DOP|AIMI Formaggi|https://www.aimiformaggi.it/product/fontina-dop/|2026-12-10|25|0.8|31||0.8|21.7|1.9
+Frollini|Balocco|https://www.balocco.it/prodotti/frollini/classici/pastefrolle|2026-12-10|6.3|66|15|1.8|22|1.4|0.67
+Gallette di mais|Azienda La Fonte|https://www.aziendaagrariagalluzzi.it/prodotto/gallette-di-mais/|2026-12-10|7.9|86|1.6|2.84|0.3|1|2
+Gallette di mais|OhiVita|https://www.ohivita.it/prodotto/gallette-di-mais/|2026-12-10|7.6|82.1|0.9|2.6|0.3|0.2|0.50
+Gallette di riso|OhiVita|https://www.ohivita.it/prodotto/gallette-di-riso/|2026-12-10|7.6|78.8|3.5|4.2|0.7|0.9|0.60
+Gallette di riso|Riseria Re Carlo|https://www.riseriarecarlo.it/prodotti/gallette-di-riso-integrale/|2026-12-10|7.4|76|1.9|1.9|1.2|0|0.02
+Gelato al cioccolato|Sammontana|https://www.sammontana.it/gelati-all-italiana/prodotti/supermercato/barattolino-classici-cioccolato.html|2026-12-10|3.6|27|11||23|9.5|0.14
+Gelato artigianale alla crema|Sammontana|https://www.sammontana.it/gelati-all-italiana/prodotti/supermercato/barattolino-classici-crema.html|2026-12-10|3.5|28|9.5||25|6.3|0.15
+Gnocchi di patate|Giovanni Rana|https://www.giovannirana.it/prodotti/gnocchi/gnocchi-classici/gnocchi-di-patate|2026-12-10|3.1|31|0.5||0.4|0.2|0.9
+Gorgonzola piccante|Agriform|https://www.agriform.it/en/products/gorgonzola-pdo|2026-12-10|22.5|1|28.7||1|19|2.6
+Grana Padano|Agriform|https://www.agriform.it/en/products/grana-padano-pdo|2026-12-10|33|0|29||0|18|1.5
+Granita al limone|Gaspare Perniciaro|https://gaspareperniciaro.it/prodotto/granita-limone-6-pz/|2026-12-10|0.2|29.3|0.1|0.4|28.7|0.0|0.01
+Guanciale|Beretta|https://www.fratelliberetta.com/en/prodotto/cubetti-di-guanciale/|2026-12-10|11|0.5|57|0|0|21|3
+Guanciale|Levoni|https://www.levoni.it/en-us/products/the-specialities/guanciale-with-black-pepper|2026-12-10|9|0.7|68||0.7|22.5|1.7
+Guanciale|Rovagnati|https://www.rovagnati.it/it/prodotti/altre-specialita/6986/guanciale|2026-12-10|10|0|60||0|21|2.7
+Lardo|Levoni|https://www.levoni.it/en-us/products/the-specialities/lard|2026-12-10|7|0|71||0|29|3
+Lasagne alla bolognese|Giovanni Rana|https://www.giovannirana.it/prodotti/piatti-pronti/lasagne-e-parmigiana/lasagne-fresche-alla-bolognese|2026-12-10|9.1|12|9.1||3.1|3.6|0.83
+Latte di avena|Alpro|https://www.alpro.com/it/prodotti/bevande/avena-original|2026-12-10|0.4|6.5|1.4|1.9|2.6|0.2|0.1
+Latte di avena|Valsoia|https://www.valsoia.it/prodotti/bevande-vegetali/avena-drink/|2026-12-10|0.7|6.6|1.1|1.4|4.9|0.2|0.10
+Latte di mandorla (senza zucchero)|Alpro|https://www.alpro.com/it/prodotti/bevande/alpro-mandorla-senza-zuccheri-500ml|2026-12-10|0.4|0|1.1|0.3|0|0.1|0.14
+Latte di mandorla (senza zucchero)|Valsoia|https://www.valsoia.it/prodotti/bevande-vegetali/mandorla-zero-zuccheri/|2026-12-10|0.4|0.4|1.0|0.3|0|0.1|0.10
+Latte di soia (senza zucchero)|Alpro|https://www.alpro.com/it/prodotti/bevande/soia-senza-zuccheri|2026-12-10|3.3|0|1.8|0.6|0|0.3|0.09
+Latte di soia (senza zucchero)|Valsoia|https://www.valsoia.it/prodotti/bevande-vegetali/soya-zero-zuccheri/|2026-12-10|3.0|0.3|1.7|0.2|0|0.3|0.10
+Latte intero UHT|Latte Sole|https://www.lattesole.it/prodotti/latte-intero-uht/|2026-12-10|3.2|4.8|3.6||4.8|2.4|0.13
+Latte intero UHT|Lattebusche|https://www.lattebusche.com/prodotto/latte-intero-uht/|2026-12-10|3.2|4.8|3.6||4.8|2.6|0.13
+Latte intero UHT|Mukki|https://www.mukki.it/prodotto/latte-intero-uht/|2026-12-10|3.5|5.0|3.7||5.0|2.5|0.10
+Latte parzialmente scremato UHT|Centrale del Latte di Torino|https://centralelatte.torino.it/products/piemonte-latte-a-lunga-conservazione-parzialmente-scremato/|2026-12-10|3.4|5.1|1.6||5.1|1.1|0.13
+Latte parzialmente scremato UHT|Latte Sole|https://www.lattesole.it/prodotti/latte-parzialmente-scremato-uht/|2026-12-10|3.3|4.9|1.6||4.9|1.0|0.13
+Latte parzialmente scremato UHT|Mila|https://www.mila.it/en/products/milk/semi-skimmed-milk-uht-milk-22/|2026-12-10|3.6|4.9|1.6||4.8|1.2|0.1
+Latte parzialmente scremato UHT|Mukki|https://www.mukki.it/prodotto/latte-parzialmente-scremato-uht/|2026-12-10|3.5|5.1|1.6||5.1|1.1|0.10
+Lenticchie secche|Alce Nero|https://www.alcenero.com/products/lenticchie-secche-biologiche-ls469|2026-12-10|25|54|2.5|14|2.4|0.3|0.02
+Lenticchie secche|Probios|https://shop.probios.it/prodotti/legumi-e-semi-oleagi/legumi-secchi/lenticchie-verdi.html|2026-12-10|23|51|1||1.8|0.1|0.02
+Lonza stagionata|Levoni|https://www.levoni.it/en-us/products/the-specialities/filettuccio-matured-and-smoked-pork-loin|2026-12-10|36|0|12||0|4.5|4.5
+Melanzane grigliate sott'olio|LaSelva|https://www.laselva-bio.it/melanzane-grigliate-sottolio-bio-280g/|2026-12-10|1.2|5.1|5.0|3.4|5.0|0.5|1.4
+Miele millefiori|Apicoltura Burato|https://www.apicolturaburato.it/en/product/millefioris-honey/|2026-12-10|0.4|75|0||75|0|0
+Miele millefiori|Apicoltura Mucciolo|https://www.apicolturamucciolo.it/prodotti/miele-millefiori/|2026-12-10|0.4|75|0||||
+Minestrone di verdure|Findus|https://www.findus.it/la-nostra-gamma/verdure/minestrone-tradizione|2026-12-10|2|6.3|0.5|2.4|2.2|0.1|0.05
+Montasio|Agriform|https://www.agriform.it/en/products/montasio-pdo|2026-12-10|26|0|32||0|24|1.9
+Montasio|Lattebusche|https://www.lattebusche.com/prodotto/formaggio-montasio-dop/|2026-12-10|26||32|||24|1.9
+Mozzarella di bufala campana|Mukki|https://www.mukki.it/prodotto/mozzarella-di-bufala-campana-dop/|2026-12-10|14|0.5|21||0.5|14|0.60
+Mozzarella di bufala campana|Vallelata|https://www.vallelata.it/prodotto/mozzarella-di-bufala-multipack/|2026-12-10|14|1|25||1|16|0.6
+Mozzarella fior di latte|Brimi|https://www.brimi.it/en/products/mozzarella-fior-di-latte|2026-12-10|16.3|0.6|18.5|||13.5|0.42
+Mozzarella fior di latte|Mukki|https://www.mukki.it/prodotto/mozzarella/|2026-12-10|18|1|18||1|13|0.5
+Olive taggiasche|Azienda Agricola Fratelli Giordano|https://aziendaagricolafratelligiordano.com/olive-denocciolate-in-salamoia-280-gr/|2026-12-10|1.6|1.3|22.2|2.3|1.3|3.6|4.2
+Orzo perlato crudo|Probios|https://shop.probios.it/prodotti/cereali-e-derivati/cereali-secchi/orzo-perlato.html|2026-12-10|10|70|1.4|9.1|0.1|0.3|
+Pan brioche|Giolly Pancarrè|https://giollypancarre.com/product/pan-brioche/|2026-12-10|9.5|55|7.8||6.2|3.2|0.75
+Pan di Spagna|Matilde Vicenzi|https://matildevicenzi.it/prodotti/basi-per-dolci/basi-pan-spagna-400-g/|2026-12-10|7.0|62.0|9.5|1.5|32.0|1.6|1.10
+Pane carasau|Gastaldello|https://famigliagastaldello.it/it/prodotti/specialita-di-verdure/pane-carasau-1052a1-ita.php|2026-12-10|12.36|72.4|2.28||1.78|0.41|0.82
+Pane carasau|Il Tomolo|https://www.iltomolo.it/it/pane-carasau.html|2026-12-10|12|72|1.4|4.3|1.0|0.2|1.3
+Pane di segale scuro|DailyBread|https://www.dailybread.it/prodotti/rustici/pane-alla-segale-integrale|2026-12-10|6.5|37|0.9|7.5|0.6|0.1|0.80
+Pane in cassetta bianco|DailyBread|https://www.dailybread.it/prodotti/soffici/gran-carre|2026-12-10|8.3|51|4.2|2.7|3.7|0.4|1.1
+Pane integrale in cassetta|DailyBread|https://www.dailybread.it/prodotti/soffici/sandwich-integrale|2026-12-10|11|42|3.8|6.5|3.0|0.5|1.3
+Pangrattato di pane|Lasfoglia|https://www.lasfogliasrl.it/it/pangrattato/42/|2026-12-10|10.0|69|5.5|4.0|1.5|2.5|2.5
+Panna cotta|Meggle|https://www.meggle.it/i-prodotti/panna/panna-cotta|2026-12-10|4.1|16|11||15|5.8|0.18
+Parmigiana di melanzane|Frizer|https://www.frizer.it/prodotti/melanzane-alla-parmigiana/|2026-12-10|4.1|5.4|7.7|2.1|4.7|2.4|0.75
+Parmigiano Reggiano|Parmareggio|https://www.parmareggio.it/detail-prodotto/30|2026-12-10|32|0|30||0|20|1.6
+Passata di pomodoro|Divella|https://www.divella.it/en/products/passata-rustica/|2026-12-10|1.3|3.6|0.1||3.6||0.138
+Pasta all'uovo secca|Agnesi|https://agnesi.it/prodotti/tagliatelle-alluovo/|2026-12-10|16|66|4.2||2.5|1.4|0.15
+Pasta all'uovo secca|Divella|https://www.divella.it/en/products/96-tagliolini-alluovo/|2026-12-10|14|71|3.2||1.5|1.3|0.09
+Pasta e fagioli|Findus|https://www.findus.it/la-nostra-gamma/verdure/zuppa-pasta-e-fagioli|2026-12-10|4.7|16|1.8|3.1|1.4|0.3|0.53
+Pasta fresca all'uovo (tagliatelle)|Giovanni Rana|https://www.giovannirana.it/prodotti/pasta-fresca/pasta-lunga/tagliatelle|2026-12-10|11|50|3||1.1|0.8|0.07
+Pastiera napoletana|Cesto Bakery|https://cestobakery.it/prodotto/pastiera-napoletana/|2026-12-10|8|48|15||24|9|
+Pecorino romano|Agriform|https://www.agriform.it/en/products/pecorino-romano-pdo|2026-12-10|25|0|33||0||5.8
+Pecorino sardo|Argiolas Formaggi|https://www.argiolasformaggi.com/prodotto/pecorino-sardo-maturo-dop/|2026-12-10|23|0.5|28||0|19|1.6
+Pecorino sardo|CAO Formaggi|https://www.caoformaggi.it/formaggi-cao-cooperativa-allevatori-ovini/pecorino-sardo-dop-maturo/|2026-12-10|28|0.5|37||0.5|25|
+Pecorino sardo|Sepi Formaggi|https://www.sepiformaggi.com/prodotto/pecorino-sardo-dop-maturo/|2026-12-10|28||35|||22|1.3
+Pecorino toscano|Caseificio Mancianò|https://shop.caseificiomanciano.it/prodotto/pecorino-toscano-d-o-p-stagionato-12-mesi/|2026-12-10|26|0|37||0|23|2
+Pecorino toscano|Caseificio Val d'Apsa|https://www.caseificiovaldapsa.it/prodotti/fattorie-di-maremma/pecorino-toscano-stagionato-dop?filter_tipologia=0|2026-12-10|25|0.5|33||0.5|19|1.9
+Piadina romagnola|Emmegi|https://www.piadinaromagnola.it/piadina-i-g-p-72-1080gr/|2026-12-10|7|50.3|13.4||||
+Pizza margherita|Buitoni|https://www.buitoni.it/it/prodotti/pizze-surgelate/bella-napoli/pizza-bella-napoli-margherita/|2026-12-10|11|31|6.5|1.1|3.7|3.2|1.31
+Pizza margherita|Cameo|https://www.cameo.it/it-it/i-nostri-prodotti/pizza-regina/regina-alta|2026-12-10|9.3|31|9.1|2.2|2.4|6.3|1.1
+Polenta cotta|Polenta Valsugana|https://www.polentavalsugana.it/prodotti/polenta-pronta/|2026-12-10|1.3|13|0.4||0|0.13|0.93
+Polpo lessato|Sarda Affumicati|https://www.sardaffumicati.com/wp-content/uploads/2024/03/SPECIFICA-TECNICA-TENTACOLI-DI-POLPO-COTTO-AL-VAPORE-SKIN.pdf|2026-12-10|25.4|1.2|1.0|||0.1|1.42
+Pomodori pelati in scatola|Cirio|https://cirio.it/prodotti/pomodori-pelati/|2026-12-10|1.1|4.2|0.2|1.1|3.8|0.1|0.0
+Pomodori secchi sott'olio|Azienda Agricola Bonomo|https://aziendabonomopantelleria.it/prodotto/pomodori-secchi-sottolio-vasetto-da-peso-netto-gr-220/|2026-12-10|3.3|6.4|13.3||6.3|1.8|1.2
+Pomodori secchi sott'olio|Saclà|https://sacla.it/prodotti/vegetali/specialita/pomodori-secchi-a-filetti-t212/|2026-12-10|3.9|8.2|16||7.5|1.8|3
+Porchetta|Beretta|https://www.fratelliberetta.com/it/home/prodotti/arrosti/porchetta+al+forno+-+fresca+salumeria/porchetta+al+forno++-+fresca+salumeria|2026-12-10|19|0.8|10|0|0.5|4|2.7
+Provolone piccante|Agriform|https://www.agriform.it/en/products/provolone|2026-12-10|24.9|0|26.6||0|17|2
+Provolone piccante|Auricchio|https://www.auricchio.it/en/brands-and-products/auricchio-en/provolone-piccante/|2026-12-10|25|0.5|30|0|0|20|2.5
+Quartirolo lombardo|AIMI Formaggi|https://www.aimiformaggi.it/product/quartirolo-lombardo-dop/|2026-12-10|20|0|24||0|16|1.5
+Quartirolo lombardo|Tazzi|https://www.tazzi.it/formaggi/quartirolo-dop/|2026-12-10|21|0|27||0|18|1.9
+Ragù alla bolognese|Giovanni Rana|https://www.giovannirana.it/prodotti/sughi-e-pesti/sughi-e-pesti/il-sugo-fresco-alla-bolognese|2026-12-10|8.7|6|4.5||3.7|2.1|1.3
+Raschera|Caseificio Valvaraita|https://caseificiovalvaraita.com/home/128-raschera-dop.html|2026-12-10|21.1||28.5|||20.4|2
+Ravioli di ricotta e spinaci freschi|Giovanni Rana|https://www.giovannirana.it/prodotti/pasta-fresca-ripiena/sfogliavelo/sfogliavelo-ricotta-e-spinaci|2026-12-10|11|25|11||6.7|4.5|1.1
+Ricotta di pecora|Mukki|https://www.mukki.it/prodotto/ricotta-di-pecora-18kg/|2026-12-10|9.2|2.7|9.7||2.7|7.0|0.45
+Ricotta salata|Agrimirra|https://www.agrimirra.it/caseificio/formaggi-freschi/ricotta-salata|2026-12-10|14.2|4|21.1||4|14.9|2.5
+Ricotta salata|CAO Formaggi|https://www.caoformaggi.it/formaggi-cao-cooperativa-allevatori-ovini/ricotta-salata/|2026-12-10|18|2|23||2|15|
+Riso Basmati crudo|Probios|https://shop.probios.it/prodotti/riso-e-risotti/riso/riso-basmati-bianco-5kg.html|2026-12-10|8|76|1.7|0.43|0.1|0.1|0.01
+Riso Carnaroli crudo|Probios|https://shop.probios.it/prodotti/riso-e-risotti/riso/riso-carnaroli.html|2026-12-10|7|88|0.6|1.4|0.2|0.1|0.02
+Salame di Felino|Beretta|https://www.fratelliberetta.com/en/prodotto/salame-felino-igp/|2026-12-10|26||29|||9.9|4
+Salsiccia di suino fresca|Levoni|https://shop.levoni.it/media/catalog/attribute-data/Salsiccia_Luganega.pdf|2026-12-10|21|0|25||0|10|2.1
+Savoiardi italiani|Balocco|https://www.balocco.it/prodotti/specialita/savoiardi/savoiardi|2026-12-10|8.5|77|3.8||42|1.1|0.25
+Savoiardi italiani|Matilde Vicenzi|https://matildevicenzi.it/prodotti/savoiardi-vicenzovo/vicenzovo-da-300-g/|2026-12-10|7.8|78.0|3.8|2.5|42.0|0.9|0.23
+Schiacciatine al rosmarino|Bottoli|https://www.bottoli.com/en/prodotto/schiacciatina-rosmarino-2/|2026-12-10|13|65|12|2.6|2.9|1.2|2.6
+Sfogliatella riccia|Arca|https://arcasrl.com/prodotti/linea-retail/eccellenze-napoletane-retail/sfogliatella-napoletana-riccia-classica/|2026-12-10|7.2|20.1|22.2|1.8|8.6|14.8|0.38
+Sopressa veneta|Beretta|https://www.fratelliberetta.com/en/prodotto/salame-soppressa-veneta/|2026-12-10|23|||||10|4.2
+Sopressa veneta|Levoni|https://www.levoni.it/en-us/products/salami/salami-sopressa-veneta|2026-12-10|23|0|28||0|11|3.8
+Sorbetto al limone|Sammontana|https://www.sammontana.it/gelati-all-italiana/prodotti/bar/lemon-sorbet.html|2026-12-10|0.6|29|||27||0.01
+Taralli pugliesi|La Bottega di MGM|https://www.bottegamgm.it/negozio/taralli-classici/|2026-12-10|8.5|68.9|17.2|2.3|5.2|4.7|2.1
+Taralli pugliesi|Mastra Maria|https://mastramaria.it/taralli-pugliesi-tradizionali/|2026-12-10|8.0|55.6|18.2|3|1.1|2.7|2.3
+Taralli pugliesi|Terre di Capitanata|https://terredicapitanata.com/product/taralli-tipici-pugliesi/|2026-12-10|9.3|68.4|15.8|1.35|2.2|2.4|
+Tiramisù|Distinti Sapori|https://www.distintisapori.it/prodotti/dessert/tiramisu-classico/|2026-12-10|4.9|34|12|0|23|3.0|0.09
+Toma piemontese|Caseificio Foppa|https://www.caseificiofoppa.it/prodotto/toma-piemontese-dop/|2026-12-10|26.8||34.2|||18|
+Toma piemontese|Caseificio Longo|https://www.caseificiolongo.it/formaggi/stagionati/toma-piemontese-dop/|2026-12-10|24|1.4|31||0.5|19|1.6
+Tonno al naturale (sgocciolato)|Mareblu|https://www.mareblu.it/prodotti/filetti-di-tonno-al-naturale|2026-12-10|29||1.0|||0.3|1.0
+Tonno al naturale (sgocciolato)|Rio Mare|https://www.riomare.it/prodotti/tonno-al-naturale/tonno-al-naturale/|2026-12-10|24|0|0.5||0|0.2|1.1
+Tonno all'olio d'oliva (sgocciolato)|Auriga|https://www.tonnoauriga.it/TonnoOliva/|2026-12-10|21|0|||0||1.0
+Tonno all'olio d'oliva (sgocciolato)|Mareblu|https://www.mareblu.it/prodotti/tonno-allolio-di-oliva-105g|2026-12-10|25.0||15.0|||3|1
+Tonno all'olio d'oliva (sgocciolato)|Rizzoli Emanuelli|https://www.rizzoliemanuelli.com/it/filetti-di-tonno-in-olio-di-oliva/|2026-12-10|28|0|11||0|1.7|0.93
+Torrone morbido|Gallucci 1890|https://gallucci1890.it/torroni/57-torrone-morbido-alle-mandorle.html|2026-12-10|9|65|21|5|60|2|0.03
+Torrone morbido|Rivoltini|https://shop.rivoltini.com/prodotti/torrone-morbido-alla-mandorla/|2026-12-10|10|66|18|4.0|61|1.5|0.14
+Tortellini freschi di carne|Giovanni Rana|https://www.giovannirana.it/prodotti/pasta-fresca-ripiena/sfogliavelo/sfogliavelo-carne|2026-12-10|13|39|10||3.8|4.1|1.2
+Wafer alla nocciola|Balocco|https://www.balocco.it/prodotti/wafer/wafer/wafer-nocciola|2026-12-10|9.9|54|28||24|18|0.32
+Yogurt intero bianco|Lattebusche|https://www.lattebusche.com/prodotto/yogurt-bianco/|2026-12-10|4.2|4.3|4.3||4.3|3.0|0.16
+Yogurt intero bianco|Mila|https://www.mila.it/it/prodotti/yogurt/yogurt-intero/yogurt-intero-bianco-naturale-30/|2026-12-10|3.7|5.4|4.4||4.4|3.3|0.1
+Yogurt intero bianco|Parmalat|https://www.parmalat.it/parmalat/prodotti/yogurt/parmalat-intero-bianco|2026-12-10|3.9|4|4||4|2.7|0.10
+Yogurt magro alla frutta|Mila|https://www.mila.it/it/prodotti/yogurt/yogurt-magro/yogurt-magro-frutti-di-bosco-91/|2026-12-10|3.4|14|0.1||12|0.1|0.09
+Yogurt magro alla frutta|Mukki|https://www.mukki.it/prodotto/yogurt-magro-frutti-di-bosco/|2026-12-10|4.0|14|0.1||13|0.1|0.10
+Yogurt magro alla frutta|Parmalat|https://www.parmalat.it/parmalat/prodotti/yogurt/parmalat-light-fragola|2026-12-10|3|15|0.1||13|0.1|0.1
+Yogurt magro alla frutta|Sterilgarda|https://www.sterilgarda.it/en/yogurt/low-fat-yogurt/sterilgarda-low-fat-wild-berries-yogurt-250-g/|2026-12-10|4.5|14.0|0.8||12.0|0.6|0.10
+Zampone|Beretta|https://www.fratelliberetta.com/wps/wcm/connect/www.fratelliberetta.com-26416/beretta_it/home/prodotti/precotti/Zampone+Modena+IGP/Zampone+Modena+IGP|2026-12-10|21|0.5|22|0||7.7|1.9
+Zampone|Levoni|https://www.levoni.it/en-us/products/the-specialities/zampone-precooked|2026-12-10|19|1|31||1|11|1.4
+Zeppole di San Giuseppe|Panificio Mulara|https://panificiomulara.it/prodotto/zeppola-di-san-giuseppe/|2026-12-10|6.4|40|18|1.1|16|9.1|0.55
+Crescenza|Nonno Nanni|https://www.nonnonanni.it/formaggio-nonno-nanni/formaggio-crescenza/|2026-12-10|14|2.6|27||1.6|19|0.90
+Gorgonzola piccante|Arrigoni|https://www.arrigoniformaggi.it/en/traditional/gorgonzola-dop-piccante/|2026-12-10|22.5|1.0|28.7||1.0|19.0|2.6
+Gorgonzola piccante|Auricchio|https://www.auricchio.it/en/brands-and-products/giovanni-colombo-en/gorgonzola-piccante-d-o-p/|2026-12-10|22|0.3|32|0|0|22|2.8
+Lardo|Salumificio Bartocci|https://www.salumificiobartocci.it/prodotto/lardo-aromatizzato-stagionato/|2026-12-10|3.5|0|84||0|55|1.5
+Ricotta di pecora|Murgia Formaggi|https://www.murgiaformaggi.com/shop/prodotto/ricotta-di-pecora/|2026-12-10|10|3.5|20||3.5|14|0.10
+Ricotta di pecora|Pinna Formaggi|https://www.pinnaformaggi.it/en/products/traditional-fresh-sheep-ricotta/|2026-12-10|10|4.5|13||4.5|7|
+Salame di Felino|La Felinese|https://www.felinese.it/prodotti/i-salami/salame-felino-igp/|2026-12-10|30|1.0|29||1.0|12|4.0
+Soppressata calabrese|Graziano Zenone|https://www.grazianozenone.it/prodotto/soppressata/|2026-12-10|30.64|1.5|23.97||0.4|9.9|2.9
+Soppressata calabrese|Klam|https://klam.it/prodotto/insaccati/soppressata-stagionata-calabrese-affumicata-naturalmente-prodotto-tipico-100-made-in-italy/|2026-12-10|29.46|0.89|30.7|0.3|0.15|12.7|
+Soppressata calabrese|Madeo BBQ|https://www.madeobbq.com/prodotto/soppressata-di-calabria-d-o-p-dolce/|2026-12-10|30.36|3.7|22.94||0.04|10.51|4.51
+Squacquerone di Romagna|Centrale del Latte di Cesena|https://www.centralelattecesena.it/prodotto/squacquerone-di-romagna-dop-16|2026-12-10|13.2|0.6|20.2||0.6|14.2|0.52
+Squacquerone di Romagna|Sabelli|https://www.sabelli.it/catalogo-prodotti/squacquerone-di-romagna-d-o-p|2026-12-10|12.4|1.7|19.1|0|1.7|13.6|0.70
+Biscotti secchi|Galbusera|https://www.galbusera.it/prodotti/classici/ottocento/|2026-12-10|7.8|67.2|20.0|2.0|26.0|10.4|0.63
+Biscotti secchi|Balocco|https://www.balocco.it/prodotti/frollini/classici/pastefrolle|2026-12-10|6.3|66|15|1.8|22|1.4|0.67
+Cioccolato al latte|Lindt|https://www.lindt.it/tavoletta-classica-latte-100g|2026-12-10|7|57|31||55|19|0.26
+Tortellini freschi di carne|Buitoni|https://www.buitoni.it/it/prodotti/pasta-e-salse/pasta-ripiena/tortellini-carne/|2026-12-10|12|42|9.5|2|2.9|2.3|1.6
+Pane di Altamura|Panificio La Maggiore|https://panificiolamaggiore.it/prodotto/pane-di-altamura-dop/|2026-12-10|10.4|60.1|2.2|1.9|||1.5
+Olive taggiasche|Olio Foena|https://oliofoena.it/olive-taggiasche-salamoia/|2026-12-10|1.9|2.4|21.0||1.5|2.8|6.4
+Olive taggiasche|Olio Meriggio|https://www.oliomeriggio.it/prodotto/olive-taggiasche-in-salamoia/|2026-12-10|1.9|0|31|6.2||4.1|6.4
+Caciocavallo|Fattoria Sila|https://shop.fattoriasila.it/product/caciocavallo-silano-800g/|2026-12-10|25|0.5|24|0|0.5|16|1.6
+Ciambella da colazione|Balocco|https://www.balocco.it/prodotti/frollini/classici/ciambelle|2026-12-10|6.2|71|20|1.9|21|3.2|0.73
+Ceci secchi|Granoro|https://shop.granoro.it/it/p190/granoro-dedicato/ceci-dedicato|2026-12-10|21|47|6|13.6|3.7|0.8|0.01
+Pomodori pelati in scatola|La Doria|https://www.ladoria.it/product/pomodori-pelati-tradizionali/|2026-12-10|0.9|2.9|0.1|0.9|2.6|0|0.03
+Salsiccia piccante calabrese|Rovagnati|https://www.rovagnati.it/it/prodotti/salami/117/salsiccia-piccante|2026-12-10|27|2.8|30||1.0|11|4.5
+Riso Arborio crudo|Riseria Ferron|https://shop.risoferron.com/prodotto/riso-arborio/|2026-12-10|7|79|1|1|0.3|0.3|0
+Riso Arborio crudo|Riseria Re Carlo|https://www.riseriarecarlo.it/prodotti/riso-superfino-arborio/|2026-12-10|8.9|89.7|0.35|0.32|||
+Culatello|De Salvo Salumi|https://www.desalvosalumi.it/prodotto/culatello/|2026-12-10|28|0.4|22||0|8.4|2.8
+Culatello|Salumificio Barbato|https://www.barbatosalumi.it/prodotto/culatello/|2026-12-10|32.4|0.52|15.7||0.09||
+Salsiccia piccante calabrese|Salumificio Lavigna|https://www.salumificiolavigna.it/prodotto/salsiccia-a-ferro-di-cavallo-calabrese-piccante/|2026-12-10|20|0.9|23||0.7|7.5|2.9
+Panna cotta|Latteria Sociale di Scalve|https://www.latteriasocialediscalve.it/prodotto/i-dessert/|2026-12-10|3.2|14.72|4.43||12.02|2.99|0.38
+Gelato al cioccolato|Froneri (Antica Gelateria del Corso)|https://www.froneri.com/it-IT/prodotti-it/antica-gelateria-del-corso-cioccolato-mantecato|2026-12-10|3.4|27|9.7||26|6.2|0.10
+Sugo al pomodoro e basilico|Granoro|https://shop.granoro.it/it/p169/sughi-pronti-e-condimenti/sugo-al-basilico|2026-12-10|1.2|3.5|2.6|1.3|3.5|0.3|0.43
+Sugo al pomodoro e basilico|Cirio|https://cirio.it/prodotti/sugo-al-basilico-e-datterini/|2026-12-10|1.6|6.8|3.8|2.7|5.7|0.6|1.0
+Crackers salati|Doria|https://www.doria.it/prodotti-salati/crackers-doriano|2026-12-10|9.6|69|15|2.7|1.3|9.3|2.2
+Passata di pomodoro|Cirio|https://cirio.it/prodotti/passata-di-pomodoro-verace/|2026-12-10|1.2|6.3|0.1|1.1|4.4|0.0|0.6
+Aceto balsamico di Modena|Torre Tusini|https://www.torretusini.com/product/aceto-igp/|2026-12-10|0.6|77|0||77|0|0.82
+Risotto alla milanese|DimmidiSì (La Linea Verde)|https://www.dimmidisi.it/prodotti/risotti/risotto-allo-zafferano/|2026-12-10|2.7|19|4.1|||1.2|0.41
+Wafer alla nocciola|Loacker|https://www.loacker.com/int/en/products/world-of-wafers/classic-napolitaner|2026-12-10|8.6|58|27||25|19|0.37
+Wafer alla nocciola|Crich|https://www.crich.it/mobile/index.php?area=3&menu=59&page=781&CTLGIDC=2&CTLGIDP=66&lingua=4|2026-12-10|6.2|63|25|2.5|21|20|0.33
+Gnocchi di patate|Granoro|https://shop.granoro.it/it/p138/gli-gnocchi-e-le-chicche-granoro/gnocchi-di-patate|2026-12-10|5|33|0.4|1.6|0.1|0.1|1.4
+Riso Basmati crudo|Tilda|https://www.tilda.com/products/pure-basmati-rice-500g/|2026-12-10|7.8|77.7|0.8|1.0|0.5|0.2|0.01
+Ravioli di ricotta e spinaci freschi|Riso della Sardegna|https://www.risodellasardegna.it/lanostrapastafresca/ravioli-ricotta-e-spinaci/|2026-12-10|8.7|26.2|9.0|1.1|1.7|6.2|0.9
+Pan di Spagna|Pasticceria Faidate|https://www.pasticceriafaidate.com/pan-di-spagna/|2026-12-10|7.9|63|3.5|1.0|27|1.7|0.75
+Piadina romagnola|Piadina Loriana (V.B.S.)|https://www.piadinaloriana.it/le-piadine/piadina-romagnola-igp/|2026-12-10|6.5|47|17|2.3|1.2|6.8|0.94
+Piadina romagnola|Artigian Piada|https://www.artigianpiada.it/prodotti/piadina-romagnola-igp-alla-riminese/|2026-12-10|7.3|48.3|10.4|2.2|1.2|8.3|2.1
+Piadina romagnola|Alimenta Produzioni|https://www.alimentaproduzioni.it/en/products/piadine/piadina-romagnola-igp-alla-riminese-ambient/|2026-12-10|7.4|49|13|1.5|1.1|5.4|1.8
+Cornetto alla marmellata|Galbusera|https://shop.galbusera.it/abaribi-croissant-albicocca-960g|2026-12-10|6.2|50|22||25|12|0.43
+Pan brioche|Forno Follador|https://www.fornofollador.it/prodotto/pan-brioche/|2026-12-10|9.4|41|14|1.7|6.9|8.5|0.43
+Salsiccia di suino fresca|Martini Alimentare|https://www.martinialimentare.com/en/product/salsiccia-luganega-di-suino/|2026-12-10|13|0.4|13||||
+Lonza stagionata|Fumagalli|https://shop.fumagallisalumi.it/catalogo/prodotti/la-lonza/lonza-100x100-italiana/lonza-stagionato-met%C3%A0-sottovuoto|2026-12-10|33||8.7|||4.7|3
+Crackers integrali|Colussi (Misura)|https://www.misura.it/prodotto/crackers-integrali/|2026-12-10|11|61|9.6|14|7.1|1.0|1.8
+Crackers integrali|Crich|https://crich.it/index.php?CTLGIDC=4&CTLGIDP=28&area=3&menu=32&page=774|2026-12-10|11|68|11|6.8|2.0|5.0|1.6
+Pangrattato di pane|Granoro|https://shop.granoro.it/it/p218/sfarinati/pangrattato-1kg|2026-12-10|11|77|1.2|3.9|3|0.3|0.63
+Crema spalmabile alla nocciola e cacao|Lindt|https://www.lindt.it/crema-nocciole-200g|2026-12-10|9.2|51|33||46|4.7|0.17
+Hummus di ceci|OrtoRomi|https://www.ortoromi.it/prodotti/hummus-classico|2026-12-10|6.0|14|24|4.7|1.0|2.7|0.19
+Barretta di cereali al cioccolato|Galbusera|https://www.galbusera.it/prodotti/biscobarretta/biscobarretta-cereali-e-cioccolato/|2026-12-10|7.0|62.6|19.4|6.0|21.0|5.3|0.65
+Lasagne alla bolognese|Frosta|https://www.frosta.it/prodotti/piatti-pronti/lasagne-alla-bolognese/|2026-12-10|5.4|13|6.8|1.4|3.8|3.8|0.8
+Stracciatella di bufala|Caseificio La Stella Bianca|https://www.caseificiolastellabianca.com/stracciatella-la-stella-bianca-di-bufala/|2026-12-10|7.14|2.54|25.06||2.54|16.64|0.44
+Grissini torinesi|Roberto Alimentare|https://robertoalimentare.com/en/product/turin-breadsticks/|2026-12-10|12|75|8.2|3.4|3.3|1.8|2.9
+Grissini torinesi|Lema (grissini.it)|https://grissini.it/en/torinesi-eng/|2026-12-10|11|69|12|3.3|3.8|1.2|2.3
+Stracciatella di bufala|Apulian Bufala (Mò Bufala)|https://www.mobufala.it/prodotti/stracciatella-di-bufala/|2026-12-10|9.8|0.6|29||0.6|21|0.73
+Panino all'olio|Panificio San Quaranta|https://www.panificiosanquaranta.it/produzione/panino-all-olio|2026-12-10|6.2|45|1.5||||
+Panino all'olio|Panificio Recchia|https://www.panificiorecchia.it/panini-all-olio/34-panini-all-olio-mignon-8024451002163.html|2026-12-10|6.1|51.1|6.1|||2.8|
+Cicerchie secche|Società Agricola La Fonte|https://www.aziendaagrariagalluzzi.it/prodotto/cicerchia-la-fonte/|2026-12-10|28|52|2.5|7|2|0.3|0.02
+Cicerchie secche|Azienda Agricola Baldassari|https://www.agriturismobaldassari.com/prodotto/cicerchia-della-valnerina/|2026-12-10|29|48|1.6|4|0|0|0.05
+Sgombro all'olio d'oliva (sgocciolato)|Callipo|https://shop.callipo.com/filetti-di-sgombro-g-125-all-olio-di-oliva|2026-12-10|27|0|6.8||0|1.5|1.3
+Sgombro all'olio d'oliva (sgocciolato)|Rizzoli Emanuelli|https://www.rizzoliemanuelli.com/it/filetti-di-sgombro-selezione-imperiale-allolio-di-oliva/|2026-12-10|25|0|8.9||0|1.7|0.95
+Sgombro all'olio d'oliva (sgocciolato)|Zarotti|https://zarotti.it/prodotto/semplici-e-gustosi/filetti-di-sgombro-in-olio-di-oliva|2026-12-10|24|0|6.5||0|2.0|1
+Pane in cassetta bianco|Grissitalia|https://www.grissitalia.it/prodotto/pane-bauletto-bianco-panetteria/?lang=en|2026-12-10|6.9|48|3.3|3.9|4.2|0.5|1.4
+Crescentine (tigelle)|La Carsenta|https://www.lacarsenta.it/wp-content/uploads/scheda_tecnica_tigella_surg_pz24.pdf|2026-12-10|7.9|53.8|6.7||||1.5
+Pane integrale in cassetta|Grissitalia|https://www.grissitalia.it/prodotto/pane-bauletto-integrale-panetteria/?lang=en|2026-12-10|9.2|37|5.2|7.2|4.0|0.8|1.8
+Tiramisù|Gaspare Perniciaro|https://gaspareperniciaro.it/prodotto/tiramisu-6-pz/|2026-12-10|4.3|24.6|14.7|1.6|18.9|9.2|0.14
+Tiramisù|Belmonte (Bu-Net)|https://www.bu-net.com/en/negozio/piatti-pronti/tiramisu/|2026-12-10|3.9|21|24||18|16|0.09
+Cous cous precotto|Granoro|https://shop.granoro.it/it/p289/sfarinati/couscous|2026-12-10|12|70|1.5|3.5|2.5|0.4|0.10
+Melanzane grigliate sott'olio|Iavazzo Vincenzo|https://www.iavazzovincenzo.it/negozio/sott-olio/melanzane/melanzane-grigliate-2/|2026-12-10|1.1|5.6|6.2||1.8|1.2|0.1
+Orzo perlato crudo|Colfiorito|https://www.colfiorito.it/en/prodotto/orzo-perlato-100-italiano/1016|2026-12-10|10.0|61.3|1.1|13.6|0.8|0.2|0
+Orzo perlato crudo|Melandri Gaudenzio|https://www.melandrigaudenzio.com/prodotto/orzo-perlato-prodotto-italiano/|2026-12-10|9.9|59.7|2.2|14.5|0.9|0.6|0.005
+Riso Carnaroli crudo|Riseria Ferron|https://shop.risoferron.com/prodotto/riso-carnaroli/|2026-12-10|6.7|80.4|0.4|1.0|0.2|0.1|0.02
+Riso Carnaroli crudo|Riso e Rane|https://risoerane.it/prodotto/riso-carnaroli/|2026-12-10|7.4|78.0|0.6|1.4|0.3|0.1|0
+Sorbetto al limone|Emozione Bio|https://www.emozionebio.com/i-nostri-prodotti/sorbetto-biologico-al-limone/|2026-12-10|0.1|30|0|0.3|30|0|0
+Cioccolato fondente 70%|Bernardi Cioccolato|https://www.bernardicioccolato.it/shop-online-cioccolato-italiano/cioccolato/cioccolato-fondente/239-cioccolato-fondente-70.html|2026-12-10|8.9|30.9|38.5||26.5|23.1|0.02
+Cioccolato fondente 70%|Cioccolato Menicucci|https://www.cioccolatomenicucci.it/prodotto/tavoletta-cioccolato-extra-fondente-70/|2026-12-10|8.9|31|38||26|23|0.02
+Cioccolato fondente 70%|Augusta Perusia|https://www.cioccolatoaugustaperusia.it/prodotto/extra-fondente-70/|2026-12-10|7.6|35.3|46.6||28.9|27.7|0.07
+Parmigiana di melanzane|Antichi Sapori|https://www.antichisaporisrl.com/prodotto/parmigiana-di-melanzane/|2026-12-10|11|5|8.2||5|4.3|0.9
+Parmigiana di melanzane|Giovanni Rana|https://www.giovannirana.it/prodotti/piatti-pronti/parmigiana/parmigiana-di-melanzane-700-g|2026-12-10|6.7|6.8|8.6||5.1|3.6|1
+Minestrone di verdure|Orogel|https://www.orogel.it/prodotti/primi-piatti/minestroni_verduri_e_zuppe/buon_minestrone_orogel|2026-12-10|2.6|6.5|0.5|3.4|2|0|0.04

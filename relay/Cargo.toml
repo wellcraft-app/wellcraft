@@ -1,0 +1,29 @@
+[package]
+name = "wellcraft-relay"
+version = "0.1.0"
+edition = "2021"
+publish = false
+license = "MPL-2.0"
+description = "Casella di inoltro per la sincronizzazione di WellCraft: conserva solo blocchi cifrati e opachi."
+
+[lib]
+name = "wellcraft_relay"
+path = "src/lib.rs"
+
+[[bin]]
+name = "wellcraft-relay"
+path = "src/main.rs"
+
+# Poche dipendenze, tutte in Rust puro (nessuna libreria di sistema): deve compilare anche in Termux.
+[dependencies]
+sha2 = "0.10"
+getrandom = "0.2"
+serde_json = "1"
+
+[dev-dependencies]
+tempfile = "3"
+
+[profile.release]
+opt-level = "s"
+lto = true
+strip = true

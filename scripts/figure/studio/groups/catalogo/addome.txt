@@ -1,0 +1,110 @@
+codice | nome | muscolo | attrezzo
+cable_crunch | Crunch ai cavi | Addome | Cavi
+crunch | Crunch a terra | Addome | Corpo libero
+plank | Plank | Addome | Corpo libero
+hanging_knee_raise | Ginocchia al petto alla sbarra | Addome | Corpo libero
+side_plank | Plank laterale | Addome | Corpo libero
+dead_bug | Dead bug | Addome | Corpo libero
+pallof_press | Pallof press | Addome | Cavi
+ab_wheel | Ruota per addominali | Addome | Altro
+machine_crunch | Crunch alla macchina | Addome | Macchina
+russian_twist_kb | Rotazioni russe con kettlebell | Addome | Kettlebell
+fx_3_4_sit_up | Sit-up a tre quarti | Addome | Corpo libero
+fx_advanced_kettlebell_windmill | Windmill avanzato con kettlebell | Addome | Kettlebell
+fx_alternate_heel_touchers | Tocca talloni alternato | Addome | Corpo libero
+fx_barbell_ab_rollout | Rollout con bilanciere | Addome | Bilanciere
+fx_barbell_ab_rollout_on_knees | Rollout con bilanciere in ginocchio | Addome | Bilanciere
+fx_barbell_rollout_from_bench | Rollout con bilanciere dalla panca | Addome | Bilanciere
+fx_barbell_side_bend | Flessioni laterali con bilanciere | Addome | Bilanciere
+fx_bent_press | Bent press con kettlebell | Addome | Kettlebell
+fx_bosu_ball_cable_crunch_with_side_bends | Crunch ai cavi su bosu con flessioni laterali | Addome | Cavi
+fx_bottoms_up | Bottoms up | Addome | Corpo libero
+fx_butt_ups | Butt-up | Addome | Corpo libero
+fx_cable_internal_rotation | Rotazione interna ai cavi | Spalle | Cavi
+fx_cable_judo_flip | Judo flip ai cavi | Addome | Cavi
+fx_cable_reverse_crunch | Crunch inverso ai cavi | Addome | Cavi
+fx_cable_russian_twists | Rotazioni russe ai cavi | Addome | Cavi
+fx_cable_seated_crunch | Crunch seduto ai cavi | Addome | Cavi
+fx_cocoons | Cocoons | Addome | Corpo libero
+fx_cross_body_crunch | Crunch incrociato | Addome | Corpo libero
+fx_crunch_hands_overhead | Crunch con le mani sopra la testa | Addome | Corpo libero
+fx_crunch_legs_on_exercise_ball | Crunch con gambe sulla palla | Addome | Corpo libero
+fx_decline_crunch | Crunch declinato | Addome | Corpo libero
+fx_decline_oblique_crunch | Crunch obliquo declinato | Addome | Corpo libero
+fx_decline_reverse_crunch | Crunch inverso declinato | Addome | Corpo libero
+fx_double_kettlebell_windmill | Windmill con due kettlebell | Addome | Kettlebell
+fx_dumbbell_side_bend | Flessioni laterali con manubrio | Addome | Manubri
+fx_elbow_to_knee | Gomito al ginocchio | Addome | Corpo libero
+fx_exercise_ball_crunch | Crunch sulla palla | Addome | Altro
+fx_exercise_ball_pull_in | Ginocchia al petto con i piedi sulla palla | Addome | Altro
+fx_flat_bench_leg_pull_in | Ginocchia al petto sulla panca | Addome | Corpo libero
+fx_flat_bench_lying_leg_raise | Sollevamento gambe sulla panca | Addome | Corpo libero
+fx_frog_sit_ups | Sit-up della rana | Addome | Corpo libero
+fx_hanging_leg_raise | Sollevamento gambe alla sbarra | Addome | Corpo libero
+fx_internal_rotation_with_band | Intrarotazione con elastico | Spalle | Elastici
+fx_isometric_neck_exercise_front_and_back | Esercizio isometrico del collo, fronte e nuca | Altro | Corpo libero
+fx_isometric_neck_exercise_sides | Esercizio isometrico del collo, lati | Altro | Corpo libero
+fx_isometric_wipers | Tergicristalli isometrici | Petto | Corpo libero
+fx_jackknife_sit_up | Sit-up a coltello | Addome | Corpo libero
+fx_janda_sit_up | Sit-up Janda | Addome | Corpo libero
+fx_kettlebell_figure_8 | Otto con kettlebell | Addome | Kettlebell
+fx_kettlebell_pass_between_the_legs | Passaggio della kettlebell tra le gambe | Addome | Kettlebell
+fx_kettlebell_windmill | Windmill con kettlebell | Addome | Kettlebell
+fx_knee_hip_raise_on_parallel_bars | Sollevamento ginocchia alle parallele | Addome | Altro
+fx_kneeling_cable_crunch_with_alternating_oblique_twists | Crunch ai cavi in ginocchio con torsioni | Addome | Cavi
+fx_landmine_180s | Landmine 180 | Addome | Bilanciere
+fx_leg_pull_in | Ginocchia al petto da sdraiato | Addome | Corpo libero
+fx_medicine_ball_full_twist | Rotazione completa con palla medica | Addome | Altro
+fx_mountain_climbers | Mountain climber | Quadricipiti | Corpo libero
+fx_oblique_crunches | Crunch obliqui | Addome | Corpo libero
+fx_oblique_crunches_on_the_floor | Crunch obliqui a terra | Addome | Corpo libero
+fx_one_arm_high_pulley_cable_side_bends | Flessioni laterali ai cavi alti a un braccio | Addome | Cavi
+fx_otis_up | Otis-up | Addome | Altro
+fx_pallof_press_with_rotation | Pallof press con rotazione | Addome | Cavi
+fx_plate_twist | Rotazioni con disco | Addome | Altro
+fx_press_sit_up | Press sit-up | Addome | Bilanciere
+fx_reverse_crunch | Crunch inverso | Addome | Corpo libero
+fx_rope_crunch | Crunch con corda ai cavi | Addome | Cavi
+fx_russian_twist | Rotazioni russe | Addome | Corpo libero
+fx_seated_barbell_twist | Rotazioni da seduto con bilanciere | Addome | Bilanciere
+fx_seated_flat_bench_leg_pull_in | Ginocchia al petto da seduto sulla panca | Addome | Corpo libero
+fx_seated_leg_tucks | Ginocchia al petto da seduto | Addome | Corpo libero
+fx_side_jackknife | Jackknife laterale | Addome | Corpo libero
+fx_sit_up | Sit-up | Addome | Corpo libero
+fx_spell_caster | Spell caster | Addome | Manubri
+fx_spider_crawl | Camminata del ragno | Addome | Corpo libero
+fx_standing_cable_lift | Cable lift | Addome | Cavi
+fx_standing_cable_wood_chop | Wood chop ai cavi | Addome | Cavi
+fx_standing_rope_crunch | Crunch in piedi con corda | Addome | Cavi
+fx_suspended_fallout | Fallout alle cinghie | Addome | Altro
+fx_suspended_reverse_crunch | Crunch inverso alle cinghie | Addome | Altro
+fx_tuck_crunch | Crunch raccolto | Addome | Corpo libero
+fx_weighted_ball_side_bend | Flessioni laterali con palla | Addome | Altro
+fx_weighted_crunches | Crunch con peso | Addome | Altro
+fx_weighted_sit_ups_with_bands | Sit-up zavorrati con elastici | Addome | Altro
+cable_woodchop_low | Wood chop ai cavi dal basso | Addome | Cavi
+cable_crunch_kneeling | Crunch ai cavi in ginocchio | Addome | Cavi
+rotary_torso_machine | Rotary torso alla macchina | Addome | Macchina
+kb_around_world | Giro del mondo con kettlebell | Addome | Kettlebell
+band_pallof | Pallof press con elastico | Addome | Elastici
+band_woodchop | Wood chop con elastico | Addome | Elastici
+trx_pike | Pike alle cinghie | Addome | Altro
+trx_mountain_climber | Mountain climber alle cinghie | Addome | Altro
+ring_l_sit | L-sit agli anelli | Addome | Altro
+human_flag | Bandiera umana | Addome | Corpo libero
+l_sit | L-sit | Addome | Corpo libero
+v_sit | V-sit | Addome | Corpo libero
+dragon_flag | Dragon flag | Addome | Corpo libero
+toes_to_bar | Toes to bar | Addome | Corpo libero
+windshield_wipers | Tergicristalli | Addome | Corpo libero
+hollow_hold | Hollow body hold | Addome | Corpo libero
+hollow_rock | Hollow rock | Addome | Corpo libero
+bear_plank | Bear plank | Addome | Corpo libero
+leg_raise_lying | Sollevamento gambe sdraiato | Addome | Corpo libero
+v_up | V-up | Addome | Corpo libero
+bicycle_crunch | Crunch a bicicletta | Addome | Corpo libero
+plank_jack | Plank jack | Addome | Corpo libero
+reverse_plank | Plank inverso | Glutei | Corpo libero
+side_plank_hip_dip | Plank laterale con discesa dell'anca | Addome | Corpo libero
+ghd_sit_up | Sit-up alla GHD | Addome | Macchina
+high_knees | Ginocchia alte | Quadricipiti | Corpo libero

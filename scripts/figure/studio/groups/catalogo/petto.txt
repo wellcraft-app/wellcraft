@@ -1,0 +1,138 @@
+codice | nome | muscolo | attrezzo
+bench_press | Panca piana | Petto | Bilanciere
+db_incline_press | Panca inclinata manubri | Petto | Manubri
+chest_press | Chest press | Petto | Macchina
+push_up | Piegamenti sulle braccia | Petto | Corpo libero
+incline_bench_press | Panca inclinata con bilanciere | Petto | Bilanciere
+db_bench_press | Panca piana con manubri | Petto | Manubri
+pec_deck | Pec deck | Petto | Macchina
+cable_fly | Croci ai cavi | Petto | Cavi
+db_fly | Croci con manubri | Petto | Manubri
+band_chest_press | Spinte al petto con elastico | Petto | Elastici
+smith_bench_press | Panca piana al multipower | Petto | Macchina
+reverse_pec_deck | Pec deck inverso | Spalle | Macchina
+pike_push_up | Piegamenti a V rovesciata | Spalle | Corpo libero
+band_pull_apart | Aperture con elastico | Spalle | Elastici
+bar_dips | Dip alle parallele | Tricipiti | Corpo libero
+bench_dips | Dip su panca | Tricipiti | Corpo libero
+diamond_push_up | Piegamenti a mani strette | Tricipiti | Corpo libero
+fx_alternating_floor_press | Spinta a terra con kettlebell alternata | Petto | Kettlebell
+fx_around_the_worlds | Giri del mondo con manubri | Petto | Manubri
+fx_back_flyes_with_bands | Aperture posteriori con elastico | Spalle | Elastici
+fx_barbell_guillotine_bench_press | Panca ghigliottina | Petto | Bilanciere
+fx_bench_press_powerlifting | Panca piana powerlifting | Tricipiti | Bilanciere
+fx_bench_press_with_bands | Panca piana con elastici | Petto | Elastici
+fx_bench_press_with_chains | Panca piana con catene | Tricipiti | Bilanciere
+fx_bent_arm_barbell_pullover | Pullover con bilanciere a braccia piegate | Schiena | Bilanciere
+fx_bent_arm_dumbbell_pullover | Pullover con manubrio a braccia piegate | Petto | Manubri
+fx_board_press | Board press | Tricipiti | Bilanciere
+fx_body_up | Body-up | Tricipiti | Corpo libero
+fx_bodyweight_flyes | Croci a corpo libero con barra EZ | Petto | Bilanciere
+fx_butterfly | Pectoral machine | Petto | Macchina
+fx_cable_chest_press | Spinte al petto ai cavi | Petto | Cavi
+fx_cable_crossover | Croci ai cavi alti | Petto | Cavi
+fx_cable_iron_cross | Iron cross ai cavi | Petto | Cavi
+fx_cable_rear_delt_fly | Aperture posteriori ai cavi | Spalle | Cavi
+fx_chain_press | Spinta con catene | Petto | Altro
+fx_chest_push_from_3_point_stance | Spinta del petto da posizione a tre punti | Petto | Altro
+fx_chest_push_multiple_response | Spinta del petto con palla medica, ripetuta | Petto | Altro
+fx_chest_push_single_response | Spinta del petto con palla medica, singola | Petto | Altro
+fx_clock_push_up | Piegamenti a orologio | Petto | Corpo libero
+fx_close_grip_push_up_off_of_a_dumbbell | Piegamenti a presa stretta su manubrio | Tricipiti | Corpo libero
+fx_cross_over_with_bands | Croci con elastico | Petto | Elastici
+fx_crucifix | Crocifisso con pesi | Spalle | Altro
+fx_decline_barbell_bench_press | Panca declinata con bilanciere | Petto | Bilanciere
+fx_decline_dumbbell_bench_press | Panca declinata con manubri | Petto | Manubri
+fx_decline_dumbbell_flyes | Croci declinate con manubri | Petto | Manubri
+fx_decline_push_up | Piegamenti declinati | Petto | Corpo libero
+fx_decline_smith_press | Panca declinata al multipower | Petto | Macchina
+fx_dip_machine | Dip alla macchina | Tricipiti | Macchina
+fx_dips_chest_version | Dip per il petto | Petto | Altro
+fx_drop_push | Spinta in caduta | Petto | Altro
+fx_dumbbell_bench_press_with_neutral_grip | Panca con manubri a presa neutra | Petto | Manubri
+fx_dumbbell_floor_press | Spinta a terra con manubri | Tricipiti | Manubri
+fx_extended_range_one_arm_kettlebell_floor_press | Floor press esteso con kettlebell a un braccio | Petto | Kettlebell
+fx_flat_bench_cable_flyes | Croci ai cavi su panca piana | Petto | Cavi
+fx_floor_press | Floor press con bilanciere | Tricipiti | Bilanciere
+fx_floor_press_with_chains | Floor press con catene | Tricipiti | Bilanciere
+fx_forward_drag_with_press | Trascinamento in avanti con spinta | Petto | Altro
+fx_front_raise_and_pullover | Alzata frontale e pullover | Petto | Bilanciere
+fx_hammer_grip_incline_db_bench_press | Panca inclinata con manubri a presa a martello | Petto | Manubri
+fx_handstand_push_ups | Piegamenti in verticale | Spalle | Corpo libero
+fx_heavy_bag_thrust | Spinta contro il sacco | Petto | Altro
+fx_incline_cable_chest_press | Spinte ai cavi su panca inclinata | Petto | Cavi
+fx_incline_cable_flye | Croci ai cavi su panca inclinata | Petto | Cavi
+fx_incline_dumbbell_bench_with_palms_facing_in | Panca inclinata con manubri a presa neutra | Petto | Manubri
+fx_incline_dumbbell_flyes | Croci su panca inclinata | Petto | Manubri
+fx_incline_dumbbell_flyes_with_a_twist | Croci inclinate con rotazione | Petto | Manubri
+fx_incline_push_up | Piegamenti con mani rialzate | Petto | Corpo libero
+fx_incline_push_up_close_grip | Piegamenti con mani rialzate, presa stretta | Tricipiti | Corpo libero
+fx_incline_push_up_depth_jump | Piegamenti con mani rialzate e salto | Petto | Altro
+fx_incline_push_up_medium | Piegamenti con mani rialzate, presa media | Petto | Corpo libero
+fx_incline_push_up_reverse_grip | Piegamenti con mani rialzate, presa inversa | Petto | Corpo libero
+fx_incline_push_up_wide | Piegamenti con mani rialzate, presa larga | Petto | Corpo libero
+fx_iron_cross | Iron cross con manubri | Spalle | Manubri
+fx_isometric_chest_squeezes | Spinta isometrica del petto | Petto | Corpo libero
+fx_leg_over_floor_press | Spinta a terra con gamba sopra | Petto | Kettlebell
+fx_leverage_chest_press | Chest press a leva | Petto | Macchina
+fx_leverage_decline_chest_press | Chest press declinato a leva | Petto | Macchina
+fx_leverage_incline_chest_press | Chest press inclinato a leva | Petto | Macchina
+fx_leverage_shoulder_press | Lento avanti a leva | Spalle | Macchina
+fx_low_cable_crossover | Croci ai cavi bassi | Petto | Cavi
+fx_neck_press | Panca al collo | Petto | Bilanciere
+fx_one_arm_flat_bench_dumbbell_flye | Croce a un braccio su panca piana | Petto | Manubri
+fx_one_arm_kettlebell_floor_press | Spinta a terra con kettlebell a un braccio | Petto | Kettlebell
+fx_one_arm_dumbbell_bench_press | Panca con manubrio a un braccio | Petto | Manubri
+fx_one_arm_floor_press | Spinta a terra con bilanciere a un braccio | Tricipiti | Bilanciere
+fx_pin_presses | Pin press | Tricipiti | Bilanciere
+fx_plyo_kettlebell_pushups | Piegamenti pliometrici sulle kettlebell | Petto | Kettlebell
+fx_plyo_push_up | Piegamenti pliometrici | Petto | Corpo libero
+fx_push_up_wide | Piegamenti a mani larghe | Petto | Corpo libero
+fx_push_ups_close_triceps_position | Piegamenti a mani vicine | Tricipiti | Corpo libero
+fx_push_ups_with_feet_elevated | Piegamenti con piedi rialzati | Petto | Corpo libero
+fx_push_ups_with_feet_on_an_exercise_ball | Piegamenti con piedi sulla palla | Petto | Altro
+fx_push_up_to_side_plank | Piegamenti con plank laterale | Petto | Corpo libero
+fx_pushups_close_and_wide_hand_positions | Piegamenti a mani variabili | Petto | Corpo libero
+fx_reverse_band_bench_press | Panca con elastici inversi | Tricipiti | Bilanciere
+fx_reverse_flyes_with_external_rotation | Aperture posteriori con extrarotazione | Spalle | Manubri
+fx_reverse_triceps_bench_press | Panca a presa inversa per tricipiti | Tricipiti | Bilanciere
+fx_ring_dips | Dip agli anelli | Tricipiti | Altro
+fx_single_arm_cable_crossover | Croci ai cavi a un braccio | Petto | Cavi
+fx_single_arm_push_up | Piegamento a un braccio | Petto | Corpo libero
+fx_smith_machine_decline_press | Chest press declinato al multipower | Petto | Macchina
+fx_smith_machine_incline_bench_press | Panca inclinata al multipower | Petto | Macchina
+fx_standing_cable_chest_press | Spinte al petto ai cavi in piedi | Petto | Cavi
+fx_straight_arm_dumbbell_pullover | Pullover a braccia tese con manubrio | Petto | Manubri
+fx_suspended_push_up | Piegamenti alle cinghie | Petto | Altro
+fx_svend_press | Svend press | Petto | Altro
+fx_tate_press | Tate press | Tricipiti | Manubri
+fx_weighted_bench_dip | Dip su panca con peso | Tricipiti | Altro
+fx_wide_grip_barbell_bench_press | Panca piana a presa larga | Petto | Bilanciere
+fx_wide_grip_decline_barbell_bench_press | Panca declinata a presa larga | Petto | Bilanciere
+fx_wide_grip_decline_barbell_pullover | Pullover declinato a presa larga | Petto | Bilanciere
+assisted_dip_machine | Dip assistiti alla macchina | Tricipiti | Macchina
+pullover_machine | Pullover alla macchina | Schiena | Macchina
+incline_chest_press_machine | Chest press inclinata alla macchina | Petto | Macchina
+decline_chest_press_machine | Chest press declinata alla macchina | Petto | Macchina
+cable_fly_single | Croci al cavo a un braccio | Petto | Cavi
+cable_pullover | Pullover ai cavi | Schiena | Cavi
+cable_press_around | Spinta ai cavi in piedi | Petto | Cavi
+trx_chest_press | Spinta al petto alle cinghie | Petto | Altro
+trx_y_fly | Y fly alle cinghie | Spalle | Altro
+trx_t_fly | T fly alle cinghie | Spalle | Altro
+trx_atomic_push_up | Atomic push-up alle cinghie | Petto | Altro
+ring_push_up | Piegamenti agli anelli | Petto | Altro
+ring_support_hold | Appoggio agli anelli | Tricipiti | Altro
+ring_fly | Croci agli anelli | Petto | Altro
+archer_push_up | Piegamenti ad arciere | Petto | Corpo libero
+pseudo_planche_push_up | Piegamenti pseudo planche | Spalle | Corpo libero
+clap_push_up | Piegamenti con battito di mani | Petto | Corpo libero
+hindu_push_up | Piegamenti indiani | Petto | Corpo libero
+knee_push_up | Piegamenti sulle ginocchia | Petto | Corpo libero
+wall_push_up | Piegamenti al muro | Petto | Corpo libero
+spiderman_push_up | Piegamenti spiderman | Petto | Corpo libero
+scapular_push_up | Piegamenti scapolari | Petto | Corpo libero
+crab_walk | Camminata del granchio | Tricipiti | Corpo libero
+plank_to_push_up | Plank e piegamento | Addome | Corpo libero
+butterfly_pull_up | Trazioni butterfly | Schiena | Corpo libero
+hand_release_push_up | Piegamenti con rilascio delle mani | Petto | Corpo libero

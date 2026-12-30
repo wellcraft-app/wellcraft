@@ -1,0 +1,17 @@
+.DS_Store
+.env
+.env.*
+target/
+node_modules/
+
+build/
+data/foods.sqlite
+
+# Cartelle locali di build e di Xcode
+.cargo-target-condiviso/
+.derived/
+**/*.xcodeproj/project.xcworkspace/
+**/*.xcodeproj/xcuserdata/
+
+# Materiali social, video e scelte artistiche: stanno altrove, qui solo codice
+social/

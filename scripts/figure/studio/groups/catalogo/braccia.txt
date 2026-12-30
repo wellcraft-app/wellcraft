@@ -1,0 +1,123 @@
+codice | nome | muscolo | attrezzo
+barbell_curl | Curl con bilanciere | Bicipiti | Bilanciere
+db_curl | Curl con manubri | Bicipiti | Manubri
+cable_curl | Curl al cavo basso | Bicipiti | Cavi
+hammer_curl | Curl a martello | Bicipiti | Manubri
+preacher_curl_machine | Curl alla panca Scott a macchina | Bicipiti | Macchina
+incline_db_curl | Curl su panca inclinata | Bicipiti | Manubri
+band_curl | Curl con elastico | Bicipiti | Elastici
+close_grip_bench | Panca a presa stretta | Tricipiti | Bilanciere
+cable_pushdown | Estensioni tricipiti ai cavi | Tricipiti | Cavi
+french_press | French press con bilanciere | Tricipiti | Bilanciere
+overhead_db_extension | Estensioni sopra la testa con manubrio | Tricipiti | Manubri
+db_kickback | Kickback con manubrio | Tricipiti | Manubri
+band_pushdown | Estensioni tricipiti con elastico | Tricipiti | Elastici
+fx_alternate_hammer_curl | Curl a martello alternato | Bicipiti | Manubri
+fx_alternate_incline_dumbbell_curl | Curl alternato su panca inclinata | Bicipiti | Manubri
+fx_band_skull_crusher | French press con elastico | Tricipiti | Elastici
+fx_barbell_curls_lying_against_an_incline | Curl con bilanciere prono su panca inclinata | Bicipiti | Bilanciere
+fx_body_tricep_press | Estensioni tricipiti a corpo libero | Tricipiti | Corpo libero
+fx_cable_hammer_curls_rope_attachment | Curl a martello con corda ai cavi | Bicipiti | Cavi
+fx_cable_incline_triceps_extension | Estensioni tricipiti ai cavi su panca inclinata | Tricipiti | Cavi
+fx_cable_lying_triceps_extension | Estensioni tricipiti ai cavi da sdraiato | Tricipiti | Cavi
+fx_cable_one_arm_tricep_extension | Estensione tricipiti ai cavi a un braccio | Tricipiti | Cavi
+fx_cable_preacher_curl | Curl alla panca Scott ai cavi | Bicipiti | Cavi
+fx_cable_rope_overhead_triceps_extension | Estensioni sopra la testa con corda ai cavi | Tricipiti | Cavi
+fx_cable_wrist_curl | Curl per i polsi ai cavi | Altro | Cavi
+fx_chain_handle_extension | Estensioni per tricipiti con catene | Tricipiti | Altro
+fx_close_grip_dumbbell_press | Panca con manubri a presa stretta | Tricipiti | Manubri
+fx_close_grip_ez_bar_curl_with_band | Curl con barra EZ a presa stretta e elastico | Bicipiti | Bilanciere
+fx_close_grip_ez_bar_press | Panca con barra EZ a presa stretta | Tricipiti | Bilanciere
+fx_close_grip_ez_bar_curl | Curl con barra EZ a presa stretta | Bicipiti | Bilanciere
+fx_close_grip_standing_barbell_curl | Curl con bilanciere a presa stretta | Bicipiti | Bilanciere
+fx_concentration_curls | Curl concentrato | Bicipiti | Manubri
+fx_cross_body_hammer_curl | Curl a martello incrociato | Bicipiti | Manubri
+fx_decline_close_grip_bench_to_skull_crusher | Panca declinata a presa stretta e french press | Tricipiti | Bilanciere
+fx_decline_dumbbell_triceps_extension | Estensioni tricipiti con manubri su panca declinata | Tricipiti | Manubri
+fx_decline_ez_bar_triceps_extension | Estensioni tricipiti con barra EZ su panca declinata | Tricipiti | Bilanciere
+fx_drag_curl | Drag curl | Bicipiti | Bilanciere
+fx_dumbbell_alternate_bicep_curl | Curl alternato con manubri | Bicipiti | Manubri
+fx_dumbbell_one_arm_triceps_extension | Estensione tricipiti con manubrio a un braccio | Tricipiti | Manubri
+fx_dumbbell_prone_incline_curl | Curl prono su panca inclinata | Bicipiti | Manubri
+fx_dumbbell_tricep_extension_pronated_grip | Estensione tricipiti con manubri a presa prona | Tricipiti | Manubri
+fx_ez_bar_curl | Curl con barra EZ | Bicipiti | Bilanciere
+fx_finger_curls | Curl delle dita con bilanciere | Altro | Bilanciere
+fx_flexor_incline_dumbbell_curls | Curl su panca inclinata con presa supina | Bicipiti | Manubri
+fx_high_cable_curls | Curl ai cavi alti | Bicipiti | Cavi
+fx_incline_barbell_triceps_extension | Estensioni tricipiti con bilanciere su panca inclinata | Tricipiti | Bilanciere
+fx_incline_hammer_curls | Curl a martello su panca inclinata | Bicipiti | Manubri
+fx_incline_inner_biceps_curl | Curl su panca inclinata, bicipite interno | Bicipiti | Manubri
+fx_jm_press | JM press | Tricipiti | Bilanciere
+fx_kettlebell_overhead_triceps_extension | Estensioni tricipiti con kettlebell | Tricipiti | Kettlebell
+fx_kneeling_cable_triceps_extension | Estensioni tricipiti ai cavi in ginocchio | Tricipiti | Cavi
+fx_low_cable_triceps_extension | Estensioni tricipiti al cavo basso | Tricipiti | Cavi
+fx_lying_cable_curl | Curl ai cavi da sdraiato | Bicipiti | Cavi
+fx_lying_close_grip_bar_curl_on_high_pulley | Curl ai cavi alti da sdraiato | Bicipiti | Cavi
+fx_lying_close_grip_barbell_triceps_extension_behind_the_head | French press con presa stretta | Tricipiti | Bilanciere
+fx_lying_close_grip_barbell_triceps_press_to_chin | Tricipiti sdraiato verso il mento | Tricipiti | Bilanciere
+fx_lying_dumbbell_tricep_extension | Estensioni tricipiti con manubri da sdraiato | Tricipiti | Manubri
+fx_lying_high_bench_barbell_curl | Curl da sdraiato su panca alta | Bicipiti | Bilanciere
+fx_lying_supine_dumbbell_curl | Curl supino con manubri | Bicipiti | Manubri
+fx_lying_triceps_press | Estensioni tricipiti da sdraiato con barra EZ | Tricipiti | Bilanciere
+fx_machine_bicep_curl | Curl bicipiti alla macchina | Bicipiti | Macchina
+fx_machine_triceps_extension | Estensioni tricipiti alla macchina | Tricipiti | Macchina
+fx_one_arm_dumbbell_preacher_curl | Curl alla panca Scott a un braccio | Bicipiti | Manubri
+fx_one_arm_pronated_dumbbell_triceps_extension | Estensione tricipiti a presa prona a un braccio | Tricipiti | Manubri
+fx_one_arm_supinated_dumbbell_triceps_extension | Estensione tricipiti a presa supina a un braccio | Tricipiti | Manubri
+fx_overhead_cable_curl | Curl ai cavi sopra la testa | Bicipiti | Cavi
+fx_palms_down_dumbbell_wrist_curl_over_a_bench | Curl per i polsi con manubri, palmi in giù | Altro | Manubri
+fx_palms_down_wrist_curl_over_a_bench | Curl per i polsi con bilanciere, palmi in giù | Altro | Bilanciere
+fx_palms_up_barbell_wrist_curl_over_a_bench | Curl per i polsi con bilanciere, palmi in su | Altro | Bilanciere
+fx_palms_up_dumbbell_wrist_curl_over_a_bench | Curl per i polsi con manubri, palmi in su | Altro | Manubri
+fx_preacher_curl | Curl alla panca Scott | Bicipiti | Bilanciere
+fx_preacher_hammer_dumbbell_curl | Curl a martello alla panca Scott | Bicipiti | Manubri
+fx_reverse_barbell_curl | Curl inverso con bilanciere | Bicipiti | Bilanciere
+fx_reverse_barbell_preacher_curls | Curl inverso alla panca Scott | Bicipiti | Bilanciere
+fx_reverse_cable_curl | Curl inverso al cavo | Bicipiti | Cavi
+fx_reverse_grip_triceps_pushdown | Pushdown a presa inversa | Tricipiti | Cavi
+fx_reverse_plate_curls | Curl inverso con disco | Bicipiti | Altro
+fx_seated_bent_over_one_arm_dumbbell_triceps_extension | Estensione tricipiti a un braccio da seduto inclinato | Tricipiti | Manubri
+fx_seated_bent_over_two_arm_dumbbell_triceps_extension | Estensione tricipiti a due braccia da seduto inclinato | Tricipiti | Manubri
+fx_seated_close_grip_concentration_barbell_curl | Curl concentrato con bilanciere a presa stretta | Bicipiti | Bilanciere
+fx_seated_dumbbell_curl | Curl con manubri da seduto | Bicipiti | Manubri
+fx_seated_dumbbell_inner_biceps_curl | Curl interno da seduto | Bicipiti | Manubri
+fx_seated_dumbbell_palms_down_wrist_curl | Curl per i polsi da seduto, palmi in giù | Altro | Manubri
+fx_seated_dumbbell_palms_up_wrist_curl | Curl per i polsi da seduto, palmi in su | Altro | Manubri
+fx_seated_one_arm_dumbbell_palms_down_wrist_curl | Curl per i polsi a un braccio, palmi in giù | Altro | Manubri
+fx_seated_one_arm_dumbbell_palms_up_wrist_curl | Curl per i polsi a un braccio, palmi in su | Altro | Manubri
+fx_seated_palm_up_barbell_wrist_curl | Curl per i polsi con bilanciere da seduto, palmi in su | Altro | Bilanciere
+fx_seated_palms_down_barbell_wrist_curl | Curl per i polsi con bilanciere da seduto, palmi in giù | Altro | Bilanciere
+fx_seated_triceps_press | Estensioni tricipiti sopra la testa da seduto | Tricipiti | Manubri
+fx_seated_two_arm_palms_up_low_pulley_wrist_curl | Curl per i polsi ai cavi bassi da seduto | Altro | Cavi
+fx_smith_machine_close_grip_bench_press | Panca a presa stretta al multipower | Tricipiti | Macchina
+fx_speed_band_overhead_triceps | Estensioni tricipiti con elastico sopra la testa | Tricipiti | Elastici
+fx_spider_curl | Spider curl | Bicipiti | Bilanciere
+fx_standing_bent_over_one_arm_dumbbell_triceps_extension | Kickback tricipiti a un braccio in piedi | Tricipiti | Manubri
+fx_standing_bent_over_two_arm_dumbbell_triceps_extension | Kickback tricipiti a due braccia in piedi | Tricipiti | Manubri
+fx_standing_biceps_cable_curl | Curl ai cavi in piedi | Bicipiti | Cavi
+fx_standing_concentration_curl | Curl concentrato in piedi | Bicipiti | Manubri
+fx_standing_dumbbell_reverse_curl | Curl inverso con manubri | Bicipiti | Manubri
+fx_standing_dumbbell_triceps_extension | Estensione tricipiti in piedi con manubrio | Tricipiti | Manubri
+fx_standing_inner_biceps_curl | Curl interno in piedi | Bicipiti | Manubri
+fx_standing_low_pulley_one_arm_triceps_extension | Estensione tricipiti al cavo basso a un braccio | Tricipiti | Cavi
+fx_standing_one_arm_cable_curl | Curl ai cavi a un braccio | Bicipiti | Cavi
+fx_standing_one_arm_dumbbell_curl_over_incline_bench | Curl a un braccio sopra la panca inclinata | Bicipiti | Manubri
+fx_standing_one_arm_dumbbell_triceps_extension | Estensione tricipiti a un braccio in piedi | Tricipiti | Manubri
+fx_standing_overhead_barbell_triceps_extension | Estensione tricipiti in piedi con bilanciere | Tricipiti | Bilanciere
+fx_standing_palms_up_barbell_behind_the_back_wrist_curl | Curl per i polsi dietro la schiena | Altro | Bilanciere
+fx_standing_towel_triceps_extension | Estensione tricipiti con asciugamano | Tricipiti | Corpo libero
+fx_triceps_overhead_extension_with_rope | Estensioni tricipiti con corda sopra la testa | Tricipiti | Cavi
+fx_triceps_pushdown_rope_attachment | Pushdown con corda | Tricipiti | Cavi
+fx_triceps_pushdown_v_bar_attachment | Pushdown con barra a V | Tricipiti | Cavi
+fx_two_arm_dumbbell_preacher_curl | Curl alla panca Scott con due manubri | Bicipiti | Manubri
+fx_wide_grip_standing_barbell_curl | Curl con bilanciere a presa larga | Bicipiti | Bilanciere
+fx_wrist_rotations_with_straight_bar | Rotazioni dei polsi con barra | Altro | Bilanciere
+fx_zottman_curl | Zottman curl | Bicipiti | Manubri
+fx_zottman_preacher_curl | Zottman curl alla panca Scott | Bicipiti | Manubri
+cable_triceps_overhead | Estensioni tricipiti ai cavi sopra la testa | Tricipiti | Cavi
+cable_triceps_single | Pushdown a un braccio | Tricipiti | Cavi
+kb_curl | Curl con kettlebell | Bicipiti | Kettlebell
+kb_skull_crusher | French press con kettlebell | Tricipiti | Kettlebell
+band_hammer_curl | Curl a martello con elastico | Bicipiti | Elastici
+trx_biceps_curl | Curl alle cinghie | Bicipiti | Altro
+trx_triceps_extension | Estensioni tricipiti alle cinghie | Tricipiti | Altro

@@ -1,0 +1,22 @@
+# Lato della persona disegnato (sinistra = +X). Lo legge unisci.py; l'app specchia la figura per l'altro lato.
+neck_side_stretch sinistra
+neck_rotation_stretch destra
+cross_body_shoulder sinistra
+shoulder_arm_back sinistra
+overhead_triceps destra
+wrist_extensor_stretch sinistra
+wall_chest_stretch sinistra
+supine_spinal_twist sinistra
+standing_side_bend destra
+seated_spinal_twist sinistra
+hip_flexor_stretch destra
+pigeon_stretch sinistra
+supine_figure_four sinistra
+seated_glute_figure_four sinistra
+hip_90_90 sinistra
+standing_quad_stretch sinistra
+seated_hamstring_one_leg sinistra
+standing_hamstring_step sinistra
+supine_hamstring_stretch sinistra
+calf_wall_stretch sinistra
+soleus_wall_stretch sinistra

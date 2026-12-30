@@ -1,0 +1,11 @@
+# Nomi esatti con cui si cerca un alimento già nel catalogo: se la persona scrive proprio così, quell'alimento viene per primo.
+# Colonne: nome esatto del catalogo|chiave|chiave|… (senza accenti; singolare e plurale)
+Pomodori, crudi|pomodori|pomodoro
+Pane italiano|pane
+Latte intero|latte
+Patate con buccia, crude|patate|patata
+Carote, crude|carote|carota
+Banana|banane|banana
+Pasta di semola, cruda|pasta|spaghetti|penne|fusilli|rigatoni|farfalle|maccheroni|linguine|bucatini|orecchiette|pasta secca
+Cola|cola|bibita gassata
+Arance crude, navel|arance|arancia

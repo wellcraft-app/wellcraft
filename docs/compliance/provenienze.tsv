@@ -1,0 +1,13 @@
+# Da dove viene ogni file non di codice che finisce nell'app. Il test `guardie` fallisce se ne compare uno non elencato.
+# percorso (o prefisso che finisce con *)	origine	licenza o titolo	note
+apple/App/Assets.xcassets/icon-*	SVG del design system v6 di WellCraft (scripts/gen-icons.py)	nostri	nessun set di icone di terzi
+apple/App/foods.sqlite	USDA FoodData Central + schede proprie	CC0 1.0 + nostre	attribuzione in data/NOTICE e in «Fonti e licenze»
+apple/App/figure.bin	disegni calcolati da scripts/figure/studio (Swift e Metal), uniti da scripts/figure/unisci.py	nostri	nessuna immagine né modello di terzi
+apple/App/licenze.txt	generato da scripts/licenze.py	testi di licenza delle librerie	si mostra in «Fonti e licenze»
+apple/App/PrivacyInfo.xcprivacy	scritto a mano	nostro	dichiarazione per App Store
+apple/App/Assets.xcassets/AppIcon.appiconset/*	icona di WellCraft	nostra	
+mac/App/Assets.xcassets/DeskIcon.appiconset/*	icona di WellCraft Desk	nostra	
+apple/App/Localizable.xcstrings	testi dell’app, italiano e inglese (scripts/controllo-localizzazione.py)	nostri	inglese da rivedere da madrelingua
+apple/App/InfoPlist.xcstrings	testi dei permessi di sistema, italiano e inglese	nostri	
+apple/App/names_en.json	nomi inglesi di alimenti ed esercizi (data/scripts/build_names_en.py): USDA FoodData Central, free-exercise-db e testi nostri	CC0 1.0 + Unlicense + nostri	in parte scritti da noi, da rivedere da madrelingua
+apple/App/Meditation.json	testi della meditazione guidata, italiano e inglese (scripts/testi-meditazione.py)	nostri	testi originali; da approvare prima dell’uscita

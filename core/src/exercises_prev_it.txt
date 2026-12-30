@@ -1,0 +1,1124 @@
+# Testi di istruzioni delle versioni precedenti del catalogo, per aggiornare gli archivi esistenti.
+# Se l'istruzione salvata di un esercizio è identica a una di queste righe, la persona non l'ha cambiata e si sostituisce.
+# Colonne: codice|testo vecchio. GENERATO da data/scripts/build_prev_instructions.py: non modificare a mano.
+ab_wheel|1. In ginocchio con le mani sulla ruota. 2. Rotola in avanti solo finché tieni la schiena ferma. 3. Torna tirando con l'addome.
+abductor_machine|1. Schiena appoggiata, cuscinetti all'esterno delle ginocchia. 2. Apri le gambe. 3. Richiudi controllando.
+air_squat|1. Piedi alla larghezza delle spalle. 2. Scendi con il bacino indietro, talloni a terra. 3. Risali.
+ankle_mobility|1. In affondo davanti a un muro. 2. Porta il ginocchio verso il muro senza alzare il tallone. 3. Ripeti.
+arch_hold|1. Prono. 2. Solleva petto e gambe tese. 3. Mantieni.
+archer_pull_up|1. Presa larga. 2. Tira verso una mano tenendo l'altro braccio teso. 3. Alterna.
+archer_push_up|1. Mani larghe. 2. Scendi verso un braccio tenendo l'altro teso. 3. Spingi e alterna.
+assisted_dip_machine|1. Ginocchia sul supporto, mani alle maniglie. 2. Scendi con i gomiti indietro. 3. Spingi fino a braccia distese.
+assisted_pull_up_machine|1. Scegli il contrappeso e sali sul supporto. 2. Tira finché il mento supera le maniglie. 3. Scendi a braccia distese.
+axle_clean_press|1. Barra spessa a terra. 2. Porta alle spalle e spingi. 3. Riporta giù.
+back_extension|1. Bacino sul cuscino, caviglie bloccate. 2. Scendi piegando alle anche. 3. Risali fino ad allineare busto e gambe, senza andare oltre.
+back_extension_machine|1. Siediti con il cuscino dietro la schiena. 2. Spingi indietro con il busto. 3. Torna piano.
+back_lever|1. Appeso agli anelli o alla sbarra. 2. Ruota all'indietro fino al corpo orizzontale. 3. Mantieni teso.
+back_squat|1. Bilanciere sulla parte alta della schiena, piedi alla larghezza delle spalle. 2. Scendi portando il bacino indietro e in basso, talloni a terra. 3. Spingi per risalire.
+ball_leg_curl|1. Sdraiato, talloni sulla palla, bacino sollevato. 2. Tira la palla verso di te. 3. Distendi senza appoggiare il bacino.
+band_chest_press|1. Elastico dietro la schiena, un capo per mano. 2. Distendi le braccia in avanti. 3. Torna piano senza perdere tensione.
+band_clamshell|1. Sdraiato di lato, elastico sopra le ginocchia. 2. Apri il ginocchio superiore. 3. Chiudi piano.
+band_curl|1. In piedi sull'elastico, un capo per mano. 2. Piega le braccia con i gomiti fermi. 3. Scendi piano.
+band_deadlift|1. Elastico sotto i piedi. 2. Piega l'anca e afferra. 3. Sali in piedi.
+band_dislocate|1. Elastico tra le mani a presa larga. 2. Porta le braccia tese sopra la testa e dietro, solo finché è confortevole. 3. Torna avanti.
+band_face_pull|1. Elastico fissato all'altezza del viso. 2. Tira verso il viso aprendo i gomiti. 3. Torna piano.
+band_glute_bridge|1. Elastico sopra le ginocchia. 2. Spingi i fianchi in alto. 3. Scendi piano.
+band_hammer_curl|1. Elastico sotto i piedi, presa neutra. 2. Piega i gomiti. 3. Scendi piano.
+band_hip_abduction|1. Elastico alle caviglie. 2. Apri la gamba di lato. 3. Torna piano.
+band_lateral_walk|1. Elastico sopra le ginocchia, leggero squat. 2. Fai passi di lato mantenendo la tensione. 3. Torna nell'altra direzione.
+band_leg_curl|1. A pancia in giù, elastico fissato dietro i piedi. 2. Piega le ginocchia. 3. Torna piano.
+band_pallof|1. Elastico fissato di lato. 2. Spingi le mani in avanti resistendo alla rotazione. 3. Torna.
+band_pull_apart|1. Elastico teso davanti al petto, braccia distese. 2. Allarga le braccia avvicinando le scapole. 3. Torna piano.
+band_pull_through|1. Elastico fissato in basso dietro di te. 2. Spingi il bacino indietro. 3. Estendi l'anca.
+band_pulldown|1. Elastico fissato in alto. 2. Tira le mani ai lati del petto. 3. Risali piano.
+band_pushdown|1. Elastico fissato in alto, gomiti ai fianchi. 2. Distendi verso il basso. 3. Risali piano.
+band_row|1. Fissa l'elastico davanti a te a un punto stabile. 2. Tira portando i gomiti lungo i fianchi. 3. Torna piano.
+band_squat|1. In piedi sull'elastico, capi alle spalle. 2. Scendi in squat. 3. Risali contro la tensione.
+band_squat_walk|1. Elastico sopra le ginocchia in mezzo squat. 2. Cammina di lato a passi piccoli. 3. Cambia direzione.
+band_woodchop|1. Elastico fissato in alto. 2. Porta le mani in diagonale verso il fianco opposto. 3. Torna piano.
+band_y_raise|1. Elastico tra le mani. 2. Solleva le braccia a Y. 3. Scendi piano.
+bar_dips|1. Sostieniti a braccia distese. 2. Scendi finché i gomiti sono circa ad angolo retto. 3. Spingi fino in cima.
+barbell_calf_raise|1. Bilanciere sulla schiena, piedi alla larghezza del bacino. 2. Sali sulle punte. 3. Scendi piano.
+barbell_curl|1. In piedi, gomiti ai fianchi, palmi in avanti. 2. Piega le braccia senza oscillare. 3. Scendi fino a distenderle.
+barbell_overhead_press|1. In piedi, bilanciere alle clavicole, addome e glutei contratti. 2. Spingi in alto spostando appena indietro la testa. 3. Scendi controllando.
+barbell_row|1. Ginocchia morbide, busto inclinato, schiena dritta. 2. Tira il bilanciere verso l'ombelico. 3. Scendi controllando.
+barbell_thruster|1. Bilanciere sulle spalle. 2. Squat profondo. 3. Risali spingendo il bilanciere sopra la testa.
+bear_crawl|1. A quattro zampe con le ginocchia sollevate. 2. Avanza con mano e piede opposti. 3. Mantieni il bacino basso.
+bear_plank|1. A quattro zampe. 2. Solleva le ginocchia di pochi cm. 3. Mantieni la schiena piatta.
+belt_squat|1. Cintura attaccata al carico. 2. Scendi in squat profondo. 3. Risali spingendo sui piedi.
+bench_dips|1. Mani sul bordo di una panca stabile, gambe in avanti. 2. Scendi piegando i gomiti indietro. 3. Spingi per risalire.
+bench_press|1. Piedi a terra, scapole chiuse sulla panca. 2. Scendi con il bilanciere fino al petto. 3. Spingi fino a braccia distese.
+bicycle_crunch|1. Sdraiato, mani dietro la testa. 2. Porta il gomito al ginocchio opposto. 3. Alterna pedalando.
+bird_dog|1. A quattro zampe. 2. Distendi il braccio e la gamba opposta. 3. Torna e alterna.
+bodyweight_calf_raise|1. In piedi, anche su un gradino. 2. Sali sulle punte. 3. Scendi controllando.
+box_jump|1. Davanti al box, ginocchia piegate. 2. Salta e atterra sul box. 3. Scendi in sicurezza.
+box_step_up|1. Manubri ai lati. 2. Sali sul box con una gamba. 3. Scendi e alterna.
+bulgarian_split_squat|1. Collo del piede posteriore su una panca. 2. Scendi in verticale sulla gamba davanti. 3. Spingi per risalire.
+burpee|1. Dalla posizione in piedi appoggia le mani e porta i piedi indietro. 2. Riporta i piedi vicino alle mani. 3. Alzati e salta.
+burpee_box_jump|1. Burpee davanti al box. 2. Salta sopra il box. 3. Scendi e ripeti.
+burpee_over_bar|1. Burpee a fianco del bilanciere. 2. Salta lateralmente oltre il bilanciere. 3. Ripeti dall'altro lato.
+butt_kicks|1. Corri sul posto. 2. Porta i talloni ai glutei. 3. Ritmo veloce.
+butterfly_pull_up|1. Appeso. 2. Pedalata continua con le gambe. 3. Mento sopra la sbarra e ripeti.
+butterfly_stretch|1. Seduto con le piante dei piedi unite. 2. Porta le ginocchia verso terra. 3. Mantieni.
+cable_crunch|1. In ginocchio, corda ai lati della testa. 2. Arrotola il busto verso le ginocchia. 3. Risali piano.
+cable_crunch_kneeling|1. In ginocchio sotto il cavo alto. 2. Piega il busto portando i gomiti alle cosce. 3. Risali piano.
+cable_curl|1. In piedi davanti al cavo basso, gomiti ai fianchi. 2. Porta la sbarra verso il petto. 3. Distendi controllando.
+cable_fly|1. Braccia leggermente piegate. 2. Chiudi davanti al petto. 3. Apri controllando.
+cable_fly_single|1. Cavo all'altezza del petto, un braccio per volta. 2. Porta la mano davanti al corpo. 3. Torna piano.
+cable_glute_kickback_ankle|1. Cavigliera al cavo basso. 2. Porta la gamba indietro tesa. 3. Torna senza inarcare la schiena.
+cable_hip_abduction|1. Cavigliera al cavo basso, di fianco. 2. Porta la gamba lontano dal corpo. 3. Torna piano.
+cable_kickback|1. Cavigliera al cavo basso, mani a un sostegno. 2. Porta la gamba indietro senza inarcare la schiena. 3. Torna piano.
+cable_lateral_raise|1. Di fianco al cavo basso, maniglia nella mano lontana. 2. Solleva il braccio di lato fino alla spalla. 3. Scendi controllando.
+cable_lateral_single|1. Cavo basso, mano opposta. 2. Solleva il braccio di lato. 3. Scendi piano.
+cable_leg_curl|1. Cavigliera al cavo basso, mani a un sostegno. 2. Porta il tallone verso il gluteo. 3. Scendi piano.
+cable_press_around|1. Cavi all'altezza del petto, passo avanti. 2. Spingi in avanti. 3. Torna piano.
+cable_pullover|1. Cavo alto con la barra. 2. Tira a braccia quasi tese verso le cosce. 3. Risali piano.
+cable_pushdown|1. Gomiti fermi ai fianchi. 2. Distendi verso il basso. 3. Risali piano.
+cable_row_high|1. Cavo all'altezza del viso. 2. Tira la corda verso il collo aprendo i gomiti. 3. Torna piano.
+cable_row_single|1. Cavo basso con una maniglia. 2. Tira il gomito indietro vicino al fianco. 3. Torna allungando il braccio.
+cable_squat|1. Impugna la corda del cavo basso al petto. 2. Scendi in squat restando eretto. 3. Risali.
+cable_triceps_overhead|1. Cavo basso, corda dietro la testa. 2. Distendi le braccia in avanti. 3. Torna piano.
+cable_triceps_single|1. Maniglia al cavo alto. 2. Spingi giù finché il braccio è disteso. 3. Torna piano.
+cable_woodchop_low|1. Cavo basso. 2. Porta le mani in diagonale sopra la spalla opposta ruotando il busto. 3. Torna piano.
+calf_press_machine|1. Seduto alla pressa con le punte sul bordo. 2. Spingi sulle punte. 3. Torna in allungamento.
+captain_chair_raise|1. Avambracci sugli appoggi, schiena al cuscino. 2. Porta le ginocchia al petto. 3. Scendi piano.
+cat_cow|1. A quattro zampe. 2. Arrotonda lentamente la schiena. 3. Poi lasciala scendere, seguendo il respiro.
+chest_press|1. Regola il sedile: maniglie a metà petto. 2. Spingi in avanti senza staccare la schiena. 3. Torna piano.
+chest_to_bar_pull_up|1. Appeso. 2. Tira finché il petto tocca la sbarra. 3. Scendi.
+chin_up|1. Appenditi con i palmi verso di te, mani alla larghezza delle spalle. 2. Tira il petto verso la sbarra. 3. Scendi fino a braccia distese.
+clamshell|1. Sdraiato di lato, ginocchia piegate. 2. Apri il ginocchio superiore. 3. Chiudi piano.
+clap_push_up|1. Scendi. 2. Spingi esplosivo staccando le mani. 3. Batti le mani e atterra morbido.
+close_grip_bench|1. Mani alla larghezza delle spalle. 2. Scendi al petto con i gomiti vicini al busto. 3. Spingi fino a braccia distese.
+cobra_stretch|1. Prono, mani sotto le spalle. 2. Solleva il petto con le braccia. 3. Mantieni respirando.
+cossack_squat|1. Piedi larghi. 2. Scendi su una gamba tenendo l'altra tesa. 3. Risali e cambia lato.
+couch_stretch|1. Ginocchio a terra contro il muro. 2. Spingi il bacino in avanti. 3. Mantieni e cambia lato.
+crab_walk|1. Seduto con le mani dietro. 2. Solleva il bacino. 3. Cammina all'indietro o avanti.
+crunch|1. Sdraiato, ginocchia piegate. 2. Solleva le spalle arrotolando il busto. 3. Scendi senza tirare il collo.
+curtsy_lunge|1. In piedi. 2. Porta una gamba dietro in diagonale e scendi. 3. Torna.
+db_bench_press|1. Sdraiati con i manubri sopra il petto. 2. Scendi allargando i gomiti a circa 45° dal busto. 3. Spingi in alto.
+db_calf_raise|1. Un avampiede su un rialzo, manubrio dallo stesso lato, una mano a un sostegno. 2. Sali sulla punta. 3. Scendi in allungamento.
+db_curl|1. Manubri lungo i fianchi, gomiti fermi. 2. Piega le braccia ruotando i palmi in su. 3. Scendi piano.
+db_fly|1. Sdraiati con i manubri sopra il petto, gomiti appena piegati. 2. Apri ad arco finché senti il petto in allungamento. 3. Richiudi in alto.
+db_incline_press|1. Panca a 30°. 2. Scendi con i manubri ai lati del petto. 3. Spingi in alto.
+db_kickback|1. Busto inclinato, gomito alto vicino al fianco. 2. Distendi il braccio indietro. 3. Torna ad angolo retto.
+db_romanian_deadlift|1. Manubri davanti alle cosce, ginocchia morbide. 2. Scendi portando il bacino indietro. 3. Risali contraendo i glutei.
+db_row|1. Ginocchio e mano sulla panca. 2. Tira il manubrio al fianco. 3. Scendi controllando.
+db_shoulder_press|1. Seduto o in piedi, manubri all'altezza delle orecchie. 2. Spingi in alto. 3. Scendi fino alla posizione di partenza.
+db_snatch|1. Manubrio a terra. 2. Tira in un solo gesto sopra la testa. 3. Riporta giù.
+db_thruster|1. Manubri alle spalle. 2. Squat profondo. 3. Risali spingendo i manubri sopra la testa.
+dead_bug|1. Sdraiato, braccia in alto e ginocchia a 90°. 2. Distendi braccio e gamba opposti tenendo la zona lombare a terra. 3. Torna e alterna.
+dead_hang|1. Afferra la sbarra. 2. Resta appeso a braccia tese. 3. Respira e rilascia.
+deadlift|1. Bilanciere vicino agli stinchi, schiena dritta, spalle sopra la sbarra. 2. Spingi con le gambe e solleva fino a stare in piedi. 3. Riporta giù facendo scorrere la sbarra lungo le gambe.
+decline_chest_press_machine|1. Siediti con le maniglie sul petto basso. 2. Spingi in avanti e in basso. 3. Torna piano.
+deep_squat_hold|1. Scendi in squat profondo. 2. Gomiti all'interno delle ginocchia. 3. Mantieni.
+devil_press|1. Piegamento con le mani sui manubri. 2. Porta i manubri sopra la testa con uno swing. 3. Riporta a terra.
+diamond_push_up|1. Mani vicine sotto il petto. 2. Scendi con i gomiti lungo i fianchi. 3. Spingi fino a braccia distese.
+donkey_calf_machine|1. Busto piegato in avanti sul supporto. 2. Solleva i talloni. 3. Scendi in allungamento.
+donkey_kick|1. A quattro zampe. 2. Spingi un piede verso il soffitto. 3. Torna.
+doorway_chest_stretch|1. Avambraccio sullo stipite. 2. Fai un passo avanti. 3. Mantieni.
+double_under|1. Salto alla corda. 2. Fai passare la corda due volte per salto. 3. Atterra sulle punte.
+downward_dog|1. A quattro zampe. 2. Solleva il bacino in V rovesciata. 3. Allunga la schiena e respira.
+dragon_flag|1. Sdraiato, mani alla panca dietro la testa. 2. Solleva il corpo rigido. 3. Scendi piano senza piegare i fianchi.
+elliptical|1. Piedi interi sulle pedane. 2. Muovi gambe e braccia insieme. 3. Mantieni il busto eretto.
+face_pull|1. Corda al cavo all'altezza del viso. 2. Tira verso la fronte aprendo i gomiti. 3. Torna piano a braccia distese.
+false_grip_hang|1. Presa con il polso sopra l'anello. 2. Resta appeso a braccia tese. 3. Scendi.
+farmer_walk|1. Un peso per mano, spalle basse. 2. Cammina a passi brevi con il busto fermo. 3. Appoggia i pesi piegando le gambe.
+fire_hydrant|1. A quattro zampe. 2. Apri il ginocchio di lato. 3. Torna.
+foam_roll_thoracic|1. Rullo sotto le scapole, mani dietro la nuca. 2. Rotola lentamente su e giù. 3. Fermati prima della zona lombare.
+french_press|1. Sdraiato, braccia verticali. 2. Piega i gomiti portando la sbarra verso la fronte. 3. Distendi senza muovere le spalle.
+frog_stretch|1. Ginocchia larghe a terra. 2. Spingi il bacino indietro. 3. Mantieni.
+front_lever|1. Appeso alla sbarra. 2. Porta il corpo in orizzontale a pancia in su. 3. Mantieni teso.
+front_raise|1. Manubri davanti alle cosce. 2. Solleva in avanti fino all'altezza delle spalle. 3. Scendi controllando.
+front_squat|1. Bilanciere sulle spalle davanti, gomiti alti. 2. Scendi con il busto eretto. 3. Risali spingendo con tutto il piede.
+fx_3_4_sit_up|1. Sdraiati con le ginocchia piegate, braccia incrociate sul petto. 2. Solleva il busto per tre quarti, senza arrivare seduto. 3. Scendi piano.
+fx_90_90_hamstring|1. Sdraiato, anca e ginocchio a 90°. 2. Distendi la gamba verso il soffitto con le mani dietro la coscia. 3. Mantieni senza forzare.
+fx_adductor|1. Sdraiato a pancia in giù, rullo sotto l'interno coscia. 2. Rotola avanti e indietro lentamente. 3. Fermati sui punti dolenti qualche secondo.
+fx_adductor_groin|1. Seduto con le piante dei piedi unite. 2. Porta le ginocchia verso terra con i gomiti. 3. Mantieni respirando.
+fx_advanced_kettlebell_windmill|1. Kettlebell sopra la testa a braccio disteso. 2. Spingi l'anca di lato e scendi con la mano libera verso il piede. 3. Risali con lo sguardo sul peso.
+fx_air_bike|1. Sdraiato, mani dietro la testa. 2. Porta un gomito verso il ginocchio opposto pedalando. 3. Alterna i lati con controllo.
+fx_all_fours_quad_stretch|1. A quattro zampe, afferra una caviglia. 2. Porta il tallone verso il gluteo. 3. Mantieni e cambia lato.
+fx_alternate_hammer_curl|1. In piedi con i manubri a presa neutra. 2. Piega un braccio alla volta senza ruotare il polso. 3. Scendi e alterna.
+fx_alternate_heel_touchers|1. Sdraiato, ginocchia piegate, piedi a terra. 2. Inclina il busto verso un lato toccando il tallone. 3. Alterna.
+fx_alternate_incline_dumbbell_curl|1. Panca inclinata, braccia lungo il corpo. 2. Piega un braccio alla volta. 3. Scendi in allungamento e alterna.
+fx_alternate_leg_diagonal_bound|1. Parti da un piede. 2. Salta in diagonale atterrando sull'altro piede. 3. Alterna con ritmo e atterraggi morbidi.
+fx_alternating_cable_shoulder_press|1. In piedi tra i cavi, maniglie all'altezza delle spalle. 2. Spingi un braccio alla volta sopra la testa. 3. Scendi e alterna.
+fx_alternating_deltoid_raise|1. In piedi con i manubri davanti alle cosce. 2. Solleva un braccio alla volta fino all'altezza delle spalle. 3. Scendi piano e alterna.
+fx_alternating_floor_press|1. Sdraiato con una kettlebell per mano. 2. Spingi un braccio alla volta verso l'alto. 3. Scendi finché il gomito tocca terra.
+fx_alternating_hang_clean|1. Kettlebell tra le gambe, anca indietro. 2. Estendi l'anca e porta il peso alla spalla. 3. Riporta giù e cambia mano.
+fx_alternating_kettlebell_press|1. Due kettlebell alle spalle. 2. Spingi un peso sopra la testa. 3. Scendi e alterna.
+fx_alternating_kettlebell_row|1. Busto inclinato, una kettlebell per mano. 2. Tira un peso al fianco. 3. Scendi e alterna.
+fx_alternating_renegade_row|1. In plank con le mani sui manubri. 2. Tira un manubrio al fianco senza ruotare il bacino. 3. Alterna.
+fx_ankle_circles|1. In piedi o seduto, solleva un piede. 2. Disegna cerchi con la caviglia. 3. Cambia verso e piede.
+fx_ankle_on_the_knee|1. Sdraiato, caviglia sul ginocchio opposto. 2. Tira la coscia verso il petto. 3. Mantieni e cambia lato.
+fx_anterior_tibialis_smr|1. In ginocchio, rullo sotto lo stinco. 2. Rotola con lentezza lungo il muscolo. 3. Fermati sui punti tesi.
+fx_anti_gravity_press|1. Prono su una panca inclinata. 2. Porta il bilanciere sopra la testa a braccia distese. 3. Scendi controllando.
+fx_arm_circles|1. In piedi, braccia aperte. 2. Disegna cerchi piccoli e poi più ampi. 3. Cambia verso.
+fx_arnold_dumbbell_press|1. Manubri davanti al petto, palmi verso di te. 2. Spingi ruotando i palmi in avanti. 3. Torna ruotando al contrario.
+fx_around_the_worlds|1. Sdraiato con i manubri sopra il petto. 2. Porta le braccia ad arco fino ai fianchi. 3. Torna lungo lo stesso arco.
+fx_atlas_stone_trainer|1. Abbraccia la sfera da terra. 2. Solleva sul grembo con l'anca. 3. Posa sul sostegno e riporta giù.
+fx_atlas_stones|1. Abbraccia la pietra, schiena dritta. 2. Solleva in grembo e poi sul piano alto. 3. Riporta giù con controllo.
+fx_axle_deadlift|1. Impugna la sbarra spessa da terra. 2. Spingi con le gambe e sali in piedi. 3. Riporta giù lungo le gambe.
+fx_back_flyes_with_bands|1. Elastico davanti a te, braccia tese. 2. Apri le braccia stringendo le scapole. 3. Torna lentamente.
+fx_backward_drag|1. Imbraco o cinghia alla slitta. 2. Cammina all'indietro con passi piccoli. 3. Tieni il busto eretto.
+fx_backward_medicine_ball_throw|1. Palla medica tra le mani, ginocchia piegate. 2. Estendi le gambe e lancia oltre la testa all'indietro. 3. Recupera la palla.
+fx_balance_board|1. Sali sulla tavola a piedi larghi. 2. Mantieni l'equilibrio senza toccare terra. 3. Prova pesi leggeri o a occhi chiusi quando sei pronto.
+fx_band_assisted_pull_up|1. Elastico fissato alla sbarra, ginocchio dentro l'anello. 2. Tira finché il mento supera la sbarra. 3. Scendi controllando.
+fx_band_good_morning|1. Elastico sotto i piedi e dietro il collo. 2. Spingi indietro il bacino, schiena dritta. 3. Torna in piedi.
+fx_band_good_morning_pull_through|1. Elastico fissato dietro di te, tienilo tra le gambe. 2. Spingi il bacino indietro. 3. Torna in piedi stringendo i glutei.
+fx_band_hip_adductions|1. Elastico alla caviglia, fissato di lato. 2. Porta la gamba verso l'altra. 3. Torna controllando.
+fx_band_skull_crusher|1. Sdraiato con l'elastico fissato dietro la testa. 2. Piega i gomiti portando le mani alla fronte. 3. Distendi le braccia.
+fx_barbell_ab_rollout|1. In piedi con il bilanciere a terra davanti a te. 2. Rotola in avanti tenendo il core contratto. 3. Torna indietro.
+fx_barbell_ab_rollout_on_knees|1. In ginocchio, mani sul bilanciere. 2. Rotola in avanti senza inarcare la schiena. 3. Torna indietro con l'addome.
+fx_barbell_curls_lying_against_an_incline|1. Petto sulla panca inclinata, braccia in basso. 2. Piega i gomiti portando il bilanciere in alto. 3. Scendi piano.
+fx_barbell_glute_bridge|1. Schiena a terra, bilanciere sulle anche. 2. Spingi i fianchi in alto. 3. Scendi piano.
+fx_barbell_guillotine_bench_press|1. Panca piana, bilanciere ai muscoli del collo. 2. Scendi in alto sul petto con gomiti larghi. 3. Spingi in verticale. Usa carichi leggeri.
+fx_barbell_hack_squat|1. Bilanciere dietro le gambe, presa dietro. 2. Scendi in squat con il busto eretto. 3. Spingi per risalire.
+fx_barbell_incline_shoulder_raise|1. Sdraiato sulla panca inclinata. 2. Solleva il bilanciere a braccia tese verso l'alto. 3. Scendi piano.
+fx_barbell_lunge|1. Bilanciere sulle spalle. 2. Fai un passo avanti e scendi. 3. Spingi per tornare in piedi.
+fx_barbell_rear_delt_row|1. Busto inclinato, bilanciere con presa larga. 2. Tira verso la parte alta del petto con i gomiti larghi. 3. Scendi piano.
+fx_barbell_rollout_from_bench|1. In ginocchio sulla panca con il bilanciere. 2. Rotola in avanti con addome contratto. 3. Torna indietro.
+fx_barbell_seated_calf_raise|1. Seduto, bilanciere sulle cosce, punte su un rialzo. 2. Solleva i talloni. 3. Scendi in allungamento.
+fx_barbell_shrug|1. In piedi con il bilanciere davanti alle cosce. 2. Alza le spalle verso le orecchie. 3. Scendi piano.
+fx_barbell_shrug_behind_the_back|1. Bilanciere dietro le gambe. 2. Alza le spalle verso le orecchie. 3. Scendi piano.
+fx_barbell_side_bend|1. Bilanciere sulle spalle, in piedi. 2. Piega il busto di lato. 3. Torna e cambia lato.
+fx_barbell_side_split_squat|1. Bilanciere sulle spalle, piedi molto larghi. 2. Scendi su una gamba tenendo l'altra distesa. 3. Risali e alterna.
+fx_barbell_squat_to_a_bench|1. Panca dietro di te. 2. Scendi finché siedi leggermente sulla panca. 3. Spingi per risalire.
+fx_barbell_step_ups|1. Bilanciere sulle spalle davanti a un gradino. 2. Sali spingendo con la gamba davanti. 3. Scendi e alterna.
+fx_barbell_walking_lunge|1. Bilanciere sulle spalle. 2. Passo lungo avanti e scendi. 3. Alterna avanzando.
+fx_battling_ropes|1. Impugna un capo per mano, ginocchia morbide. 2. Crea onde con le braccia. 3. Mantieni il ritmo per il tempo previsto.
+fx_bear_crawl_sled_drags|1. Imbraco alla slitta, a quattro zampe con ginocchia sollevate. 2. Avanza a passi controllati. 3. Tieni la schiena piatta.
+fx_behind_head_chest_stretch|1. Mani intrecciate dietro la nuca. 2. Apri i gomiti all'indietro. 3. Mantieni respirando.
+fx_bench_jump|1. Davanti alla panca, piedi larghi. 2. Salta sopra la panca e torna. 3. Atterra morbido.
+fx_bench_press_powerlifting|1. Arco naturale, piedi a terra, scapole chiuse. 2. Scendi al petto con pausa. 3. Spingi in verticale.
+fx_bench_press_with_bands|1. Elastici fissati al bilanciere e alla panca. 2. Scendi al petto. 3. Spingi vincendo la tensione.
+fx_bench_press_with_chains|1. Catene appese al bilanciere. 2. Scendi al petto. 3. Spingi: il carico cresce in alto.
+fx_bench_sprint|1. Mani sulla panca, piedi a terra. 2. Corri sul posto alternando le ginocchia. 3. Mantieni il ritmo veloce.
+fx_bent_arm_barbell_pullover|1. Sdraiato con il bilanciere sopra il petto. 2. Porta il bilanciere dietro la testa. 3. Torna sopra il petto.
+fx_bent_arm_dumbbell_pullover|1. Sdraiato di traverso sulla panca con un manubrio. 2. Porta il peso dietro la testa. 3. Torna sopra il petto.
+fx_bent_knee_hip_raise|1. Appeso o sdraiato, ginocchia piegate. 2. Solleva il bacino con gli addominali. 3. Scendi piano.
+fx_bent_over_dumbbell_rear_delt_raise_with_head_on_bench|1. Panca inclinata, fronte appoggiata. 2. Solleva i manubri di lato. 3. Scendi piano.
+fx_bent_over_low_pulley_side_lateral|1. Busto inclinato, cavi bassi incrociati. 2. Solleva le braccia di lato. 3. Torna piano.
+fx_bent_over_one_arm_long_bar_row|1. Barra fissata a terra, busto inclinato. 2. Tira la barra verso il fianco. 3. Scendi piano.
+fx_bent_over_two_arm_long_bar_row|1. Barra fissata a terra tra le gambe. 2. Tira verso il petto. 3. Scendi piano.
+fx_bent_over_two_dumbbell_row|1. Busto inclinato, un manubrio per mano. 2. Tira ai fianchi. 3. Scendi piano.
+fx_bent_over_two_dumbbell_row_with_palms_in|1. Busto inclinato, palmi uno verso l'altro. 2. Tira ai fianchi con i gomiti vicini. 3. Scendi piano.
+fx_bent_press|1. Kettlebell in alto a braccio disteso. 2. Piega il busto di lato scendendo sotto il peso. 3. Risali in piedi con il peso sopra.
+fx_bicycling|1. Regola il sellino. 2. Pedala a ritmo costante. 3. Aumenta o riduci in base allo sforzo.
+fx_board_press|1. Tavolette sul petto. 2. Scendi al blocco. 3. Spingi su.
+fx_body_tricep_press|1. Mani su un rialzo, corpo inclinato. 2. Piega i gomiti verso la fronte. 3. Distendi.
+fx_body_up|1. Mani su una sbarra bassa, corpo in plank. 2. Piega i gomiti avvicinando la fronte alla sbarra. 3. Spingi per tornare.
+fx_bodyweight_flyes|1. Impugna la barra EZ a terra o appesa. 2. Estendi il corpo in avanti. 3. Torna con petto e spalle.
+fx_bodyweight_mid_row|1. Sotto una barra bassa, corpo in linea. 2. Tira il petto alla barra. 3. Scendi piano.
+fx_bodyweight_walking_lunge|1. In piedi con le mani sui fianchi. 2. Passo lungo avanti e scendi. 3. Alterna avanzando.
+fx_bosu_ball_cable_crunch_with_side_bends|1. Seduto sul bosu, corda ai cavi alti. 2. Crunch in avanti con piegamento laterale. 3. Torna controllando.
+fx_bottoms_up|1. Sdraiato, gambe tese in alto. 2. Solleva il bacino verso il soffitto. 3. Scendi piano.
+fx_bottoms_up_clean_from_the_hang_position|1. Kettlebell sospesa, fondo verso l'alto. 2. Estendi l'anca e porta il peso alla spalla. 3. Controlla l'equilibrio e scendi.
+fx_box_jump_multiple_response|1. Davanti al box, ginocchia piegate. 2. Salta sopra e scendi subito. 3. Ripeti senza fermarti.
+fx_box_skip|1. Un piede sul box. 2. Salta alternando i piedi. 3. Ritmo veloce, atterraggi morbidi.
+fx_box_squat|1. Box dietro, bilanciere sulle spalle. 2. Scendi sedendoti sul box. 3. Spingi per risalire.
+fx_box_squat_with_bands|1. Elastici fissati al bilanciere. 2. Scendi sul box. 3. Spingi vincendo la tensione.
+fx_box_squat_with_chains|1. Catene appese al bilanciere. 2. Scendi sul box. 3. Spingi su.
+fx_brachialis_smr|1. Braccio sul rullo. 2. Rotola lentamente. 3. Fermati sui punti tesi.
+fx_bradford_rocky_presses|1. Bilanciere davanti alla clavicola. 2. Spingi sopra la testa e porta dietro il collo. 3. Alterna davanti e dietro.
+fx_butt_lift_bridge|1. Schiena a terra, piedi vicini al bacino. 2. Spingi il bacino in alto. 3. Scendi piano.
+fx_butt_ups|1. Posizione di plank alta. 2. Spingi il bacino verso l'alto. 3. Torna in plank.
+fx_butterfly|1. Schiena appoggiata, impugna le maniglie. 2. Chiudi le braccia davanti al petto. 3. Apri controllando.
+fx_cable_chest_press|1. Cavi all'altezza del petto, passo avanti. 2. Spingi in avanti. 3. Torna piano.
+fx_cable_crossover|1. Cavi alti, passo avanti. 2. Porta le mani davanti alle cosce incrociandole. 3. Torna piano.
+fx_cable_deadlifts|1. Cavo basso con barra. 2. Spingi con le gambe e sali in piedi. 3. Scendi piano.
+fx_cable_hammer_curls_rope_attachment|1. Corda al cavo basso. 2. Piega i gomiti con presa neutra. 3. Scendi piano.
+fx_cable_hip_adduction|1. Cavigliera al cavo basso, di fianco. 2. Porta la gamba verso l'altra. 3. Torna piano.
+fx_cable_incline_pushdown|1. Panca inclinata davanti al cavo alto. 2. Tira la barra verso le cosce. 3. Torna piano.
+fx_cable_incline_triceps_extension|1. Panca inclinata, cavo dietro di te. 2. Distendi le braccia in avanti. 3. Torna piano.
+fx_cable_internal_rotation|1. Gomito a 90° vicino al fianco. 2. Ruota l'avambraccio verso l'addome. 3. Torna piano.
+fx_cable_iron_cross|1. Due cavi alti, braccia aperte. 2. Porta le mani davanti ai fianchi. 3. Torna piano.
+fx_cable_judo_flip|1. Cavo basso in diagonale. 2. Ruota il busto sollevando il cavo. 3. Torna piano.
+fx_cable_lying_triceps_extension|1. Sdraiato con il cavo dietro la testa. 2. Distendi le braccia. 3. Torna piano.
+fx_cable_one_arm_tricep_extension|1. Una maniglia al cavo alto. 2. Distendi il braccio verso il basso. 3. Torna piano.
+fx_cable_preacher_curl|1. Braccia sul cuscino. 2. Piega i gomiti. 3. Scendi piano.
+fx_cable_rear_delt_fly|1. Cavi incrociati all'altezza delle spalle. 2. Apri le braccia. 3. Torna piano.
+fx_cable_reverse_crunch|1. Sdraiato, cavo alle caviglie. 2. Porta le ginocchia al petto. 3. Scendi piano.
+fx_cable_rope_overhead_triceps_extension|1. Corda dietro la testa. 2. Distendi le braccia in avanti. 3. Torna piano.
+fx_cable_rope_rear_delt_rows|1. Corda al cavo alto. 2. Tira verso il viso con i gomiti larghi. 3. Torna piano.
+fx_cable_russian_twists|1. Seduto con il cavo laterale. 2. Ruota il busto da lato a lato. 3. Controlla il ritmo.
+fx_cable_seated_crunch|1. Seduto con la corda dietro la testa. 2. Piega il busto in avanti. 3. Risali piano.
+fx_cable_seated_lateral_raise|1. Seduto, cavo basso opposto. 2. Solleva il braccio di lato. 3. Scendi piano.
+fx_cable_shoulder_press|1. Due cavi bassi, maniglie alle spalle. 2. Spingi in alto. 3. Scendi piano.
+fx_cable_shrugs|1. Barra al cavo basso. 2. Alza le spalle. 3. Scendi piano.
+fx_cable_wrist_curl|1. Avambracci su una panca. 2. Piega i polsi. 3. Scendi piano.
+fx_calf_machine_shoulder_shrug|1. Imbracatura alle spalle. 2. Alza le spalle. 3. Scendi piano.
+fx_calf_press|1. Punte sulla piattaforma. 2. Estendi le caviglie. 3. Torna in allungamento.
+fx_calf_press_on_the_leg_press_machine|1. Seduto alla pressa, punte sul bordo. 2. Spingi con le punte. 3. Torna in allungamento.
+fx_calf_raise_on_a_dumbbell|1. Punte sul manubrio. 2. Solleva i talloni. 3. Scendi piano.
+fx_calf_raises_with_bands|1. Elastico sotto i piedi. 2. Solleva i talloni. 3. Scendi piano.
+fx_calf_stretch_elbows_against_wall|1. Gomiti al muro. 2. Gamba dietro tesa. 3. Spingi il tallone a terra.
+fx_calf_stretch_hands_against_wall|1. Mani al muro. 2. Gamba dietro tesa. 3. Spingi il tallone a terra.
+fx_calves_smr|1. Polpaccio sul rullo. 2. Rotola lentamente. 3. Fermati sui punti tesi.
+fx_car_deadlift|1. Struttura di stacco alle maniglie. 2. Spingi con le gambe e solleva. 3. Riporta giù piano.
+fx_car_drivers|1. Disco o barra tra le mani come un volante. 2. Ruota a destra e a sinistra. 3. Tieni i gomiti stabili.
+fx_carioca_quick_step|1. Lateralmente, incrocia un piede davanti e uno dietro. 2. Procedi con passi rapidi. 3. Cambia lato.
+fx_cat_stretch|1. A quattro zampe. 2. Inarca la schiena verso l'alto. 3. Torna piano.
+fx_catch_and_overhead_throw|1. Con un compagno, palla medica. 2. Prendi e lancia sopra la testa. 3. Ripeti.
+fx_chain_handle_extension|1. Catene alle maniglie. 2. Distendi le braccia. 3. Torna piano.
+fx_chain_press|1. Panca piana con catene. 2. Spingi su. 3. Scendi piano.
+fx_chair_leg_extended_stretch|1. Seduto, una gamba tesa. 2. Inclina il busto in avanti. 3. Mantieni.
+fx_chair_lower_back_stretch|1. Seduto, mani sulle ginocchia. 2. Piega il busto in avanti. 3. Mantieni.
+fx_chair_squat|1. Sedia dietro di te. 2. Siediti piano e rialzati. 3. Non lasciarti cadere.
+fx_chair_upper_body_stretch|1. Seduto, mani dietro la testa. 2. Apri i gomiti. 3. Mantieni.
+fx_chest_and_front_of_shoulder_stretch|1. Mani dietro la schiena. 2. Alza le braccia. 3. Mantieni.
+fx_chest_push_from_3_point_stance|1. Posizione a tre appoggi. 2. Spingi la palla medica in avanti. 3. Recupera.
+fx_chest_push_multiple_response|1. Palla medica al petto. 2. Spingi contro un compagno o un muro. 3. Ripeti rapido.
+fx_chest_push_single_response|1. Palla al petto. 2. Spingi con forza. 3. Recupera tra le ripetizioni.
+fx_chest_push_with_run_release|1. Palla al petto. 2. Spingi e scatta in avanti. 3. Torna.
+fx_chest_stretch_on_stability_ball|1. Sdraiato sulla palla, braccia aperte. 2. Lascia cadere i gomiti. 3. Mantieni.
+fx_childs_pose|1. In ginocchio, siediti sui talloni. 2. Allunga le braccia in avanti. 3. Respira profondamente.
+fx_chin_to_chest_stretch|1. Seduto o in piedi. 2. Porta il mento al petto. 3. Mantieni.
+fx_circus_bell|1. Campana tra le gambe. 2. Solleva alla spalla. 3. Spingi sopra la testa.
+fx_clean|1. Bilanciere a terra, schiena dritta. 2. Tira esplosivo e portalo sulle spalle. 3. Scendi in squat e rialzati.
+fx_clean_and_jerk|1. Clean alle spalle. 2. Flessione delle gambe e spinta sopra la testa. 3. Finisci con le braccia tese.
+fx_clean_and_press|1. Clean alle spalle. 2. Spingi sopra la testa. 3. Scendi e ripeti.
+fx_clean_deadlift|1. Come lo stacco, ma con presa da clean. 2. Spingi con le gambe. 3. Riporta giù.
+fx_clean_from_blocks|1. Bilanciere su blocchi. 2. Tira e porta alle spalle. 3. Riporta giù.
+fx_clean_pull|1. Presa da clean. 2. Spingi con le gambe e tira il bilanciere in alto. 3. Riporta giù.
+fx_clean_shrug|1. Presa da clean. 2. Estendi anche e alza le spalle. 3. Riporta giù.
+fx_clock_push_up|1. Mani in posizione, spostale come lancette. 2. Piegati e risali. 3. Cambia lato.
+fx_close_grip_dumbbell_press|1. Manubri uniti sopra il petto. 2. Scendi con i gomiti vicini. 3. Spingi su.
+fx_close_grip_ez_bar_curl|1. Mani vicine sulla barra EZ. 2. Piega i gomiti. 3. Scendi piano.
+fx_close_grip_ez_bar_curl_with_band|1. Elastico fissato alla barra. 2. Piega i gomiti. 3. Scendi piano.
+fx_close_grip_ez_bar_press|1. Presa stretta alla barra EZ. 2. Scendi al petto. 3. Spingi.
+fx_close_grip_front_lat_pulldown|1. Presa stretta, busto leggermente inclinato. 2. Tira al petto. 3. Risali piano.
+fx_close_grip_push_up_off_of_a_dumbbell|1. Mani sul manubrio. 2. Scendi con i gomiti vicini. 3. Spingi su.
+fx_close_grip_standing_barbell_curl|1. In piedi, presa stretta. 2. Piega i gomiti. 3. Scendi piano.
+fx_cocoons|1. Sdraiato, gambe in aria. 2. Porta le ginocchia al petto. 3. Scendi piano.
+fx_conans_wheel|1. Afferra il pilastro. 2. Spingi la ruota camminando. 3. Mantieni il busto stabile.
+fx_concentration_curls|1. Seduto, gomito sull'interno coscia. 2. Piega il gomito. 3. Scendi piano.
+fx_cross_body_crunch|1. Sdraiato, ginocchia piegate. 2. Porta il gomito al ginocchio opposto. 3. Alterna.
+fx_cross_body_hammer_curl|1. In piedi, manubri a presa neutra. 2. Porta il manubrio verso la spalla opposta. 3. Scendi piano.
+fx_cross_over_with_bands|1. Elastici fissati in alto. 2. Chiudi le braccia davanti al corpo. 3. Torna piano.
+fx_crossover_reverse_lunge|1. In piedi. 2. Passo indietro incrociando una gamba. 3. Torna.
+fx_crucifix|1. Braccia aperte con pesi. 2. Mantieni la posizione. 3. Abbassa piano.
+fx_crunch_hands_overhead|1. Braccia distese sopra la testa. 2. Solleva il busto. 3. Scendi piano.
+fx_crunch_legs_on_exercise_ball|1. Gambe su una palla. 2. Solleva il busto. 3. Scendi piano.
+fx_cuban_press|1. Manubri alla vita. 2. Alza i gomiti, ruota gli avambracci. 3. Spingi in alto.
+fx_dancers_stretch|1. Sdraiato. 2. Porta il ginocchio sul lato opposto. 3. Mantieni.
+fx_deadlift_with_bands|1. Elastici fissati al bilanciere. 2. Stacca da terra. 3. Riporta giù.
+fx_deadlift_with_chains|1. Catene al bilanciere. 2. Stacca da terra. 3. Riporta giù.
+fx_decline_barbell_bench_press|1. Panca declinata. 2. Scendi al petto. 3. Spingi.
+fx_decline_close_grip_bench_to_skull_crusher|1. Panca declinata. 2. Panca stretta poi estensione tricipiti. 3. Alterna.
+fx_decline_crunch|1. Panca declinata. 2. Solleva il busto. 3. Scendi piano.
+fx_decline_dumbbell_bench_press|1. Panca declinata. 2. Scendi ai lati del petto. 3. Spingi.
+fx_decline_dumbbell_flyes|1. Panca declinata. 2. Apri le braccia. 3. Richiudi.
+fx_decline_dumbbell_triceps_extension|1. Panca declinata. 2. Piega i gomiti. 3. Distendi.
+fx_decline_ez_bar_triceps_extension|1. Panca declinata. 2. Porta la barra dietro la testa. 3. Distendi.
+fx_decline_oblique_crunch|1. Panca declinata. 2. Ruota il busto. 3. Scendi piano.
+fx_decline_push_up|1. Piedi su un rialzo. 2. Scendi. 3. Spingi.
+fx_decline_reverse_crunch|1. Panca declinata. 2. Porta le ginocchia al petto. 3. Scendi piano.
+fx_decline_smith_press|1. Panca declinata sotto la sbarra. 2. Scendi al petto. 3. Spingi.
+fx_deficit_deadlift|1. In piedi su un rialzo. 2. Stacca. 3. Riporta giù.
+fx_depth_jump_leap|1. Scendi da un box. 2. Atterra e salta in avanti. 3. Ripeti.
+fx_dip_machine|1. Siediti alla macchina. 2. Spingi verso il basso. 3. Torna piano.
+fx_dips_chest_version|1. Alle parallele, busto inclinato. 2. Scendi. 3. Spingi.
+fx_donkey_calf_raises|1. Busto piegato in avanti, punte su un rialzo. 2. Solleva i talloni. 3. Scendi piano.
+fx_double_kettlebell_alternating_hang_clean|1. Due kettlebell sospese. 2. Estendi e porta un peso alla spalla. 3. Alterna.
+fx_double_kettlebell_jerk|1. Due kettlebell alle spalle. 2. Flessione e spinta sopra la testa. 3. Riporta giù.
+fx_double_kettlebell_push_press|1. Due kettlebell alle spalle. 2. Piega e spingi. 3. Riporta giù.
+fx_double_kettlebell_snatch|1. Due kettlebell tra le gambe. 2. Tira in alto sopra la testa. 3. Riporta giù.
+fx_double_kettlebell_windmill|1. Una kettlebell in alto, una in basso. 2. Piega il busto di lato. 3. Risali.
+fx_double_leg_butt_kick|1. In piedi. 2. Salta portando i talloni ai glutei. 3. Atterra morbido.
+fx_downward_facing_balance|1. Pancia sulla palla. 2. Solleva braccia e gambe. 3. Mantieni.
+fx_drag_curl|1. Bilanciere vicino al corpo. 2. Fai scorrere la barra verso l'alto. 3. Scendi piano.
+fx_drop_push|1. Palla in aria. 2. Lasciala cadere. 3. Spingi.
+fx_dumbbell_alternate_bicep_curl|1. In piedi con manubri. 2. Piega un braccio alla volta. 3. Scendi piano.
+fx_dumbbell_bench_press_with_neutral_grip|1. Sdraiato, palmi uno verso l'altro. 2. Scendi ai lati. 3. Spingi.
+fx_dumbbell_clean|1. Manubrio a terra. 2. Tira alla spalla. 3. Riporta giù.
+fx_dumbbell_floor_press|1. Sdraiato a terra. 2. Spingi i manubri. 3. Scendi finché i gomiti toccano terra.
+fx_dumbbell_incline_row|1. Petto sulla panca inclinata. 2. Tira i manubri ai fianchi. 3. Scendi.
+fx_dumbbell_incline_shoulder_raise|1. Sdraiato sulla panca inclinata. 2. Solleva i manubri. 3. Scendi.
+fx_dumbbell_lying_one_arm_rear_lateral_raise|1. Sdraiato su un fianco. 2. Solleva il manubrio. 3. Scendi.
+fx_dumbbell_lying_pronation|1. Avambraccio sulla panca. 2. Ruota il polso. 3. Torna.
+fx_dumbbell_lying_rear_lateral_raise|1. Prono sulla panca. 2. Solleva i manubri di lato. 3. Scendi.
+fx_dumbbell_lying_supination|1. Avambraccio sulla panca. 2. Ruota il polso. 3. Torna.
+fx_dumbbell_one_arm_shoulder_press|1. Manubrio alla spalla. 2. Spingi in alto. 3. Scendi.
+fx_dumbbell_one_arm_triceps_extension|1. Manubrio dietro la testa. 2. Distendi il braccio. 3. Scendi.
+fx_dumbbell_one_arm_upright_row|1. Manubrio davanti. 2. Tira verso il mento. 3. Scendi.
+fx_dumbbell_prone_incline_curl|1. Petto sulla panca inclinata. 2. Piega i gomiti. 3. Scendi.
+fx_dumbbell_raise|1. Manubri davanti. 2. Solleva. 3. Scendi.
+fx_dumbbell_rear_lunge|1. Manubri ai lati. 2. Passo indietro. 3. Torna.
+fx_dumbbell_scaption|1. Manubri davanti, pollici in alto. 2. Solleva a V a 30°. 3. Scendi.
+fx_dumbbell_seated_box_jump|1. Seduto sul box. 2. Salta. 3. Atterra.
+fx_dumbbell_seated_one_leg_calf_raise|1. Seduto, manubrio sul ginocchio. 2. Solleva il tallone. 3. Scendi.
+fx_dumbbell_shrug|1. Manubri ai lati. 2. Alza le spalle. 3. Scendi.
+fx_dumbbell_side_bend|1. Manubrio in una mano. 2. Piega di lato. 3. Torna.
+fx_dumbbell_squat|1. Manubri ai lati. 2. Scendi. 3. Risali.
+fx_dumbbell_squat_to_a_bench|1. Panca dietro. 2. Scendi fino a toccare. 3. Risali.
+fx_dumbbell_step_ups|1. Manubri ai lati. 2. Sali. 3. Scendi.
+fx_dumbbell_tricep_extension_pronated_grip|1. Presa prona. 2. Distendi le braccia. 3. Scendi.
+fx_dynamic_back_stretch|1. Mani sulle ginocchia. 2. Arrotonda e allunga la schiena. 3. Ripeti.
+fx_dynamic_chest_stretch|1. Braccia aperte. 2. Chiudi e riapri. 3. Ripeti.
+fx_elbow_circles|1. Mani sulle spalle. 2. Fai cerchi con i gomiti. 3. Cambia verso.
+fx_elbow_to_knee|1. Sdraiato. 2. Porta il gomito al ginocchio. 3. Alterna.
+fx_elbows_back|1. Mani dietro la nuca. 2. Porta i gomiti indietro. 3. Mantieni.
+fx_elevated_back_lunge|1. Piede su un gradino. 2. Passo indietro. 3. Torna.
+fx_elevated_cable_rows|1. Seduto su un rialzo. 2. Tira verso l'addome. 3. Torna.
+fx_exercise_ball_crunch|1. Schiena sulla palla. 2. Solleva il busto. 3. Scendi.
+fx_exercise_ball_pull_in|1. Plank con i piedi sulla palla. 2. Porta le ginocchia al petto. 3. Torna.
+fx_extended_range_one_arm_kettlebell_floor_press|1. Sdraiato con la kettlebell. 2. Spingi su. 3. Scendi.
+fx_external_rotation|1. Sdraiato su un fianco, gomito a 90°. 2. Ruota l'avambraccio. 3. Torna.
+fx_external_rotation_with_band|1. Elastico fissato di lato. 2. Ruota l'avambraccio verso l'esterno. 3. Torna.
+fx_external_rotation_with_cable|1. Cavo basso, gomito a 90°. 2. Ruota verso l'esterno. 3. Torna.
+fx_ez_bar_curl|1. Presa sulle curve della barra. 2. Piega i gomiti. 3. Scendi piano.
+fx_fan_bike|1. Regola il sellino. 2. Pedala usando anche le braccia. 3. Mantieni l'intensità.
+fx_fast_skipping|1. Alterna le ginocchia in alto. 2. Ritmo rapido. 3. Atterraggi morbidi.
+fx_finger_curls|1. Bilanciere in mano, palmi su. 2. Apri le dita e fai rotolare il bilanciere. 3. Chiudi le dita.
+fx_flat_bench_cable_flyes|1. Panca piana tra i cavi. 2. Chiudi le braccia sul petto. 3. Apri piano.
+fx_flat_bench_leg_pull_in|1. Seduto sulla panca. 2. Porta le ginocchia al petto. 3. Distendi.
+fx_flat_bench_lying_leg_raise|1. Sdraiato sulla panca. 2. Solleva le gambe. 3. Scendi.
+fx_flexor_incline_dumbbell_curls|1. Panca inclinata. 2. Piega i gomiti. 3. Scendi.
+fx_floor_glute_ham_raise|1. In ginocchio, caviglie bloccate. 2. Scendi in avanti. 3. Risali.
+fx_floor_press|1. Sdraiato a terra. 2. Spingi. 3. Scendi.
+fx_floor_press_with_chains|1. Sdraiato a terra. 2. Spingi. 3. Scendi.
+fx_flutter_kicks|1. Sdraiato. 2. Alterna le gambe. 3. Piccoli movimenti.
+fx_foot_smr|1. In piedi. 2. Rotola la pianta sul rullo. 3. Fermati sui punti tesi.
+fx_forward_drag_with_press|1. Imbraco alla slitta. 2. Cammina in avanti. 3. Spingi le maniglie.
+fx_frankenstein_squat|1. Bilanciere sul petto, braccia tese. 2. Scendi. 3. Risali.
+fx_freehand_jump_squat|1. Mani dietro la testa. 2. Scendi e salta. 3. Atterra morbido.
+fx_frog_hops|1. Squat profondo. 2. Salta in avanti. 3. Ripeti.
+fx_frog_sit_ups|1. Piante dei piedi unite, sdraiato. 2. Solleva il busto. 3. Scendi.
+fx_front_barbell_squat_to_a_bench|1. Panca dietro. 2. Scendi. 3. Risali.
+fx_front_box_jump|1. Davanti al box. 2. Salta sopra. 3. Scendi.
+fx_front_cable_raise|1. Cavo basso. 2. Solleva il braccio. 3. Scendi.
+fx_front_cone_hops_or_hurdle_hops|1. Davanti ai coni. 2. Salta ripetutamente. 3. Atterra morbido.
+fx_front_incline_dumbbell_raise|1. Petto sulla panca. 2. Solleva. 3. Scendi.
+fx_front_leg_raises|1. In piedi. 2. Slancia la gamba avanti. 3. Torna.
+fx_front_plate_raise|1. Disco con due mani. 2. Solleva all'altezza degli occhi. 3. Scendi.
+fx_front_raise_and_pullover|1. Sdraiato con il bilanciere. 2. Porta dietro la testa. 3. Torna.
+fx_front_squat_clean_grip|1. Presa da clean. 2. Scendi. 3. Risali.
+fx_front_squats_with_two_kettlebells|1. Due kettlebell al petto. 2. Scendi. 3. Risali.
+fx_front_two_dumbbell_raise|1. In piedi. 2. Solleva insieme. 3. Scendi.
+fx_full_range_of_motion_lat_pulldown|1. Braccia distese in alto. 2. Tira al petto. 3. Risali.
+fx_gironda_sternum_chins|1. Presa prona un po' più larga delle spalle. 2. Tira inclinandoti all'indietro finché lo sterno arriva alla sbarra. 3. Scendi piano.
+fx_glute_ham_raise|1. Caviglie bloccate, anche sul cuscino. 2. Scendi con il busto in avanti. 3. Risali con femorali e glutei.
+fx_glute_kickback|1. A quattro zampe. 2. Spingi un piede verso il soffitto. 3. Torna senza inarcare la schiena.
+fx_good_morning_off_pins|1. Bilanciere sui pin di sicurezza. 2. Piega l'anca in avanti. 3. Torna in piedi.
+fx_gorilla_chin_crunch|1. Appeso alla sbarra a presa supina. 2. Tira e porta le ginocchia al petto. 3. Scendi piano.
+fx_groin_and_back_stretch|1. Seduto a gambe larghe. 2. Piega il busto in avanti. 3. Mantieni.
+fx_groiners|1. In plank. 2. Porta un piede accanto alla mano. 3. Torna e alterna.
+fx_hammer_grip_incline_db_bench_press|1. Panca inclinata, palmi uno verso l'altro. 2. Scendi ai lati. 3. Spingi.
+fx_hamstring_smr|1. Coscia sul rullo. 2. Rotola piano. 3. Fermati sui punti tesi.
+fx_hamstring_stretch|1. Seduto, gamba tesa. 2. Piega il busto in avanti. 3. Mantieni.
+fx_handstand_push_ups|1. In verticale contro il muro. 2. Scendi con la testa verso terra. 3. Spingi fino a braccia tese.
+fx_hang_clean|1. Bilanciere alle cosce. 2. Estendi e porta il bilanciere alle spalle. 3. Scendi.
+fx_hang_clean_below_the_knees|1. Bilanciere sotto le ginocchia. 2. Tira alle spalle. 3. Scendi.
+fx_hang_snatch|1. Bilanciere alle cosce, presa larga. 2. Tira sopra la testa. 3. Scendi.
+fx_hang_snatch_below_knees|1. Bilanciere sotto le ginocchia. 2. Tira sopra la testa. 3. Scendi.
+fx_hanging_bar_good_morning|1. Bilanciere in sospensione. 2. Piega l'anca. 3. Torna.
+fx_hanging_leg_raise|1. Appeso alla sbarra. 2. Solleva le gambe tese. 3. Scendi piano.
+fx_hanging_pike|1. Appeso alla sbarra. 2. Porta i piedi alla sbarra a gambe tese. 3. Scendi.
+fx_heaving_snatch_balance|1. Bilanciere dietro la testa. 2. Spingi e scendi sotto il peso. 3. Alzati.
+fx_heavy_bag_thrust|1. Davanti al sacco pesante. 2. Spingi con tutto il corpo. 3. Recupera.
+fx_high_cable_curls|1. Cavi alti, braccia aperte. 2. Piega i gomiti. 3. Torna.
+fx_hip_circles_prone|1. A pancia in giù. 2. Ruota il ginocchio ad arco. 3. Cambia verso.
+fx_hip_extension_with_bands|1. Elastico alla caviglia. 2. Porta la gamba indietro. 3. Torna.
+fx_hip_flexion_with_band|1. Elastico alla caviglia. 2. Porta il ginocchio in alto. 3. Torna.
+fx_hip_lift_with_band|1. Schiena a terra, elastico sulle anche. 2. Spingi in alto. 3. Scendi.
+fx_hug_a_ball|1. Seduto sulla palla. 2. Abbracciala piegandoti in avanti. 3. Mantieni.
+fx_hug_knees_to_chest|1. Sdraiato. 2. Abbraccia le ginocchia. 3. Mantieni.
+fx_hurdle_hops|1. Davanti agli ostacoli. 2. Salta ripetutamente. 3. Atterra morbido.
+fx_hyperextensions_with_no_hyperextension_bench|1. Prono a terra. 2. Solleva il busto. 3. Scendi.
+fx_iliotibial_tract_smr|1. Disteso di lato sul rullo. 2. Rotola lungo la coscia. 3. Fermati sui punti tesi.
+fx_inchworm|1. In piedi, scendi con le mani a terra. 2. Cammina con le mani fino al plank. 3. Torna con i piedi.
+fx_incline_barbell_triceps_extension|1. Panca inclinata. 2. Porta il bilanciere dietro la testa. 3. Distendi.
+fx_incline_bench_pull|1. Prono sulla panca. 2. Tira il bilanciere. 3. Scendi.
+fx_incline_cable_chest_press|1. Panca inclinata. 2. Spingi. 3. Torna.
+fx_incline_cable_flye|1. Panca inclinata. 2. Chiudi le braccia. 3. Apri.
+fx_incline_dumbbell_bench_with_palms_facing_in|1. Panca inclinata. 2. Scendi. 3. Spingi.
+fx_incline_dumbbell_flyes|1. Panca inclinata. 2. Apri. 3. Richiudi.
+fx_incline_dumbbell_flyes_with_a_twist|1. Panca inclinata. 2. Apri e ruota i palmi. 3. Richiudi.
+fx_incline_hammer_curls|1. Panca inclinata. 2. Piega i gomiti con presa neutra. 3. Scendi.
+fx_incline_inner_biceps_curl|1. Panca inclinata. 2. Piega ruotando i gomiti verso l'esterno. 3. Scendi.
+fx_incline_push_up|1. Mani su un rialzo. 2. Scendi. 3. Spingi.
+fx_incline_push_up_close_grip|1. Mani vicine su un rialzo. 2. Scendi. 3. Spingi.
+fx_incline_push_up_depth_jump|1. Mani su un rialzo. 2. Scendi e spingi esplosivo. 3. Atterra con le mani.
+fx_incline_push_up_medium|1. Mani su un rialzo. 2. Scendi. 3. Spingi.
+fx_incline_push_up_reverse_grip|1. Mani rovesciate. 2. Scendi. 3. Spingi.
+fx_incline_push_up_wide|1. Mani larghe su un rialzo. 2. Scendi. 3. Spingi.
+fx_intermediate_groin_stretch|1. Seduto con una gamba piegata. 2. Allunga il busto. 3. Mantieni.
+fx_intermediate_hip_flexor_and_quad_stretch|1. In ginocchio. 2. Spingi il bacino in avanti. 3. Mantieni.
+fx_internal_rotation_with_band|1. Elastico fissato di lato. 2. Ruota verso l'addome. 3. Torna.
+fx_inverted_row_with_straps|1. Appeso alle cinghie. 2. Tira il petto alle mani. 3. Scendi.
+fx_iron_cross|1. Braccia aperte con manubri. 2. Porta i manubri davanti. 3. Torna.
+fx_iron_crosses_stretch|1. Sdraiato, braccia aperte. 2. Porta la gamba di lato. 3. Mantieni.
+fx_isometric_chest_squeezes|1. Mani unite al petto. 2. Spingi i palmi uno contro l'altro. 3. Mantieni.
+fx_isometric_neck_exercise_front_and_back|1. Mano sulla fronte. 2. Spingi senza muoverti. 3. Poi sulla nuca.
+fx_isometric_neck_exercise_sides|1. Mano sul lato della testa. 2. Spingi senza muoverti. 3. Cambia lato.
+fx_isometric_wipers|1. Braccia tese al petto. 2. Mantieni tensione. 3. Ripeti.
+fx_it_band_and_glute_stretch|1. Sdraiato, accavalla la gamba. 2. Tira verso il petto. 3. Mantieni.
+fx_jackknife_sit_up|1. Sdraiato con braccia e gambe distese. 2. Solleva insieme busto e gambe. 3. Scendi.
+fx_janda_sit_up|1. Sit-up con i glutei contratti. 2. Solleva il busto. 3. Scendi.
+fx_jefferson_squats|1. Bilanciere tra le gambe. 2. Scendi. 3. Risali.
+fx_jerk_balance|1. Bilanciere alle spalle. 2. Scendi sotto il bilanciere. 3. Sali.
+fx_jerk_dip_squat|1. Bilanciere alle spalle. 2. Piega leggermente le ginocchia. 3. Estendi.
+fx_jm_press|1. Bilanciere sopra il petto. 2. Scendi verso il mento con i gomiti avanti. 3. Spingi.
+fx_jumping_jacks|1. In piedi. 2. Salta aprendo braccia e gambe. 3. Chiudi.
+fx_keg_load|1. Barile a terra. 2. Solleva in grembo. 3. Carica sul piano.
+fx_kettlebell_arnold_press|1. Kettlebell al petto. 2. Spingi ruotando. 3. Torna.
+fx_kettlebell_dead_clean|1. Kettlebell a terra. 2. Porta alla spalla. 3. Riporta giù.
+fx_kettlebell_figure_8|1. Kettlebell tra le gambe. 2. Passala intorno in otto. 3. Ritmo costante.
+fx_kettlebell_halo|1. Kettlebell al petto. 2. Gira attorno alla testa. 3. Cambia verso.
+fx_kettlebell_halo_with_overhead_extension|1. Kettlebell dietro la testa. 2. Distendi in alto. 3. Torna.
+fx_kettlebell_hang_clean|1. Kettlebell sospesa. 2. Estendi e porta alla spalla. 3. Scendi.
+fx_kettlebell_one_legged_deadlift|1. Kettlebell in mano. 2. Piega l'anca su una gamba. 3. Risali.
+fx_kettlebell_overhead_triceps_extension|1. Kettlebell dietro la testa. 2. Distendi le braccia. 3. Scendi.
+fx_kettlebell_pass_between_the_legs|1. In piedi. 2. Passa la kettlebell da una mano all'altra. 3. Ripeti.
+fx_kettlebell_pirate_ships|1. Kettlebell in mano. 2. Fai cerchi con il braccio. 3. Cambia lato.
+fx_kettlebell_pistol_squat|1. Kettlebell al petto. 2. Scendi su una gamba. 3. Risali.
+fx_kettlebell_seated_press|1. Seduto. 2. Spingi la kettlebell in alto. 3. Scendi.
+fx_kettlebell_seesaw_press|1. Due kettlebell. 2. Spingi un peso alla volta. 3. Alterna.
+fx_kettlebell_sumo_high_pull|1. Piedi larghi. 2. Tira la kettlebell al mento. 3. Scendi.
+fx_kettlebell_thruster|1. Kettlebell al petto. 2. Squat e spinta. 3. Riporta giù.
+fx_kettlebell_turkish_get_up_lunge_style|1. Sdraiato con la kettlebell. 2. Alzati passando dall'affondo. 3. Torna indietro.
+fx_kettlebell_windmill|1. Kettlebell in alto. 2. Piega il busto di lato. 3. Risali.
+fx_kipping_muscle_up|1. Appeso alla sbarra. 2. Dondola e tira sopra la sbarra. 3. Spingi fino a braccia tese.
+fx_knee_across_the_body|1. Sdraiato. 2. Porta il ginocchio di lato. 3. Mantieni.
+fx_knee_circles|1. Piedi uniti. 2. Fai cerchi con le ginocchia. 3. Cambia verso.
+fx_knee_hip_raise_on_parallel_bars|1. Sostenuto sulle parallele. 2. Porta le ginocchia al petto. 3. Scendi.
+fx_knee_tuck_jump|1. In piedi. 2. Salta portando le ginocchia al petto. 3. Atterra.
+fx_kneeling_arm_drill|1. In ginocchio. 2. Muovi le braccia con ritmo. 3. Controlla.
+fx_kneeling_cable_crunch_with_alternating_oblique_twists|1. In ginocchio sotto il cavo. 2. Crunch con rotazione. 3. Alterna.
+fx_kneeling_cable_triceps_extension|1. In ginocchio. 2. Distendi le braccia. 3. Torna.
+fx_kneeling_forearm_stretch|1. Mani a terra, dita verso di te. 2. Siediti indietro. 3. Mantieni.
+fx_kneeling_high_pulley_row|1. In ginocchio. 2. Tira verso il petto. 3. Torna.
+fx_kneeling_hip_flexor|1. Mezzo affondo. 2. Spingi il bacino avanti. 3. Mantieni.
+fx_kneeling_jump_squat|1. In ginocchio con il bilanciere. 2. Salta in piedi. 3. Scendi.
+fx_kneeling_single_arm_high_pulley_row|1. In ginocchio. 2. Tira una maniglia. 3. Torna.
+fx_kneeling_squat|1. In ginocchio con il bilanciere. 2. Scendi sui talloni. 3. Risali.
+fx_landmine_180s|1. Barra fissata a terra. 2. Ruota il busto da lato a lato. 3. Controlla.
+fx_landmine_linear_jammer|1. Barra in spalla. 2. Spingi in diagonale. 3. Torna.
+fx_lateral_bound|1. In piedi. 2. Salta di lato. 3. Atterra su un piede.
+fx_lateral_box_jump|1. Fianco al box. 2. Salta sopra. 3. Scendi.
+fx_lateral_cone_hops|1. Di fianco ai coni. 2. Salta di lato. 3. Torna.
+fx_lateral_raise_with_bands|1. Elastico sotto i piedi. 2. Solleva di lato. 3. Scendi.
+fx_latissimus_dorsi_smr|1. Disteso di lato. 2. Rotola sotto l'ascella. 3. Fermati sui punti tesi.
+fx_leg_lift|1. Sdraiato. 2. Solleva la gamba. 3. Scendi.
+fx_leg_over_floor_press|1. Sdraiato. 2. Gamba sopra. 3. Spingi.
+fx_leg_pull_in|1. Sdraiato. 2. Porta le ginocchia al petto. 3. Distendi.
+fx_leg_up_hamstring_stretch|1. Sdraiato. 2. Gamba tesa in alto. 3. Mantieni.
+fx_leverage_chest_press|1. Siediti alla macchina. 2. Spingi avanti. 3. Torna.
+fx_leverage_deadlift|1. Impugna le maniglie. 2. Spingi con le gambe. 3. Riporta giù.
+fx_leverage_decline_chest_press|1. Siediti alla macchina. 2. Spingi in basso. 3. Torna.
+fx_leverage_high_row|1. Petto sull'appoggio. 2. Tira in alto. 3. Torna.
+fx_leverage_incline_chest_press|1. Siediti alla macchina. 2. Spingi verso l'alto. 3. Torna.
+fx_leverage_iso_row|1. Petto sull'appoggio. 2. Tira una maniglia. 3. Torna.
+fx_leverage_shoulder_press|1. Siediti alla macchina. 2. Spingi in alto. 3. Torna.
+fx_leverage_shrug|1. In piedi dentro la macchina. 2. Alza le spalle. 3. Scendi.
+fx_linear_3_part_start_technique|1. Posizione di partenza. 2. Scatto in tre fasi. 3. Accelera.
+fx_linear_acceleration_wall_drill|1. Mani al muro. 2. Corri sul posto con ginocchia alte. 3. Ritmo veloce.
+fx_linear_depth_jump|1. Dal box. 2. Atterra e salta in lungo. 3. Ripeti.
+fx_log_lift|1. Tronco a terra. 2. Solleva al petto. 3. Spingi sopra la testa.
+fx_london_bridges|1. Appeso agli anelli. 2. Tira. 3. Scendi.
+fx_looking_at_ceiling|1. In piedi. 2. Inarca la schiena. 3. Mantieni.
+fx_low_cable_crossover|1. Cavi bassi. 2. Porta le mani davanti al petto. 3. Torna.
+fx_low_cable_triceps_extension|1. Cavo basso. 2. Distendi. 3. Torna.
+fx_low_pulley_row_to_neck|1. Cavo basso. 2. Tira verso il collo. 3. Torna.
+fx_lower_back_curl|1. Sdraiato. 2. Arrotonda la schiena. 3. Torna.
+fx_lower_back_smr|1. Rullo sotto la schiena. 2. Rotola piano. 3. Fermati sui punti tesi.
+fx_lunge_pass_through|1. Kettlebell in mano. 2. Affondo e passaggio. 3. Alterna.
+fx_lunge_sprint|1. Affondo. 2. Scatta. 3. Torna.
+fx_lying_bent_leg_groin|1. Sdraiato. 2. Ginocchia piegate e aperte. 3. Mantieni.
+fx_lying_cable_curl|1. Sdraiato. 2. Piega i gomiti. 3. Torna.
+fx_lying_cambered_barbell_row|1. Prono sulla panca. 2. Tira la barra. 3. Scendi.
+fx_lying_close_grip_bar_curl_on_high_pulley|1. Sdraiato. 2. Piega. 3. Torna.
+fx_lying_close_grip_barbell_triceps_extension_behind_the_head|1. Sdraiato. 2. Porta il bilanciere dietro la testa. 3. Distendi.
+fx_lying_close_grip_barbell_triceps_press_to_chin|1. Sdraiato. 2. Porta la barra al mento. 3. Distendi.
+fx_lying_crossover|1. Sdraiato. 2. Porta la gamba sull'altra. 3. Mantieni.
+fx_lying_dumbbell_tricep_extension|1. Sdraiato. 2. Piega i gomiti. 3. Distendi.
+fx_lying_face_down_plate_neck_resistance|1. Prono. 2. Disco sulla nuca. 3. Solleva la testa.
+fx_lying_face_up_plate_neck_resistance|1. Supino. 2. Disco sulla fronte. 3. Solleva la testa.
+fx_lying_glute|1. Sdraiato. 2. Caviglia sul ginocchio. 3. Mantieni.
+fx_lying_hamstring|1. Sdraiato. 2. Gamba in alto. 3. Mantieni.
+fx_lying_high_bench_barbell_curl|1. Sdraiato. 2. Piega. 3. Scendi.
+fx_lying_machine_squat|1. Sdraiato. 2. Spingi la piattaforma. 3. Torna.
+fx_lying_one_arm_lateral_raise|1. Sdraiato di lato. 2. Solleva. 3. Scendi.
+fx_lying_prone_quadriceps|1. Prono. 2. Porta il tallone al gluteo. 3. Mantieni.
+fx_lying_rear_delt_raise|1. Prono. 2. Solleva i manubri. 3. Scendi.
+fx_lying_supine_dumbbell_curl|1. Sdraiato. 2. Piega i gomiti. 3. Scendi.
+fx_lying_t_bar_row|1. Prono sul supporto. 2. Tira la barra. 3. Scendi.
+fx_lying_triceps_press|1. Sdraiato. 2. Piega i gomiti. 3. Distendi.
+fx_machine_bicep_curl|1. Siediti alla macchina. 2. Piega i gomiti. 3. Scendi.
+fx_machine_triceps_extension|1. Siediti. 2. Distendi le braccia. 3. Torna.
+fx_medicine_ball_chest_pass|1. Palla al petto. 2. Spingi con forza. 3. Recupera.
+fx_medicine_ball_full_twist|1. Palla in mano. 2. Ruota il busto. 3. Alterna.
+fx_medicine_ball_scoop_throw|1. Palla in basso. 2. Lancia in avanti dal basso. 3. Recupera.
+fx_middle_back_shrug|1. Manubri. 2. Porta le scapole indietro. 3. Torna.
+fx_middle_back_stretch|1. Seduto. 2. Ruota il busto. 3. Mantieni.
+fx_mixed_grip_chin|1. Una mano prona, una supina. 2. Tira. 3. Scendi.
+fx_monster_walk|1. Elastico alle ginocchia. 2. Cammina in diagonale. 3. Mantieni la tensione.
+fx_mountain_climbers|1. In plank. 2. Porta le ginocchia al petto alternando. 3. Ritmo veloce.
+fx_moving_claw_series|1. In piedi. 2. Esegui la sequenza di salti. 3. Ripeti.
+fx_muscle_snatch|1. Bilanciere a terra, presa larga. 2. Tira sopra la testa senza piegare le ginocchia. 3. Riporta giù.
+fx_muscle_up|1. Appeso alla sbarra. 2. Tira esplosivo oltre la sbarra. 3. Spingi fino a braccia tese sopra la sbarra.
+fx_narrow_stance_hack_squats|1. Piedi stretti. 2. Scendi. 3. Risali.
+fx_narrow_stance_leg_press|1. Piedi stretti sulla pedana. 2. Scendi. 3. Spingi.
+fx_narrow_stance_squats|1. Piedi vicini. 2. Scendi. 3. Risali.
+fx_natural_glute_ham_raise|1. In ginocchio, piedi bloccati. 2. Scendi. 3. Risali.
+fx_neck_press|1. Panca piana. 2. Scendi verso il collo. 3. Spingi.
+fx_neck_smr|1. Collo sul rullo. 2. Rotola con delicatezza. 3. Fermati.
+fx_oblique_crunches|1. Sdraiato. 2. Ruota il busto. 3. Torna.
+fx_oblique_crunches_on_the_floor|1. Sdraiato su un fianco. 2. Solleva. 3. Torna.
+fx_olympic_squat|1. Bilanciere in alto sulla schiena. 2. Scendi profondo. 3. Risali.
+fx_on_your_back_quad_stretch|1. Sdraiato. 2. Tira il piede al gluteo. 3. Mantieni.
+fx_on_your_side_quad_stretch|1. Sdraiato di lato. 2. Tira il piede al gluteo. 3. Mantieni.
+fx_one_arm_against_wall|1. Mano al muro. 2. Ruota il busto. 3. Mantieni.
+fx_one_arm_chin_up|1. Una mano alla sbarra. 2. Tira. 3. Scendi.
+fx_one_arm_dumbbell_bench_press|1. Sdraiato. 2. Spingi un manubrio. 3. Torna.
+fx_one_arm_dumbbell_preacher_curl|1. Braccio sul cuscino. 2. Piega. 3. Scendi.
+fx_one_arm_flat_bench_dumbbell_flye|1. Panca piana. 2. Apri un braccio. 3. Richiudi.
+fx_one_arm_floor_press|1. Sdraiato. 2. Spingi. 3. Scendi.
+fx_one_arm_high_pulley_cable_side_bends|1. Cavo alto. 2. Piega di lato. 3. Torna.
+fx_one_arm_incline_lateral_raise|1. Panca inclinata. 2. Solleva. 3. Scendi.
+fx_one_arm_kettlebell_clean|1. Kettlebell a terra. 2. Porta alla spalla. 3. Riporta giù.
+fx_one_arm_kettlebell_clean_and_jerk|1. Clean alla spalla. 2. Spinta sopra la testa. 3. Riporta giù.
+fx_one_arm_kettlebell_floor_press|1. Sdraiato. 2. Spingi. 3. Torna.
+fx_one_arm_kettlebell_jerk|1. Kettlebell alla spalla. 2. Piega e spingi. 3. Torna.
+fx_one_arm_kettlebell_military_press_to_the_side|1. Kettlebell alla spalla. 2. Spingi di lato. 3. Torna.
+fx_one_arm_kettlebell_para_press|1. Kettlebell. 2. Spingi. 3. Torna.
+fx_one_arm_kettlebell_push_press|1. Kettlebell alla spalla. 2. Piega e spingi. 3. Torna.
+fx_one_arm_kettlebell_snatch|1. Kettlebell tra le gambe. 2. Tira sopra la testa in un solo gesto. 3. Riporta giù.
+fx_one_arm_kettlebell_split_jerk|1. Kettlebell alla spalla. 2. Gambe divaricate e spinta. 3. Torna.
+fx_one_arm_kettlebell_split_snatch|1. Kettlebell tra le gambe. 2. Divarica e tira in alto. 3. Torna.
+fx_one_arm_lat_pulldown|1. Una maniglia. 2. Tira. 3. Risali.
+fx_one_arm_long_bar_row|1. Barra fissata. 2. Tira. 3. Scendi.
+fx_one_arm_medicine_ball_slam|1. Palla in alto. 2. Lancia a terra. 3. Recupera.
+fx_one_arm_open_palm_kettlebell_clean|1. Kettlebell a terra. 2. Porta alla spalla con la mano aperta. 3. Torna.
+fx_one_arm_overhead_kettlebell_squats|1. Kettlebell in alto. 2. Scendi. 3. Risali.
+fx_one_arm_pronated_dumbbell_triceps_extension|1. Manubrio. 2. Distendi. 3. Scendi.
+fx_one_arm_side_deadlift|1. Bilanciere di lato. 2. Stacca. 3. Riporta giù.
+fx_one_arm_side_laterals|1. Manubrio. 2. Solleva di lato. 3. Scendi.
+fx_one_arm_supinated_dumbbell_triceps_extension|1. Manubrio. 2. Distendi. 3. Scendi.
+fx_one_half_locust|1. Prono. 2. Solleva una gamba. 3. Scendi.
+fx_one_handed_hang|1. Una mano alla sbarra. 2. Resta appeso. 3. Scendi.
+fx_one_knee_to_chest|1. Sdraiato. 2. Abbraccia un ginocchio. 3. Mantieni.
+fx_one_leg_barbell_squat|1. Bilanciere sulle spalle. 2. Scendi su una gamba. 3. Risali.
+fx_one_legged_cable_kickback|1. Cavo basso. 2. Porta la gamba indietro. 3. Torna.
+fx_open_palm_kettlebell_clean|1. Kettlebell a terra. 2. Porta alla spalla. 3. Torna.
+fx_otis_up|1. Sdraiato con il peso. 2. Siediti. 3. Torna.
+fx_overhead_cable_curl|1. Cavi alti. 2. Piega. 3. Torna.
+fx_overhead_lat|1. Braccio sopra la testa. 2. Inclina il busto. 3. Mantieni.
+fx_overhead_slam|1. Palla sopra la testa. 2. Lancia a terra. 3. Recupera.
+fx_overhead_squat|1. Bilanciere sopra la testa a braccia tese. 2. Scendi in squat profondo. 3. Risali.
+fx_overhead_stretch|1. Braccia sopra la testa. 2. Allunga. 3. Mantieni.
+fx_overhead_triceps|1. Gomito sopra la testa. 2. Tira con l'altra mano. 3. Mantieni.
+fx_pallof_press_with_rotation|1. Cavo laterale. 2. Spingi e ruota. 3. Torna.
+fx_palms_down_dumbbell_wrist_curl_over_a_bench|1. Avambracci sulla panca. 2. Estendi i polsi. 3. Scendi.
+fx_palms_down_wrist_curl_over_a_bench|1. Avambracci sulla panca. 2. Estendi i polsi. 3. Scendi.
+fx_palms_up_barbell_wrist_curl_over_a_bench|1. Avambracci sulla panca. 2. Piega i polsi. 3. Scendi.
+fx_palms_up_dumbbell_wrist_curl_over_a_bench|1. Avambracci sulla panca. 2. Piega i polsi. 3. Scendi.
+fx_pelvic_tilt_into_bridge|1. Sdraiato. 2. Ruota il bacino. 3. Solleva in ponte.
+fx_peroneals_smr|1. Fianco della gamba sul rullo. 2. Rotola. 3. Fermati.
+fx_peroneals_stretch|1. Seduto. 2. Piega la caviglia. 3. Mantieni.
+fx_physioball_hip_bridge|1. Piedi sulla palla. 2. Solleva il bacino. 3. Scendi.
+fx_pin_presses|1. Barra su pin di sicurezza. 2. Spingi dal pin. 3. Torna.
+fx_piriformis_smr|1. Seduto sul rullo. 2. Incrocia la gamba. 3. Rotola.
+fx_plate_pinch|1. Due dischi tra le dita. 2. Tieni sollevati. 3. Posa.
+fx_plate_twist|1. Seduto con un disco. 2. Ruota il busto. 3. Alterna.
+fx_platform_hamstring_slides|1. Piedi su un panno. 2. Fai scivolare i piedi. 3. Torna.
+fx_plie_dumbbell_squat|1. Piedi larghi, punte fuori. 2. Scendi con un manubrio. 3. Risali.
+fx_plyo_kettlebell_pushups|1. Mani sulle kettlebell. 2. Spingi con salto. 3. Atterra.
+fx_plyo_push_up|1. In plank. 2. Spingi con le mani staccandole. 3. Atterra morbido.
+fx_posterior_tibialis_stretch|1. In piedi. 2. Ruota la caviglia. 3. Mantieni.
+fx_power_clean|1. Bilanciere a terra. 2. Tira e prendilo sopra la parallela. 3. Torna.
+fx_power_clean_from_blocks|1. Bilanciere su blocchi. 2. Tira e prendi alta. 3. Torna.
+fx_power_jerk|1. Bilanciere alle spalle. 2. Flessione e spinta. 3. Torna.
+fx_power_partials|1. Manubri. 2. Alzate parziali. 3. Torna.
+fx_power_snatch|1. Bilanciere a terra, presa larga. 2. Tira sopra la testa. 3. Riporta giù.
+fx_power_snatch_from_blocks|1. Bilanciere su blocchi. 2. Tira in alto. 3. Torna.
+fx_power_stairs|1. Gradino. 2. Sali con carico. 3. Scendi.
+fx_preacher_curl|1. Braccia sul cuscino. 2. Piega i gomiti. 3. Scendi piano.
+fx_preacher_hammer_dumbbell_curl|1. Braccia sul cuscino. 2. Presa neutra. 3. Scendi.
+fx_press_sit_up|1. Sdraiato con il bilanciere. 2. Siediti spingendo. 3. Torna.
+fx_prone_manual_hamstring|1. Prono. 2. Compagno oppone resistenza. 3. Torna.
+fx_prowler_sprint|1. Spingi la slitta. 2. Sprint. 3. Recupera.
+fx_pull_through|1. Cavo basso tra le gambe. 2. Spingi indietro il bacino. 3. Estendi.
+fx_push_press|1. Bilanciere alle spalle. 2. Piega e spingi in alto. 3. Torna.
+fx_push_press_behind_the_neck|1. Bilanciere dietro la nuca. 2. Piega e spingi. 3. Torna.
+fx_push_up_to_side_plank|1. Piegamento. 2. Ruota in plank laterale. 3. Alterna.
+fx_push_up_wide|1. Mani larghe. 2. Scendi. 3. Spingi.
+fx_push_ups_close_triceps_position|1. Mani sotto il petto. 2. Scendi. 3. Spingi.
+fx_push_ups_with_feet_elevated|1. Piedi su un rialzo. 2. Scendi. 3. Spingi.
+fx_push_ups_with_feet_on_an_exercise_ball|1. Piedi sulla palla. 2. Scendi. 3. Spingi.
+fx_pushups_close_and_wide_hand_positions|1. Mani vicine poi larghe. 2. Scendi. 3. Spingi.
+fx_pyramid|1. Seduto sulla palla. 2. Piega il busto. 3. Mantieni.
+fx_quad_stretch|1. In piedi. 2. Tira il piede al gluteo. 3. Mantieni.
+fx_quadriceps_smr|1. Prono con il rullo sotto le cosce. 2. Rotola. 3. Fermati.
+fx_quick_leap|1. In piedi. 2. Salta in avanti. 3. Atterra.
+fx_rack_delivery|1. Bilanciere. 2. Porta alle spalle. 3. Posa.
+fx_rack_pull_with_bands|1. Bilanciere su pin. 2. Stacca con elastici. 3. Torna.
+fx_rack_pulls|1. Bilanciere su pin alti. 2. Stacca. 3. Riporta.
+fx_rear_leg_raises|1. In piedi. 2. Slancia indietro. 3. Torna.
+fx_recumbent_bike|1. Siediti. 2. Pedala. 3. Mantieni il ritmo.
+fx_return_push_from_stance|1. In posizione. 2. Spingi. 3. Torna.
+fx_reverse_band_bench_press|1. Elastici in alto. 2. Scendi. 3. Spingi.
+fx_reverse_band_box_squat|1. Elastici in alto. 2. Scendi. 3. Spingi.
+fx_reverse_band_deadlift|1. Elastici in alto. 2. Stacca. 3. Torna.
+fx_reverse_band_power_squat|1. Elastici in alto. 2. Scendi. 3. Risali.
+fx_reverse_band_sumo_deadlift|1. Elastici in alto. 2. Stacca. 3. Torna.
+fx_reverse_barbell_curl|1. Presa prona. 2. Piega i gomiti. 3. Scendi.
+fx_reverse_barbell_preacher_curls|1. Presa prona alla Scott. 2. Piega. 3. Scendi.
+fx_reverse_cable_curl|1. Cavo basso. 2. Presa prona. 3. Piega.
+fx_reverse_crunch|1. Sdraiato. 2. Porta le ginocchia al petto. 3. Scendi.
+fx_reverse_flyes_with_external_rotation|1. Busto inclinato. 2. Solleva e ruota. 3. Scendi.
+fx_reverse_grip_bent_over_rows|1. Busto inclinato, presa supina. 2. Tira. 3. Scendi.
+fx_reverse_grip_triceps_pushdown|1. Presa supina. 2. Spingi giù. 3. Torna.
+fx_reverse_hyperextension|1. Prono sulla macchina. 2. Solleva le gambe. 3. Scendi.
+fx_reverse_plate_curls|1. Disco con presa prona. 2. Piega i gomiti. 3. Scendi piano.
+fx_reverse_triceps_bench_press|1. Presa supina stretta. 2. Scendi al petto. 3. Spingi.
+fx_rhomboids_smr|1. Schiena alta sul rullo. 2. Rotola piano. 3. Fermati sui punti tesi.
+fx_rickshaw_carry|1. Afferra le maniglie del telaio. 2. Solleva e cammina. 3. Posa con controllo.
+fx_rickshaw_deadlift|1. Telaio a terra, maniglie ai lati. 2. Spingi con le gambe. 3. Riporta giù.
+fx_ring_dips|1. Sostieni il peso sugli anelli. 2. Scendi con gomiti stretti. 3. Spingi.
+fx_rocket_jump|1. Squat basso. 2. Salta in alto con le braccia in aria. 3. Atterra morbido.
+fx_rocking_standing_calf_raise|1. Bilanciere sulle spalle. 2. Solleva i talloni. 3. Scendi.
+fx_rocky_pull_ups_pulldowns|1. Alla sbarra. 2. Tira prima davanti poi dietro. 3. Alterna.
+fx_romanian_deadlift_from_deficit|1. Su un rialzo. 2. Piega l'anca. 3. Risali.
+fx_rope_climb|1. Afferra la fune. 2. Sali alternando le mani e stringendo i piedi. 3. Scendi con controllo.
+fx_rope_crunch|1. In ginocchio sotto il cavo. 2. Piega il busto. 3. Risali.
+fx_rope_straight_arm_pulldown|1. Corda al cavo alto. 2. Tira verso le cosce. 3. Risali.
+fx_round_the_world_shoulder_stretch|1. Braccia tese. 2. Ruota in ampio cerchio. 3. Cambia verso.
+fx_runners_stretch|1. Affondo. 2. Gamba dietro tesa. 3. Mantieni.
+fx_russian_twist|1. Seduto, busto inclinato. 2. Ruota da lato a lato. 3. Controlla.
+fx_sandbag_load|1. Sacco a terra. 2. Solleva in grembo e poi sul piano. 3. Posa.
+fx_scapular_pull_up|1. Appeso alla sbarra. 2. Abbassa le scapole. 3. Torna.
+fx_scissor_kick|1. Sdraiato. 2. Incrocia le gambe. 3. Alterna.
+fx_scissors_jump|1. Affondo. 2. Salta e scambia le gambe. 3. Atterra.
+fx_seated_band_hamstring_curl|1. Elastico alle caviglie. 2. Piega le ginocchia. 3. Torna.
+fx_seated_barbell_military_press|1. Seduto. 2. Spingi il bilanciere. 3. Scendi.
+fx_seated_barbell_twist|1. Bilanciere sulle spalle. 2. Ruota. 3. Torna.
+fx_seated_bent_over_one_arm_dumbbell_triceps_extension|1. Seduto, busto inclinato. 2. Distendi il braccio. 3. Torna.
+fx_seated_bent_over_rear_delt_raise|1. Seduto, busto inclinato. 2. Solleva. 3. Scendi.
+fx_seated_bent_over_two_arm_dumbbell_triceps_extension|1. Seduto inclinato. 2. Distendi. 3. Torna.
+fx_seated_biceps|1. Seduto. 2. Mani dietro la schiena. 3. Allunga.
+fx_seated_cable_shoulder_press|1. Seduto. 2. Spingi in alto. 3. Scendi.
+fx_seated_calf_stretch|1. Seduto. 2. Tira le punte verso di te. 3. Mantieni.
+fx_seated_close_grip_concentration_barbell_curl|1. Seduto. 2. Piega. 3. Scendi.
+fx_seated_dumbbell_curl|1. Seduto. 2. Piega i gomiti. 3. Scendi.
+fx_seated_dumbbell_inner_biceps_curl|1. Seduto. 2. Piega ruotando. 3. Scendi.
+fx_seated_dumbbell_palms_down_wrist_curl|1. Seduto. 2. Estendi i polsi. 3. Scendi.
+fx_seated_dumbbell_palms_up_wrist_curl|1. Seduto. 2. Piega i polsi. 3. Scendi.
+fx_seated_dumbbell_press|1. Seduto. 2. Spingi. 3. Scendi.
+fx_seated_flat_bench_leg_pull_in|1. Seduto. 2. Porta le ginocchia. 3. Distendi.
+fx_seated_floor_hamstring_stretch|1. Seduto. 2. Piega il busto. 3. Mantieni.
+fx_seated_front_deltoid|1. Seduto. 2. Braccia dietro. 3. Mantieni.
+fx_seated_glute|1. Seduto. 2. Caviglia sul ginocchio. 3. Mantieni.
+fx_seated_good_mornings|1. Seduto. 2. Piega il busto. 3. Risali.
+fx_seated_hamstring|1. Seduto. 2. Gamba tesa. 3. Mantieni.
+fx_seated_hamstring_and_calf_stretch|1. Seduto. 2. Afferra il piede. 3. Mantieni.
+fx_seated_head_harness_neck_resistance|1. Seduto. 2. Spingi la testa contro il peso. 3. Torna.
+fx_seated_leg_tucks|1. Seduto sulla panca. 2. Porta le ginocchia. 3. Distendi.
+fx_seated_one_arm_cable_pulley_rows|1. Seduto. 2. Tira una maniglia. 3. Torna.
+fx_seated_one_arm_dumbbell_palms_down_wrist_curl|1. Seduto. 2. Estendi il polso. 3. Scendi.
+fx_seated_one_arm_dumbbell_palms_up_wrist_curl|1. Seduto. 2. Piega il polso. 3. Scendi.
+fx_seated_overhead_stretch|1. Seduto. 2. Allunga le braccia. 3. Mantieni.
+fx_seated_palm_up_barbell_wrist_curl|1. Seduto. 2. Piega i polsi. 3. Scendi.
+fx_seated_palms_down_barbell_wrist_curl|1. Seduto. 2. Estendi i polsi. 3. Scendi.
+fx_seated_side_lateral_raise|1. Seduto. 2. Solleva di lato. 3. Scendi.
+fx_seated_triceps_press|1. Seduto. 2. Distendi sopra la testa. 3. Scendi.
+fx_seated_two_arm_palms_up_low_pulley_wrist_curl|1. Seduto. 2. Piega i polsi. 3. Scendi.
+fx_see_saw_press_alternating_side_press|1. Manubri alle spalle. 2. Spingi uno alla volta. 3. Alterna.
+fx_shadow_boxing|1. Posizione di guardia. 2. Tira colpi nell'aria. 3. Muoviti sui piedi.
+fx_shotgun_row|1. Cavo basso. 2. Tira con una mano. 3. Torna.
+fx_shoulder_circles|1. In piedi. 2. Ruota le spalle. 3. Cambia verso.
+fx_shoulder_press_with_bands|1. Elastico sotto i piedi. 2. Spingi in alto. 3. Scendi.
+fx_shoulder_raise|1. In piedi. 2. Alza le spalle. 3. Scendi.
+fx_shoulder_stretch|1. Braccio teso davanti al petto. 2. Tira con l'altra mano. 3. Mantieni.
+fx_side_hop_sprint|1. Salto laterale. 2. Sprint. 3. Torna.
+fx_side_jackknife|1. Sdraiato di lato. 2. Solleva busto e gambe. 3. Torna.
+fx_side_laterals_to_front_raise|1. In piedi. 2. Alzata laterale poi frontale. 3. Scendi.
+fx_side_leg_raises|1. Sdraiato di lato. 2. Solleva la gamba. 3. Scendi.
+fx_side_lying_floor_stretch|1. Sdraiato di lato. 2. Allunga il braccio. 3. Mantieni.
+fx_side_lying_groin_stretch|1. Sdraiato di lato. 2. Distendi la gamba. 3. Mantieni.
+fx_side_neck_stretch|1. Seduto. 2. Inclina la testa. 3. Mantieni.
+fx_side_standing_long_jump|1. Di lato. 2. Salta lateralmente. 3. Atterra.
+fx_side_to_side_box_shuffle|1. Di lato al box. 2. Salta da un lato all'altro. 3. Ripeti.
+fx_side_to_side_chins|1. Appeso. 2. Tira verso un lato. 3. Alterna.
+fx_side_wrist_pull|1. Braccio teso. 2. Tira il polso. 3. Mantieni.
+fx_single_arm_cable_crossover|1. Un cavo alto. 2. Porta la mano davanti. 3. Torna.
+fx_single_arm_linear_jammer|1. Barra fissata. 2. Spingi. 3. Torna.
+fx_single_arm_push_up|1. Una mano a terra. 2. Scendi. 3. Spingi.
+fx_single_cone_sprint_drill|1. Parti. 2. Corri attorno al cono. 3. Torna.
+fx_single_dumbbell_raise|1. Manubrio con due mani. 2. Solleva. 3. Scendi.
+fx_single_leg_butt_kick|1. Su una gamba. 2. Salta portando il tallone al gluteo. 3. Atterra.
+fx_single_leg_high_box_squat|1. In piedi su un box. 2. Scendi su una gamba. 3. Risali.
+fx_single_leg_hop_progression|1. In piedi su una gamba. 2. Salta. 3. Atterra.
+fx_single_leg_lateral_hop|1. Su una gamba. 2. Salta di lato. 3. Atterra.
+fx_single_leg_leg_extension|1. Seduto. 2. Distendi una gamba. 3. Scendi.
+fx_single_leg_push_off|1. Passo avanti. 2. Spingi con forza. 3. Torna.
+fx_single_leg_stride_jump|1. Su una gamba. 2. Salta in avanti. 3. Atterra.
+fx_sit_squats|1. In piedi. 2. Scendi e siediti. 3. Risali.
+fx_sit_up|1. Sdraiato, ginocchia piegate. 2. Siediti. 3. Scendi piano.
+fx_skating|1. Indossa i pattini. 2. Pattina a ritmo costante. 3. Mantieni l'equilibrio.
+fx_sled_drag_harness|1. Imbraco alla slitta. 2. Cammina. 3. Torna.
+fx_sled_overhead_backward_walk|1. Impugna la slitta. 2. Cammina all'indietro. 3. Fermati.
+fx_sled_overhead_triceps_extension|1. Impugna la fune. 2. Distendi. 3. Torna.
+fx_sled_push|1. Mani sulla slitta, busto inclinato. 2. Spingi con passi potenti. 3. Fermati.
+fx_sled_reverse_flye|1. Corde della slitta. 2. Apri le braccia. 3. Torna.
+fx_sled_row|1. Corde della slitta. 2. Tira. 3. Torna.
+fx_sledgehammer_swings|1. Mazza in mano. 2. Colpisci uno pneumatico. 3. Alterna i lati.
+fx_smith_incline_shoulder_raise|1. Panca inclinata. 2. Solleva. 3. Scendi.
+fx_smith_machine_behind_the_back_shrug|1. Dietro la schiena. 2. Alza le spalle. 3. Scendi.
+fx_smith_machine_bent_over_row|1. Busto inclinato. 2. Tira. 3. Scendi.
+fx_smith_machine_calf_raise|1. Sotto la sbarra. 2. Solleva i talloni. 3. Scendi.
+fx_smith_machine_close_grip_bench_press|1. Presa stretta. 2. Scendi. 3. Spingi.
+fx_smith_machine_decline_press|1. Panca declinata. 2. Scendi. 3. Spingi.
+fx_smith_machine_hang_power_clean|1. Sbarra alle cosce. 2. Tira. 3. Torna.
+fx_smith_machine_hip_raise|1. Sdraiato. 2. Solleva il bacino. 3. Scendi.
+fx_smith_machine_incline_bench_press|1. Panca inclinata. 2. Scendi. 3. Spingi.
+fx_smith_machine_leg_press|1. Sdraiato. 2. Spingi con le gambe. 3. Torna.
+fx_smith_machine_one_arm_upright_row|1. In piedi. 2. Tira verso il mento. 3. Scendi.
+fx_smith_machine_overhead_shoulder_press|1. Seduto. 2. Spingi la sbarra. 3. Scendi.
+fx_smith_machine_pistol_squat|1. Sotto la sbarra. 2. Scendi su una gamba. 3. Risali.
+fx_smith_machine_reverse_calf_raises|1. Sotto la sbarra. 2. Solleva le punte. 3. Scendi.
+fx_smith_machine_squat|1. Sotto la sbarra guidata. 2. Scendi. 3. Spingi per risalire.
+fx_smith_machine_stiff_legged_deadlift|1. In piedi. 2. Piega l'anca. 3. Risali.
+fx_smith_machine_upright_row|1. In piedi. 2. Tira verso il mento. 3. Scendi.
+fx_smith_single_leg_split_squat|1. Piede dietro su panca. 2. Scendi. 3. Risali.
+fx_snatch|1. Bilanciere a terra, presa larga. 2. Tira e portalo sopra la testa in un solo movimento. 3. Fissa in squat e rialzati.
+fx_snatch_balance|1. Bilanciere dietro la testa. 2. Scendi sotto il peso. 3. Rialzati.
+fx_snatch_deadlift|1. Presa larga. 2. Stacca. 3. Riporta giù.
+fx_snatch_from_blocks|1. Bilanciere su blocchi. 2. Tira. 3. Rialzati.
+fx_snatch_pull|1. Presa larga. 2. Tira alto. 3. Riporta giù.
+fx_snatch_shrug|1. Presa larga. 2. Alza le spalle. 3. Riporta giù.
+fx_speed_band_overhead_triceps|1. Elastico. 2. Distendi. 3. Torna.
+fx_speed_box_squat|1. Box dietro. 2. Scendi. 3. Risali veloce.
+fx_speed_squats|1. Bilanciere leggero. 2. Scendi. 3. Risali veloce.
+fx_spell_caster|1. Manubri. 2. Ruota il busto. 3. Alterna.
+fx_spider_crawl|1. In plank. 2. Cammina portando il ginocchio al gomito. 3. Alterna.
+fx_spider_curl|1. Petto sulla panca inclinata. 2. Piega i gomiti. 3. Scendi.
+fx_spinal_stretch|1. Seduto. 2. Ruota il busto. 3. Mantieni.
+fx_split_clean|1. Bilanciere a terra. 2. Tira e scendi in affondo. 3. Rialzati.
+fx_split_jerk|1. Bilanciere alle spalle. 2. Spingi con affondo. 3. Rialzati.
+fx_split_jump|1. Affondo. 2. Salta cambiando le gambe. 3. Atterra.
+fx_split_snatch|1. Bilanciere a terra. 2. Tira in affondo. 3. Rialzati.
+fx_split_squat_with_dumbbells|1. Passo avanti. 2. Scendi. 3. Risali.
+fx_split_squats|1. Passo avanti. 2. Scendi. 3. Risali.
+fx_squat_jerk|1. Bilanciere alle spalle. 2. Spingi e scendi in squat. 3. Rialzati.
+fx_squat_with_bands|1. Elastici al bilanciere. 2. Scendi. 3. Risali.
+fx_squat_with_chains|1. Catene al bilanciere. 2. Scendi. 3. Risali.
+fx_squat_with_plate_movers|1. Impugna i dischi. 2. Scendi. 3. Risali.
+fx_stairmaster|1. Sali sulla macchina. 2. Sali i gradini. 3. Mantieni il ritmo.
+fx_standing_alternating_dumbbell_press|1. In piedi. 2. Spingi un manubrio. 3. Alterna.
+fx_standing_barbell_calf_raise|1. Bilanciere sulle spalle. 2. Solleva i talloni. 3. Scendi.
+fx_standing_barbell_press_behind_neck|1. Bilanciere dietro la nuca. 2. Spingi. 3. Scendi.
+fx_standing_bent_over_one_arm_dumbbell_triceps_extension|1. Busto inclinato. 2. Distendi il braccio. 3. Torna.
+fx_standing_bent_over_two_arm_dumbbell_triceps_extension|1. Busto inclinato. 2. Distendi. 3. Torna.
+fx_standing_biceps_cable_curl|1. In piedi. 2. Piega. 3. Scendi.
+fx_standing_biceps_stretch|1. Braccio teso al muro. 2. Ruota il busto. 3. Mantieni.
+fx_standing_bradford_press|1. In piedi. 2. Spingi davanti e dietro. 3. Alterna.
+fx_standing_cable_chest_press|1. In piedi. 2. Spingi. 3. Torna.
+fx_standing_cable_lift|1. Cavo basso. 2. Solleva in diagonale. 3. Torna.
+fx_standing_cable_wood_chop|1. Cavo alto. 2. Porta le mani verso il ginocchio opposto. 3. Torna.
+fx_standing_concentration_curl|1. In piedi. 2. Piega. 3. Scendi.
+fx_standing_dumbbell_calf_raise|1. In piedi. 2. Solleva i talloni. 3. Scendi.
+fx_standing_dumbbell_press|1. In piedi. 2. Spingi. 3. Scendi.
+fx_standing_dumbbell_reverse_curl|1. In piedi. 2. Presa prona. 3. Piega.
+fx_standing_dumbbell_straight_arm_front_delt_raise_above_head|1. In piedi. 2. Solleva sopra la testa. 3. Scendi.
+fx_standing_dumbbell_triceps_extension|1. In piedi. 2. Distendi sopra la testa. 3. Scendi.
+fx_standing_dumbbell_upright_row|1. In piedi. 2. Tira al mento. 3. Scendi.
+fx_standing_elevated_quad_stretch|1. In piedi. 2. Piede su un rialzo. 3. Mantieni.
+fx_standing_front_barbell_raise_over_head|1. In piedi. 2. Solleva il bilanciere. 3. Scendi.
+fx_standing_gastrocnemius_calf_stretch|1. Mani al muro. 2. Gamba dietro tesa. 3. Mantieni.
+fx_standing_hamstring_and_calf_stretch|1. Tallone su un rialzo. 2. Piega il busto. 3. Mantieni.
+fx_standing_hip_circles|1. In piedi. 2. Ruota l'anca. 3. Cambia verso.
+fx_standing_hip_flexors|1. In piedi. 2. Spingi l'anca. 3. Mantieni.
+fx_standing_inner_biceps_curl|1. In piedi. 2. Piega ruotando. 3. Scendi.
+fx_standing_lateral_stretch|1. In piedi. 2. Piega di lato. 3. Mantieni.
+fx_standing_leg_curl|1. In piedi alla macchina. 2. Piega il ginocchio. 3. Scendi.
+fx_standing_long_jump|1. Piedi alla larghezza delle spalle. 2. Slancia le braccia e salta in avanti. 3. Atterra con le ginocchia morbide.
+fx_standing_low_pulley_deltoid_raise|1. Cavo basso. 2. Solleva. 3. Scendi.
+fx_standing_low_pulley_one_arm_triceps_extension|1. Cavo basso. 2. Distendi. 3. Torna.
+fx_standing_military_press|1. In piedi. 2. Spingi il bilanciere. 3. Scendi.
+fx_standing_olympic_plate_hand_squeeze|1. Disco tra le mani. 2. Stringi. 3. Rilascia.
+fx_standing_one_arm_cable_curl|1. In piedi. 2. Piega. 3. Scendi.
+fx_standing_one_arm_dumbbell_curl_over_incline_bench|1. In piedi. 2. Piega. 3. Scendi.
+fx_standing_one_arm_dumbbell_triceps_extension|1. In piedi. 2. Distendi. 3. Scendi.
+fx_standing_overhead_barbell_triceps_extension|1. In piedi. 2. Distendi sopra la testa. 3. Scendi.
+fx_standing_palm_in_one_arm_dumbbell_press|1. In piedi. 2. Spingi. 3. Scendi.
+fx_standing_palms_in_dumbbell_press|1. In piedi. 2. Spingi. 3. Scendi.
+fx_standing_palms_up_barbell_behind_the_back_wrist_curl|1. In piedi. 2. Piega i polsi. 3. Scendi.
+fx_standing_pelvic_tilt|1. In piedi. 2. Ruota il bacino. 3. Torna.
+fx_standing_rope_crunch|1. In piedi. 2. Piega il busto. 3. Torna.
+fx_standing_soleus_and_achilles_stretch|1. In piedi. 2. Ginocchia piegate. 3. Mantieni.
+fx_standing_toe_touches|1. In piedi. 2. Scendi verso le punte. 3. Risali.
+fx_standing_towel_triceps_extension|1. In piedi. 2. Distendi. 3. Torna.
+fx_standing_two_arm_overhead_throw|1. Palla medica. 2. Lancia in avanti. 3. Recupera.
+fx_star_jump|1. Accovacciati. 2. Salta aprendo braccia e gambe. 3. Atterra.
+fx_step_mill|1. Sali. 2. Mantieni il ritmo. 3. Scendi.
+fx_step_up_with_knee_raise|1. Davanti al gradino. 2. Sali e solleva il ginocchio. 3. Scendi.
+fx_stiff_leg_barbell_good_morning|1. Bilanciere sulle spalle. 2. Piega l'anca. 3. Risali.
+fx_stiff_legged_barbell_deadlift|1. Bilanciere davanti. 2. Piega l'anca con gambe quasi tese. 3. Risali.
+fx_stiff_legged_dumbbell_deadlift|1. Manubri. 2. Piega l'anca. 3. Risali.
+fx_stomach_vacuum|1. In piedi o a quattro zampe. 2. Espira e risucchia l'addome. 3. Mantieni.
+fx_straight_arm_dumbbell_pullover|1. Sdraiato. 2. Porta il manubrio dietro la testa. 3. Torna.
+fx_straight_bar_bench_mid_rows|1. Prono sulla panca. 2. Tira. 3. Scendi.
+fx_straight_raises_on_incline_bench|1. Panca inclinata. 2. Solleva. 3. Scendi.
+fx_stride_jump_crossover|1. Su una gamba. 2. Salta incrociando. 3. Atterra.
+fx_sumo_deadlift|1. Piedi larghi, punte fuori. 2. Spingi con le gambe. 3. Riporta giù.
+fx_sumo_deadlift_with_bands|1. Elastici. 2. Stacca. 3. Torna.
+fx_sumo_deadlift_with_chains|1. Catene. 2. Stacca. 3. Torna.
+fx_superman|1. Prono. 2. Solleva braccia e gambe. 3. Scendi.
+fx_supine_chest_throw|1. Sdraiato. 2. Lancia la palla. 3. Recupera.
+fx_supine_one_arm_overhead_throw|1. Sdraiato. 2. Lancia. 3. Recupera.
+fx_supine_two_arm_overhead_throw|1. Sdraiato. 2. Lancia. 3. Recupera.
+fx_suspended_fallout|1. Cinghie sospese. 2. Allunga in avanti. 3. Torna.
+fx_suspended_push_up|1. Mani sulle cinghie. 2. Scendi. 3. Spingi.
+fx_suspended_reverse_crunch|1. Piedi nelle cinghie. 2. Porta le ginocchia al petto. 3. Torna.
+fx_suspended_split_squat|1. Piede dietro nelle cinghie. 2. Scendi. 3. Risali.
+fx_svend_press|1. Disco tra le mani. 2. Spingi in avanti. 3. Torna.
+fx_t_bar_row_with_handle|1. Barra fissata a terra. 2. Tira. 3. Scendi.
+fx_tate_press|1. Sdraiato con manubri. 2. Piega i gomiti verso il petto. 3. Distendi.
+fx_the_straddle|1. Seduto a gambe larghe. 2. Piega il busto. 3. Mantieni.
+fx_thigh_adductor|1. Seduto alla macchina. 2. Chiudi le gambe. 3. Apri piano.
+fx_tire_flip|1. Mani sotto il pneumatico. 2. Spingi con le gambe e ribaltalo. 3. Ripeti.
+fx_toe_touchers|1. Sdraiato. 2. Solleva il busto verso le punte. 3. Scendi.
+fx_torso_rotation|1. Seduto sulla palla. 2. Ruota. 3. Torna.
+fx_trail_running_walking|1. Scegli un sentiero. 2. Mantieni un passo regolare. 3. Occhio al terreno.
+fx_trap_bar_deadlift|1. Dentro la barra esagonale. 2. Spingi con le gambe. 3. Riporta giù.
+fx_tricep_side_stretch|1. Gomito sopra la testa. 2. Tira. 3. Mantieni.
+fx_triceps_overhead_extension_with_rope|1. Cavo basso. 2. Distendi sopra la testa. 3. Torna.
+fx_triceps_pushdown_rope_attachment|1. Corda al cavo alto. 2. Spingi giù aprendo la corda. 3. Torna.
+fx_triceps_pushdown_v_bar_attachment|1. Barra a V al cavo alto. 2. Spingi giù. 3. Torna.
+fx_triceps_stretch|1. Gomito sopra la testa. 2. Tira. 3. Mantieni.
+fx_tuck_crunch|1. Sdraiato. 2. Porta le ginocchia al petto. 3. Torna.
+fx_two_arm_dumbbell_preacher_curl|1. Braccia sul cuscino. 2. Piega. 3. Scendi.
+fx_two_arm_kettlebell_clean|1. Due kettlebell. 2. Porta alle spalle. 3. Scendi.
+fx_two_arm_kettlebell_jerk|1. Due kettlebell alle spalle. 2. Spingi. 3. Scendi.
+fx_two_arm_kettlebell_military_press|1. Due kettlebell. 2. Spingi. 3. Scendi.
+fx_two_arm_kettlebell_row|1. Busto inclinato. 2. Tira. 3. Scendi.
+fx_underhand_cable_pulldowns|1. Presa supina. 2. Tira al petto. 3. Risali.
+fx_upper_back_leg_grab|1. Seduto. 2. Afferra i piedi. 3. Mantieni.
+fx_upper_back_stretch|1. In piedi. 2. Arrotonda la schiena. 3. Mantieni.
+fx_upright_barbell_row|1. In piedi. 2. Tira al mento. 3. Scendi.
+fx_upright_cable_row|1. In piedi. 2. Tira al mento. 3. Scendi.
+fx_upright_row_with_bands|1. Elastico sotto i piedi. 2. Tira al mento. 3. Scendi.
+fx_upward_stretch|1. In piedi. 2. Allunga le braccia. 3. Mantieni.
+fx_v_bar_pulldown|1. Maniglia a V. 2. Tira al petto. 3. Risali.
+fx_v_bar_pullup|1. Maniglia a V. 2. Tira. 3. Scendi.
+fx_vertical_swing|1. Manubrio. 2. Swing in alto. 3. Torna.
+fx_walking_treadmill|1. Sul tapis roulant. 2. Cammina a passo svelto. 3. Regola pendenza e velocità.
+fx_weighted_ball_hyperextension|1. Sulla palla. 2. Solleva il busto. 3. Scendi.
+fx_weighted_ball_side_bend|1. Sulla palla. 2. Piega di lato. 3. Torna.
+fx_weighted_bench_dip|1. Mani sulla panca. 2. Disco sulle cosce. 3. Scendi e spingi.
+fx_weighted_crunches|1. Disco al petto. 2. Solleva il busto. 3. Scendi.
+fx_weighted_jump_squat|1. Bilanciere leggero. 2. Salta. 3. Atterra.
+fx_weighted_pull_ups|1. Cintura con peso. 2. Tira. 3. Scendi.
+fx_weighted_sissy_squat|1. Peso al petto. 2. Piega le ginocchia in avanti. 3. Torna.
+fx_weighted_sit_ups_with_bands|1. Elastico. 2. Siediti. 3. Scendi.
+fx_weighted_squat|1. Peso sul corpo. 2. Scendi. 3. Risali.
+fx_wide_grip_barbell_bench_press|1. Presa larga. 2. Scendi. 3. Spingi.
+fx_wide_grip_decline_barbell_bench_press|1. Panca declinata. 2. Scendi. 3. Spingi.
+fx_wide_grip_decline_barbell_pullover|1. Panca declinata. 2. Porta il bilanciere dietro la testa. 3. Torna.
+fx_wide_grip_pulldown_behind_the_neck|1. Presa larga. 2. Tira dietro la nuca. 3. Risali.
+fx_wide_grip_rear_pull_up|1. Presa larga. 2. Tira dietro la nuca. 3. Scendi.
+fx_wide_grip_standing_barbell_curl|1. In piedi. 2. Piega. 3. Scendi.
+fx_wide_stance_barbell_squat|1. Piedi larghi. 2. Scendi. 3. Risali.
+fx_wide_stance_stiff_legs|1. Piedi larghi. 2. Piega l'anca. 3. Risali.
+fx_wind_sprints|1. In posizione. 2. Scatta per breve distanza. 3. Recupera.
+fx_windmills|1. Piedi larghi. 2. Ruota il busto. 3. Tocca il piede.
+fx_worlds_greatest_stretch|1. Affondo. 2. Gomito verso il piede e ruota. 3. Cambia lato.
+fx_wrist_circles|1. Mani unite. 2. Ruota i polsi. 3. Cambia verso.
+fx_wrist_roller|1. Barra con peso. 2. Avvolgi la corda. 3. Svolgi.
+fx_wrist_rotations_with_straight_bar|1. Avambracci appoggiati. 2. Ruota la barra. 3. Torna.
+fx_yoke_walk|1. Giogo sulle spalle. 2. Cammina. 3. Posa.
+fx_zercher_squats|1. Bilanciere nell'incavo dei gomiti. 2. Scendi. 3. Risali.
+fx_zottman_curl|1. Piega con presa supina. 2. Ruota i polsi in alto. 3. Scendi con presa prona.
+fx_zottman_preacher_curl|1. Alla Scott. 2. Piega e ruota. 3. Scendi.
+ghd_hip_extension|1. Piedi bloccati, faccia in giù. 2. Scendi con il busto. 3. Risali con glutei e femorali.
+ghd_sit_up|1. Piedi bloccati alla GHD. 2. Scendi con la schiena. 3. Torna seduto con gli addominali.
+glute_bridge|1. Sdraiato, ginocchia piegate, piedi a terra. 2. Solleva il bacino contraendo i glutei. 3. Scendi piano.
+glute_kickback_machine|1. Appoggiati alla macchina. 2. Spingi indietro il piede. 3. Torna piano.
+goblet_squat|1. Kettlebell al petto, piedi un po' più larghi delle spalle. 2. Scendi tra le ginocchia, busto alto. 3. Risali.
+good_morning|1. Bilanciere sulle spalle, ginocchia morbide. 2. Inclina il busto portando il bacino indietro. 3. Risali con la schiena dritta.
+hack_squat|1. Schiena sul carrello, piedi sulla pedana. 2. Scendi piegando le ginocchia. 3. Spingi fino quasi a distenderle.
+hammer_curl|1. Palmi rivolti l'uno verso l'altro. 2. Piega le braccia tenendo la presa neutra. 3. Scendi piano.
+hammer_shoulder_press|1. Maniglie all'altezza delle spalle. 2. Spingi in alto. 3. Scendi piano.
+hand_release_push_up|1. Scendi fino a terra. 2. Stacca le mani. 3. Riposizionale e spingi.
+handstand_hold|1. Piedi al muro, mani a terra. 2. Sali a pancia verso il muro. 3. Mantieni in linea.
+handstand_walk|1. In verticale. 2. Sposta il peso su una mano e avanza. 3. Alterna con equilibrio.
+hanging_knee_raise|1. Appeso alla sbarra. 2. Porta le ginocchia verso il petto senza slancio. 3. Scendi piano.
+high_knees|1. Corri sul posto. 2. Solleva le ginocchia ad altezza anca. 3. Ritmo veloce.
+hiit_circuit|1. Scegli 4–6 esercizi. 2. Alterna lavoro e riposo. 3. Mantieni la tecnica.
+hiking|1. Scegli un sentiero adatto. 2. Mantieni un passo regolare. 3. Porta acqua e rispetta il tuo limite.
+hill_sprint|1. Trova una salita. 2. Scatta per 10–20 secondi. 3. Scendi camminando.
+hindu_push_up|1. In V rovesciata. 2. Scendi in avanti e sali in cobra. 3. Torna indietro.
+hip_90_90|1. Seduto con le ginocchia a 90° da lati opposti. 2. Ruota le ginocchia dall'altro lato. 3. Ripeti con controllo.
+hip_bridge_march|1. In ponte. 2. Solleva un piede alla volta. 3. Mantieni il bacino fermo.
+hip_flexor_stretch|1. Un ginocchio a terra, l'altro piede avanti. 2. Porta il bacino in avanti restando eretto. 3. Tieni senza molleggiare, poi cambia lato.
+hip_thrust|1. Scapole contro una panca, bilanciere sul bacino con un'imbottitura. 2. Solleva il bacino fino ad allinearlo con il busto. 3. Scendi controllando.
+hip_thrust_machine|1. Schiena sul cuscino. 2. Spingi il bacino verso l'alto. 3. Scendi piano.
+hollow_hold|1. Sdraiato, schiena schiacciata a terra. 2. Solleva spalle e gambe tese. 3. Mantieni.
+hollow_rock|1. In hollow hold. 2. Dondola avanti e indietro. 3. Mantieni la forma.
+human_flag|1. Afferra un palo verticale. 2. Solleva il corpo in orizzontale di lato. 3. Mantieni teso.
+incline_bench_press|1. Panca a 30°, scapole chiuse. 2. Scendi fino alla parte alta del petto. 3. Spingi in verticale.
+incline_chest_press_machine|1. Regola il sedile a maniglie sotto il petto alto. 2. Spingi in avanti e in alto. 3. Torna piano.
+incline_db_curl|1. Seduto su panca a 45-60°, braccia in basso. 2. Piega senza portare avanti i gomiti. 3. Scendi fino in fondo.
+interval_run|1. Riscaldati. 2. Alterna fasi veloci e di recupero. 3. Defaticamento.
+inverted_row|1. Sdraiati sotto una sbarra bassa e stabile, corpo in linea. 2. Tira il petto verso la sbarra. 3. Scendi controllando.
+jump_lunge|1. Affondo. 2. Salta e cambia le gambe. 3. Atterra in affondo.
+jump_rope|1. Gomiti vicini ai fianchi, gira la corda con i polsi. 2. Fai salti bassi sugli avampiedi. 3. Mantieni un ritmo regolare.
+jump_squat|1. Scendi in squat. 2. Salta con forza. 3. Atterra morbido.
+kb_around_world|1. In piedi con una kettlebell. 2. Passala attorno alla vita da una mano all'altra. 3. Cambia verso.
+kb_clean_press|1. Porta la kettlebell alla spalla con il clean. 2. Spingi sopra la testa. 3. Riporta alla spalla e a terra.
+kb_cossack|1. Piedi larghi, kettlebell al petto. 2. Scendi su una gamba tenendo l'altra tesa. 3. Risali e cambia lato.
+kb_curl|1. Kettlebell in mano. 2. Piega i gomiti. 3. Scendi piano.
+kb_deadlift|1. Kettlebell tra i piedi. 2. Piega l'anca e afferra. 3. Sali in piedi spingendo con le gambe.
+kb_goblet_lunge|1. Kettlebell al petto. 2. Passo indietro e scendi. 3. Spingi per tornare.
+kb_gorilla_row|1. Due kettlebell a terra, piedi larghi. 2. Tira un peso al fianco. 3. Posa e alterna.
+kb_lunge|1. Kettlebell in una mano o al petto. 2. Passo avanti e scendi. 3. Spingi per tornare.
+kb_press|1. Kettlebell appoggiato sull'avambraccio, mano vicino alla spalla. 2. Spingi in alto fino a braccio disteso. 3. Riporta alla spalla.
+kb_rack_carry|1. Kettlebell alla spalla. 2. Cammina con il busto eretto. 3. Cambia lato.
+kb_row|1. Una mano su un appoggio, schiena dritta. 2. Tira il kettlebell al fianco. 3. Scendi fino a braccio disteso.
+kb_single_leg_rdl|1. Kettlebell in mano opposta alla gamba d'appoggio. 2. Piega l'anca portando l'altra gamba indietro. 3. Risali.
+kb_skull_crusher|1. Sdraiato con la kettlebell sopra il petto. 2. Piega i gomiti portandola dietro la testa. 3. Distendi.
+kb_suitcase_carry|1. Una kettlebell in una mano lungo il fianco. 2. Cammina senza inclinare il busto. 3. Cambia mano.
+kb_sumo_squat|1. Piedi larghi, kettlebell tra le gambe. 2. Scendi con il busto eretto. 3. Spingi per risalire.
+kb_swing|1. Kettlebell davanti, schiena dritta, bacino indietro. 2. Spingi le anche in avanti e lascia salire il kettlebell fino al petto. 3. Accompagnalo tra le gambe.
+kb_swing_american|1. Come lo swing, ma continua fino sopra la testa. 2. Spingi l'anca in avanti. 3. Riporta il peso tra le gambe controllando.
+kb_waiter_walk|1. Kettlebell in alto a braccio disteso. 2. Cammina con il busto stabile. 3. Cambia braccio.
+kipping_pull_up|1. Appeso. 2. Usa l'oscillazione del corpo per salire. 3. Mento sopra la sbarra e scendi.
+knee_push_up|1. Ginocchia a terra, busto in linea. 2. Scendi. 3. Spingi.
+l_sit|1. Mani a terra o alle parallele. 2. Solleva le gambe tese in avanti. 3. Mantieni.
+lat_machine|1. Cosce sotto i rulli, presa larga. 2. Tira la sbarra alla parte alta del petto. 3. Risali piano a braccia distese.
+lat_machine_close|1. Siediti con le cosce bloccate e afferra il triangolo. 2. Tira il triangolo al petto portando i gomiti ai fianchi. 3. Risali piano a braccia distese.
+lat_machine_neutral|1. Afferra le maniglie parallele. 2. Tira verso il petto con i gomiti vicini ai fianchi. 3. Risali piano.
+lat_machine_reverse|1. Presa supina alla larghezza delle spalle. 2. Tira la sbarra al petto. 3. Risali piano.
+lat_stretch|1. Mani su un supporto, bacino indietro. 2. Abbassa il petto. 3. Mantieni.
+lateral_lunge|1. Piedi uniti. 2. Passo di lato e scendi su una gamba. 3. Torna.
+lateral_raise|1. In piedi, gomiti appena piegati. 2. Solleva le braccia di lato fino all'altezza delle spalle. 3. Scendi piano.
+lateral_raise_machine|1. Gomiti contro i cuscini. 2. Solleva le braccia di lato. 3. Scendi piano.
+leg_extension|1. Ginocchia allineate al perno, rullo sopra le caviglie. 2. Distendi le gambe. 3. Scendi piano.
+leg_press|1. Schiena e bacino aderenti allo schienale. 2. Piega le ginocchia in linea con i piedi. 3. Spingi senza bloccare le ginocchia di colpo.
+leg_press_45|1. Schiena appoggiata, piedi alla larghezza delle spalle. 2. Scendi finché le ginocchia sono a circa 90°. 3. Spingi senza bloccare le ginocchia.
+leg_press_high_feet|1. Piedi in alto sulla pedana. 2. Scendi con il bacino fermo. 3. Spingi con i talloni.
+leg_press_single|1. Un piede al centro della pedana. 2. Scendi piano. 3. Spingi senza bloccare il ginocchio.
+leg_raise_lying|1. Sdraiato, mani sotto i glutei. 2. Solleva le gambe tese. 3. Scendi piano senza toccare terra.
+log_press|1. Tronco alle spalle. 2. Spingi sopra la testa. 3. Riporta giù.
+low_row_machine|1. Petto contro il cuscino. 2. Tira le maniglie basse verso l'addome. 3. Torna piano.
+lying_leg_curl|1. Ginocchia allineate al perno, rullo sopra i talloni. 2. Piega le gambe. 3. Torna piano.
+machine_crunch|1. Regola il sedile e impugna le maniglie. 2. Arrotola il busto in avanti. 3. Torna piano.
+machine_row|1. Petto contro l'appoggio. 2. Tira le maniglie portando i gomiti indietro. 3. Torna a braccia distese.
+machine_shoulder_press|1. Schiena appoggiata. 2. Spingi le maniglie in alto. 3. Torna piano.
+medicine_ball_clean|1. Palla a terra. 2. Porta alla spalla scendendo in squat. 3. Rialzati.
+medicine_ball_rotational_throw|1. Di fianco al muro. 2. Ruota e lancia. 3. Prendi la palla.
+medicine_ball_slam|1. Palla sopra la testa. 2. Lancia a terra con forza. 3. Riprendi la palla.
+neck_mobility|1. Seduto o in piedi. 2. Ruota e inclina piano la testa. 3. Non forzare.
+negative_pull_up|1. Parti in alto sopra la sbarra. 2. Scendi piano in 4-5 secondi. 3. Riparti.
+neutral_pull_up|1. Maniglie parallele. 2. Tira. 3. Scendi.
+nordic_curl|1. In ginocchio con le caviglie bloccate da un sostegno sicuro. 2. Scendi in avanti il più lentamente possibile, corpo in linea. 3. Aiutati con le mani per risalire.
+overhead_db_extension|1. Manubrio tenuto con due mani sopra la testa. 2. Piega i gomiti portandolo dietro la nuca. 3. Distendi in alto.
+overhead_walking_lunge|1. Bilanciere sopra la testa a braccia tese. 2. Passo lungo avanti e scendi. 3. Alterna avanzando.
+pallof_press|1. Di fianco al cavo, maniglia al petto. 2. Distendi le braccia senza ruotare il busto. 3. Riporta al petto.
+pec_deck|1. Schiena appoggiata, gomiti appena piegati. 2. Chiudi le braccia davanti al petto. 3. Apri controllando.
+pendulum_squat|1. Spalle sotto i cuscini. 2. Scendi in squat profondo. 3. Spingi per risalire.
+pigeon_stretch|1. Una gamba piegata davanti, l'altra distesa dietro. 2. Abbassa il busto. 3. Mantieni e cambia lato.
+pike_push_up|1. Mani e piedi a terra, bacino in alto. 2. Scendi con la testa davanti alle mani. 3. Spingi per tornare su.
+pistol_squat|1. In piedi su una gamba, l'altra tesa avanti. 2. Scendi più giù possibile. 3. Risali.
+planche|1. In appoggio sulle mani. 2. Porta il corpo in orizzontale. 3. Mantieni teso.
+plank|1. Avambracci a terra, gomiti sotto le spalle. 2. Tieni il corpo in linea con addome e glutei contratti. 3. Respira e fermati quando perdi la posizione.
+plank_jack|1. In plank alto. 2. Salta aprendo e chiudendo le gambe. 3. Mantieni il bacino fermo.
+plank_to_push_up|1. Dal plank sugli avambracci. 2. Sali sulle mani una alla volta. 3. Torna agli avambracci.
+preacher_curl_machine|1. Braccia appoggiate al cuscino, ascelle sul bordo. 2. Piega le braccia. 3. Distendi senza bloccare di colpo.
+pseudo_planche_push_up|1. Mani all'altezza dei fianchi, busto inclinato in avanti. 2. Scendi. 3. Spingi.
+pull_up|1. Appenditi alla sbarra con i palmi in avanti. 2. Tira finché il mento supera la sbarra. 3. Scendi fino a braccia distese.
+pullover_machine|1. Gomiti sui cuscini. 2. Porta le braccia in avanti e in basso. 3. Risali in allungamento.
+push_up|1. Mani poco più larghe delle spalle, corpo in linea. 2. Scendi con il petto verso terra. 3. Spingi fino a braccia distese.
+rear_delt_raise|1. Busto inclinato in avanti, schiena dritta. 2. Apri le braccia di lato. 3. Scendi piano.
+reverse_lunge|1. In piedi. 2. Passo indietro e scendi. 3. Torna in piedi.
+reverse_nordic|1. In ginocchio. 2. Inclinati all'indietro tenendo il corpo in linea. 3. Torna.
+reverse_pec_deck|1. Petto contro l'appoggio, braccia in avanti. 2. Apri portando le maniglie indietro. 3. Torna piano.
+reverse_plank|1. Seduto con le mani dietro. 2. Solleva il bacino in linea. 3. Mantieni.
+ring_fly|1. In posizione di piegamento sugli anelli. 2. Apri le braccia con i gomiti morbidi. 3. Richiudi.
+ring_l_sit|1. Sostieniti sugli anelli. 2. Solleva le gambe tese in avanti. 3. Mantieni.
+ring_muscle_up|1. Appeso con false grip. 2. Tira esplosivo oltre gli anelli. 3. Spingi in appoggio a braccia tese.
+ring_pull_up|1. Appeso agli anelli. 2. Tira portando gli anelli al petto. 3. Scendi.
+ring_push_up|1. Mani sugli anelli in plank. 2. Scendi stabilizzando. 3. Spingi.
+ring_row|1. Anelli a un'altezza bassa, corpo inclinato. 2. Tira il petto agli anelli. 3. Scendi controllando.
+ring_skin_the_cat|1. Appeso agli anelli. 2. Porta le gambe sopra la testa e giù dietro di te. 3. Torna indietro.
+ring_support_hold|1. Spingi su e sostieni il corpo a braccia tese. 2. Anelli vicini ai fianchi. 3. Mantieni.
+road_cycling|1. Regola il sellino. 2. Pedala a ritmo costante. 3. Rispetta la strada.
+romanian_deadlift|1. In piedi, ginocchia morbide. 2. Porta il bacino indietro facendo scorrere il bilanciere lungo le cosce, schiena dritta. 3. Torna su spingendo il bacino in avanti.
+rotary_torso_machine|1. Siediti bloccando le gambe. 2. Ruota il busto da un lato. 3. Torna e cambia lato.
+rowing_machine|1. Spingi prima con le gambe. 2. Poi inclina il busto e tira con le braccia. 3. Torna nell'ordine inverso.
+run_outdoor|1. Riscaldati camminando. 2. Corri a ritmo che ti permette di parlare. 3. Finisci con una camminata.
+russian_twist_kb|1. Seduto, busto inclinato indietro, kettlebell tra le mani. 2. Ruota il busto da un lato. 3. Ruota dall'altro con controllo.
+sandbag_carry|1. Abbraccia il sacco. 2. Cammina con il busto eretto. 3. Posa con controllo.
+sandbag_clean|1. Sacco a terra. 2. Tira esplosivo alla spalla. 3. Riporta giù.
+sandbag_squat|1. Sacco sul petto. 2. Scendi. 3. Risali.
+scapular_push_up|1. In plank a braccia tese. 2. Avvicina le scapole. 3. Allontanale.
+scorpion_stretch|1. Prono, braccia aperte. 2. Porta un piede oltre il lato opposto. 3. Torna e alterna.
+seated_cable_row|1. Seduto, ginocchia morbide, schiena dritta. 2. Tira la maniglia verso l'addome. 3. Allunga le braccia senza curvarti.
+seated_calf_machine|1. Cuscino sulle cosce, avampiedi sul rialzo. 2. Solleva i talloni. 3. Scendi piano.
+seated_forward_fold|1. Seduto con le gambe tese. 2. Piega il busto in avanti. 3. Mantieni.
+seated_leg_curl|1. Cosce bloccate, rullo dietro le caviglie. 2. Piega le ginocchia verso il basso. 3. Torna piano.
+shrimp_squat|1. Una gamba piegata dietro, afferra il piede. 2. Scendi finché il ginocchio sfiora terra. 3. Risali.
+shuttle_run|1. Due segni a distanza. 2. Corri avanti e indietro. 3. Cambia direzione.
+side_plank|1. Su un avambraccio, corpo di lato. 2. Solleva il bacino in linea con spalle e piedi. 3. Tieni, poi cambia lato.
+side_plank_hip_dip|1. Plank laterale. 2. Abbassa e rialza l'anca. 3. Cambia lato.
+single_leg_bridge|1. Sdraiato, un piede a terra e l'altra gamba sollevata. 2. Alza il bacino tenendolo in piano. 3. Scendi piano.
+sissy_squat|1. Tieniti a un appoggio. 2. Piega le ginocchia in avanti sollevando i talloni. 3. Torna.
+skater_jump|1. Salta di lato su una gamba. 2. Atterra e fai un passo dietro. 3. Alterna.
+ski_erg|1. In piedi davanti alla macchina. 2. Tira le maniglie verso le cosce. 3. Torna in alto.
+sled_pull|1. Fune alla slitta. 2. Cammina all'indietro tirando. 3. Mantieni il busto eretto.
+smith_bench_press|1. Panca sotto la sbarra guidata, sbarra sopra il petto. 2. Sblocca e scendi piano. 3. Spingi e riaggancia a fine serie.
+smith_hip_thrust|1. Schiena sulla panca, sbarra sul bacino. 2. Spingi i fianchi in alto. 3. Scendi piano.
+smith_lunge|1. Sotto la sbarra, un piede avanti. 2. Scendi in affondo. 3. Spingi per risalire.
+smith_row|1. Busto inclinato, presa supina. 2. Tira la sbarra verso l'addome. 3. Scendi piano.
+smith_squat_front|1. Sbarra davanti alle spalle. 2. Scendi con il busto eretto. 3. Spingi per risalire.
+spiderman_push_up|1. Piegamento. 2. Porta un ginocchio al gomito. 3. Alterna.
+spin_class|1. Regola sellino e manubrio. 2. Pedala seguendo il ritmo. 3. Regola la resistenza.
+spinal_twist|1. Sdraiato, ginocchia al petto. 2. Lascia cadere le ginocchia di lato. 3. Mantieni e cambia lato.
+sprint|1. Riscaldati. 2. Corri alla massima velocità per breve distanza. 3. Recupera camminando.
+standing_calf_machine|1. Spalle sotto i cuscini, avampiedi sul rialzo. 2. Sali sulle punte. 3. Scendi con i talloni sotto il rialzo.
+standing_leg_curl_machine|1. Appoggiati alla macchina. 2. Piega il ginocchio. 3. Scendi piano.
+stationary_bike|1. Sella all'altezza dell'anca. 2. Pedala a ritmo regolare. 3. Rallenta negli ultimi minuti.
+step_aerobics|1. Davanti allo step. 2. Sali e scendi a ritmo. 3. Cambia gamba.
+step_up|1. Un piede intero su un rialzo stabile. 2. Sali spingendo con quella gamba. 3. Scendi controllando.
+stone_over_bar|1. Abbraccia la pietra. 2. Solleva sul grembo e lancia oltre la barra. 3. Recupera.
+straight_arm_pulldown|1. In piedi davanti al cavo alto, braccia quasi distese. 2. Porta la sbarra verso le cosce. 3. Risali piano fino all'altezza degli occhi.
+sumo_deadlift_high_pull|1. Piedi larghi, bilanciere a terra. 2. Spingi con le gambe e tira il bilanciere al mento. 3. Riporta giù.
+sumo_deadlift_kb|1. Piedi larghi, punte in fuori, kettlebell tra i piedi. 2. Con la schiena dritta, spingi e alzati. 3. Riporta a terra.
+sun_salutation|1. Dalla posizione in piedi, braccia in alto. 2. Piega avanti, plank, cobra e cane a testa in giù. 3. Torna in piedi.
+swimming|1. Scegli lo stile. 2. Nuota a ritmo regolare. 3. Respira in modo ritmico.
+swimming_freestyle|1. Braccia alternate, battito di gambe. 2. Respira di lato. 3. Mantieni il ritmo.
+t_bar_row_machine|1. Petto sull'appoggio inclinato. 2. Tira le maniglie al petto. 3. Scendi controllando.
+thoracic_rotation|1. Sdraiato su un fianco, ginocchia piegate. 2. Apri il braccio superiore verso l'altro lato. 3. Torna.
+thread_the_needle|1. A quattro zampe. 2. Passa un braccio sotto il petto ruotando il busto. 3. Torna e cambia lato.
+toes_to_bar|1. Appeso alla sbarra. 2. Porta i piedi a toccare la sbarra. 3. Scendi controllando.
+treadmill|1. Parti piano e aumenta per gradi. 2. Guarda avanti, braccia libere. 3. Rallenta prima di scendere.
+trx_atomic_push_up|1. Piedi nelle cinghie, in posizione di piegamento. 2. Piegamento e ginocchia al petto. 3. Torna.
+trx_biceps_curl|1. Corpo inclinato indietro, palmi in su. 2. Piega i gomiti portando le mani verso la fronte. 3. Torna.
+trx_chest_press|1. Cinghie sospese, corpo inclinato. 2. Scendi con il petto tra le mani. 3. Spingi.
+trx_face_pull|1. Corpo inclinato, mani all'altezza del viso. 2. Tira i gomiti larghi. 3. Torna.
+trx_hamstring_curl|1. Sdraiato con i talloni nelle cinghie. 2. Solleva il bacino e porta i talloni verso i glutei. 3. Torna.
+trx_lunge|1. Piede posteriore nelle cinghie. 2. Scendi con il ginocchio davanti. 3. Risali.
+trx_mountain_climber|1. In plank con i piedi nelle cinghie. 2. Porta le ginocchia al petto alternando. 3. Mantieni il bacino fermo.
+trx_pike|1. In plank con i piedi nelle cinghie. 2. Solleva il bacino portando i piedi verso le mani. 3. Torna.
+trx_pistol|1. Impugna le cinghie, una gamba tesa avanti. 2. Scendi su una gamba. 3. Risali.
+trx_row|1. Impugna le cinghie e inclinati indietro, corpo in linea. 2. Tira il petto verso le mani. 3. Torna a braccia distese.
+trx_squat|1. Impugna le cinghie. 2. Scendi in squat aiutandoti con le braccia. 3. Risali.
+trx_t_fly|1. Corpo inclinato, braccia tese in avanti. 2. Apri le braccia a T. 3. Torna.
+trx_triceps_extension|1. Corpo inclinato in avanti, mani all'altezza della fronte. 2. Distendi le braccia. 3. Torna.
+trx_y_fly|1. Corpo inclinato indietro, braccia tese. 2. Solleva le braccia a Y. 3. Torna piano.
+tuck_jump|1. Salta in alto. 2. Porta le ginocchia al petto. 3. Atterra morbido.
+tuck_planche|1. Mani a terra, ginocchia al petto. 2. Inclinati in avanti sollevando i piedi. 3. Mantieni.
+turkish_get_up|1. Sdraiato, kettlebell sopra con il braccio teso. 2. Alzati per gradi guardando il peso. 3. Torna a terra ripercorrendo i passaggi.
+typewriter_pull_up|1. In alto alla trazione. 2. Spostati da un lato all'altro. 3. Scendi.
+v_sit|1. Mani a terra. 2. Solleva le gambe tese oltre i 90°. 3. Mantieni.
+v_up|1. Sdraiato con braccia e gambe distese. 2. Solleva insieme busto e gambe. 3. Scendi piano.
+vertical_leg_press|1. Sdraiato con i piedi sulla pedana sopra di te. 2. Scendi piano. 3. Spingi.
+walking|1. Passo regolare. 2. Braccia rilassate. 3. Respira in modo naturale.
+walking_lunge|1. In piedi con un manubrio per mano. 2. Fai un passo avanti e scendi con il ginocchio dietro verso terra. 3. Spingi per tornare o avanzare.
+wall_ball|1. Palla al petto davanti al muro. 2. Squat e lancia verso un bersaglio in alto. 3. Prendi la palla e ripeti.
+wall_push_up|1. Mani al muro. 2. Avvicina il petto. 3. Spingi.
+wall_sit|1. Schiena al muro. 2. Scendi con cosce parallele a terra. 3. Mantieni.
+wide_pull_up|1. Presa molto larga. 2. Tira. 3. Scendi.
+windshield_wipers|1. Appeso o sdraiato, gambe verticali. 2. Ruota le gambe da un lato. 3. Torna e cambia lato.
+wrist_mobility|1. A quattro zampe. 2. Sposta il peso avanti e indietro. 3. Ruota i polsi.

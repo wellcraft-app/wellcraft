@@ -1,0 +1,4 @@
+module WellCraftCore {
+    header "WellCraftCore.h"
+    export *
+}

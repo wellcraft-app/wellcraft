@@ -1,0 +1,111 @@
+# Parole dei cataloghi che l'app mostra accanto ai nomi: porzioni, reparti, muscoli. Colonne: italiano|inglese
+fetta|slice
+salsiccia|sausage
+cracker|cracker
+waffle|waffle
+scatoletta|small can
+pezzo piccolo|small piece
+pezzo medio|medium piece
+pezzo grande|large piece
+pezzo|piece
+mozzarella|mozzarella ball
+merendina|snack cake
+braciola|chop
+pizza|pizza
+ciambella|doughnut
+fuso|drumstick
+manciata|handful
+cucchiaio|tablespoon
+cucchiaino|teaspoon
+tortilla|tortilla
+tramezzino|sandwich
+frutto|fruit
+pita|pita
+biscotto|cookie
+croissant|croissant
+lattina|can
+foglia|leaf
+barretta|bar
+zeppola|zeppola
+uovo medio|medium egg
+sovracoscia|thigh
+coscia|leg
+petto|breast
+caffè|coffee
+filetto|fillet
+cappuccino|cappuccino
+sfogliatella|sfogliatella
+frisella|frisella
+pannocchia|ear of corn
+pancake|pancake
+piadina|piadina
+panino|roll
+cornetto|cornetto
+bicchiere|glass
+galletta|cake
+mela media|medium apple
+hamburger|patty
+bistecca|steak
+gambo|stalk
+vasetto|container
+porzione|serving
+Spezie ed erbe|Spices and herbs
+Avambracci|Forearms
+Lombari|Lower back
+Trapezi|Traps
+vaschetta|tub
+trancio|steak
+uovo|egg
+tazza|cup
+bottiglietta|small bottle
+# Alimenti e ricette dei dati dimostrativi (nutrition.rs, seed_demo)
+Yogurt greco|Greek yogurt
+Pasta di semola|Durum wheat pasta
+Petto di pollo|Chicken breast
+Olio d'oliva|Olive oil
+Salmone|Salmon
+Riso basmati|Basmati rice
+Mela|Apple
+Uova|Eggs
+Latte parzialmente scremato|Semi-skimmed milk
+Pomodori|Tomatoes
+Ceci lessati|Boiled chickpeas
+Yogurt da bere|Drinkable yogurt
+Pesce bianco|White fish
+Patate|Potatoes
+Verdure di stagione|Seasonal vegetables
+Fette di segale|Rye crispbread
+Riso e pollo|Chicken and rice
+Zuppa di legumi|Bean soup
+# Giorni e schede che crea il generatore di programmi
+Spinta A|Push A
+Spinta B|Push B
+Spinta C|Push C
+Tirata A|Pull A
+Tirata B|Pull B
+Tirata C|Pull C
+Gambe|Legs
+Gambe A|Legs A
+Gambe B|Legs B
+Gambe C|Legs C
+Superiore|Upper body
+Superiore A|Upper body A
+Superiore B|Upper body B
+Superiore C|Upper body C
+Inferiore|Lower body
+Inferiore A|Lower body A
+Inferiore B|Lower body B
+Inferiore C|Lower body C
+Corpo intero A|Full body A
+Corpo intero B|Full body B
+Corpo intero C|Full body C
+Cerniera|Hinge
+Cerniera A|Hinge A
+Cerniera B|Hinge B
+Cerniera C|Hinge C
+Accessori A|Accessories A
+Accessori B|Accessories B
+Accessori C|Accessories C
+Spinta · Tirata · Gambe|Push · Pull · Legs
+Spinta Tirata Gambe|Push Pull Legs
+Addome e mobilità|Abs and mobility

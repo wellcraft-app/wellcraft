@@ -1,0 +1,227 @@
+# Schede alimentari italiane di WellCraft (non presenti in USDA). Valori per 100 g di prodotto come si vende o si mangia.
+# ATTENZIONE: le voci elencate in data/foods_own_sources_it.txt con almeno 2 produttori hanno la MEDIA dei valori letti sulle etichette dei loro siti
+# (produttori, pagine e data di lettura nel file delle fonti, applicata da apply_label_values.py). Tutte le altre sono stime indicative scritte da WellCraft, NON verificate.
+# Niente valori da CREA, BDA IEO o Open Food Facts (art. 102-bis L. 633/1941).
+# Colonne: nome|categoria|proteine|carboidrati|grassi|fibre|zuccheri|saturi|sale (g)|porzione (g)|nome porzione|alias per la ricerca
+# L'energia la calcola build_foods.py (4 kcal/g proteine e carboidrati, 9 grassi, 2 fibre).
+
+# Salumi
+Bresaola|Salumi e insaccati|33|0.25|3.25|0|0.25|1.25|3.8|50|porzione|bresaola della valtellina carne salada
+Speck|Salumi e insaccati|29|0.6|19|0|0.25|7.4|4.7|40|porzione|speck alto adige
+Coppa stagionata|Salumi e insaccati|27.5|0.25|28.5|0|0.25|11.5|4.25|40|porzione|capocollo coppa di parma
+'Nduja|Salumi e insaccati|10|1.75|58|0|0.95|23|2.15|20|porzione|nduja spilinga calabria spalmabile
+Mortadella|Salumi e insaccati|15.5|0.25|24.5|0|0.25|9.05|2.35|50|porzione|mortadella di bologna
+Prosciutto crudo|Salumi e insaccati|27|0.25|15|0|0|5.8|5.65|50|porzione|prosciutto di parma san daniele crudo stagionato
+Prosciutto cotto di alta qualità|Salumi e insaccati|19.5|0.55|6.5|0|0.55|2.4|1.9|50|porzione|prosciutto cotto
+Salame Milano|Salumi e insaccati|25|0.25|29.5|0|0.25|11|4|40|porzione|salame milano
+Salame piccante|Salumi e insaccati|25.5|1.4|31|0|0.5|12|4.4|40|porzione|salame piccante diavola
+Salame di Felino|Salumi e insaccati|28|1|29|0|1|10.95|4|40|porzione|felino
+Finocchiona|Salumi e insaccati|22.5|0.55|31|0|0.4|12.5|4|40|porzione|finocchiona toscana salame
+Soppressata calabrese|Salumi e insaccati|30.15|2.03|25.87|0.3|0.2|11.04|3.71|40|porzione|soppressata
+Pancetta stesa|Salumi e insaccati|22.5|0.7|34.5|0|0.25|16|3.75|30|porzione|pancetta tesa
+Guanciale|Salumi e insaccati|10|0.55|61.75|0|0.42|23.38|2.52|20|porzione|guanciale
+Lardo|Salumi e insaccati|4.9|0|78|0|0|37.33|2.33|20|porzione|lardo colonnata
+Culatello|Salumi e insaccati|30.13|0.31|20.57|0|0.03|9.05|3.1|50|porzione|culatello di zibello
+Porchetta|Salumi e insaccati|16.5|1.15|18|0|1|6.55|2.1|80|porzione|porchetta di ariccia
+Würstel di suino e bovino|Salumi e insaccati|12|1.25|25.5|0|0.75|10.1|1.95|100|porzione|wurstel
+Salsiccia di suino fresca|Salumi e insaccati|17|0.2|19|0|0|10|2.1|100|porzione|salsiccia luganega
+Cotechino|Salumi e insaccati|22|0.25|24|0|0.25|8.15|2.05|120|porzione|cotechino modena
+Lonza stagionata|Salumi e insaccati|34.5|0|10.35|0|0|4.6|3.75|40|porzione|lonza
+Salame Napoli|Salumi e insaccati|26.5|0.25|28.5|0|0.25|9.95|4.15|40|porzione|salame napoli
+Sopressa veneta|Salumi e insaccati|23|0|28|0|0|10.5|4|40|porzione|sopressa
+# Latticini
+Mozzarella di bufala campana|Latticini e uova|14|0.67|22.67|0|0.67|15|0.63|125|mozzarella|mozzarella di bufala
+Mozzarella fior di latte|Latticini e uova|17.1|1.2|17.5|0|1|12.5|0.54|125|mozzarella|fiordilatte mozzarella vaccina
+Burrata|Latticini e uova|12.5|1.4|18.5|0|1.4|13|0.44|100|porzione|burrata pugliese
+Stracciatella di bufala|Latticini e uova|8.47|1.57|27.03|0|1.57|18.82|0.58|80|porzione|stracciatella
+Crescenza|Latticini e uova|13|2.55|25.5|0|1.8|17.5|0.85|50|porzione|crescenza stracchino
+Stracchino|Latticini e uova|12.5|2.15|25.5|0|1.85|16|0.95|50|porzione|stracchino crescenza
+Squacquerone di Romagna|Latticini e uova|12.8|1.15|19.65|0|1.15|13.9|0.61|50|porzione|squacquerone
+Robiola|Latticini e uova|6.65|2.3|31.5|0|1.9|22|0.74|50|porzione|robiola
+Ricotta di pecora|Latticini e uova|9.73|3.57|14.23|0|3.57|9.33|0.28|100|porzione|ricotta pecora
+Mascarpone|Latticini e uova|4.27|4.13|40.57|0|3.1|29.75|0.11|30|porzione|mascarpone
+Gorgonzola dolce|Latticini e uova|19|0.8|26.5|0|0.05|18.5|1.4|50|porzione|gorgonzola
+Gorgonzola piccante|Latticini e uova|21.75|0.57|28.85|0|0.5|20|2.38|50|porzione|gorgonzola piccante
+Taleggio|Latticini e uova|19|0.45|26|0|0.5|18|2.1|50|porzione|taleggio
+Fontina valdostana DOP|Latticini e uova|25|0.8|31|0|0.8|21.85|1.9|50|porzione|fontina valdostana
+Asiago pressato|Latticini e uova|23|0.9|31|0|1.3|23|1.75|50|porzione|asiago
+Provolone dolce|Latticini e uova|24.55|1|28.2|0|1|18|1.85|50|porzione|provolone
+Scamorza|Latticini e uova|22|0.25|23.5|0|0.5|18|1|50|porzione|scamorza affumicata provola
+Caciocavallo|Latticini e uova|27|1|29|0|1|19|1.8|50|porzione|caciocavallo
+Caciotta|Latticini e uova|22|1|27|0|1|18|1.5|50|porzione|caciotta
+Pecorino romano|Latticini e uova|25|0.5|32.5|0|0|19.5|5.8|25|porzione|pecorino romano
+Pecorino toscano|Latticini e uova|24|0.4|34.33|0|0.4|21.93|1.77|40|porzione|pecorino toscano
+Pecorino sardo|Latticini e uova|26.33|0.5|33.33|0|0.25|22|1.45|40|porzione|pecorino sardo fiore sardo
+Grana Padano|Latticini e uova|33|0|29|0|0|18|1.5|25|porzione|grana padano grana
+Parmigiano Reggiano|Latticini e uova|32.5|0|30|0|0|20|1.6|25|porzione|parmigiano reggiano parmigiano
+Ricotta salata|Latticini e uova|16.1|3|22.05|0|3|14.95|2.5|40|porzione|ricotta salata
+Montasio|Latticini e uova|25.33|0.25|31.33|0|0|24|1.6|50|porzione|montasio
+Toma piemontese|Latticini e uova|25.4|1.4|32.6|0|0.5|18.5|1.6|50|porzione|toma
+# Pane e prodotti da forno
+Piadina romagnola|Prodotti da forno|7.05|48.65|13.45|2|1.17|6.83|1.61|80|piadina|piadina romagnola
+Friselle|Prodotti da forno|11|71|2|4|2|0.4|1.5|35|frisella|friselle frisella freselle pugliesi
+Taralli pugliesi|Prodotti da forno|8.6|64.3|17.07|2.22|2.83|3.27|2.2|30|porzione|taralli tarallo
+Grissini torinesi|Prodotti da forno|11.5|72|10.1|3.35|3.55|1.5|2.6|25|porzione|grissini torinesi
+Pane carasau|Prodotti da forno|12.18|72.2|1.84|4.3|1.39|0.3|1.06|30|porzione|carasau carta da musica
+Fette biscottate classiche|Prodotti da forno|11|74|5|4|8|1|1|20|porzione|fette biscottate
+Crackers salati|Prodotti da forno|10.3|70.5|13.5|2.55|1.85|5.2|2.25|30|porzione|crackers cracker
+Crackers integrali|Prodotti da forno|11|63.33|10.07|11.6|5.4|2.33|1.73|30|porzione|crackers integrali
+Gallette di riso|Prodotti da forno|7.5|77.4|2.7|3.05|0.95|0.45|0.31|9|galletta|gallette riso soffiato
+Gallette di mais|Prodotti da forno|7.75|84.05|1.25|2.72|0.3|0.6|1.25|8|galletta|gallette mais soffiato
+Pane in cassetta bianco|Prodotti da forno|7.6|49.5|3.75|3.3|3.95|0.45|1.25|60|porzione|pancarrè pane in cassetta
+Pane casereccio|Prodotti da forno|8.5|57|1|3|1|0.2|1.3|60|porzione|pane comune casereccio
+Rosetta (michetta)|Prodotti da forno|9|58|1|2.5|1|0.2|1.4|50|panino|rosetta michetta
+Ciabatta|Prodotti da forno|9|52|2.5|2.5|1|0.4|1.3|60|panino|ciabatta
+Panino all'olio|Prodotti da forno|6.15|48.05|3.8|2.5|2|2.8|1.3|50|panino|panino all'olio
+Pane di Altamura|Prodotti da forno|9|55|1|3.5|1|0.2|1.4|60|porzione|pane di altamura
+Focaccia genovese|Prodotti da forno|9.37|49.33|20.67|2.3|1.97|3.3|2.31|80|porzione|focaccia
+Pizza margherita|Prodotti da forno|10.15|31|7.8|1.65|3.05|4.75|1.21|250|pizza|pizza margherita napoletana
+Schiacciatine al rosmarino|Prodotti da forno|10|68|10|3|2|1.5|1.8|30|porzione|schiacciatine
+Pangrattato di pane|Prodotti da forno|10.5|73|3.35|3.95|2.25|1.4|1.56|10|cucchiaio|pangrattato pane grattugiato
+Crescentine (tigelle)|Prodotti da forno|7.8|52.6|6.2|0.6|1.1|2.3|1.5|50|porzione|tigelle crescentine
+Cornetto vuoto|Prodotti da forno|7.6|49|22|3|13|9.4|0.58|60|cornetto|brioche croissant cornetto
+Cornetto alla crema|Prodotti da forno|6.5|45|17|1.5|20|7|0.7|70|cornetto|cornetto crema
+Cornetto alla marmellata|Prodotti da forno|6.2|52.5|20|1.9|23|9.95|0.44|70|cornetto|cornetto marmellata albicocca
+Bombolone alla crema|Prodotti da forno|6|40|14|1.5|16|6|0.5|80|bombolone|krapfen bombolone
+# Dolci
+Pandoro|Dolci|7.2|50.5|18|1.4|24|12|0.59|80|porzione|pandoro verona
+Panettone|Dolci|6.35|55|12|2.9|29|7.4|0.53|80|porzione|panettone milano
+Colomba pasquale|Dolci|6.35|55.5|13.5|2.6|33|7.5|0.41|80|porzione|colomba
+Torrone morbido|Dolci|9.5|65.5|19.5|4.5|60.5|1.75|0.09|30|porzione|torrone mandorle
+Cantucci|Dolci|9.37|66.83|15.87|4|35.17|4.2|0.47|30|porzione|cantucci biscotti di prato
+Amaretti morbidi|Dolci|12.5|46.5|24.5|2|42.75|1.85|0.1|30|porzione|amaretti
+Savoiardi italiani|Dolci|8.15|77.5|3.8|2.5|42|1|0.24|20|porzione|savoiardi
+Frollini|Dolci|7|72|16|2.5|23|5|0.5|30|porzione|biscotti frollini frollino
+Biscotti secchi|Dolci|7.05|66.6|17.5|1.9|24|5.9|0.65|30|porzione|biscotti secchi colazione
+Wafer alla nocciola|Dolci|8.23|58.33|26.67|2.5|23.33|19|0.34|30|porzione|wafer
+Crema spalmabile alla nocciola e cacao|Dolci|7.75|54.25|31.95|3|51.15|7.65|0.14|15|cucchiaio|nutella crema nocciole
+Tiramisù|Dolci|4.37|26.53|16.9|0.8|19.97|9.4|0.11|100|porzione|tiramisu
+Panna cotta|Dolci|3.65|15.36|7.71|0|13.51|4.39|0.28|100|porzione|panna cotta
+Pastiera napoletana|Dolci|7|40|14|1.5|25|6|0.2|100|porzione|pastiera
+Cassata siciliana|Dolci|6|50|13|1|42|6|0.1|100|porzione|cassata
+Gelato artigianale alla crema|Dolci|3.6|22|8|0|21|5|0.1|100|porzione|gelato crema fior di latte
+Gelato al cioccolato|Dolci|3.5|27|10.35|1.5|24.5|7.85|0.12|100|porzione|gelato cioccolato
+Confettura di albicocche|Dolci|0.6|49.5|0.2|1.1|46|0|0|20|cucchiaio|marmellata albicocche confettura
+Miele millefiori|Dolci|0.4|75|0|0|75|0|0|20|cucchiaio|miele
+# Cereali, pasta e riso
+Gnocchi di patate|Cereali e pasta|4.05|32|0.45|1.6|0.25|0.15|1.15|180|porzione|gnocchi
+Polenta cotta|Cereali e pasta|2|15|0.5|1|0.2|0.1|0.3|200|porzione|polenta
+Farina per polenta (bramata)|Cereali e pasta|6.75|77.4|1.35|3.3|0.59|0.32|0|80|porzione|farina di mais bramata polenta
+Riso Carnaroli crudo|Cereali e pasta|7.03|82.13|0.53|1.27|0.23|0.1|0.01|80|porzione|riso carnaroli risotto
+Riso Arborio crudo|Cereali e pasta|7.95|84.35|0.68|0.66|0.3|0.3|0|80|porzione|riso arborio risotto
+Riso Basmati crudo|Cereali e pasta|7.9|76.85|1.25|0.71|0.3|0.15|0.01|80|porzione|riso basmati
+Farro perlato crudo|Cereali e pasta|12.5|65|2.5|7|1|0.4|0|80|porzione|farro
+Orzo perlato crudo|Cereali e pasta|9.97|63.67|1.57|12.4|0.6|0.37|0|80|porzione|orzo
+Pasta all'uovo secca|Cereali e pasta|15|68.5|3.7|3|2|1.35|0.12|80|porzione|tagliatelle all'uovo pasta all'uovo
+Tortellini freschi di carne|Cereali e pasta|12.5|40.5|9.75|2|3.35|3.2|1.4|125|porzione|tortellini bolognesi
+Ravioli di ricotta e spinaci freschi|Cereali e pasta|9.85|25.6|10|1.1|4.2|5.35|1|125|porzione|ravioli ricotta spinaci
+Pasta fresca all'uovo (tagliatelle)|Cereali e pasta|11|52|3.5|2.5|2|1|0.1|125|porzione|tagliatelle fresche
+Cous cous precotto|Cereali e pasta|12|70|1.5|3.5|2.5|0.4|0.05|80|porzione|cuscus couscous
+Fiocchi d'avena|Cereali e pasta|13|60|7|10|1|1.3|0.01|40|porzione|fiocchi avena porridge
+# Salse, condimenti e conserve
+Pesto alla genovese|Zuppe e salse|4.15|6.05|45.6|1.5|4.8|6.2|3|25|porzione|pesto basilico
+Sugo al pomodoro e basilico|Zuppe e salse|1.4|5.15|3.2|2|4.6|0.45|0.71|100|porzione|sugo pronto pomodoro basilico
+Ragù alla bolognese|Zuppe e salse|7|5|8|1|3|3|0.9|100|porzione|ragù ragu carne
+Pomodori secchi sott'olio|Verdure|3.6|7.3|14.65|6|6.9|1.8|2.1|30|porzione|pomodori secchi
+Carciofini sott'olio|Verdure|3.2|3.27|5.47|6.6|2.27|0.75|1.3|50|porzione|carciofini
+Melanzane grigliate sott'olio|Verdure|1.15|5.35|5.6|3.4|3.4|0.85|0.75|50|porzione|melanzane sott'olio
+Olive taggiasche|Verdure|1.8|1.23|24.73|4.25|1.4|3.5|5.67|30|porzione|olive taggiasche
+Aceto balsamico di Modena|Zuppe e salse|0.5|17|0|0|15|0|0.05|10|cucchiaio|aceto balsamico
+Hummus di ceci|Legumi|7|11|20|5|1|3|1.2|50|porzione|hummus
+# Pesce in scatola
+Tonno all'olio d'oliva (sgocciolato)|Pesce|24.67|0|13|0|0|2.35|0.98|52|scatoletta|tonno sott'olio scatoletta
+Tonno al naturale (sgocciolato)|Pesce|26.5|0|0.75|0|0|0.25|1.05|52|scatoletta|tonno naturale
+Acciughe sott'olio|Pesce|20.1|0|14.73|0|0|2.99|11.54|20|porzione|alici acciughe
+Sgombro all'olio d'oliva (sgocciolato)|Pesce|25.33|0|7.4|0|0|1.73|1.08|60|porzione|sgombro
+# Legumi secchi
+Lenticchie secche|Legumi|24|52.5|1.75|14|2.1|0.2|0.02|80|porzione|lenticchie
+Ceci secchi|Legumi|21.4|50.65|5.45|14.15|3.7|0.71|0.01|80|porzione|ceci
+Fagioli cannellini secchi|Legumi|22|47|1.5|17|2|0.3|0|80|porzione|cannellini
+Fagioli borlotti secchi|Legumi|21|47|1.5|17|2|0.3|0|80|porzione|borlotti
+Cicerchie secche|Legumi|28.5|50|2.05|5.5|1|0.15|0.04|80|porzione|cicerchie
+# Bevande
+Cappuccino|Bevande|2.5|3.5|1.8|0|3.5|1.1|0.05|125|cappuccino|cappuccino bar
+Caffè macchiato|Bevande|1|1.2|0.7|0|1.2|0.4|0.02|40|caffè|macchiato
+# Altre voci della dispensa
+Prosciutto crudo di Parma DOP|Salumi e insaccati|25.5|0.25|19.5|0|0|6.75|4.55|50|porzione|prosciutto di parma
+Prosciutto crudo di San Daniele DOP|Salumi e insaccati|26|0|16.5|0|0|6.25|5.2|50|porzione|prosciutto san daniele
+Bacon affumicato|Salumi e insaccati|17.25|0.62|34.25|0|0.5|13.5|3.38|30|porzione|pancetta affumicata
+Salsiccia piccante calabrese|Salumi e insaccati|23.5|1.85|26.5|0|0.85|9.25|3.7|100|porzione|salsiccia piccante
+Zampone|Salumi e insaccati|20|0.75|26.5|0|1|9.35|1.65|120|porzione|zampone modena
+Quartirolo lombardo|Latticini e uova|20.5|0|25.5|0|0|17|1.7|50|porzione|quartirolo
+Raschera|Latticini e uova|24|0.5|27|0|0.5|18|1.9|50|porzione|raschera
+Castelmagno|Latticini e uova|24.1|1.59|34.81|0|0.05|19.9|1.9|40|porzione|castelmagno
+Provolone piccante|Latticini e uova|25.77|0.25|28.77|0|0|18.5|1.77|40|porzione|provolone piccante
+Fiocchi di latte|Latticini e uova|11|3|4.5|0|3|2.8|0.7|100|porzione|fiocchi di latte cottage
+Burro|Latticini e uova|0.5|0.8|83.33|0|0.8|55.5|0.03|10|cucchiaio|burro
+Yogurt intero bianco|Latticini e uova|3.92|4.42|4.17|0|4.17|2.92|0.12|125|vasetto|yogurt bianco intero
+Yogurt magro alla frutta|Latticini e uova|3.74|14|0.32|0.3|12.4|0.2|0.1|125|vasetto|yogurt frutta
+Latte parzialmente scremato UHT|Latticini e uova|3.45|5|1.6|0|4.97|1.1|0.12|200|bicchiere|latte parzialmente scremato
+Latte intero UHT|Latticini e uova|3.3|4.87|3.63|0|4.87|2.5|0.12|200|bicchiere|latte intero
+Latte di soia (senza zucchero)|Bevande|3.15|0.15|1.75|0.4|0|0.3|0.1|200|bicchiere|latte di soia bevanda soia
+Latte di mandorla (senza zucchero)|Bevande|0.4|0.2|1.05|0.3|0|0.1|0.12|200|bicchiere|latte di mandorla bevanda mandorla
+Latte di avena|Bevande|0.55|6.55|1.25|1.65|3.75|0.2|0.1|200|bicchiere|latte di avena bevanda avena
+Pane integrale in cassetta|Prodotti da forno|10.1|39.5|4.5|6.85|3.5|0.65|1.55|60|porzione|pane integrale cassetta
+Pane di segale scuro|Prodotti da forno|7|45|1.5|8|3|0.3|1.3|60|porzione|pane di segale
+Pan brioche|Prodotti da forno|9.45|48|10.9|1.7|6.55|5.85|0.59|50|porzione|pan brioche
+Biscotti integrali|Dolci|8.55|61.5|15.5|10.35|20|1.65|0.78|30|porzione|biscotti integrali
+Barretta di cereali al cioccolato|Dolci|7.85|62.05|19.6|6.5|23.9|4.35|0.65|25|barretta|barretta cereali
+Cioccolato fondente 70%|Dolci|8.72|32.8|41.02|11|27.6|24.45|0.05|20|porzione|cioccolato fondente
+Cioccolato al latte|Dolci|7.5|56|31|2|55|19|0.2|20|porzione|cioccolato al latte
+Zeppole di San Giuseppe|Dolci|5|45|14|1|24|6|0.2|80|zeppola|zeppola
+Sfogliatella riccia|Dolci|8|50|14|2|20|6|0.3|100|sfogliatella|sfogliatella
+Crostata alla marmellata|Dolci|5|60|14|2|27|7|0.3|80|porzione|crostata marmellata
+Ciambella da colazione|Dolci|6.91|66.11|18.04|1.9|23.26|5.8|0.37|60|porzione|ciambellone torta da colazione
+Pan di Spagna|Dolci|7.45|62.5|6.5|1.25|29.5|1.65|0.93|50|porzione|pan di spagna
+Gelato al pistacchio|Dolci|5|23|12|1|21|3|0.1|100|porzione|gelato pistacchio
+Sorbetto al limone|Dolci|0.35|29.5|0|0.3|28.5|0|0.01|100|porzione|sorbetto limone
+Granita al limone|Dolci|0|22|0|0|22|0|0|150|porzione|granita
+Olio extravergine di oliva|Oli e grassi|0|0|91|0|0|14.5|0|10|cucchiaio|olio evo extravergine olio d'oliva
+Cime di rapa|Verdure|3|3|0.5|2.5|1|0.1|0.05|150|porzione|friarielli cime di rapa broccoletti
+Cicoria selvatica|Verdure|1.8|2.5|0.3|3.5|0.7|0.1|0.05|150|porzione|cicoria
+Radicchio di Treviso|Verdure|1.4|3|0.1|3|0.5|0|0.03|100|porzione|radicchio trevigiano
+Pomodorini ciliegini|Verdure|1|3|0.2|1.2|2.7|0|0.01|100|porzione|pomodorini ciliegino
+Zucchine|Verdure|1.5|2|0.3|1.2|1.7|0.1|0.01|150|porzione|zucchine zucchina
+Melanzane|Verdure|1|2.6|0.2|2.5|2.2|0|0.01|150|porzione|melanzana melanzane
+Carciofi|Verdure|2.7|2.5|0.2|5.5|1|0|0.05|150|porzione|carciofo
+Finocchi|Verdure|1.2|1|0.2|2.2|1|0|0.1|150|porzione|finocchio
+Bietole|Verdure|1.4|1.5|0.2|1.9|1|0|0.2|150|porzione|bietola coste
+Rucola|Verdure|2.6|2|0.5|1.6|2|0.1|0.05|50|porzione|rucola rughetta
+Polpo lessato|Pesce|25|1|2|0|0|0.4|0.8|100|porzione|polpo
+Baccalà ammollato|Pesce|17|0|0.7|0|0|0.2|0.5|150|porzione|baccalà merluzzo salato
+Alici fresche|Pesce|17|0|4|0|0|1|0.2|150|porzione|acciughe fresche
+Orata|Pesce|19|0|3|0|0|0.8|0.2|150|porzione|orata
+Spigola|Pesce|18|0|3|0|0|0.8|0.2|150|porzione|branzino spigola
+Bottarga di muggine|Pesce|40|1|18|0|0|4|6|10|porzione|bottarga
+Pomodori pelati in scatola|Verdure|1|3.55|0.15|1|3.2|0.05|0.01|100|porzione|pelati
+Passata di pomodoro|Zuppe e salse|1.25|4.95|0.1|1.1|4|0|0.37|100|porzione|passata pomodoro
+Brodo vegetale (dado)|Zuppe e salse|0.3|1|0.1|0|0.5|0|0.5|250|porzione|brodo dado
+Minestrone di verdure|Zuppe e salse|2.3|6.4|0.5|2.9|2.1|0.05|0.04|250|porzione|minestrone
+Pasta e fagioli|Zuppe e salse|4.5|14|2|3.5|1|0.4|0.7|250|porzione|pasta e fagioli
+Risotto alla milanese|Cereali e pasta|3|27|5|0.5|0.5|2.5|0.6|200|porzione|risotto zafferano
+Lasagne alla bolognese|Cereali e pasta|7.25|12.5|7.95|1.4|3.45|3.7|0.81|250|porzione|lasagne
+Parmigiana di melanzane|Verdure|7.27|5.73|8.17|2.1|4.93|3.43|0.88|250|porzione|parmigiana
+
+# Colazione e spesa di ogni giorno (10-12-2026). Stime indicative scritte da WellCraft: nessun valore da CREA, BDA IEO o Open Food Facts.
+# Nell'ultima colonna: parole per la ricerca, poi dopo « # » i nomi esatti (separati da virgole) con cui la persona cerca questo alimento: vengono per primi.
+Muesli|Cereali da colazione|10|66|6.5|8|20|1.2|0.05|40|porzione|müsli cereali con frutta secca uvetta fiocchi # muesli,musli,müsli,mueslis
+Muesli al cioccolato|Cereali da colazione|9|63|10|7|22|3.5|0.1|40|porzione|müsli muesli cioccolato cereali
+Fiocchi di mais (cornflakes)|Cereali da colazione|7|84|0.9|3|8|0.2|1|30|porzione|corn flakes cereali da colazione fiocchi di mais # cornflakes,corn flakes,cereali,cereali da colazione,fiocchi di mais
+Cereali soffiati al cioccolato|Cereali da colazione|6|79|3.5|4|30|1.5|0.5|30|porzione|cereali al cioccolato choco palline
+Fiocchi di crusca (bran flakes)|Cereali da colazione|11|63|2|15|17|0.4|1|30|porzione|cereali integrali crusca bran
+Riso bianco, crudo|Cereali e pasta|7|80|0.6|1.4|0.2|0.2|0.01|80|porzione|riso # riso,riso bianco
+Riso bianco, cotto|Cereali e pasta|2.7|28|0.3|0.4|0|0.1|0|150|porzione|riso lessato cotto
+Mela, cruda|Frutta|0.3|14|0.2|2.4|10.4|0.04|0|180|mela media|mele mela frutto # mela,mele
+Cetrioli, crudi|Verdure|0.7|2.9|0.1|0.5|1.7|0|0|100|porzione|cetriolo cetrioli # cetriolo,cetrioli
+Uovo di gallina, intero|Latticini e uova|12.4|0.7|9.7|0|0.7|3|0.35|60|uovo medio|uova uovo intero crudo # uovo,uova
+Acqua naturale|Bevande|0|0|0|0|0|0|0|200|bicchiere|acqua minerale liscia frizzante # acqua
+Merendina al cacao con ripieno|Snack|6.5|52|19|1.5|30|8|0.5|35|merendina|merendine snack dolce
+Merendina alla marmellata|Snack|5|60|9|2|28|1.5|0.4|35|merendina|merendine snack ciambella
+Tramezzino al tonno|Piatti pronti|9|27|13|1.5|3|2|1.1|80|tramezzino|tramezzini panino imbottito
+Skyr|Latticini e uova|11|4|0.2|0|4|0.1|0.1|150|vasetto|yogurt islandese
+Kefir|Latticini e uova|3.4|4.5|2|0|4.5|1.3|0.1|200|bicchiere|kefir latte fermentato
+Panna da cucina|Latticini e uova|2|3.5|20|0|3.4|13|0.1|50|porzione|panna fresca da cucina
+Fesa di tacchino a fette|Salumi e insaccati|21|1.5|1.5|0|0.8|0.5|2.4|50|porzione|affettato tacchino arrosto petto
+Cotoletta impanata, fritta|Piatti pronti|21|14|13|0.8|0.5|3|0.9|120|porzione|cotoletta milanese pollo vitello impanata
+
+Succo di frutta|Bevande|0.4|11|0.1|0.2|10.5|0|0.01|200|bicchiere|succhi succo di frutta bevanda alla frutta nettare # succo di frutta,succhi,succo

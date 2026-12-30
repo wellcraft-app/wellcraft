@@ -1,0 +1,82 @@
+{
+  "sourceLanguage" : "it",
+  "strings" : {
+    "%lld di %lld serie" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "%lld of %lld sets"
+          }
+        }
+      }
+    },
+    "Durata della seduta" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Workout duration"
+          }
+        }
+      }
+    },
+    "In corso" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "In progress"
+          }
+        }
+      }
+    },
+    "In pausa" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Paused"
+          }
+        }
+      }
+    },
+    "Recupero" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Rest"
+          }
+        }
+      }
+    },
+    "Recupero in pausa" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Rest paused"
+          }
+        }
+      }
+    },
+    "Seduta in pausa" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Workout paused"
+          }
+        }
+      }
+    }
+  },
+  "version" : "1.0"
+}

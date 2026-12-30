@@ -1,0 +1,32 @@
+WellCraft — dati e licenze
+
+Dati scritti da WellCraft (nomi italiani di alimenti ed esercizi, sinonimi, istruzioni, programmi, schede italiane proprie):
+Mozilla Public License 2.0, come il codice (file LICENSE).
+Dati di terzi: restano sotto la loro licenza, indicata qui sotto per ogni fonte.
+Il nome WellCraft e il logo non sono compresi in nessuna di queste licenze: restano riservati.
+
+foods_it.tsv, foods_parts_it.txt, foods.sqlite (copia nell'app: apple/App/foods.sqlite)
+
+Fonte: U.S. Department of Agriculture, Agricultural Research Service.
+FoodData Central. fdc.nal.usda.gov
+Raccolte usate: SR Legacy (aprile 2018) e Foundation Foods (31 ottobre 2024).
+Licenza dei dati USDA: pubblico dominio, CC0 1.0 Universal
+(https://creativecommons.org/publicdomain/zero/1.0/).
+
+Citazione: U.S. Department of Agriculture, Agricultural Research Service. FoodData Central, 2018-2024.
+fdc.nal.usda.gov (SR Legacy, aprile 2018; Foundation Foods, ottobre 2024; escluse le voci «American Indian/Alaska Native Foods»).
+
+Modifiche: scelta degli alimenti comuni, nomi italiani composti a pezzi (dizionario in foods_parts_it.txt, scritto da WellCraft), valori per 100 g, sale calcolato dal
+sodio (× 2,5), porzioni con nomi italiani e porzione proposta per categoria (di comodo, non una raccomandazione), nomi italiani scritti da WellCraft.
+I nomi italiani e il dizionario sono sotto Mozilla Public License 2.0.
+
+I valori sono indicativi, possono contenere errori e non sono per uso medico.
+
+Esercizi (core/src/exercises_ext_it.txt, generato da data/scripts/build_exercises.py)
+
+Fonte dei fatti (nome inglese, muscoli, attrezzo, tipo): free-exercise-db
+(github.com/yuhonas/free-exercise-db), pubblico dominio, licenza Unlicense (https://unlicense.org).
+Nomi italiani, sinonimi e istruzioni sono testi scritti da WellCraft, sotto Mozilla Public License 2.0. Nessuna immagine di terzi.
+
+Schede italiane proprie (data/foods_own_it.txt, ids da 9.000.000): nomi e valori scritti da WellCraft come stime indicative
+per 100 g, non verificate sui siti dei produttori. Licenza: Mozilla Public License 2.0. Non derivano da CREA, BDA IEO né Open Food Facts. Non sono per uso medico.

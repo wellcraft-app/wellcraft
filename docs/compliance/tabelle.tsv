@@ -1,0 +1,106 @@
+# Registro delle tabelle dell'archivio. Una tabella nuova senza riga qui fa fallire il test `guardie`: prima si decide che dato è.
+# tipo: salute = dato sanitario o del corpo (deve stare in sync::sensitive_tables) · valutare = può rivelare la salute, oggi trattato come ordinario · ordinario · tecnico
+# esporta: sì/no = esce con «Esporta tutto»
+# tabella	tipo	esporta	contenuto
+catalog_adopted	ordinario	sì	
+documents	salute	sì	referti e documenti
+shares	salute	sì	condivisioni di documenti
+appointments	salute	sì	visite
+visit_prep	salute	sì	domande e sintomi per una visita
+measurements	salute	sì	pressione, frequenza, glicemia, sonno…
+journal	salute	sì	diario della salute
+deadlines	salute	sì	scadenze sanitarie
+consents	salute	sì	consensi a professionisti
+consent_log	salute	sì	storia dei consensi
+access_log	salute	sì	registro degli accessi
+foods	ordinario	sì	
+diary	valutare	sì	pasti
+recipes	ordinario	sì	
+recipe_items	ordinario	sì	
+saved_meals	ordinario	sì	
+goals	valutare	sì	obiettivi di calorie e nutrienti
+profile	valutare	sì	sesso, età, altezza, peso e attività per stimare le calorie
+plan_items	valutare	sì	piano alimentare
+plan_meta	valutare	sì	autore del piano
+quick_entries	valutare	sì	calorie rapide
+water	ordinario	sì	
+nutri_prefs	valutare	sì	preferenze alimentari
+shopping_checked	ordinario	sì	
+food_units	ordinario	sì	
+shopping_extra	ordinario	sì	
+goal_days	valutare	sì	obiettivi per giorno
+weight_goals	salute	sì	obiettivi di peso
+steps	salute	sì	passi
+pantry_items	ordinario	sì	
+pantry_moves	ordinario	sì	
+pantry_skips	tecnico	sì	credenza: pasti non scalati
+pro_profile	ordinario	no	
+pro_clients	valutare	no	clienti del professionista
+pro_plans	valutare	no	piani dei clienti
+pro_plan_reviews	valutare	no	revisioni
+pro_notes	valutare	no	note private del professionista
+pro_agenda	valutare	no	agenda del professionista
+pro_exchange_log	tecnico	no	registro degli scambi
+plan_validations	valutare	sì	esito di un professionista su un piano
+settings	tecnico	sì	impostazioni
+reminders	ordinario	sì	
+mcp_log	tecnico	sì	registro delle uscite
+today_modules	tecnico	sì	moduli di Oggi
+today_state	tecnico	sì	stato di Oggi
+today_checklist	ordinario	sì	spunte a mano della checklist di Oggi: quattro voci fisse, nessun valore e nessun testo
+exercises	ordinario	sì	
+gym_equipment	ordinario	sì	
+programs	ordinario	sì	
+program_days	ordinario	sì	
+program_exercises	ordinario	sì	
+workouts	valutare	sì	sedute, note e sensazioni
+workout_sets	ordinario	sì	
+load_changes	ordinario	sì	
+substitute_feedback	valutare	sì	cambi di esercizio accettati o rifiutati; il motivo è testo libero e può accennare a un dolore
+body_metrics	salute	sì	peso e misure
+progress_photos	salute	sì	foto del corpo (percorso)
+timer_presets	ordinario	sì	
+stretch_routines	ordinario	sì	
+training_state	tecnico	sì	stato della seduta
+rest_done	ordinario	sì	
+run_plan	valutare	sì	piano di corsa
+activity_plans	valutare	sì	programmi di cardio e mobilità: nome e risposte della guida
+activity_plan_sessions	valutare	sì	sedute dei programmi di cardio e mobilità; la nota è testo libero
+gyms	ordinario	sì	
+program_targets	ordinario	sì	
+ai_changes	salute	sì	com'era una voce di Salute prima che l'IA la scrivesse
+trash	valutare	sì	contenuto delle voci cancellate dall'IA (anche pasti e sedute)
+privacy_choices	tecnico	no	scelte di privacy della persona (prova del consenso)
+health_trash	salute	sì	contenuto delle voci di Salute e del corpo cancellate dall'IA
+mind_checkins	salute	sì	check-in Psiche: stress, energia, umore, sonno percepito, carico mentale
+mind_entries	salute	sì	journaling, scarico pensieri, gratitudine, valori, routine, pause
+mind_plan	salute	sì	segnali precoci e piano personale Psiche
+mind_contacts	salute	sì	contatti di supporto Psiche
+athlete_profile	valutare	sì	obiettivi, non negoziabili e contesto scritti dalla persona o dall'IA; è testo libero e può accennare alla salute
+context_notes	valutare	sì	abitudini e note scritte o proposte dall'IA (non Salute)
+context_note_events	tecnico	sì	storia delle note: solo stati e nomi dei campi
+context_health_notes	salute	sì	abitudini e note di Salute
+context_health_note_events	salute	sì	storia delle note di Salute: solo stati e nomi dei campi
+context_note_heads	tecnico	sì	stato di ogni nota (versione confermata corrente, dimenticata), senza testo
+context_note_erasures	tecnico	sì	chiavi delle note eliminate per sempre, senza testo
+context_health_note_heads	salute	sì	stato di ogni nota di Salute, senza testo
+context_health_note_erasures	salute	sì	chiavi delle note di Salute eliminate per sempre, senza testo
+diary_rewrites	valutare	sì	copia di una giornata del diario prima di una riscrittura; resta sul dispositivo
+pantry_reservations	ordinario	sì	credenza: alimenti messi da parte
+pantry_batches	ordinario	sì	credenza: porzioni già cucinate
+pantry_batch_moves	ordinario	sì	
+pantry_batch_items	ordinario	sì	
+mind_sleep	salute	sì	ore di sonno di ogni notte, scritte a mano o confermate dalla proposta del telefono
+mind_reflections	salute	sì	riflessioni del Diario
+mind_reflection_refs	salute	sì	a che cosa si riferisce ogni riflessione
+quick_notes	valutare	sì	note veloci, tranne quelle di Salute che stanno in journal
+area_docs	valutare	sì	documenti di Allenamento e Nutrizione: schede e piani di prima; un piano può rivelare la salute
+lab_results	salute	sì	esami del sangue: nome, valore, unità, data
+doc_queue	salute	sì	documenti in arrivo non ancora controllati, con ciò che un'IA ne ha copiato; resta sul dispositivo
+medicines	salute	sì	farmaci e integratori, con dosi, orari e promemoria
+medicine_doses	salute	sì	giorno e orario in cui la persona ha segnato «Preso»
+lab_favorites	salute	sì	esami del sangue che la persona vuole seguire, e in che ordine
+about_me	salute	sì	allergie, condizioni, interventi, familiarità e donazioni
+body_composition	salute	sì	rilevazioni di composizione corporea
+day_totals	valutare	sì	totali importati di un giorno senza pasti
+exercise_totals	ordinario	sì	totali importati di allenamento

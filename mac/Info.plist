@@ -1,0 +1,29 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0">
+<dict>
+	<!-- Come su iPhone: nome pubblico del server MCP, passato a xcodebuild con WC_CONNECTOR_HOST=…; vuoto se manca. -->
+	<key>WCConnectorHost</key>
+	<string>$(WC_CONNECTOR_HOST)</string>
+	<!-- Aggiornamenti (Sparkle). L'indirizzo resta per sempre dentro le versioni già installate. -->
+	<key>SUFeedURL</key>
+	<string>https://wellcraft.eu/desk/aggiornamenti.xml</string>
+	<!-- Chiave pubblica degli aggiornamenti (26-12-2026). La parte privata sta solo nel Portachiavi di chi pubblica. -->
+	<key>SUPublicEDKey</key>
+	<string>6YJnrh/SBaWvlauiuGmJOmNoCv+2s4gg//2a5p2886g=</string>
+	<key>SUEnableAutomaticChecks</key>
+	<true/>
+	<key>SUAutomaticallyUpdate</key>
+	<true/>
+	<key>SUEnableSystemProfiling</key>
+	<false/>
+	<key>SUVerifyUpdateBeforeExtraction</key>
+	<true/>
+	<key>SURequireSignedFeed</key>
+	<true/>
+	<key>SURequireFeedBundleIdentifier</key>
+	<true/>
+	<key>SUAllowsPackageUpdates</key>
+	<false/>
+</dict>
+</plist>

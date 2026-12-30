@@ -1,0 +1,23 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0">
+<dict>
+	<!-- Solo ciò che le chiavi INFOPLIST_KEY_ non coprono: il resto lo genera Xcode. -->
+	<!-- iPhone con ProMotion: senza questa chiave le animazioni di Core Animation restano a 60 Hz. -->
+	<key>CADisableMinimumFrameDurationOnPhone</key>
+	<true/>
+	<!-- Stesso buio da cui parte l'animazione d'apertura (LaunchSplash.swift). -->
+	<key>UILaunchScreen</key>
+	<dict>
+		<key>UIColorName</key>
+		<string>LaunchBackground</string>
+	</dict>
+	<!-- Nome del server MCP personale: si passa a xcodebuild con WC_CONNECTOR_HOST=…; vuoto se manca. -->
+	<key>WCConnectorHost</key>
+	<string>$(WC_CONNECTOR_HOST)</string>
+	<key>UIBackgroundModes</key>
+	<array>
+		<string>location</string>
+	</array>
+</dict>
+</plist>

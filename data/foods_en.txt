@@ -1,0 +1,699 @@
+# Nomi inglesi degli alimenti di uso comune (rank 1 di foods_it.tsv) e delle schede italiane di WellCraft (foods_own_it.txt).
+# Scritti da noi il 24/12/2026: il nome USDA è troppo tecnico, le schede italiane non ne avevano uno. Gli altri alimenti usano il nome USDA (build_names_en.py).
+# DA RILEGGERE da una persona di madrelingua. Colonne: nome italiano|nome inglese|chiavi di ricerca inglesi (facoltative, separate da virgola)
+Pretzel salati|Salted pretzels|
+Cioccolato bianco|White chocolate|
+Gelato alla vaniglia|Vanilla ice cream|
+Cioccolato al latte|Milk chocolate|
+Limone, senza buccia|Lemon, peeled|
+Succo di limone fresco|Lemon juice, fresh|
+Lamponi|Raspberries|
+Fragole|Strawberries|
+Anguria|Watermelon|
+Succo di mela|Apple juice|
+Lonza di maiale, cruda|Pork loin, raw|
+Costine di maiale, crude|Pork spareribs, raw|
+Carne macinata di maiale, cruda|Ground pork, raw|
+Focaccia|Focaccia|
+Popcorn all'aria|Popcorn, air-popped|
+Caramelle gommose|Gumdrops|
+Crema di nocciole al cioccolato|Chocolate hazelnut spread|
+Pane multicereali|Multigrain bread|
+Prosciutto di tacchino a fette|Turkey ham, sliced|
+Kiwi verde|Green kiwi|
+Prugne secche|Prunes|
+Pesche sciroppate, sgocciolate|Peaches in syrup, drained|
+Datteri Medjoul|Medjool dates|
+Ananas|Pineapple|
+Clementine|Clementines|
+Mela Golden, con buccia|Golden Delicious apple, with skin|
+Braciola di maiale con osso, cruda|Pork chop, bone-in, raw|
+Filetto di maiale, crudo|Pork tenderloin, raw|
+Pancetta tesa, cruda|Bacon, raw|
+Carciofi, lessati|Artichokes, boiled|
+Asparagi, crudi|Asparagus, raw|
+Cetriolo con buccia|Cucumber, with peel|
+Edamame, cotti|Edamame, cooked|
+Lattuga cappuccina|Butterhead lettuce|
+Patatine fritte surgelate, al forno|Frozen French fries, baked|
+Farina di patate|Potato flour|
+Zucca, cruda|Pumpkin, raw|
+Zucca, lessata|Pumpkin, boiled|
+Spinaci, crudi|Spinach, raw|
+Spinaci, lessati|Spinach, boiled|
+Patata dolce al forno|Sweet potato, baked|
+Patata dolce, bollita senza buccia|Sweet potato, boiled without skin|
+Purè di patate con latte e burro|Mashed potatoes with milk and butter|
+Ketchup|Ketchup|
+Cetriolini sott'aceto|Dill pickles|
+Radicchio|Radicchio|
+Pomodori secchi|Sun-dried tomatoes|
+Tahina (crema di sesamo)|Tahini (sesame paste)|
+Birra|Beer|
+Birra leggera|Light beer|
+Budino al cioccolato|Chocolate pudding|
+Gelato al cioccolato|Chocolate ice cream|
+Gelato alla fragola|Strawberry ice cream|
+Yogurt gelato alla vaniglia|Vanilla frozen yogurt|
+Marmellata di arance|Orange marmalade|
+Zucchero di canna|Brown sugar|
+Farina di mais gialla|Yellow cornmeal|
+Quinoa, cruda|Quinoa, uncooked|
+Riso bianco a chicco lungo, crudo|Long-grain white rice, uncooked|rice,white rice
+Riso bianco a chicco lungo, cotto|Long-grain white rice, cooked|
+Germe di grano|Wheat germ|
+Farina integrale di frumento|Whole wheat flour|
+Farina di frumento 00|All-purpose flour|flour
+Farina di frumento per pane (manitoba)|Bread flour|
+Pasta integrale, cotta|Whole wheat pasta, cooked|
+Spaghetti di riso, cotti|Rice noodles, cooked|
+Quinoa, cotta|Quinoa, cooked|
+Farina integrale di grano tenero|Soft whole wheat flour|
+Melone cantalupo|Cantaloupe|
+Olive nere in salamoia|Black olives, canned|
+Olive verdi in salamoia|Green olives, brined|
+Arancia|Orange|
+Mandarino|Tangerine|
+Pera|Pear|
+Melagrana|Pomegranate|
+Fagiolini, lessati|Green beans, boiled|
+Barbabietola, cruda|Beets, raw|
+Carciofi, crudi|Artichokes, raw|
+Mais dolce in scatola, sgocciolato|Canned sweet corn, drained|
+Melanzane, crude|Eggplant, raw|
+Melanzane, lessate|Eggplant, boiled|
+Aglio|Garlic|
+Zenzero fresco|Fresh ginger|
+Porro|Leek|
+Lattuga romana|Romaine lettuce|
+Lattuga iceberg|Iceberg lettuce|
+Funghi champignon, crudi|White mushrooms, raw|
+Ravanelli|Radishes|
+Germogli di soia, crudi|Soybean sprouts, raw|
+Zucchine, crude|Zucchini, raw|
+Zucchine, lessate|Zucchini, boiled|
+Peperone giallo, crudo|Yellow bell pepper, raw|
+Pomodori secchi sott'olio|Sun-dried tomatoes in oil, drained|
+Finocchio|Fennel|
+Rucola|Arugula|
+Semi di lino|Flaxseed|
+Anacardi tostati salati|Cashews, roasted and salted|
+Pistacchi tostati salati|Pistachios, roasted and salted|
+Fiorentina (T-bone) alla griglia|T-bone steak, grilled|
+Cacao amaro in polvere|Unsweetened cocoa powder|
+Miele|Honey|
+Confettura|Jam|
+Zucchero bianco|White sugar|sugar
+Sciroppo d'acero|Maple syrup|
+Patatine in busta|Potato chips|
+Amido di mais (maizena)|Cornstarch|
+Couscous, crudo|Couscous, uncooked|
+Couscous, cotto|Couscous, cooked|
+Riso integrale, crudo|Brown rice, uncooked|
+Riso integrale, cotto|Brown rice, cooked|
+Riso parboiled, crudo|Parboiled rice, uncooked|
+Riso parboiled, cotto|Parboiled rice, cooked|
+Farina di riso|Rice flour|
+Semola di grano duro|Durum wheat semolina|
+Crusca di frumento|Wheat bran|
+Pasta fresca, cruda|Fresh pasta, uncooked|
+Tagliatelle all'uovo, crude|Egg noodles, uncooked|
+Tagliatelle all'uovo, cotte|Egg noodles, cooked|
+Pasta di semola, cruda|Pasta, uncooked|pasta
+Pasta di semola, cotta|Pasta, cooked|
+Pasta integrale, cruda|Whole wheat pasta, uncooked|
+Farina d'avena|Oat flour|
+Farro spelta, crudo|Spelt, uncooked|
+Mango|Mango|
+Papaya|Papaya|
+Pesca|Peach|
+Cachi|Persimmon|
+Susine|Plums|
+Fagiolini, crudi|Green beans, raw|
+Broccoli, lessati|Broccoli, boiled|
+Cavoletti di Bruxelles, lessati|Brussels sprouts, boiled|
+Cavolo cappuccio, crudo|Cabbage, raw|
+Cavolfiore, crudo|Cauliflower, raw|
+Sedano|Celery|
+Bietole, crude|Swiss chard, raw|
+Cicoria|Chicory greens|
+Cipolla, cruda|Onion, raw|onion
+Cipollotti|Scallions|
+Piselli in scatola, sgocciolati|Canned peas, drained|
+Patate con buccia, crude|Potatoes with skin, raw|potato,potatoes
+Patate al forno con buccia|Baked potatoes with skin|
+Pomodori pelati in scatola|Canned whole peeled tomatoes|
+Passata di pomodoro|Tomato purée (passata)|
+Cime di rapa, crude|Turnip greens, raw|
+Patate al forno con buccia, senza sale|Baked potatoes with skin, no salt|
+Peperoncino rosso fresco|Red chili pepper, fresh|
+Peperone rosso, crudo|Red bell pepper, raw|
+Semi di canapa decorticati|Hulled hemp seeds|
+Semi di sesamo|Sesame seeds|
+Mandorle tostate|Almonds, roasted|
+Anacardi|Cashews|
+Castagne bollite|Chestnuts, boiled|
+Cocco fresco|Fresh coconut|
+Cocco grattugiato|Shredded coconut|
+Latte di cocco in scatola|Canned coconut milk|
+Acqua di cocco|Coconut water|
+Noci macadamia|Macadamia nuts|
+Noci pecan|Pecans|
+Pistacchi|Pistachios|
+Pistacchi tostati|Pistachios, roasted|
+Noci|Walnuts|
+Castagne arrostite|Chestnuts, roasted|
+Filetto di manzo alla griglia|Beef tenderloin, grilled|
+Controfiletto di manzo alla griglia|Strip steak, grilled|
+Cioccolato fondente 45-59%|Dark chocolate 45–59%|
+Cioccolato fondente 70-85%|Dark chocolate 70–85%|
+Orzo perlato, crudo|Pearled barley, uncooked|
+Orzo perlato, cotto|Pearled barley, cooked|
+Grano saraceno|Buckwheat|
+Broccoli, crudi|Broccoli, raw|broccoli
+Cavoletti di Bruxelles, crudi|Brussels sprouts, raw|
+Verza|Savoy cabbage|
+Pak choi|Bok choy|
+Carote, crude|Carrots, raw|carrot,carrots
+Carote, lessate|Carrots, boiled|
+Cavolfiore, lessato|Cauliflower, boiled|
+Bietole, lessate|Swiss chard, boiled|
+Indivia belga|Belgian endive|
+Prezzemolo|Parsley|
+Piselli freschi, crudi|Fresh peas, raw|
+Piselli, lessati|Peas, boiled|
+Peperone verde, crudo|Green bell pepper, raw|
+Patate lessate con la buccia|Potatoes boiled in their skin|
+Patate lessate senza buccia|Potatoes boiled without skin|
+Pomodori, crudi|Tomatoes, raw|tomato,tomatoes
+Rape, crude|Turnips, raw|
+Cime di rapa, lessate|Turnip greens, boiled|
+Verdure miste surgelate|Frozen mixed vegetables|
+Scalogno|Shallots|
+Polpa di pomodoro|Crushed tomatoes|
+Semi di chia|Chia seeds|
+Semi di zucca|Pumpkin seeds|
+Semi di zucca tostati|Pumpkin seeds, roasted|
+Semi di girasole|Sunflower seeds|
+Mandorle|Almonds|
+Noci del Brasile|Brazil nuts|
+Anacardi tostati|Cashews, roasted|
+Nocciole|Hazelnuts|
+Nocciole tostate|Hazelnuts, roasted|
+Pinoli|Pine nuts|
+Carne in scatola (corned beef)|Canned corned beef|
+Carne secca di manzo|Dried beef|
+Confettura di albicocche|Apricot jam|
+Bulgur, crudo|Bulgur, uncooked|
+Fontina|Fontina|
+Mozzarella di latte intero|Whole-milk mozzarella|
+Parmigiano|Parmesan|
+Provolone|Provolone|
+Ricotta di latte intero|Whole-milk ricotta|
+Panna fresca da montare|Heavy whipping cream|
+Latte scremato in polvere|Nonfat dry milk|
+Yogurt bianco magro|Plain low-fat yogurt|
+Yogurt bianco scremato|Plain nonfat yogurt|
+Yogurt alla frutta magro|Low-fat fruit yogurt|
+Yogurt greco bianco scremato|Plain nonfat Greek yogurt|greek yogurt
+Yogurt greco bianco 2%|Plain 2% Greek yogurt|
+Cumino|Cumin|
+Curry in polvere|Curry powder|
+Pepe nero|Black pepper|
+Peperoncino di Caienna|Cayenne pepper|
+Zafferano|Saffron|
+Maionese|Mayonnaise|
+Olio di sesamo|Sesame oil|
+Olio di semi di girasole|Sunflower oil|
+Olio di mais|Corn oil|
+Petto di pollo, crudo|Chicken breast, raw|chicken,chicken breast
+Petto di tacchino, crudo|Turkey breast, raw|turkey
+Sugo di pomodoro pronto (marinara)|Marinara sauce, ready-made|
+Gouda|Gouda|
+Gruviera|Gruyère|
+Mozzarella da pizza|Pizza mozzarella (low-moisture)|
+Parmigiano grattugiato|Grated Parmesan|
+Formaggio romano (tipo pecorino)|Romano cheese (pecorino-style)|
+Emmental|Swiss cheese|
+Latte intero|Whole milk|milk
+Latte parzialmente scremato 2%|Reduced-fat milk 2%|
+Latte scremato|Skim milk|
+Latte di capra|Goat milk|
+Yogurt bianco intero|Plain whole-milk yogurt|yogurt
+Uovo intero, crudo|Whole egg, raw|egg,eggs
+Yogurt greco bianco intero|Plain whole-milk Greek yogurt|
+Burro chiarificato (ghee)|Clarified butter (ghee)|
+Cannella|Cinnamon|
+Aglio in polvere|Garlic powder|
+Noce moscata|Nutmeg|
+Origano|Oregano|
+Paprika|Paprika|
+Olio di arachidi|Peanut oil|
+Olio di cocco|Coconut oil|
+Olio d'oliva (anche extravergine)|Olive oil (including extra virgin)|olive oil
+Pollo arrosto con pelle|Roast chicken with skin|
+Petto di pollo arrosto|Roasted chicken breast|
+Petto di tacchino arrosto|Roasted turkey breast|
+Macinato di tacchino, crudo|Ground turkey, raw|
+Petto di pollo alla griglia|Grilled chicken breast|
+Minestrone in scatola|Canned minestrone|
+Pesto fresco|Fresh pesto|
+Pesto in vasetto|Jarred pesto|
+Brodo vegetale|Vegetable broth|
+Salsiccia italiana di maiale, cruda|Italian pork sausage, raw|
+Granola fatta in casa|Homemade granola|
+Fiocchi d'avena istantanei|Instant oats|
+Mela con buccia|Apple with skin|apple
+Mela senza buccia|Apple without skin|
+Albicocche|Apricots|
+Avocado|Avocado|
+Mirtilli|Blueberries|
+Ciliegie|Cherries|
+Datteri|Dates|
+Fesa di manzo (top round), cruda|Beef top round, raw|
+Girello di manzo, crudo|Beef eye of round, raw|
+Controfiletto di manzo, crudo|Strip steak, raw|
+Macinato di manzo 5% grassi, crudo|Ground beef, 5% fat, raw|
+Cracker all'acqua|Water crackers|
+Biscotti secchi tipo Marie|Marie biscuits|
+Tè freddo al limone|Lemon iced tea|
+Caffè americano|Brewed coffee|coffee
+Caffè espresso|Espresso|
+Vino rosato|Rosé wine|
+Tè verde|Green tea|
+Superalcolici 43° (gin, rum, vodka, whisky)|Spirits 86 proof (gin, rum, vodka, whiskey)|
+Bevanda di riso|Rice milk|
+Merluzzo, crudo|Cod, raw|
+Merluzzo, al forno|Cod, baked|
+Gamberi, lessati|Shrimp, boiled|
+Vongole, cotte|Clams, cooked|
+Calamari fritti|Fried calamari|
+Salmone affumicato|Smoked salmon|
+Seppie, cotte|Cuttlefish, cooked|
+Formaggio erborinato (tipo gorgonzola)|Blue cheese (gorgonzola-style)|
+Brie|Brie|
+Camembert|Camembert|
+Fiocchi di latte|Cottage cheese|
+Albume, crudo|Egg white, raw|
+Tuorlo, crudo|Egg yolk, raw|
+Frittata|Omelet|
+Uovo in camicia|Poached egg|
+Uova strapazzate|Scrambled eggs|
+Gelato biscotto|Ice cream sandwich|
+Curcuma|Turmeric|
+Basilico fresco|Fresh basil|
+Senape|Mustard|
+Aceto bianco|White vinegar|
+Capperi|Capers|
+Aceto di vino rosso|Red wine vinegar|
+Aceto balsamico|Balsamic vinegar|
+Lenticchie secche|Lentils, dried|lentils
+Lenticchie, lessate|Lentils, boiled|
+Piselli spezzati secchi|Split peas, dried|
+Arachidi crude|Peanuts, raw|
+Miso|Miso|
+Farina di soia|Soy flour|
+Latte di soia|Soy milk|
+Tofu compatto|Firm tofu|tofu
+Hummus|Hummus|
+Falafel|Falafel|
+Burro di arachidi|Peanut butter|
+Agnello, tagli misti, crudo|Lamb, mixed cuts, raw|
+Costolette di lombata di agnello alla griglia|Lamb loin chops, grilled|
+Coniglio, crudo|Rabbit, raw|
+Scaloppine di vitello, crude|Veal cutlets, raw|
+Pane francese (baguette)|French bread (baguette)|
+Pane di segale|Rye bread|
+Pane di frumento|Wheat bread|bread
+Pane integrale|Whole wheat bread|
+Pan di Spagna|Sponge cake|
+Cheesecake|Cheesecake|
+Brownie|Brownie|
+Biscotti con gocce di cioccolato|Chocolate chip cookies|
+Wafer alla crema|Cream-filled wafers|
+Cracker salati|Saltine crackers|
+Cracker integrali|Whole wheat crackers|
+Crostini di pane|Croutons|
+Muffin ai mirtilli|Blueberry muffin|
+Pancake|Pancakes|
+Pasta sfoglia surgelata|Frozen puff pastry|
+Panino al latte|Dinner roll|
+Panino integrale|Whole wheat roll|
+Pane per hamburger|Hamburger bun|
+Lievito chimico per dolci|Baking powder|
+Savoiardi|Ladyfingers|
+Salsa per pizza|Pizza sauce|
+Brodo di manzo fatto in casa|Homemade beef stock|
+Salame stagionato|Dry salami|
+Petto di tacchino a fette|Sliced turkey breast|
+Würstel di maiale|Pork frankfurter|
+Würstel|Frankfurter|
+Fichi freschi|Fresh figs|
+Bacche di goji secche|Dried goji berries|
+Pompelmo|Grapefruit|
+Scamone di manzo magro, crudo|Lean beef sirloin, raw|
+Proteine del siero isolate in polvere|Whey protein isolate powder|
+Proteine del siero in polvere (whey)|Whey protein powder|
+Vino rosso|Red wine|wine
+Limonata|Lemonade|
+Tè nero|Black tea|tea
+Costata di manzo (ribeye), cruda|Ribeye steak, raw|
+Burro salato|Salted butter|
+Cheddar|Cheddar|
+Formaggio spalmabile|Cream cheese|
+Edam|Edam|
+Feta|Feta|
+Uovo fritto|Fried egg|
+Uovo sodo|Hard-boiled egg|
+Burro|Butter|
+Caprino fresco|Fresh goat cheese|
+Sale|Salt|
+Aceto di mele|Apple cider vinegar|
+Rosmarino fresco|Fresh rosemary|
+Menta fresca|Fresh mint|
+Olio di avocado|Avocado oil|
+Margarina|Margarine|
+Maionese light|Light mayonnaise|
+Acqua del rubinetto|Tap water|water
+Sgombro, crudo|Mackerel, raw|
+Surimi|Surimi|
+Pesce spada, crudo|Swordfish, raw|
+Tonno rosso, crudo|Bluefin tuna, raw|
+Tonno sott'olio, sgocciolato|Tuna in oil, drained|
+Nasello, crudo|Whiting, raw|
+Fagioli neri secchi|Black beans, dried|beans
+Fagioli borlotti, lessati|Borlotti beans, boiled|
+Fagioli borlotti in scatola|Canned borlotti beans|
+Fagioli rossi in scatola|Canned kidney beans|
+Fagioli bianchi secchi|Navy beans, dried|
+Fagioli cannellini in scatola|Canned cannellini beans|
+Ceci secchi|Chickpeas, dried|chickpeas
+Ceci, lessati|Chickpeas, boiled|
+Ceci in scatola, sgocciolati|Canned chickpeas, drained|
+Arachidi tostate senza sale|Peanuts, roasted, unsalted|
+Prosciutto cotto 96% magro|Cooked ham, 96% lean|
+Prosciutto cotto|Cooked ham|ham
+Petto di pollo a fette|Sliced chicken breast|
+Fiocchi d'avena|Rolled oats|oats,oatmeal
+Porridge d'avena all'acqua|Oatmeal made with water|
+Albicocche secche|Dried apricots|
+Banana|Banana|
+More|Blackberries|
+Ribes rosso|Red currants|
+Filetto di manzo, crudo|Beef tenderloin, raw|
+Macinato di manzo 10% grassi, crudo|Ground beef, 10% fat, raw|beef,ground beef
+Hamburger di manzo 15% grassi, alla griglia|Beef burger, 15% fat, grilled|
+Macinato di manzo 20% grassi, crudo|Ground beef, 20% fat, raw|
+Tortilla integrali|Whole wheat tortillas|
+Pane senza glutine|Gluten-free bread|
+Vino bianco Chardonnay|Chardonnay|
+Caffè solubile|Instant coffee|
+Caffè d'orzo|Barley coffee|
+Camomilla|Chamomile tea|
+Acciughe fresche|Fresh anchovies|
+Acciughe sott'olio|Anchovies in oil|
+Baccalà|Salt cod|
+Bastoncini di pesce|Fish sticks|
+Sogliola, cruda|Sole, raw|
+Gamberi, crudi|Shrimp, raw|shrimp
+Vongole, crude|Clams, raw|
+Cozze, crude|Mussels, raw|
+Cozze, cotte|Mussels, cooked|
+Polpo, crudo|Octopus, raw|
+Calamari, crudi|Squid, raw|
+Polpo, lessato|Octopus, boiled|
+Arachidi tostate salate|Peanuts, roasted and salted|
+Soia secca|Soybeans, dried|
+Tempeh|Tempeh|
+Salsa di soia|Soy sauce|
+Lenticchie rosse secche|Red lentils, dried|
+Burger vegetali|Veggie burgers|
+Farina di ceci|Chickpea flour|
+Cosciotto di agnello, crudo|Leg of lamb, raw|
+Cosciotto di agnello arrosto|Roast leg of lamb|
+Macinato di agnello, crudo|Ground lamb, raw|
+Salsa barbecue|Barbecue sauce|
+Besciamella|Béchamel sauce|
+Salsa piccante|Hot sauce|
+Roast beef a fette|Sliced roast beef|
+Salame piccante (pepperoni)|Pepperoni|
+Salsiccia di maiale in padella|Pan-fried pork sausage|
+Salame di maiale e manzo|Pork and beef salami|
+Salame italiano|Italian salami|
+Fichi secchi|Dried figs|
+Uva|Grapes|
+Rum|Rum|
+Vodka|Vodka|
+Whisky|Whiskey|
+Energy drink|Energy drink|
+Latte di mandorla senza zucchero|Unsweetened almond milk|
+Vino bianco|White wine|
+Vino rosso Sangiovese|Sangiovese red wine|
+Vino bianco Pinot Grigio|Pinot Grigio|
+Soda (acqua frizzante)|Club soda|
+Cola|Cola|
+Aranciata|Orange soda|
+Scaloppine di vitello alla griglia|Veal cutlets, grilled|
+Bagel|Bagel|
+Pane italiano|Italian bread|
+Pita|Pita|
+Pita integrale|Whole wheat pita|
+Pane bianco in cassetta|White sandwich bread|
+Pangrattato|Breadcrumbs|
+Grissini|Breadsticks|
+Biscotti al burro|Butter cookies|
+Biscotti di pasta frolla (shortbread)|Shortbread cookies|
+Fette biscottate|Rusks|
+Croissant al burro|Butter croissant|
+Torta di mele|Apple pie|
+Panino rosetta (kaiser)|Kaiser roll|
+Tortilla di mais|Corn tortilla|
+Tortilla di farina|Flour tortilla|
+Waffle|Waffle|
+Lievito di birra fresco|Fresh yeast|
+Lievito di birra secco|Active dry yeast|
+Carne di cavallo, cruda|Horse meat, raw|
+Cola zero|Cola zero|
+Sgombro, al forno|Mackerel, baked|
+Sardine sott'olio|Sardines in oil|
+Spigola (branzino), cruda|Sea bass, raw|
+Trota, cruda|Trout, raw|
+Tonno al naturale|White tuna in water, drained|
+Salmone, crudo|Salmon, raw|salmon
+Salmone, al forno|Salmon, baked|
+Gamberetti, cotti|Small shrimp, cooked|
+Fagioli borlotti secchi|Borlotti beans, dried|
+Fagioli cannellini secchi|Cannellini beans, dried|
+Fagioli cannellini, lessati|Cannellini beans, boiled|
+Fagioli bianchi in scatola|Canned white beans|
+Fave secche|Fava beans, dried|
+Fesa di vitello, cruda|Veal top round, raw|
+Cinghiale, crudo|Wild boar, raw|
+Pomodorini datterini|Grape tomatoes|
+Nettarine|Nectarines|
+Tonno al naturale, sgocciolato|Tuna in water, drained|tuna,canned tuna
+Cipolla rossa|Red onion|
+Mela Granny Smith|Granny Smith apple|
+Mela Gala|Gala apple|
+Mela Fuji|Fuji apple|
+Spinacino|Baby spinach|
+Pomodoro ramato (perino)|Roma tomato|
+Spremuta d'arancia|Fresh orange juice|
+Bevanda d'avena|Oat milk|
+Farina di mandorle|Almond flour|
+Crema di mandorle|Almond butter|
+Fiocchi d'avena integrali|Whole rolled oats|
+Patata dolce, cruda|Sweet potato, raw|
+Farina di castagne|Chestnut flour|
+Fagioli cannellini in scatola, sgocciolati|Canned cannellini beans, drained|
+Farro perlato, crudo|Pearled farro, uncooked|
+Bresaola|Bresaola|
+Speck|Speck|
+Coppa stagionata|Cured coppa|
+'Nduja|'Nduja|
+Mortadella|Mortadella|
+Prosciutto crudo|Prosciutto (dry-cured ham)|
+Prosciutto cotto di alta qualità|High-quality cooked ham|
+Salame Milano|Milano salami|
+Salame piccante|Spicy salami|
+Salame di Felino|Felino salami|
+Finocchiona|Finocchiona (fennel salami)|
+Soppressata calabrese|Calabrian soppressata|
+Pancetta stesa|Pancetta|
+Guanciale|Guanciale|
+Lardo|Lardo|
+Culatello|Culatello|
+Porchetta|Porchetta|
+Würstel di suino e bovino|Pork and beef frankfurters|
+Salsiccia di suino fresca|Fresh pork sausage|
+Cotechino|Cotechino|
+Lonza stagionata|Cured pork loin|
+Salame Napoli|Napoli salami|
+Sopressa veneta|Sopressa veneta|
+Mozzarella di bufala campana|Buffalo mozzarella (Mozzarella di Bufala Campana)|
+Mozzarella fior di latte|Fior di latte mozzarella|
+Burrata|Burrata|
+Stracciatella di bufala|Buffalo stracciatella|
+Crescenza|Crescenza|
+Stracchino|Stracchino|
+Squacquerone di Romagna|Squacquerone di Romagna|
+Robiola|Robiola|
+Ricotta di pecora|Sheep's milk ricotta|
+Mascarpone|Mascarpone|
+Gorgonzola dolce|Mild gorgonzola|
+Gorgonzola piccante|Sharp gorgonzola|
+Taleggio|Taleggio|
+Fontina valdostana DOP|Fontina Val d'Aosta PDO|
+Asiago pressato|Fresh Asiago|
+Provolone dolce|Mild provolone|
+Scamorza|Scamorza|
+Caciocavallo|Caciocavallo|
+Caciotta|Caciotta|
+Pecorino romano|Pecorino Romano|
+Pecorino toscano|Pecorino Toscano|
+Pecorino sardo|Pecorino Sardo|
+Grana Padano|Grana Padano|
+Parmigiano Reggiano|Parmigiano Reggiano|
+Ricotta salata|Ricotta salata|
+Montasio|Montasio|
+Toma piemontese|Toma Piemontese|
+Piadina romagnola|Piadina (Italian flatbread)|
+Friselle|Friselle (twice-baked bread)|
+Taralli pugliesi|Taralli|
+Grissini torinesi|Turin-style breadsticks|
+Pane carasau|Carasau bread|
+Fette biscottate classiche|Classic rusks|
+Crackers salati|Salted crackers|
+Crackers integrali|Whole-grain crackers|
+Gallette di riso|Rice cakes|
+Gallette di mais|Corn cakes|
+Pane in cassetta bianco|Sliced white bread|
+Pane casereccio|Rustic bread|
+Rosetta (michetta)|Rosetta roll|
+Ciabatta|Ciabatta|
+Panino all'olio|Olive oil roll|
+Pane di Altamura|Altamura bread|
+Focaccia genovese|Genoese focaccia|
+Pizza margherita|Pizza Margherita|
+Schiacciatine al rosmarino|Rosemary flatbread crackers|
+Pangrattato di pane|Breadcrumbs from bread|
+Crescentine (tigelle)|Tigelle (Modena flatbread)|
+Cornetto vuoto|Plain cornetto (Italian croissant)|
+Cornetto alla crema|Custard-filled cornetto|
+Cornetto alla marmellata|Jam-filled cornetto|
+Bombolone alla crema|Custard-filled doughnut|
+Pandoro|Pandoro|
+Panettone|Panettone|
+Colomba pasquale|Colomba (Easter cake)|
+Torrone morbido|Soft nougat|
+Cantucci|Cantucci (almond biscotti)|
+Amaretti morbidi|Soft amaretti|
+Savoiardi italiani|Italian ladyfingers|
+Frollini|Shortcrust cookies|
+Biscotti secchi|Plain dry cookies|
+Wafer alla nocciola|Hazelnut wafers|
+Crema spalmabile alla nocciola e cacao|Hazelnut cocoa spread|
+Tiramisù|Tiramisu|
+Panna cotta|Panna cotta|
+Pastiera napoletana|Neapolitan pastiera|
+Cassata siciliana|Sicilian cassata|
+Gelato artigianale alla crema|Artisanal custard gelato|
+Miele millefiori|Wildflower honey|
+Gnocchi di patate|Potato gnocchi|
+Polenta cotta|Polenta, cooked|
+Farina per polenta (bramata)|Coarse polenta cornmeal|
+Riso Carnaroli crudo|Carnaroli rice, uncooked|
+Riso Arborio crudo|Arborio rice, uncooked|
+Riso Basmati crudo|Basmati rice, uncooked|
+Farro perlato crudo|Pearled farro, uncooked (Italian)|
+Orzo perlato crudo|Pearled barley, uncooked (Italian)|
+Pasta all'uovo secca|Dried egg pasta|
+Tortellini freschi di carne|Fresh meat tortellini|
+Ravioli di ricotta e spinaci freschi|Fresh ricotta and spinach ravioli|
+Pasta fresca all'uovo (tagliatelle)|Fresh egg pasta (tagliatelle)|
+Cous cous precotto|Precooked couscous|
+Pesto alla genovese|Pesto alla genovese|
+Sugo al pomodoro e basilico|Tomato and basil sauce|
+Ragù alla bolognese|Bolognese ragù|
+Carciofini sott'olio|Baby artichokes in oil|
+Melanzane grigliate sott'olio|Grilled eggplant in oil|
+Olive taggiasche|Taggiasca olives|
+Aceto balsamico di Modena|Balsamic vinegar of Modena|
+Hummus di ceci|Chickpea hummus|
+Tonno all'olio d'oliva (sgocciolato)|Tuna in olive oil (drained)|
+Tonno al naturale (sgocciolato)|Tuna in water (drained)|
+Sgombro all'olio d'oliva (sgocciolato)|Mackerel in olive oil (drained)|
+Cicerchie secche|Grass peas, dried|
+Cappuccino|Cappuccino|
+Caffè macchiato|Espresso macchiato|
+Prosciutto crudo di Parma DOP|Prosciutto di Parma PDO|
+Prosciutto crudo di San Daniele DOP|Prosciutto di San Daniele PDO|
+Bacon affumicato|Smoked bacon|
+Salsiccia piccante calabrese|Spicy Calabrian sausage|
+Zampone|Zampone|
+Quartirolo lombardo|Quartirolo Lombardo|
+Raschera|Raschera|
+Castelmagno|Castelmagno|
+Provolone piccante|Sharp provolone|
+Yogurt intero bianco|Whole-milk yogurt, plain|
+Yogurt magro alla frutta|Fruit yogurt, low-fat|
+Latte parzialmente scremato UHT|Semi-skimmed UHT milk|
+Latte intero UHT|Whole UHT milk|
+Latte di soia (senza zucchero)|Soy milk (unsweetened)|
+Latte di mandorla (senza zucchero)|Almond milk (unsweetened)|
+Latte di avena|Oat milk drink|
+Pane integrale in cassetta|Sliced whole wheat bread|
+Pane di segale scuro|Dark rye bread|
+Pan brioche|Brioche bread|
+Biscotti integrali|Whole wheat cookies|
+Barretta di cereali al cioccolato|Chocolate cereal bar|
+Cioccolato fondente 70%|Dark chocolate 70%|
+Zeppole di San Giuseppe|Zeppole di San Giuseppe (cream puffs)|
+Sfogliatella riccia|Sfogliatella|
+Crostata alla marmellata|Jam tart|
+Ciambella da colazione|Breakfast ring cake|
+Gelato al pistacchio|Pistachio ice cream|
+Sorbetto al limone|Lemon sorbet|
+Granita al limone|Lemon granita|
+Olio extravergine di oliva|Extra virgin olive oil|
+Cime di rapa|Broccoli rabe|
+Cicoria selvatica|Wild chicory|
+Radicchio di Treviso|Treviso radicchio|
+Pomodorini ciliegini|Cherry tomatoes|
+Zucchine|Zucchini|
+Melanzane|Eggplant|
+Carciofi|Artichokes|
+Finocchi|Fennel bulbs|
+Bietole|Swiss chard|
+Polpo lessato|Boiled octopus|
+Baccalà ammollato|Salt cod, soaked|
+Alici fresche|Fresh anchovies (alici)|
+Orata|Gilthead sea bream|
+Spigola|Sea bass|
+Bottarga di muggine|Mullet bottarga|
+Brodo vegetale (dado)|Vegetable broth (bouillon cube)|
+Minestrone di verdure|Vegetable minestrone|
+Pasta e fagioli|Pasta and bean soup|
+Risotto alla milanese|Risotto alla milanese (saffron risotto)|
+Lasagne alla bolognese|Lasagna Bolognese|
+Parmigiana di melanzane|Eggplant parmigiana|
+Muesli|Muesli|
+Muesli al cioccolato|Chocolate muesli|
+Fiocchi di mais (cornflakes)|Corn flakes|
+Cereali soffiati al cioccolato|Chocolate puffed cereal|
+Fiocchi di crusca (bran flakes)|Bran flakes|
+Riso bianco, crudo|White rice, uncooked|
+Riso bianco, cotto|White rice, cooked|
+Mela, cruda|Apple, raw|
+Cetrioli, crudi|Cucumbers, raw|
+Uovo di gallina, intero|Whole chicken egg|
+Acqua naturale|Still water|
+Merendina al cacao con ripieno|Filled cocoa snack cake|
+Merendina alla marmellata|Jam-filled snack cake|
+Tramezzino al tonno|Tuna tramezzino sandwich|
+Skyr|Skyr|
+Kefir|Kefir|
+Panna da cucina|Cooking cream|
+Fesa di tacchino a fette|Sliced turkey breast (fesa)|
+Cotoletta impanata, fritta|Breaded cutlet, fried|
+Succo di frutta|Fruit juice|

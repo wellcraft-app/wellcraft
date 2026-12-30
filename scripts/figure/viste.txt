@@ -1,0 +1,85 @@
+# Esercizi mostrati anche da altri due angoli: tecnici, multiarticolari o facili da sbagliare.
+# Un identificativo per riga. Le viste usano la stessa posa e gli stessi criteri della figura principale.
+bench_barbell
+squat_barbell
+deadlift
+pullup
+deadlift_conventional
+sumo_deadlift
+trap_bar_deadlift
+romanian_deadlift
+romanian_deadlift_dumbbell
+stiff_leg_deadlift
+deficit_deadlift
+kettlebell_deadlift
+squat_back
+squat_front
+squat_goblet
+squat_bodyweight
+squat_dumbbell
+squat_overhead
+squat_zercher
+squat_box
+squat_sumo_kettlebell
+squat_pistol
+squat_cossack
+hack_squat lato fronte
+leg_press_45 lato
+split_squat_bulgarian
+lunge_forward_barbell
+lunge_reverse_dumbbell
+lunge_walking_dumbbell
+lunge_lateral
+hip_thrust_barbell lato fronte
+nordic_curl
+incline_bench_barbell
+incline_bench_dumbbell
+bench_dumbbell
+decline_bench_barbell
+close_grip_bench
+floor_press_barbell
+dips_bars
+dips_chest
+push_up
+push_up_diamond
+push_up_pike
+row_barbell
+row_barbell_underhand
+row_dumbbell_one_arm
+row_tbar
+cable_row_seated
+lat_pulldown lato
+chinup
+pullup_neutral
+pullup_weighted
+inverted_row
+face_pull lato
+good_morning_barbell
+muscle_up_bar
+overhead_press_barbell
+military_press_barbell
+shoulder_press_dumbbell
+seated_press_dumbbell
+arnold_press_seated
+push_press_barbell
+lateral_raise_dumbbell
+kettlebell_swing
+thruster_barbell
+turkish_get_up_kettlebell
+kettlebell_clean_one_arm
+kettlebell_snatch_one_arm
+handstand lato
+clean
+power_clean
+snatch
+power_snatch
+clean_and_jerk
+hang_clean
+hang_snatch
+plank
+side_plank retro
+ab_wheel
+hanging_leg_raise
+dead_bug
+bird_dog
+curl_barbell lato fronte

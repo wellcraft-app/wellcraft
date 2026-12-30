@@ -1,0 +1,153 @@
+codice | nome | muscolo | attrezzo
+deadlift | Stacco da terra | Schiena | Bilanciere
+romanian_deadlift | Stacco rumeno | Femorali | Bilanciere
+db_romanian_deadlift | Stacco rumeno con manubri | Femorali | Manubri
+sumo_deadlift_kb | Stacco sumo con kettlebell | Glutei | Kettlebell
+burpee | Burpee | Altro | Corpo libero
+stationary_bike | Cyclette | Altro | Macchina
+elliptical | Ellittica | Altro | Macchina
+jump_rope | Salto con la corda | Polpacci | Altro
+fx_air_bike | Air bike a terra | Addome | Corpo libero
+fx_alternate_leg_diagonal_bound | Balzi diagonali alternati | Quadricipiti | Corpo libero
+fx_alternating_hang_clean | Hang clean con kettlebell alternato | Femorali | Kettlebell
+fx_axle_deadlift | Stacco con bilanciere spesso | Schiena | Altro
+fx_bench_jump | Salto sulla panca | Quadricipiti | Corpo libero
+fx_bench_sprint | Sprint sulla panca | Quadricipiti | Altro
+fx_bicycling | Ciclismo | Quadricipiti | Altro
+fx_bottoms_up_clean_from_the_hang_position | Clean con kettlebell capovolta | Altro | Kettlebell
+fx_box_jump_multiple_response | Box jump ripetuti | Femorali | Altro
+fx_box_skip | Skip sul box | Femorali | Altro
+fx_cable_deadlifts | Stacco ai cavi | Quadricipiti | Cavi
+fx_car_deadlift | Stacco con auto | Quadricipiti | Altro
+fx_chest_push_with_run_release | Spinta del petto con corsa | Petto | Altro
+fx_clean | Clean | Femorali | Bilanciere
+fx_clean_deadlift | Stacco per clean | Femorali | Bilanciere
+fx_clean_pull | Tirata da clean | Quadricipiti | Bilanciere
+fx_clean_shrug | Scrollata da clean | Schiena | Bilanciere
+fx_clean_and_jerk | Clean and jerk | Spalle | Bilanciere
+fx_clean_and_press | Clean and press | Spalle | Bilanciere
+fx_clean_from_blocks | Clean da blocchi | Quadricipiti | Bilanciere
+fx_deadlift_with_bands | Stacco con elastici | Schiena | Bilanciere
+fx_deadlift_with_chains | Stacco con catene | Schiena | Bilanciere
+fx_deficit_deadlift | Stacco da deficit | Schiena | Bilanciere
+fx_depth_jump_leap | Salto in lungo dopo caduta | Quadricipiti | Altro
+fx_double_kettlebell_alternating_hang_clean | Hang clean con due kettlebell alternato | Femorali | Kettlebell
+fx_double_kettlebell_jerk | Jerk con due kettlebell | Spalle | Kettlebell
+fx_double_kettlebell_snatch | Snatch con due kettlebell | Spalle | Kettlebell
+fx_dumbbell_clean | Clean con manubrio | Femorali | Manubri
+fx_dumbbell_seated_box_jump | Salto sul box da seduto con manubri | Quadricipiti | Manubri
+fx_fan_bike | Air bike | Quadricipiti | Macchina
+fx_fast_skipping | Skip veloce | Quadricipiti | Corpo libero
+fx_freehand_jump_squat | Squat con salto a corpo libero | Quadricipiti | Corpo libero
+fx_frog_hops | Salti della rana | Quadricipiti | Corpo libero
+fx_front_box_jump | Salto frontale sul box | Femorali | Altro
+fx_front_cone_hops_or_hurdle_hops | Salti frontali sui coni | Quadricipiti | Altro
+fx_hang_clean | Hang clean | Quadricipiti | Bilanciere
+fx_hang_clean_below_the_knees | Hang clean sotto il ginocchio | Quadricipiti | Bilanciere
+fx_hang_snatch | Hang snatch | Femorali | Bilanciere
+fx_hang_snatch_below_knees | Hang snatch sotto il ginocchio | Femorali | Bilanciere
+fx_heaving_snatch_balance | Heaving snatch balance | Quadricipiti | Bilanciere
+fx_hurdle_hops | Salti sugli ostacoli | Femorali | Altro
+fx_jerk_balance | Jerk balance | Spalle | Bilanciere
+fx_jerk_dip_squat | Jerk dip squat | Quadricipiti | Bilanciere
+fx_jumping_jacks | Jumping jack | Quadricipiti | Corpo libero
+fx_kettlebell_dead_clean | Dead clean con kettlebell | Femorali | Kettlebell
+fx_kettlebell_hang_clean | Hang clean con kettlebell | Femorali | Kettlebell
+fx_kettlebell_one_legged_deadlift | Stacco a una gamba con kettlebell | Femorali | Kettlebell
+fx_knee_tuck_jump | Salto con ginocchia al petto | Femorali | Corpo libero
+fx_kneeling_jump_squat | Salto da inginocchiato | Glutei | Bilanciere
+fx_lateral_bound | Balzo laterale | Quadricipiti | Corpo libero
+fx_lateral_box_jump | Salto laterale sul box | Quadricipiti | Altro
+fx_lateral_cone_hops | Salti laterali sui coni | Quadricipiti | Altro
+fx_leverage_deadlift | Stacco alla macchina a leva | Quadricipiti | Macchina
+fx_linear_depth_jump | Salto in profondità | Quadricipiti | Altro
+fx_lunge_sprint | Sprint da affondo | Quadricipiti | Macchina
+fx_muscle_snatch | Muscle snatch | Femorali | Bilanciere
+fx_one_arm_kettlebell_clean | Clean con kettlebell a un braccio | Femorali | Kettlebell
+fx_one_arm_kettlebell_clean_and_jerk | Clean and jerk con kettlebell a un braccio | Spalle | Kettlebell
+fx_one_arm_kettlebell_jerk | Jerk con kettlebell a un braccio | Spalle | Kettlebell
+fx_one_arm_kettlebell_snatch | Snatch con kettlebell a un braccio | Spalle | Kettlebell
+fx_one_arm_kettlebell_split_jerk | Split jerk con kettlebell a un braccio | Spalle | Kettlebell
+fx_one_arm_kettlebell_split_snatch | Split snatch con kettlebell a un braccio | Spalle | Kettlebell
+fx_one_arm_open_palm_kettlebell_clean | Clean a mano aperta con kettlebell a un braccio | Femorali | Kettlebell
+fx_one_arm_side_deadlift | Stacco laterale a un braccio | Quadricipiti | Bilanciere
+fx_open_palm_kettlebell_clean | Clean a mano aperta con kettlebell | Femorali | Kettlebell
+fx_power_clean | Power clean | Femorali | Bilanciere
+fx_power_clean_from_blocks | Power clean da blocchi | Femorali | Bilanciere
+fx_power_jerk | Power jerk | Quadricipiti | Bilanciere
+fx_power_snatch | Power snatch | Femorali | Bilanciere
+fx_power_snatch_from_blocks | Power snatch da blocchi | Quadricipiti | Bilanciere
+fx_prowler_sprint | Sprint con prowler | Femorali | Altro
+fx_quick_leap | Balzo rapido | Quadricipiti | Altro
+fx_recumbent_bike | Cyclette reclinata | Quadricipiti | Macchina
+fx_reverse_band_deadlift | Stacco con elastici inversi | Schiena | Bilanciere
+fx_reverse_band_sumo_deadlift | Stacco sumo con elastici inversi | Femorali | Bilanciere
+fx_rickshaw_deadlift | Stacco con rickshaw | Quadricipiti | Altro
+fx_romanian_deadlift_from_deficit | Stacco rumeno da deficit | Femorali | Bilanciere
+fx_scissors_jump | Salto a forbice | Quadricipiti | Corpo libero
+fx_shadow_boxing | Shadow boxing | Spalle | Corpo libero
+fx_side_hop_sprint | Salto laterale e sprint | Quadricipiti | Altro
+fx_side_standing_long_jump | Salto in lungo laterale | Quadricipiti | Corpo libero
+fx_single_cone_sprint_drill | Sprint attorno al cono | Quadricipiti | Altro
+fx_single_leg_hop_progression | Progressione di salti su una gamba | Quadricipiti | Altro
+fx_single_leg_lateral_hop | Salto laterale su una gamba | Quadricipiti | Altro
+fx_single_leg_stride_jump | Salto a falcata su una gamba | Quadricipiti | Altro
+fx_skating | Pattinaggio | Quadricipiti | Altro
+fx_smith_machine_hang_power_clean | Hang power clean al multipower | Femorali | Macchina
+fx_smith_machine_stiff_legged_deadlift | Stacco a gambe tese al multipower | Femorali | Macchina
+fx_snatch | Strappo | Quadricipiti | Bilanciere
+fx_snatch_balance | Snatch balance | Quadricipiti | Bilanciere
+fx_snatch_deadlift | Stacco con presa da strappo | Femorali | Bilanciere
+fx_snatch_pull | Tirata da strappo | Femorali | Bilanciere
+fx_snatch_shrug | Scrollata da strappo | Schiena | Bilanciere
+fx_snatch_from_blocks | Strappo da blocchi | Quadricipiti | Bilanciere
+fx_split_clean | Split clean | Quadricipiti | Bilanciere
+fx_split_jerk | Split jerk | Quadricipiti | Bilanciere
+fx_split_jump | Salto in affondo | Quadricipiti | Corpo libero
+fx_split_snatch | Split snatch | Femorali | Bilanciere
+fx_squat_jerk | Squat jerk | Quadricipiti | Bilanciere
+fx_standing_long_jump | Salto in lungo da fermo | Quadricipiti | Corpo libero
+fx_star_jump | Salto a stella | Quadricipiti | Corpo libero
+fx_stiff_legged_barbell_deadlift | Stacco a gambe tese con bilanciere | Femorali | Bilanciere
+fx_stiff_legged_dumbbell_deadlift | Stacco a gambe tese con manubri | Femorali | Manubri
+fx_stride_jump_crossover | Salto a falcata incrociato | Quadricipiti | Altro
+fx_sumo_deadlift | Stacco sumo | Femorali | Bilanciere
+fx_sumo_deadlift_with_bands | Stacco sumo con elastici | Femorali | Bilanciere
+fx_sumo_deadlift_with_chains | Stacco sumo con catene | Femorali | Bilanciere
+fx_trail_running_walking | Corsa o camminata su sentiero | Quadricipiti | Corpo libero
+fx_trap_bar_deadlift | Stacco con trap bar | Quadricipiti | Altro
+fx_two_arm_kettlebell_clean | Clean con due kettlebell | Spalle | Kettlebell
+fx_two_arm_kettlebell_jerk | Jerk con kettlebell a due braccia | Spalle | Kettlebell
+fx_weighted_jump_squat | Squat con salto e bilanciere | Quadricipiti | Bilanciere
+fx_wide_stance_stiff_legs | Stacco a gambe tese a piedi larghi | Femorali | Bilanciere
+fx_wind_sprints | Sprint a ripetizioni | Addome | Corpo libero
+kb_deadlift | Stacco con kettlebell | Glutei | Kettlebell
+kb_clean_press | Clean and press con kettlebell | Spalle | Kettlebell
+kb_single_leg_rdl | Stacco rumeno a una gamba con kettlebell | Femorali | Kettlebell
+band_deadlift | Stacco con elastico | Glutei | Elastici
+jump_squat | Squat con salto | Quadricipiti | Corpo libero
+tuck_jump | Salto raccolto | Quadricipiti | Corpo libero
+skater_jump | Salto del pattinatore | Quadricipiti | Corpo libero
+jump_lunge | Affondo con salto | Quadricipiti | Corpo libero
+hip_bridge_march | Ponte glutei con marcia | Glutei | Corpo libero
+double_under | Double under | Polpacci | Altro
+db_snatch | Snatch con manubrio | Spalle | Manubri
+burpee_box_jump | Burpee con salto sul box | Quadricipiti | Altro
+burpee_over_bar | Burpee con salto sulla barra | Quadricipiti | Bilanciere
+sumo_deadlift_high_pull | Sumo deadlift high pull | Spalle | Bilanciere
+box_jump | Box jump | Quadricipiti | Altro
+shuttle_run | Navetta | Quadricipiti | Corpo libero
+sprint | Sprint | Quadricipiti | Corpo libero
+hill_sprint | Sprint in salita | Quadricipiti | Corpo libero
+sandbag_clean | Clean con sacco di sabbia | Glutei | Altro
+axle_clean_press | Clean and press con bilanciere spesso | Spalle | Altro
+medicine_ball_clean | Clean con palla medica | Glutei | Altro
+run_outdoor | Corsa all'aperto | Quadricipiti | Corpo libero
+interval_run | Corsa a intervalli | Quadricipiti | Corpo libero
+walking | Camminata | Quadricipiti | Corpo libero
+hiking | Escursionismo | Quadricipiti | Corpo libero
+road_cycling | Ciclismo su strada | Quadricipiti | Altro
+spin_class | Spinning | Quadricipiti | Macchina
+step_aerobics | Step aerobico | Quadricipiti | Altro
+hiit_circuit | Circuito ad alta intensità | Quadricipiti | Corpo libero
+butt_kicks | Talloni ai glutei | Femorali | Corpo libero

@@ -1,0 +1,136 @@
+codice | nome | muscolo | attrezzo
+pull_up | Trazioni alla sbarra | Schiena | Corpo libero
+barbell_row | Rematore con bilanciere | Schiena | Bilanciere
+lat_machine | Lat machine | Schiena | Macchina
+db_row | Rematore con manubrio | Schiena | Manubri
+seated_cable_row | Pulley | Schiena | Cavi
+chin_up | Trazioni a presa inversa | Schiena | Corpo libero
+machine_row | Rematore alla macchina | Schiena | Macchina
+inverted_row | Rematore inverso | Schiena | Corpo libero
+straight_arm_pulldown | Pulldown a braccia tese | Schiena | Cavi
+trx_row | Rematore alle cinghie | Schiena | Altro
+band_row | Rematore con elastico | Schiena | Elastici
+kb_row | Rematore con kettlebell | Schiena | Kettlebell
+back_extension | Estensioni lombari alla panca romana | Schiena | Altro
+face_pull | Face pull | Spalle | Cavi
+rear_delt_raise | Alzate posteriori con manubri | Spalle | Manubri
+good_morning | Good morning | Femorali | Bilanciere
+rowing_machine | Vogatore | Altro | Macchina
+fx_alternating_kettlebell_row | Rematore con kettlebell alternato | Schiena | Kettlebell
+fx_alternating_renegade_row | Renegade row alternato | Schiena | Kettlebell
+fx_band_assisted_pull_up | Trazioni assistite con elastico | Schiena | Altro
+fx_band_good_morning | Good morning con elastico | Femorali | Elastici
+fx_band_good_morning_pull_through | Good morning con elastico, pull through | Femorali | Elastici
+fx_barbell_rear_delt_row | Rematore per deltoidi posteriori con bilanciere | Spalle | Bilanciere
+fx_barbell_shrug | Scrollate con bilanciere | Schiena | Bilanciere
+fx_barbell_shrug_behind_the_back | Scrollate con bilanciere dietro la schiena | Schiena | Bilanciere
+fx_bent_over_dumbbell_rear_delt_raise_with_head_on_bench | Alzate posteriori con testa appoggiata alla panca | Spalle | Manubri
+fx_bent_over_low_pulley_side_lateral | Alzata laterale ai cavi a busto inclinato | Spalle | Cavi
+fx_bent_over_one_arm_long_bar_row | Rematore a un braccio con barra lunga | Schiena | Bilanciere
+fx_bent_over_two_arm_long_bar_row | Rematore con barra lunga | Schiena | Bilanciere
+fx_bent_over_two_dumbbell_row | Rematore con due manubri | Schiena | Manubri
+fx_bent_over_two_dumbbell_row_with_palms_in | Rematore con due manubri a presa neutra | Schiena | Manubri
+fx_bodyweight_mid_row | Rematore a corpo libero | Schiena | Altro
+fx_cable_incline_pushdown | Pushdown inclinato ai cavi | Schiena | Cavi
+fx_cable_rope_rear_delt_rows | Rematore per deltoidi posteriori con corda | Spalle | Cavi
+fx_cable_shrugs | Scrollate ai cavi | Schiena | Cavi
+fx_close_grip_front_lat_pulldown | Lat machine a presa stretta | Schiena | Cavi
+fx_dumbbell_incline_row | Rematore su panca inclinata con manubri | Schiena | Manubri
+fx_dumbbell_lying_one_arm_rear_lateral_raise | Alzata posteriore a un braccio da sdraiato | Spalle | Manubri
+fx_dumbbell_lying_rear_lateral_raise | Alzate posteriori da sdraiato | Spalle | Manubri
+fx_dumbbell_one_arm_upright_row | Tirata al mento con manubrio a un braccio | Spalle | Manubri
+fx_dumbbell_shrug | Scrollate con manubri | Schiena | Manubri
+fx_elevated_cable_rows | Rematore ai cavi rialzato | Schiena | Cavi
+fx_external_rotation | Extrarotazione con manubrio | Spalle | Manubri
+fx_external_rotation_with_band | Extrarotazione con elastico | Spalle | Elastici
+fx_external_rotation_with_cable | Extrarotazione al cavo | Spalle | Cavi
+fx_full_range_of_motion_lat_pulldown | Lat machine a escursione completa | Schiena | Cavi
+fx_gironda_sternum_chins | Trazioni allo sterno | Schiena | Altro
+fx_good_morning_off_pins | Good morning dai pin | Femorali | Bilanciere
+fx_gorilla_chin_crunch | Trazione con crunch | Addome | Corpo libero
+fx_hanging_bar_good_morning | Good morning con bilanciere sospeso | Femorali | Bilanciere
+fx_hanging_pike | Pike alla sbarra | Addome | Corpo libero
+fx_hyperextensions_with_no_hyperextension_bench | Estensioni lombari senza panca | Schiena | Corpo libero
+fx_incline_bench_pull | Rematore prono su panca inclinata | Schiena | Bilanciere
+fx_inverted_row_with_straps | Rematore inverso con cinghie | Schiena | Altro
+fx_keg_load | Carico del barile | Schiena | Altro
+fx_kettlebell_sumo_high_pull | Sumo high pull con kettlebell | Schiena | Kettlebell
+fx_kipping_muscle_up | Muscle up con kipping | Schiena | Altro
+fx_kneeling_high_pulley_row | Rematore ai cavi alti in ginocchio | Schiena | Cavi
+fx_kneeling_single_arm_high_pulley_row | Rematore a un braccio ai cavi alti in ginocchio | Schiena | Cavi
+fx_leverage_high_row | Rematore alto a leva | Schiena | Macchina
+fx_leverage_iso_row | Rematore iso-laterale a leva | Schiena | Macchina
+fx_leverage_shrug | Scrollate alla macchina a leva | Schiena | Macchina
+fx_low_pulley_row_to_neck | Rematore al collo ai cavi | Spalle | Cavi
+fx_lying_cambered_barbell_row | Rematore da prono con barra sagomata | Schiena | Bilanciere
+fx_lying_rear_delt_raise | Alzate posteriori prone sulla panca | Spalle | Manubri
+fx_lying_t_bar_row | T-bar row da prono | Schiena | Macchina
+fx_middle_back_shrug | Scrollate per la schiena media | Schiena | Manubri
+fx_mixed_grip_chin | Trazioni a presa mista | Schiena | Altro
+fx_muscle_up | Muscle up | Schiena | Altro
+fx_one_arm_long_bar_row | Rematore unilaterale con barra lunga fissata | Schiena | Bilanciere
+fx_one_arm_chin_up | Trazione a un braccio | Schiena | Altro
+fx_one_arm_lat_pulldown | Lat machine a un braccio | Schiena | Cavi
+fx_rack_pull_with_bands | Rack pull con elastici | Schiena | Bilanciere
+fx_rack_pulls | Rack pull | Schiena | Bilanciere
+fx_reverse_grip_bent_over_rows | Rematore a presa inversa | Schiena | Bilanciere
+fx_rocky_pull_ups_pulldowns | Trazioni Rocky | Schiena | Altro
+fx_rope_climb | Salita alla fune | Schiena | Altro
+fx_rope_straight_arm_pulldown | Pulldown a braccia tese con corda | Schiena | Cavi
+fx_scapular_pull_up | Trazioni scapolari | Schiena | Corpo libero
+fx_seated_bent_over_rear_delt_raise | Alzate posteriori da seduto | Spalle | Manubri
+fx_seated_good_mornings | Good morning da seduto | Schiena | Bilanciere
+fx_seated_one_arm_cable_pulley_rows | Rematore a un braccio ai cavi da seduto | Schiena | Cavi
+fx_shotgun_row | Shotgun row | Schiena | Cavi
+fx_side_to_side_chins | Trazioni laterali | Schiena | Altro
+fx_smith_machine_behind_the_back_shrug | Scrollate al multipower dietro la schiena | Schiena | Macchina
+fx_smith_machine_bent_over_row | Rematore al multipower | Schiena | Macchina
+fx_smith_machine_one_arm_upright_row | Tirata al mento al multipower a un braccio | Spalle | Macchina
+fx_smith_machine_upright_row | Tirata al mento al multipower | Schiena | Macchina
+fx_standing_dumbbell_upright_row | Tirata al mento con manubri | Schiena | Manubri
+fx_stiff_leg_barbell_good_morning | Good morning a gambe tese | Schiena | Bilanciere
+fx_straight_bar_bench_mid_rows | Rematore con barra dritta su panca | Schiena | Bilanciere
+fx_t_bar_row_with_handle | T-bar row | Schiena | Bilanciere
+fx_two_arm_kettlebell_row | Rematore con due kettlebell | Schiena | Kettlebell
+fx_underhand_cable_pulldowns | Lat machine a presa inversa | Schiena | Cavi
+fx_upright_barbell_row | Tirata al mento con bilanciere | Spalle | Bilanciere
+fx_upright_cable_row | Tirata al mento ai cavi | Schiena | Cavi
+fx_upright_row_with_bands | Tirata al mento con elastico | Schiena | Elastici
+fx_v_bar_pulldown | Lat machine con maniglia a V | Schiena | Cavi
+fx_v_bar_pullup | Trazioni con maniglia a V | Schiena | Corpo libero
+fx_weighted_ball_hyperextension | Estensioni lombari con palla | Schiena | Altro
+fx_weighted_pull_ups | Trazioni zavorrate | Schiena | Altro
+fx_wide_grip_pulldown_behind_the_neck | Lat machine dietro la nuca | Schiena | Cavi
+fx_wide_grip_rear_pull_up | Trazioni dietro la nuca a presa larga | Schiena | Corpo libero
+lat_machine_close | Lat machine presa stretta | Schiena | Macchina
+lat_machine_reverse | Lat machine presa inversa | Schiena | Macchina
+lat_machine_neutral | Lat machine presa neutra | Schiena | Macchina
+cable_row_high | Pulley alto | Schiena | Cavi
+cable_row_single | Pulley a un braccio | Schiena | Cavi
+low_row_machine | Low row alla macchina | Schiena | Macchina
+t_bar_row_machine | T-bar row con appoggio | Schiena | Macchina
+assisted_pull_up_machine | Trazioni assistite alla macchina | Schiena | Macchina
+back_extension_machine | Estensioni lombari alla macchina | Schiena | Macchina
+smith_row | Rematore al multipower a presa inversa | Schiena | Macchina
+kb_gorilla_row | Gorilla row con kettlebell | Schiena | Kettlebell
+band_face_pull | Face pull con elastico | Spalle | Elastici
+band_pulldown | Lat machine con elastico | Schiena | Elastici
+trx_face_pull | Face pull alle cinghie | Spalle | Altro
+ring_row | Rematore agli anelli | Schiena | Altro
+ring_pull_up | Trazioni agli anelli | Schiena | Altro
+ring_muscle_up | Muscle up agli anelli | Schiena | Altro
+false_grip_hang | Sospensione agli anelli con false grip | Schiena | Altro
+ring_skin_the_cat | Skin the cat | Schiena | Altro
+front_lever | Front lever | Schiena | Corpo libero
+back_lever | Back lever | Schiena | Corpo libero
+typewriter_pull_up | Typewriter pull-up | Schiena | Corpo libero
+archer_pull_up | Trazioni ad arciere | Schiena | Corpo libero
+neutral_pull_up | Trazioni a presa neutra | Schiena | Corpo libero
+wide_pull_up | Trazioni a presa larga | Schiena | Corpo libero
+negative_pull_up | Trazioni negative | Schiena | Corpo libero
+dead_hang | Sospensione alla sbarra | Schiena | Corpo libero
+arch_hold | Arch hold | Schiena | Corpo libero
+bird_dog | Bird dog | Addome | Corpo libero
+chest_to_bar_pull_up | Trazioni petto alla sbarra | Schiena | Corpo libero
+kipping_pull_up | Trazioni kipping | Schiena | Corpo libero
+ski_erg | Ski erg | Schiena | Macchina

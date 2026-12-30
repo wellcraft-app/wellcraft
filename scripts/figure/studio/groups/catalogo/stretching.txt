@@ -1,0 +1,147 @@
+codice | nome | muscolo | attrezzo
+cat_cow | Gatto e mucca | Schiena | Corpo libero
+hip_flexor_stretch | Allungamento dei flessori dell'anca | Quadricipiti | Corpo libero
+band_dislocate | Circonduzioni delle spalle con elastico | Spalle | Elastici
+foam_roll_thoracic | Rullo per la schiena alta | Schiena | Altro
+fx_90_90_hamstring | Allungamento femorali 90/90 | Femorali | Corpo libero
+fx_adductor | Rullo sugli adduttori | Quadricipiti | Altro
+fx_adductor_groin | Allungamento adduttori e inguine | Quadricipiti | Corpo libero
+fx_all_fours_quad_stretch | Allungamento quadricipiti a quattro zampe | Quadricipiti | Corpo libero
+fx_ankle_circles | Circonduzioni delle caviglie | Polpacci | Corpo libero
+fx_ankle_on_the_knee | Allungamento glutei con caviglia sul ginocchio | Glutei | Corpo libero
+fx_anterior_tibialis_smr | Rullo sul tibiale anteriore | Polpacci | Altro
+fx_arm_circles | Circonduzioni delle braccia | Spalle | Corpo libero
+fx_behind_head_chest_stretch | Allungamento del petto dietro la testa | Petto | Altro
+fx_brachialis_smr | Rullo sul brachiale | Bicipiti | Altro
+fx_calf_stretch_elbows_against_wall | Allungamento polpacci con gomiti al muro | Polpacci | Corpo libero
+fx_calf_stretch_hands_against_wall | Allungamento polpacci con mani al muro | Polpacci | Corpo libero
+fx_calves_smr | Rullo sui polpacci | Polpacci | Altro
+fx_cat_stretch | Gatto | Schiena | Corpo libero
+fx_chair_leg_extended_stretch | Allungamento gamba sulla sedia | Femorali | Altro
+fx_chair_lower_back_stretch | Allungamento lombare sulla sedia | Schiena | Corpo libero
+fx_chair_upper_body_stretch | Allungamento del busto sulla sedia | Spalle | Altro
+fx_chest_and_front_of_shoulder_stretch | Allungamento petto e spalle | Petto | Altro
+fx_chest_stretch_on_stability_ball | Allungamento del petto sulla palla | Petto | Altro
+fx_childs_pose | Posizione del bambino | Schiena | Corpo libero
+fx_chin_to_chest_stretch | Allungamento del collo, mento al petto | Altro | Corpo libero
+fx_crossover_reverse_lunge | Affondo indietro incrociato | Schiena | Corpo libero
+fx_dancers_stretch | Allungamento della danzatrice | Schiena | Corpo libero
+fx_dynamic_back_stretch | Allungamento dinamico della schiena | Schiena | Corpo libero
+fx_dynamic_chest_stretch | Allungamento dinamico del petto | Petto | Corpo libero
+fx_elbow_circles | Circonduzioni dei gomiti | Spalle | Corpo libero
+fx_elbows_back | Gomiti indietro | Petto | Corpo libero
+fx_foot_smr | Rullo sotto il piede | Polpacci | Altro
+fx_groin_and_back_stretch | Allungamento di inguine e schiena | Quadricipiti | Corpo libero
+fx_groiners | Groiners | Quadricipiti | Corpo libero
+fx_hamstring_smr | Rullo sui femorali | Femorali | Altro
+fx_hamstring_stretch | Allungamento dei femorali | Femorali | Corpo libero
+fx_hip_circles_prone | Cerchi con l'anca da prono | Glutei | Corpo libero
+fx_hug_a_ball | Abbraccia la palla | Schiena | Altro
+fx_hug_knees_to_chest | Ginocchia al petto | Schiena | Corpo libero
+fx_it_band_and_glute_stretch | Allungamento della bandelletta e dei glutei | Glutei | Altro
+fx_iliotibial_tract_smr | Rullo sulla bandelletta ileotibiale | Glutei | Altro
+fx_inchworm | Inchworm | Femorali | Corpo libero
+fx_intermediate_groin_stretch | Allungamento intermedio dell'inguine | Femorali | Altro
+fx_intermediate_hip_flexor_and_quad_stretch | Allungamento intermedio di flessori e quadricipiti | Quadricipiti | Altro
+fx_iron_crosses_stretch | Iron cross, allungamento | Quadricipiti | Corpo libero
+fx_knee_across_the_body | Ginocchio sul lato opposto | Glutei | Corpo libero
+fx_knee_circles | Cerchi con le ginocchia | Polpacci | Corpo libero
+fx_kneeling_forearm_stretch | Allungamento avambracci in ginocchio | Altro | Corpo libero
+fx_kneeling_hip_flexor | Allungamento flessori in ginocchio | Quadricipiti | Corpo libero
+fx_latissimus_dorsi_smr | Rullo sul gran dorsale | Schiena | Altro
+fx_leg_up_hamstring_stretch | Allungamento femorali con gamba alzata | Femorali | Corpo libero
+fx_looking_at_ceiling | Guardare il soffitto | Quadricipiti | Corpo libero
+fx_lower_back_smr | Rullo sulla zona lombare | Schiena | Altro
+fx_lower_back_curl | Curl lombare | Addome | Corpo libero
+fx_lying_bent_leg_groin | Allungamento inguine da sdraiato | Quadricipiti | Altro
+fx_lying_crossover | Incrocio da sdraiato | Glutei | Corpo libero
+fx_lying_glute | Allungamento dei glutei da sdraiato | Glutei | Corpo libero
+fx_lying_hamstring | Allungamento dei femorali da sdraiato | Femorali | Altro
+fx_lying_prone_quadriceps | Allungamento dei quadricipiti da prono | Quadricipiti | Corpo libero
+fx_middle_back_stretch | Allungamento della schiena media | Schiena | Corpo libero
+fx_neck_smr | Rullo sul collo | Altro | Altro
+fx_on_your_back_quad_stretch | Allungamento quadricipiti sulla schiena | Quadricipiti | Altro
+fx_on_your_side_quad_stretch | Allungamento quadricipiti di lato | Quadricipiti | Corpo libero
+fx_one_arm_against_wall | Allungamento del braccio contro il muro | Schiena | Corpo libero
+fx_one_half_locust | Mezza cavalletta | Quadricipiti | Corpo libero
+fx_one_handed_hang | Sospensione a una mano | Schiena | Altro
+fx_one_knee_to_chest | Ginocchio al petto | Glutei | Corpo libero
+fx_overhead_lat | Allungamento dorsali sopra la testa | Schiena | Altro
+fx_overhead_stretch | Allungamento sopra la testa | Addome | Corpo libero
+fx_overhead_triceps | Allungamento tricipiti sopra la testa | Tricipiti | Corpo libero
+fx_pelvic_tilt_into_bridge | Retroversione del bacino e ponte | Schiena | Corpo libero
+fx_peroneals_smr | Rullo sui peronei | Polpacci | Altro
+fx_peroneals_stretch | Allungamento dei peronei | Polpacci | Altro
+fx_piriformis_smr | Rullo sul piriforme | Glutei | Altro
+fx_posterior_tibialis_stretch | Allungamento del tibiale posteriore | Polpacci | Altro
+fx_pyramid | Posizione a piramide | Schiena | Altro
+fx_quad_stretch | Allungamento dei quadricipiti | Quadricipiti | Altro
+fx_quadriceps_smr | Rullo sui quadricipiti | Quadricipiti | Altro
+fx_rhomboids_smr | Rullo sui romboidi | Schiena | Altro
+fx_round_the_world_shoulder_stretch | Allungamento spalle a cerchio | Spalle | Altro
+fx_runners_stretch | Allungamento del corridore | Femorali | Corpo libero
+fx_scissor_kick | Forbici | Addome | Corpo libero
+fx_seated_biceps | Allungamento bicipiti da seduto | Bicipiti | Corpo libero
+fx_seated_calf_stretch | Allungamento polpacci da seduto | Polpacci | Corpo libero
+fx_seated_floor_hamstring_stretch | Allungamento femorali seduto a terra | Femorali | Corpo libero
+fx_seated_front_deltoid | Allungamento deltoide anteriore da seduto | Spalle | Corpo libero
+fx_seated_glute | Allungamento glutei da seduto | Glutei | Corpo libero
+fx_seated_hamstring | Allungamento femorali da seduto | Femorali | Corpo libero
+fx_seated_hamstring_and_calf_stretch | Allungamento femorali e polpacci da seduto | Femorali | Altro
+fx_seated_overhead_stretch | Allungamento sopra la testa da seduto | Addome | Corpo libero
+fx_shoulder_circles | Cerchi con le spalle | Spalle | Corpo libero
+fx_shoulder_raise | Sollevamento delle spalle | Spalle | Corpo libero
+fx_shoulder_stretch | Allungamento delle spalle | Spalle | Corpo libero
+fx_side_lying_floor_stretch | Allungamento a terra di lato | Schiena | Corpo libero
+fx_side_leg_raises | Sollevamenti laterali della gamba | Quadricipiti | Corpo libero
+fx_side_lying_groin_stretch | Allungamento inguine da sdraiato di lato | Quadricipiti | Corpo libero
+fx_side_neck_stretch | Allungamento laterale del collo | Altro | Corpo libero
+fx_side_wrist_pull | Tirata laterale del polso | Spalle | Corpo libero
+fx_sit_squats | Squat seduto | Quadricipiti | Corpo libero
+fx_spinal_stretch | Allungamento della colonna | Schiena | Corpo libero
+fx_split_squats | Squat in affondo statico | Femorali | Corpo libero
+fx_standing_biceps_stretch | Allungamento bicipiti in piedi | Bicipiti | Altro
+fx_standing_elevated_quad_stretch | Allungamento quadricipiti con piede rialzato | Quadricipiti | Altro
+fx_standing_gastrocnemius_calf_stretch | Allungamento gemelli in piedi | Polpacci | Corpo libero
+fx_standing_hamstring_and_calf_stretch | Allungamento femorali e polpacci in piedi | Femorali | Altro
+fx_standing_hip_circles | Cerchi con l'anca in piedi | Glutei | Corpo libero
+fx_standing_hip_flexors | Allungamento flessori in piedi | Quadricipiti | Corpo libero
+fx_standing_lateral_stretch | Allungamento laterale in piedi | Addome | Corpo libero
+fx_standing_pelvic_tilt | Retroversione del bacino in piedi | Schiena | Corpo libero
+fx_standing_soleus_and_achilles_stretch | Allungamento soleo e tendine d'Achille | Polpacci | Corpo libero
+fx_standing_toe_touches | Tocca punta in piedi | Femorali | Corpo libero
+fx_stomach_vacuum | Vacuum addominale | Addome | Corpo libero
+fx_superman | Superman | Schiena | Corpo libero
+fx_the_straddle | Straddle | Femorali | Corpo libero
+fx_toe_touchers | Toccare le punte | Addome | Corpo libero
+fx_torso_rotation | Rotazione del busto | Addome | Altro
+fx_tricep_side_stretch | Allungamento laterale dei tricipiti | Tricipiti | Corpo libero
+fx_triceps_stretch | Allungamento dei tricipiti | Tricipiti | Corpo libero
+fx_upper_back_leg_grab | Allungamento della schiena alta con presa dei piedi | Femorali | Corpo libero
+fx_upper_back_stretch | Allungamento della schiena alta | Schiena | Corpo libero
+fx_upward_stretch | Allungamento verso l'alto | Spalle | Corpo libero
+fx_windmills | Windmill a corpo libero | Glutei | Corpo libero
+fx_worlds_greatest_stretch | World's greatest stretch | Femorali | Corpo libero
+fx_wrist_circles | Circonduzioni dei polsi | Altro | Corpo libero
+bear_crawl | Bear crawl | Addome | Corpo libero
+swimming | Nuoto | Schiena | Altro
+swimming_freestyle | Nuoto stile libero | Schiena | Altro
+sun_salutation | Saluto al sole | Schiena | Corpo libero
+downward_dog | Cane a testa in giù | Schiena | Corpo libero
+cobra_stretch | Cobra | Schiena | Corpo libero
+pigeon_stretch | Piccione | Glutei | Corpo libero
+hip_90_90 | Mobilità dell'anca 90/90 | Glutei | Corpo libero
+thoracic_rotation | Rotazione toracica | Schiena | Corpo libero
+thread_the_needle | Thread the needle | Schiena | Corpo libero
+deep_squat_hold | Squat profondo isometrico | Quadricipiti | Corpo libero
+couch_stretch | Couch stretch | Quadricipiti | Corpo libero
+frog_stretch | Frog stretch | Quadricipiti | Corpo libero
+ankle_mobility | Mobilità della caviglia | Polpacci | Corpo libero
+wrist_mobility | Mobilità dei polsi | Altro | Corpo libero
+neck_mobility | Mobilità del collo | Altro | Corpo libero
+doorway_chest_stretch | Allungamento del petto allo stipite | Petto | Corpo libero
+lat_stretch | Allungamento del gran dorsale | Schiena | Corpo libero
+spinal_twist | Torsione della colonna | Schiena | Corpo libero
+scorpion_stretch | Scorpione | Glutei | Corpo libero
+butterfly_stretch | Farfalla | Quadricipiti | Corpo libero
+seated_forward_fold | Piegamento in avanti da seduto | Femorali | Corpo libero

@@ -1,0 +1,119 @@
+# Letterali che sembrano italiani ma non sono testi per la persona, o non si traducono.
+# Formato: file:<nome senza .swift> | key:<letterale esatto> | re:<espressione regolare sul letterale>
+# Ogni voce ha un motivo; aggiungerne una vuol dire dichiarare che quel testo non va tradotto.
+
+# Strumenti di prova e diagnostica (non compaiono a schermo nelle build per la persona)
+file:CraftTapCheck
+file:DemoStress
+file:CraftPerf
+file:MoreSelfCheck
+file:SessionView
+file:MacDeskCheck
+file:MacSyncCheck
+file:MacRender
+file:Snapshot
+file:PhoneNoteCheck
+file:PhoneRowsCheck
+file:PhoneSettingsCheck
+file:TrainingASessionCheck
+file:JournalCurveCheck
+file:GuideCheck
+file:WeekCheck
+file:SharedLinkCheck
+
+# Nomi di esercizi e parole chiave per assegnare le figure: sono dati del catalogo italiano degli esercizi,
+# non testi dell'interfaccia. I nomi inglesi degli esercizi sono un lavoro a parte.
+
+# Marchi, formati e identificatori
+key:WellCraft
+key:HH:mm
+key:EEEE d MMMM yyyy
+key:EEE d MMM
+key:MKMap
+key:Salute/Documenti
+re:^[\^(]
+
+# Esempi e parole chiave che il codice confronta con testi italiani (OCR delle etichette, file di esempio, importazione)
+key:per 100
+key:di cui
+key:Valori nutrizionali medi per 100 g
+key:Panca piana
+key:Manca l’unità del carico: «62,5»
+key:Rematore
+key:Squat
+key:Stacco da terra
+key:Military press
+key:Trazioni
+key:data,esercizio,carico,unità,ripetizioni\n
+re:^Giorno;Esercizio;Serie
+re:^por\[sz\]ion
+re:^bistecca di manzo$
+re:^caffè$
+key:Errore simulato per la prova.
+key:Archivio occupato (errore simulato per la cattura).
+key:Mac
+key:Tailscale
+key:Claude
+key:ChatGPT
+key:Muse
+key:Gemini
+key:Open Food Facts
+key:Optic ID
+key:Glass
+key:Ping
+key:EEEE d MMMM
+key:MMMM yyyy
+key:LLLL yyyy
+re:^M\d+[ .]
+re:^(WC-|XXXX|CFBundle|WCConnector|wc\.|WELLCRAFT_DEMO|SEDUTA|apri tastierino|chiudi |aggiungi~|scheda~|ricetta~|nuovo~|pasto~|User-Agent|Accept)
+re:^Lista%20
+# Desk, aggiornamenti: chiavi dell'Info.plist, righe stampate solo dalle prove
+re:^(WCProvaAggiornamento|SUPublicEDKey|COPIA non riuscita|non parte: |rimandato: |pronta \{\}|fermo: |interrotto: \{\}|controllo finito)
+re:^\{\}T\{\}:00$
+re:^WellCraft/\{\}
+# Parole che il lettore dell'etichetta cerca nel testo italiano riconosciuto (non si traducono)
+key:valori nutrizional
+key:valore energetico
+key:acidi grassi
+key:Energia 1650 kJ / 395 kcal
+# Cartelle e esempi di file; le intestazioni del CSV le legge il nucleo solo in italiano
+key:Foto/
+re:^\{\},Panca piana
+# Esempio della dispensa: il lettore del testo capisce «scade» e le unità italiane
+re:^500 g riso
+# Espressione regolare sul testo italiano delle schede esercizio
+re:^ \(\?=d\. \|Errori comuni
+# Segnaposto e prove
+re:^WC(RECUPERO|INVITO|SYNC)\d
+re:^nome@esempio
+# Identificatori di navigazione e di prova che contengono una parola italiana
+re:^(giorno|invito|promemoria)[~:]
+re:^esercizio \{\}$
+# Formato iCalendar (.ics) e identificatori di navigazione del Desk
+re:^(BEGIN|END|PRODID|UID|DTSTAMP|DTSTART|DTEND|SUMMARY|LOCATION|DESCRIPTION):?
+re:^\{\}T\d\d:\d\d:\d\d$
+re:^T00:00:00$
+re:^(vista|scheda|scadenza|visita|consenso|seduta|sync:\w+):\{\}$
+re:^EEE d$
+re:^Riepilogo visita \{\}\.pdf$
+re:^E{3,4} d M{3,4}
+# chiave di sistema, non è testo
+re:^AppleLanguages$
+re:^x-apple\.systempreferences:
+file:mac/App/MacPagesCheck.swift
+file:mac/App/MacNotesTidyCheck.swift
+file:mac/App/MacFirstGuideCheck.swift
+file:mac/App/MacWeekCheck.swift
+# identificatori, nome di file e formato di data: non si leggono a schermo
+re:^(riflessione|voce)-\{\}$
+re:^Meditation$
+re:^EEEE d$
+# misure della testata, solo nelle prove (CraftDeck.marks)
+re:^(titolo|pagina|comandi) \{\}( \{\})?$
+# Pezzi di frasi del nucleo, cercati per ricomporle nella lingua dell'app
+re:^Con questo tempo restano fuori$
+re:^» dura più di una seduta$
+re:^Mobilità $
+re:^ a settimana$
+file:PhoneTabsCheck
+file:MacTodayHealthCheck

@@ -1,0 +1,176 @@
+{
+  "sourceLanguage" : "it",
+  "strings" : {
+    "NSCameraUsageDescription" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "WellCraft uses the camera to read food barcodes and to photograph documents and progress. Images stay on the device."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "WellCraft usa la fotocamera per leggere i codici a barre degli alimenti e fotografare documenti e progressi. Le immagini restano sul dispositivo."
+          }
+        }
+      }
+    },
+    "NSFaceIDUsageDescription" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "WellCraft uses Face ID before showing your recovery code."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "WellCraft usa Face ID prima di mostrare il codice di recupero."
+          }
+        }
+      }
+    },
+    "NSHealthShareUsageDescription" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "WellCraft reads from Apple Health the measurements you choose (weight, heart rate, blood pressure, glucose, temperature, oxygen), only when you ask it to."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "WellCraft legge da Apple Salute le misure che scegli (peso, frequenza cardiaca, pressione, glicemia, temperatura, ossigeno), solo quando lo chiedi tu."
+          }
+        }
+      }
+    },
+    "NSHealthUpdateUsageDescription" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "WellCraft writes nothing to Apple Health: it only reads the measurements you choose."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "WellCraft non scrive nulla in Apple Salute: legge soltanto le misure che scegli."
+          }
+        }
+      }
+    },
+    "NSLocalNetworkUsageDescription" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "WellCraft uses the local network only to connect to your own server or another of your devices and exchange encrypted data. If you don't use it, it isn't needed."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "WellCraft usa la rete locale solo per collegarsi a un tuo server o a un tuo altro dispositivo e scambiare dati cifrati. Se non lo usi, non serve."
+          }
+        }
+      }
+    },
+    "NSLocationWhenInUseUsageDescription" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "WellCraft uses your location only while you record a run, to measure distance and pace and draw the route. The route stays on the device."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "WellCraft usa la posizione solo durante la registrazione di una corsa, per misurare distanza e passo e disegnare il percorso. Il percorso resta sul dispositivo."
+          }
+        }
+      }
+    },
+    "NSMicrophoneUsageDescription" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "WellCraft uses the microphone only while you dictate a note. Audio is not saved or sent."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "WellCraft usa il microfono solo mentre detti una nota. L’audio non viene salvato né inviato."
+          }
+        }
+      }
+    },
+    "NSMotionUsageDescription" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "WellCraft reads when your phone stayed still, only if you turn it on, to suggest your hours of sleep. You save them."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "WellCraft legge quando il telefono è rimasto fermo, solo se lo attivi, per proporti le ore di sonno. Le salvi tu."
+          }
+        }
+      }
+    },
+    "NSPhotoLibraryUsageDescription" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "WellCraft reads the photos you choose for documents and progress. They stay on the device."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "WellCraft legge le foto che scegli per i documenti e i progressi. Restano sul dispositivo."
+          }
+        }
+      }
+    },
+    "NSSpeechRecognitionUsageDescription" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "WellCraft turns what you dictate into text, on this device. Audio is not saved or sent."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "WellCraft trasforma in testo ciò che detti, sul dispositivo. L’audio non viene salvato né inviato."
+          }
+        }
+      }
+    }
+  },
+  "version" : "1.0"
+}

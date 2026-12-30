@@ -1,0 +1,1122 @@
+# GENERATO da data/scripts/build_names_en.py: non modificare a mano. Colonne: codice|nome inglese
+bench_press|Bench press
+db_incline_press|Incline dumbbell press
+chest_press|Machine chest press
+push_up|Push-ups
+incline_bench_press|Incline barbell bench press
+db_bench_press|Dumbbell bench press
+pec_deck|Pec deck
+cable_fly|Cable fly
+db_fly|Dumbbell fly
+band_chest_press|Band chest press
+smith_bench_press|Smith machine bench press
+pull_up|Pull-ups
+barbell_row|Barbell row
+lat_machine|Lat pulldown
+db_row|Dumbbell row
+seated_cable_row|Seated cable row
+chin_up|Chin-ups
+deadlift|Deadlift
+machine_row|Machine row
+inverted_row|Inverted row
+straight_arm_pulldown|Straight-arm pulldown
+trx_row|Suspension strap row
+band_row|Band row
+kb_row|Kettlebell row
+back_extension|Back extension (Roman chair)
+barbell_overhead_press|Barbell overhead press
+machine_shoulder_press|Machine shoulder press
+db_shoulder_press|Dumbbell shoulder press
+lateral_raise|Lateral raise
+face_pull|Face pull
+cable_lateral_raise|Cable lateral raise
+rear_delt_raise|Dumbbell rear delt raise
+front_raise|Dumbbell front raise
+reverse_pec_deck|Reverse pec deck
+kb_press|Kettlebell overhead press
+pike_push_up|Pike push-ups
+band_pull_apart|Band pull-apart
+barbell_curl|Barbell curl
+db_curl|Dumbbell curl
+cable_curl|Low cable curl
+hammer_curl|Hammer curl
+preacher_curl_machine|Machine preacher curl
+incline_db_curl|Incline dumbbell curl
+band_curl|Band curl
+close_grip_bench|Close-grip bench press
+cable_pushdown|Triceps cable pushdown
+bar_dips|Parallel bar dips
+french_press|Skull crusher
+overhead_db_extension|Dumbbell overhead triceps extension
+db_kickback|Dumbbell triceps kickback
+bench_dips|Bench dips
+diamond_push_up|Diamond push-ups
+band_pushdown|Band triceps pushdown
+back_squat|Squat
+leg_press|Leg press
+front_squat|Barbell front squat
+walking_lunge|Lunges
+goblet_squat|Goblet squat
+leg_extension|Leg extension
+hack_squat|Hack squat
+bulgarian_split_squat|Bulgarian split squat
+air_squat|Bodyweight squat
+step_up|Step-up
+cable_squat|Low cable squat
+band_squat|Band squat
+romanian_deadlift|Romanian deadlift
+lying_leg_curl|Leg curl
+db_romanian_deadlift|Dumbbell Romanian deadlift
+seated_leg_curl|Seated leg curl
+nordic_curl|Nordic curl
+good_morning|Good morning
+ball_leg_curl|Stability ball leg curl
+cable_leg_curl|Cable leg curl
+band_leg_curl|Band leg curl
+hip_thrust|Barbell hip thrust
+kb_swing|Kettlebell swing
+glute_bridge|Glute bridge
+cable_kickback|Cable glute kickback
+abductor_machine|Hip abduction machine
+sumo_deadlift_kb|Kettlebell sumo deadlift
+band_lateral_walk|Lateral band walk
+single_leg_bridge|Single-leg glute bridge
+standing_calf_machine|Standing machine calf raise
+seated_calf_machine|Seated calf raise
+db_calf_raise|Single-leg dumbbell calf raise
+bodyweight_calf_raise|Bodyweight calf raise
+barbell_calf_raise|Barbell calf raise
+cable_crunch|Cable crunch
+crunch|Floor crunch
+plank|Plank
+hanging_knee_raise|Hanging knee raise
+side_plank|Side plank
+dead_bug|Dead bug
+pallof_press|Pallof press
+ab_wheel|Ab wheel rollout
+machine_crunch|Machine crunch
+russian_twist_kb|Kettlebell Russian twist
+farmer_walk|Farmer's walk
+turkish_get_up|Turkish get-up
+burpee|Burpee
+treadmill|Treadmill
+stationary_bike|Stationary bike
+rowing_machine|Rowing machine
+elliptical|Elliptical trainer
+jump_rope|Jump rope
+cat_cow|Cat-cow
+hip_flexor_stretch|Hip flexor stretch
+band_dislocate|Band shoulder dislocates
+foam_roll_thoracic|Upper back foam rolling
+fx_3_4_sit_up|3/4 Sit-Up
+fx_90_90_hamstring|90/90 Hamstring
+fx_adductor|Adductor
+fx_adductor_groin|Adductor/Groin
+fx_advanced_kettlebell_windmill|Advanced Kettlebell Windmill
+fx_air_bike|Air Bike
+fx_all_fours_quad_stretch|All Fours Quad Stretch
+fx_alternate_hammer_curl|Alternate Hammer Curl
+fx_alternate_heel_touchers|Alternate Heel Touchers
+fx_alternate_incline_dumbbell_curl|Alternate Incline Dumbbell Curl
+fx_alternate_leg_diagonal_bound|Alternate Leg Diagonal Bound
+fx_alternating_cable_shoulder_press|Alternating Cable Shoulder Press
+fx_alternating_deltoid_raise|Alternating Deltoid Raise
+fx_alternating_floor_press|Alternating Floor Press
+fx_alternating_hang_clean|Alternating Hang Clean
+fx_alternating_kettlebell_press|Alternating Kettlebell Press
+fx_alternating_kettlebell_row|Alternating Kettlebell Row
+fx_alternating_renegade_row|Alternating Renegade Row
+fx_ankle_circles|Ankle Circles
+fx_ankle_on_the_knee|Ankle On The Knee
+fx_anterior_tibialis_smr|Anterior Tibialis-SMR
+fx_anti_gravity_press|Anti-Gravity Press
+fx_arm_circles|Arm Circles
+fx_arnold_dumbbell_press|Arnold Dumbbell Press
+fx_around_the_worlds|Around The Worlds
+fx_atlas_stone_trainer|Atlas Stone Trainer
+fx_atlas_stones|Atlas Stones
+fx_axle_deadlift|Axle Deadlift
+fx_back_flyes_with_bands|Back Flyes - With Bands
+fx_backward_drag|Backward Drag
+fx_backward_medicine_ball_throw|Backward Medicine Ball Throw
+fx_balance_board|Balance Board
+fx_band_assisted_pull_up|Band Assisted Pull-Up
+fx_band_good_morning|Band Good Morning
+fx_band_good_morning_pull_through|Band Good Morning (Pull Through)
+fx_band_hip_adductions|Band Hip Adductions
+fx_band_skull_crusher|Band Skull Crusher
+fx_barbell_ab_rollout|Barbell Ab Rollout
+fx_barbell_ab_rollout_on_knees|Barbell Ab Rollout - On Knees
+fx_barbell_curls_lying_against_an_incline|Barbell Curls Lying Against An Incline
+fx_barbell_glute_bridge|Barbell Glute Bridge
+fx_barbell_guillotine_bench_press|Barbell Guillotine Bench Press
+fx_barbell_hack_squat|Barbell Hack Squat
+fx_barbell_incline_shoulder_raise|Barbell Incline Shoulder Raise
+fx_barbell_lunge|Barbell Lunge
+fx_barbell_rear_delt_row|Barbell Rear Delt Row
+fx_barbell_rollout_from_bench|Barbell Rollout from Bench
+fx_barbell_seated_calf_raise|Barbell Seated Calf Raise
+fx_barbell_shrug|Barbell Shrug
+fx_barbell_shrug_behind_the_back|Barbell Shrug Behind The Back
+fx_barbell_side_bend|Barbell Side Bend
+fx_barbell_side_split_squat|Barbell Side Split Squat
+fx_barbell_squat_to_a_bench|Barbell Squat To A Bench
+fx_barbell_step_ups|Barbell Step Ups
+fx_barbell_walking_lunge|Barbell Walking Lunge
+fx_battling_ropes|Battling Ropes
+fx_bear_crawl_sled_drags|Bear Crawl Sled Drags
+fx_behind_head_chest_stretch|Behind Head Chest Stretch
+fx_bench_jump|Bench Jump
+fx_bench_press_powerlifting|Bench Press - Powerlifting
+fx_bench_press_with_bands|Bench Press - With Bands
+fx_bench_press_with_chains|Bench Press with Chains
+fx_bench_sprint|Bench Sprint
+fx_bent_arm_barbell_pullover|Bent-Arm Barbell Pullover
+fx_bent_arm_dumbbell_pullover|Bent-Arm Dumbbell Pullover
+fx_bent_knee_hip_raise|Bent-Knee Hip Raise
+fx_bent_over_dumbbell_rear_delt_raise_with_head_on_bench|Bent Over Dumbbell Rear Delt Raise With Head On Bench
+fx_bent_over_low_pulley_side_lateral|Bent Over Low-Pulley Side Lateral
+fx_bent_over_one_arm_long_bar_row|Bent Over One-Arm Long Bar Row
+fx_bent_over_two_arm_long_bar_row|Bent Over Two-Arm Long Bar Row
+fx_bent_over_two_dumbbell_row|Bent Over Two-Dumbbell Row
+fx_bent_over_two_dumbbell_row_with_palms_in|Bent Over Two-Dumbbell Row With Palms In
+fx_bent_press|Bent Press
+fx_bicycling|Bicycling
+fx_board_press|Board Press
+fx_body_up|Body-Up
+fx_body_tricep_press|Body Tricep Press
+fx_bodyweight_flyes|Bodyweight Flyes
+fx_bodyweight_mid_row|Bodyweight Mid Row
+fx_bodyweight_walking_lunge|Bodyweight Walking Lunge
+fx_bosu_ball_cable_crunch_with_side_bends|Bosu Ball Cable Crunch With Side Bends
+fx_bottoms_up_clean_from_the_hang_position|Bottoms-Up Clean From The Hang Position
+fx_bottoms_up|Bottoms Up
+fx_box_jump_multiple_response|Box Jump (Multiple Response)
+fx_box_skip|Box Skip
+fx_box_squat|Box Squat
+fx_box_squat_with_bands|Box Squat with Bands
+fx_box_squat_with_chains|Box Squat with Chains
+fx_brachialis_smr|Brachialis-SMR
+fx_bradford_rocky_presses|Bradford/Rocky Presses
+fx_butt_ups|Butt-Ups
+fx_butt_lift_bridge|Butt Lift (Bridge)
+fx_butterfly|Butterfly
+fx_cable_chest_press|Cable Chest Press
+fx_cable_crossover|Cable Crossover
+fx_cable_deadlifts|Cable Deadlifts
+fx_cable_hammer_curls_rope_attachment|Cable Hammer Curls - Rope Attachment
+fx_cable_hip_adduction|Cable Hip Adduction
+fx_cable_incline_pushdown|Cable Incline Pushdown
+fx_cable_incline_triceps_extension|Cable Incline Triceps Extension
+fx_cable_internal_rotation|Cable Internal Rotation
+fx_cable_iron_cross|Cable Iron Cross
+fx_cable_judo_flip|Cable Judo Flip
+fx_cable_lying_triceps_extension|Cable Lying Triceps Extension
+fx_cable_one_arm_tricep_extension|Cable One Arm Tricep Extension
+fx_cable_preacher_curl|Cable Preacher Curl
+fx_cable_rear_delt_fly|Cable Rear Delt Fly
+fx_cable_reverse_crunch|Cable Reverse Crunch
+fx_cable_rope_overhead_triceps_extension|Cable Rope Overhead Triceps Extension
+fx_cable_rope_rear_delt_rows|Cable Rope Rear-Delt Rows
+fx_cable_russian_twists|Cable Russian Twists
+fx_cable_seated_crunch|Cable Seated Crunch
+fx_cable_seated_lateral_raise|Cable Seated Lateral Raise
+fx_cable_shoulder_press|Cable Shoulder Press
+fx_cable_shrugs|Cable Shrugs
+fx_cable_wrist_curl|Cable Wrist Curl
+fx_calf_machine_shoulder_shrug|Calf-Machine Shoulder Shrug
+fx_calf_press|Calf Press
+fx_calf_press_on_the_leg_press_machine|Calf Press On The Leg Press Machine
+fx_calf_raise_on_a_dumbbell|Calf Raise On A Dumbbell
+fx_calf_raises_with_bands|Calf Raises - With Bands
+fx_calf_stretch_elbows_against_wall|Calf Stretch Elbows Against Wall
+fx_calf_stretch_hands_against_wall|Calf Stretch Hands Against Wall
+fx_calves_smr|Calves-SMR
+fx_car_deadlift|Car Deadlift
+fx_car_drivers|Car Drivers
+fx_carioca_quick_step|Carioca Quick Step
+fx_cat_stretch|Cat Stretch
+fx_catch_and_overhead_throw|Catch and Overhead Throw
+fx_chain_handle_extension|Chain Handle Extension
+fx_chain_press|Chain Press
+fx_chair_leg_extended_stretch|Chair Leg Extended Stretch
+fx_chair_lower_back_stretch|Chair Lower Back Stretch
+fx_chair_squat|Chair Squat
+fx_chair_upper_body_stretch|Chair Upper Body Stretch
+fx_chest_and_front_of_shoulder_stretch|Chest And Front Of Shoulder Stretch
+fx_chest_push_from_3_point_stance|Chest Push from 3 point stance
+fx_chest_push_multiple_response|Chest Push (multiple response)
+fx_chest_push_single_response|Chest Push (single response)
+fx_chest_push_with_run_release|Chest Push with Run Release
+fx_chest_stretch_on_stability_ball|Chest Stretch on Stability Ball
+fx_childs_pose|Child's Pose
+fx_chin_to_chest_stretch|Chin To Chest Stretch
+fx_circus_bell|Circus Bell
+fx_clean|Clean
+fx_clean_deadlift|Clean Deadlift
+fx_clean_pull|Clean Pull
+fx_clean_shrug|Clean Shrug
+fx_clean_and_jerk|Clean and Jerk
+fx_clean_and_press|Clean and Press
+fx_clean_from_blocks|Clean from Blocks
+fx_clock_push_up|Clock Push-Up
+fx_close_grip_dumbbell_press|Close-Grip Dumbbell Press
+fx_close_grip_ez_bar_curl_with_band|Close-Grip EZ-Bar Curl with Band
+fx_close_grip_ez_bar_press|Close-Grip EZ-Bar Press
+fx_close_grip_ez_bar_curl|Close-Grip EZ Bar Curl
+fx_close_grip_front_lat_pulldown|Close-Grip Front Lat Pulldown
+fx_close_grip_push_up_off_of_a_dumbbell|Close-Grip Push-Up off of a Dumbbell
+fx_close_grip_standing_barbell_curl|Close-Grip Standing Barbell Curl
+fx_cocoons|Cocoons
+fx_conans_wheel|Conan's Wheel
+fx_concentration_curls|Concentration Curls
+fx_cross_body_crunch|Cross-Body Crunch
+fx_cross_body_hammer_curl|Cross Body Hammer Curl
+fx_cross_over_with_bands|Cross Over - With Bands
+fx_crossover_reverse_lunge|Crossover Reverse Lunge
+fx_crucifix|Crucifix
+fx_crunch_hands_overhead|Crunch - Hands Overhead
+fx_crunch_legs_on_exercise_ball|Crunch - Legs On Exercise Ball
+fx_cuban_press|Cuban Press
+fx_dancers_stretch|Dancer's Stretch
+fx_deadlift_with_bands|Deadlift with Bands
+fx_deadlift_with_chains|Deadlift with Chains
+fx_decline_barbell_bench_press|Decline Barbell Bench Press
+fx_decline_close_grip_bench_to_skull_crusher|Decline Close-Grip Bench To Skull Crusher
+fx_decline_crunch|Decline Crunch
+fx_decline_dumbbell_bench_press|Decline Dumbbell Bench Press
+fx_decline_dumbbell_flyes|Decline Dumbbell Flyes
+fx_decline_dumbbell_triceps_extension|Decline Dumbbell Triceps Extension
+fx_decline_ez_bar_triceps_extension|Decline EZ Bar Triceps Extension
+fx_decline_oblique_crunch|Decline Oblique Crunch
+fx_decline_push_up|Decline Push-Up
+fx_decline_reverse_crunch|Decline Reverse Crunch
+fx_decline_smith_press|Decline Smith Press
+fx_deficit_deadlift|Deficit Deadlift
+fx_depth_jump_leap|Depth Jump Leap
+fx_dip_machine|Dip Machine
+fx_dips_chest_version|Dips - Chest Version
+fx_donkey_calf_raises|Donkey Calf Raises
+fx_double_kettlebell_alternating_hang_clean|Double Kettlebell Alternating Hang Clean
+fx_double_kettlebell_jerk|Double Kettlebell Jerk
+fx_double_kettlebell_push_press|Double Kettlebell Push Press
+fx_double_kettlebell_snatch|Double Kettlebell Snatch
+fx_double_kettlebell_windmill|Double Kettlebell Windmill
+fx_double_leg_butt_kick|Double Leg Butt Kick
+fx_downward_facing_balance|Downward Facing Balance
+fx_drag_curl|Drag Curl
+fx_drop_push|Drop Push
+fx_dumbbell_alternate_bicep_curl|Dumbbell Alternate Bicep Curl
+fx_dumbbell_bench_press_with_neutral_grip|Dumbbell Bench Press with Neutral Grip
+fx_dumbbell_clean|Dumbbell Clean
+fx_dumbbell_floor_press|Dumbbell Floor Press
+fx_dumbbell_incline_row|Dumbbell Incline Row
+fx_dumbbell_incline_shoulder_raise|Dumbbell Incline Shoulder Raise
+fx_dumbbell_lying_one_arm_rear_lateral_raise|Dumbbell Lying One-Arm Rear Lateral Raise
+fx_dumbbell_lying_pronation|Dumbbell Lying Pronation
+fx_dumbbell_lying_rear_lateral_raise|Dumbbell Lying Rear Lateral Raise
+fx_dumbbell_lying_supination|Dumbbell Lying Supination
+fx_dumbbell_one_arm_shoulder_press|Dumbbell One-Arm Shoulder Press
+fx_dumbbell_one_arm_triceps_extension|Dumbbell One-Arm Triceps Extension
+fx_dumbbell_one_arm_upright_row|Dumbbell One-Arm Upright Row
+fx_dumbbell_prone_incline_curl|Dumbbell Prone Incline Curl
+fx_dumbbell_raise|Dumbbell Raise
+fx_dumbbell_rear_lunge|Dumbbell Rear Lunge
+fx_dumbbell_scaption|Dumbbell Scaption
+fx_dumbbell_seated_box_jump|Dumbbell Seated Box Jump
+fx_dumbbell_seated_one_leg_calf_raise|Dumbbell Seated One-Leg Calf Raise
+fx_dumbbell_shrug|Dumbbell Shrug
+fx_dumbbell_side_bend|Dumbbell Side Bend
+fx_dumbbell_squat|Dumbbell Squat
+fx_dumbbell_squat_to_a_bench|Dumbbell Squat To A Bench
+fx_dumbbell_step_ups|Dumbbell Step Ups
+fx_dumbbell_tricep_extension_pronated_grip|Dumbbell Tricep Extension -Pronated Grip
+fx_dynamic_back_stretch|Dynamic Back Stretch
+fx_dynamic_chest_stretch|Dynamic Chest Stretch
+fx_ez_bar_curl|EZ-Bar Curl
+fx_elbow_circles|Elbow Circles
+fx_elbow_to_knee|Elbow to Knee
+fx_elbows_back|Elbows Back
+fx_elevated_back_lunge|Elevated Back Lunge
+fx_elevated_cable_rows|Elevated Cable Rows
+fx_exercise_ball_crunch|Exercise Ball Crunch
+fx_exercise_ball_pull_in|Exercise Ball Pull-In
+fx_extended_range_one_arm_kettlebell_floor_press|Extended Range One-Arm Kettlebell Floor Press
+fx_external_rotation|External Rotation
+fx_external_rotation_with_band|External Rotation with Band
+fx_external_rotation_with_cable|External Rotation with Cable
+fx_fan_bike|Fan Bike
+fx_fast_skipping|Fast Skipping
+fx_finger_curls|Finger Curls
+fx_flat_bench_cable_flyes|Flat Bench Cable Flyes
+fx_flat_bench_leg_pull_in|Flat Bench Leg Pull-In
+fx_flat_bench_lying_leg_raise|Flat Bench Lying Leg Raise
+fx_flexor_incline_dumbbell_curls|Flexor Incline Dumbbell Curls
+fx_floor_glute_ham_raise|Floor Glute-Ham Raise
+fx_floor_press|Floor Press
+fx_floor_press_with_chains|Floor Press with Chains
+fx_flutter_kicks|Flutter Kicks
+fx_foot_smr|Foot-SMR
+fx_forward_drag_with_press|Forward Drag with Press
+fx_frankenstein_squat|Frankenstein Squat
+fx_freehand_jump_squat|Freehand Jump Squat
+fx_frog_hops|Frog Hops
+fx_frog_sit_ups|Frog Sit-Ups
+fx_front_barbell_squat_to_a_bench|Front Barbell Squat To A Bench
+fx_front_box_jump|Front Box Jump
+fx_front_cable_raise|Front Cable Raise
+fx_front_cone_hops_or_hurdle_hops|Front Cone Hops (or hurdle hops)
+fx_front_incline_dumbbell_raise|Front Incline Dumbbell Raise
+fx_front_leg_raises|Front Leg Raises
+fx_front_plate_raise|Front Plate Raise
+fx_front_raise_and_pullover|Front Raise And Pullover
+fx_front_squat_clean_grip|Front Squat (Clean Grip)
+fx_front_squats_with_two_kettlebells|Front Squats With Two Kettlebells
+fx_front_two_dumbbell_raise|Front Two-Dumbbell Raise
+fx_full_range_of_motion_lat_pulldown|Full Range-Of-Motion Lat Pulldown
+fx_gironda_sternum_chins|Gironda Sternum Chins
+fx_glute_ham_raise|Glute Ham Raise
+fx_glute_kickback|Glute Kickback
+fx_good_morning_off_pins|Good Morning off Pins
+fx_gorilla_chin_crunch|Gorilla Chin/Crunch
+fx_groin_and_back_stretch|Groin and Back Stretch
+fx_groiners|Groiners
+fx_hammer_grip_incline_db_bench_press|Hammer Grip Incline DB Bench Press
+fx_hamstring_smr|Hamstring-SMR
+fx_hamstring_stretch|Hamstring Stretch
+fx_handstand_push_ups|Handstand Push-Ups
+fx_hang_clean|Hang Clean
+fx_hang_clean_below_the_knees|Hang Clean - Below the Knees
+fx_hang_snatch|Hang Snatch
+fx_hang_snatch_below_knees|Hang Snatch - Below Knees
+fx_hanging_bar_good_morning|Hanging Bar Good Morning
+fx_hanging_leg_raise|Hanging Leg Raise
+fx_hanging_pike|Hanging Pike
+fx_heaving_snatch_balance|Heaving Snatch Balance
+fx_heavy_bag_thrust|Heavy Bag Thrust
+fx_high_cable_curls|High Cable Curls
+fx_hip_circles_prone|Hip Circles (prone)
+fx_hip_extension_with_bands|Hip Extension with Bands
+fx_hip_flexion_with_band|Hip Flexion with Band
+fx_hip_lift_with_band|Hip Lift with Band
+fx_hug_a_ball|Hug A Ball
+fx_hug_knees_to_chest|Hug Knees To Chest
+fx_hurdle_hops|Hurdle Hops
+fx_hyperextensions_with_no_hyperextension_bench|Hyperextensions With No Hyperextension Bench
+fx_it_band_and_glute_stretch|IT Band and Glute Stretch
+fx_iliotibial_tract_smr|Iliotibial Tract-SMR
+fx_inchworm|Inchworm
+fx_incline_barbell_triceps_extension|Incline Barbell Triceps Extension
+fx_incline_bench_pull|Incline Bench Pull
+fx_incline_cable_chest_press|Incline Cable Chest Press
+fx_incline_cable_flye|Incline Cable Flye
+fx_incline_dumbbell_bench_with_palms_facing_in|Incline Dumbbell Bench With Palms Facing In
+fx_incline_dumbbell_flyes|Incline Dumbbell Flyes
+fx_incline_dumbbell_flyes_with_a_twist|Incline Dumbbell Flyes - With A Twist
+fx_incline_hammer_curls|Incline Hammer Curls
+fx_incline_inner_biceps_curl|Incline Inner Biceps Curl
+fx_incline_push_up|Incline Push-Up
+fx_incline_push_up_close_grip|Incline Push-Up Close-Grip
+fx_incline_push_up_depth_jump|Incline Push-Up Depth Jump
+fx_incline_push_up_medium|Incline Push-Up Medium
+fx_incline_push_up_reverse_grip|Incline Push-Up Reverse Grip
+fx_incline_push_up_wide|Incline Push-Up Wide
+fx_intermediate_groin_stretch|Intermediate Groin Stretch
+fx_intermediate_hip_flexor_and_quad_stretch|Intermediate Hip Flexor and Quad Stretch
+fx_internal_rotation_with_band|Internal Rotation with Band
+fx_inverted_row_with_straps|Inverted Row with Straps
+fx_iron_cross|Iron Cross
+fx_iron_crosses_stretch|Iron Crosses (stretch)
+fx_isometric_chest_squeezes|Isometric Chest Squeezes
+fx_isometric_neck_exercise_front_and_back|Isometric Neck Exercise - Front And Back
+fx_isometric_neck_exercise_sides|Isometric Neck Exercise - Sides
+fx_isometric_wipers|Isometric Wipers
+fx_jm_press|JM Press
+fx_jackknife_sit_up|Jackknife Sit-Up
+fx_janda_sit_up|Janda Sit-Up
+fx_jefferson_squats|Jefferson Squats
+fx_jerk_balance|Jerk Balance
+fx_jerk_dip_squat|Jerk Dip Squat
+fx_jumping_jacks|Jumping Jacks
+fx_keg_load|Keg Load
+fx_kettlebell_arnold_press|Kettlebell Arnold Press
+fx_kettlebell_dead_clean|Kettlebell Dead Clean
+fx_kettlebell_figure_8|Kettlebell Figure 8
+fx_kettlebell_halo|Kettlebell Halo
+fx_kettlebell_halo_with_overhead_extension|Kettlebell Halo with Overhead Extension
+fx_kettlebell_hang_clean|Kettlebell Hang Clean
+fx_kettlebell_one_legged_deadlift|Kettlebell One-Legged Deadlift
+fx_kettlebell_overhead_triceps_extension|Kettlebell Overhead Triceps Extension
+fx_kettlebell_pass_between_the_legs|Kettlebell Pass Between The Legs
+fx_kettlebell_pirate_ships|Kettlebell Pirate Ships
+fx_kettlebell_pistol_squat|Kettlebell Pistol Squat
+fx_kettlebell_seated_press|Kettlebell Seated Press
+fx_kettlebell_seesaw_press|Kettlebell Seesaw Press
+fx_kettlebell_sumo_high_pull|Kettlebell Sumo High Pull
+fx_kettlebell_thruster|Kettlebell Thruster
+fx_kettlebell_turkish_get_up_lunge_style|Kettlebell Turkish Get-Up (Lunge style)
+fx_kettlebell_windmill|Kettlebell Windmill
+fx_kipping_muscle_up|Kipping Muscle Up
+fx_knee_across_the_body|Knee Across The Body
+fx_knee_circles|Knee Circles
+fx_knee_hip_raise_on_parallel_bars|Knee/Hip Raise On Parallel Bars
+fx_knee_tuck_jump|Knee Tuck Jump
+fx_kneeling_arm_drill|Kneeling Arm Drill
+fx_kneeling_cable_crunch_with_alternating_oblique_twists|Kneeling Cable Crunch With Alternating Oblique Twists
+fx_kneeling_cable_triceps_extension|Kneeling Cable Triceps Extension
+fx_kneeling_forearm_stretch|Kneeling Forearm Stretch
+fx_kneeling_high_pulley_row|Kneeling High Pulley Row
+fx_kneeling_hip_flexor|Kneeling Hip Flexor
+fx_kneeling_jump_squat|Kneeling Jump Squat
+fx_kneeling_single_arm_high_pulley_row|Kneeling Single-Arm High Pulley Row
+fx_kneeling_squat|Kneeling Squat
+fx_landmine_180s|Landmine 180's
+fx_landmine_linear_jammer|Landmine Linear Jammer
+fx_lateral_bound|Lateral Bound
+fx_lateral_box_jump|Lateral Box Jump
+fx_lateral_cone_hops|Lateral Cone Hops
+fx_lateral_raise_with_bands|Lateral Raise - With Bands
+fx_latissimus_dorsi_smr|Latissimus Dorsi-SMR
+fx_leg_over_floor_press|Leg-Over Floor Press
+fx_leg_up_hamstring_stretch|Leg-Up Hamstring Stretch
+fx_leg_lift|Leg Lift
+fx_leg_pull_in|Leg Pull-In
+fx_leverage_chest_press|Leverage Chest Press
+fx_leverage_deadlift|Leverage Deadlift
+fx_leverage_decline_chest_press|Leverage Decline Chest Press
+fx_leverage_high_row|Leverage High Row
+fx_leverage_incline_chest_press|Leverage Incline Chest Press
+fx_leverage_iso_row|Leverage Iso Row
+fx_leverage_shoulder_press|Leverage Shoulder Press
+fx_leverage_shrug|Leverage Shrug
+fx_linear_3_part_start_technique|Linear 3-Part Start Technique
+fx_linear_acceleration_wall_drill|Linear Acceleration Wall Drill
+fx_linear_depth_jump|Linear Depth Jump
+fx_log_lift|Log Lift
+fx_london_bridges|London Bridges
+fx_looking_at_ceiling|Looking At Ceiling
+fx_low_cable_crossover|Low Cable Crossover
+fx_low_cable_triceps_extension|Low Cable Triceps Extension
+fx_low_pulley_row_to_neck|Low Pulley Row To Neck
+fx_lower_back_smr|Lower Back-SMR
+fx_lower_back_curl|Lower Back Curl
+fx_lunge_pass_through|Lunge Pass Through
+fx_lunge_sprint|Lunge Sprint
+fx_lying_bent_leg_groin|Lying Bent Leg Groin
+fx_lying_cable_curl|Lying Cable Curl
+fx_lying_cambered_barbell_row|Lying Cambered Barbell Row
+fx_lying_close_grip_bar_curl_on_high_pulley|Lying Close-Grip Bar Curl On High Pulley
+fx_lying_close_grip_barbell_triceps_extension_behind_the_head|Lying Close-Grip Barbell Triceps Extension Behind The Head
+fx_lying_close_grip_barbell_triceps_press_to_chin|Lying Close-Grip Barbell Triceps Press To Chin
+fx_lying_crossover|Lying Crossover
+fx_lying_dumbbell_tricep_extension|Lying Dumbbell Tricep Extension
+fx_lying_face_down_plate_neck_resistance|Lying Face Down Plate Neck Resistance
+fx_lying_face_up_plate_neck_resistance|Lying Face Up Plate Neck Resistance
+fx_lying_glute|Lying Glute
+fx_lying_hamstring|Lying Hamstring
+fx_lying_high_bench_barbell_curl|Lying High Bench Barbell Curl
+fx_lying_machine_squat|Lying Machine Squat
+fx_lying_one_arm_lateral_raise|Lying One-Arm Lateral Raise
+fx_lying_prone_quadriceps|Lying Prone Quadriceps
+fx_lying_rear_delt_raise|Lying Rear Delt Raise
+fx_lying_supine_dumbbell_curl|Lying Supine Dumbbell Curl
+fx_lying_t_bar_row|Lying T-Bar Row
+fx_lying_triceps_press|Lying Triceps Press
+fx_machine_bicep_curl|Machine Bicep Curl
+fx_machine_triceps_extension|Machine Triceps Extension
+fx_medicine_ball_chest_pass|Medicine Ball Chest Pass
+fx_medicine_ball_full_twist|Medicine Ball Full Twist
+fx_medicine_ball_scoop_throw|Medicine Ball Scoop Throw
+fx_middle_back_shrug|Middle Back Shrug
+fx_middle_back_stretch|Middle Back Stretch
+fx_mixed_grip_chin|Mixed Grip Chin
+fx_monster_walk|Monster Walk
+fx_mountain_climbers|Mountain Climbers
+fx_moving_claw_series|Moving Claw Series
+fx_muscle_snatch|Muscle Snatch
+fx_muscle_up|Muscle Up
+fx_narrow_stance_hack_squats|Narrow Stance Hack Squats
+fx_narrow_stance_leg_press|Narrow Stance Leg Press
+fx_narrow_stance_squats|Narrow Stance Squats
+fx_natural_glute_ham_raise|Natural Glute Ham Raise
+fx_neck_smr|Neck-SMR
+fx_neck_press|Neck Press
+fx_oblique_crunches|Oblique Crunches
+fx_oblique_crunches_on_the_floor|Oblique Crunches - On The Floor
+fx_olympic_squat|Olympic Squat
+fx_on_your_back_quad_stretch|On-Your-Back Quad Stretch
+fx_on_your_side_quad_stretch|On Your Side Quad Stretch
+fx_one_arm_flat_bench_dumbbell_flye|One-Arm Flat Bench Dumbbell Flye
+fx_one_arm_high_pulley_cable_side_bends|One-Arm High-Pulley Cable Side Bends
+fx_one_arm_incline_lateral_raise|One-Arm Incline Lateral Raise
+fx_one_arm_kettlebell_clean|One-Arm Kettlebell Clean
+fx_one_arm_kettlebell_clean_and_jerk|One-Arm Kettlebell Clean and Jerk
+fx_one_arm_kettlebell_floor_press|One-Arm Kettlebell Floor Press
+fx_one_arm_kettlebell_jerk|One-Arm Kettlebell Jerk
+fx_one_arm_kettlebell_military_press_to_the_side|One-Arm Kettlebell Military Press To The Side
+fx_one_arm_kettlebell_para_press|One-Arm Kettlebell Para Press
+fx_one_arm_kettlebell_push_press|One-Arm Kettlebell Push Press
+fx_one_arm_kettlebell_snatch|One-Arm Kettlebell Snatch
+fx_one_arm_kettlebell_split_jerk|One-Arm Kettlebell Split Jerk
+fx_one_arm_kettlebell_split_snatch|One-Arm Kettlebell Split Snatch
+fx_one_arm_long_bar_row|One-Arm Long Bar Row
+fx_one_arm_medicine_ball_slam|One-Arm Medicine Ball Slam
+fx_one_arm_open_palm_kettlebell_clean|One-Arm Open Palm Kettlebell Clean
+fx_one_arm_overhead_kettlebell_squats|One-Arm Overhead Kettlebell Squats
+fx_one_arm_side_deadlift|One-Arm Side Deadlift
+fx_one_arm_side_laterals|One-Arm Side Laterals
+fx_one_legged_cable_kickback|One-Legged Cable Kickback
+fx_one_arm_against_wall|One Arm Against Wall
+fx_one_arm_chin_up|One Arm Chin-Up
+fx_one_arm_dumbbell_bench_press|One Arm Dumbbell Bench Press
+fx_one_arm_dumbbell_preacher_curl|One Arm Dumbbell Preacher Curl
+fx_one_arm_floor_press|One Arm Floor Press
+fx_one_arm_lat_pulldown|One Arm Lat Pulldown
+fx_one_arm_pronated_dumbbell_triceps_extension|One Arm Pronated Dumbbell Triceps Extension
+fx_one_arm_supinated_dumbbell_triceps_extension|One Arm Supinated Dumbbell Triceps Extension
+fx_one_half_locust|One Half Locust
+fx_one_handed_hang|One Handed Hang
+fx_one_knee_to_chest|One Knee To Chest
+fx_one_leg_barbell_squat|One Leg Barbell Squat
+fx_open_palm_kettlebell_clean|Open Palm Kettlebell Clean
+fx_otis_up|Otis-Up
+fx_overhead_cable_curl|Overhead Cable Curl
+fx_overhead_lat|Overhead Lat
+fx_overhead_slam|Overhead Slam
+fx_overhead_squat|Overhead Squat
+fx_overhead_stretch|Overhead Stretch
+fx_overhead_triceps|Overhead Triceps
+fx_pallof_press_with_rotation|Pallof Press With Rotation
+fx_palms_down_dumbbell_wrist_curl_over_a_bench|Palms-Down Dumbbell Wrist Curl Over A Bench
+fx_palms_down_wrist_curl_over_a_bench|Palms-Down Wrist Curl Over A Bench
+fx_palms_up_barbell_wrist_curl_over_a_bench|Palms-Up Barbell Wrist Curl Over A Bench
+fx_palms_up_dumbbell_wrist_curl_over_a_bench|Palms-Up Dumbbell Wrist Curl Over A Bench
+fx_pelvic_tilt_into_bridge|Pelvic Tilt Into Bridge
+fx_peroneals_smr|Peroneals-SMR
+fx_peroneals_stretch|Peroneals Stretch
+fx_physioball_hip_bridge|Physioball Hip Bridge
+fx_pin_presses|Pin Presses
+fx_piriformis_smr|Piriformis-SMR
+fx_plate_pinch|Plate Pinch
+fx_plate_twist|Plate Twist
+fx_platform_hamstring_slides|Platform Hamstring Slides
+fx_plie_dumbbell_squat|Plie Dumbbell Squat
+fx_plyo_kettlebell_pushups|Plyo Kettlebell Pushups
+fx_plyo_push_up|Plyo Push-up
+fx_posterior_tibialis_stretch|Posterior Tibialis Stretch
+fx_power_clean|Power Clean
+fx_power_clean_from_blocks|Power Clean from Blocks
+fx_power_jerk|Power Jerk
+fx_power_partials|Power Partials
+fx_power_snatch|Power Snatch
+fx_power_snatch_from_blocks|Power Snatch from Blocks
+fx_power_stairs|Power Stairs
+fx_preacher_curl|Preacher Curl
+fx_preacher_hammer_dumbbell_curl|Preacher Hammer Dumbbell Curl
+fx_press_sit_up|Press Sit-Up
+fx_prone_manual_hamstring|Prone Manual Hamstring
+fx_prowler_sprint|Prowler Sprint
+fx_pull_through|Pull Through
+fx_push_up_wide|Push-Up Wide
+fx_push_ups_close_triceps_position|Push-Ups - Close Triceps Position
+fx_push_ups_with_feet_elevated|Push-Ups With Feet Elevated
+fx_push_ups_with_feet_on_an_exercise_ball|Push-Ups With Feet On An Exercise Ball
+fx_push_press|Push Press
+fx_push_press_behind_the_neck|Push Press - Behind the Neck
+fx_push_up_to_side_plank|Push Up to Side Plank
+fx_pushups_close_and_wide_hand_positions|Pushups (Close and Wide Hand Positions)
+fx_pyramid|Pyramid
+fx_quad_stretch|Quad Stretch
+fx_quadriceps_smr|Quadriceps-SMR
+fx_quick_leap|Quick Leap
+fx_rack_delivery|Rack Delivery
+fx_rack_pull_with_bands|Rack Pull with Bands
+fx_rack_pulls|Rack Pulls
+fx_rear_leg_raises|Rear Leg Raises
+fx_recumbent_bike|Recumbent Bike
+fx_return_push_from_stance|Return Push from Stance
+fx_reverse_band_bench_press|Reverse Band Bench Press
+fx_reverse_band_box_squat|Reverse Band Box Squat
+fx_reverse_band_deadlift|Reverse Band Deadlift
+fx_reverse_band_power_squat|Reverse Band Power Squat
+fx_reverse_band_sumo_deadlift|Reverse Band Sumo Deadlift
+fx_reverse_barbell_curl|Reverse Barbell Curl
+fx_reverse_barbell_preacher_curls|Reverse Barbell Preacher Curls
+fx_reverse_cable_curl|Reverse Cable Curl
+fx_reverse_crunch|Reverse Crunch
+fx_reverse_flyes_with_external_rotation|Reverse Flyes With External Rotation
+fx_reverse_grip_bent_over_rows|Reverse Grip Bent-Over Rows
+fx_reverse_grip_triceps_pushdown|Reverse Grip Triceps Pushdown
+fx_reverse_hyperextension|Reverse Hyperextension
+fx_reverse_plate_curls|Reverse Plate Curls
+fx_reverse_triceps_bench_press|Reverse Triceps Bench Press
+fx_rhomboids_smr|Rhomboids-SMR
+fx_rickshaw_carry|Rickshaw Carry
+fx_rickshaw_deadlift|Rickshaw Deadlift
+fx_ring_dips|Ring Dips
+fx_rocket_jump|Rocket Jump
+fx_rocking_standing_calf_raise|Rocking Standing Calf Raise
+fx_rocky_pull_ups_pulldowns|Rocky Pull-Ups/Pulldowns
+fx_romanian_deadlift_from_deficit|Romanian Deadlift from Deficit
+fx_rope_climb|Rope Climb
+fx_rope_crunch|Rope Crunch
+fx_rope_straight_arm_pulldown|Rope Straight-Arm Pulldown
+fx_round_the_world_shoulder_stretch|Round The World Shoulder Stretch
+fx_runners_stretch|Runner's Stretch
+fx_russian_twist|Russian Twist
+fx_sandbag_load|Sandbag Load
+fx_scapular_pull_up|Scapular Pull-Up
+fx_scissor_kick|Scissor Kick
+fx_scissors_jump|Scissors Jump
+fx_seated_band_hamstring_curl|Seated Band Hamstring Curl
+fx_seated_barbell_military_press|Seated Barbell Military Press
+fx_seated_barbell_twist|Seated Barbell Twist
+fx_seated_bent_over_one_arm_dumbbell_triceps_extension|Seated Bent-Over One-Arm Dumbbell Triceps Extension
+fx_seated_bent_over_rear_delt_raise|Seated Bent-Over Rear Delt Raise
+fx_seated_bent_over_two_arm_dumbbell_triceps_extension|Seated Bent-Over Two-Arm Dumbbell Triceps Extension
+fx_seated_biceps|Seated Biceps
+fx_seated_cable_shoulder_press|Seated Cable Shoulder Press
+fx_seated_calf_stretch|Seated Calf Stretch
+fx_seated_close_grip_concentration_barbell_curl|Seated Close-Grip Concentration Barbell Curl
+fx_seated_dumbbell_curl|Seated Dumbbell Curl
+fx_seated_dumbbell_inner_biceps_curl|Seated Dumbbell Inner Biceps Curl
+fx_seated_dumbbell_palms_down_wrist_curl|Seated Dumbbell Palms-Down Wrist Curl
+fx_seated_dumbbell_palms_up_wrist_curl|Seated Dumbbell Palms-Up Wrist Curl
+fx_seated_dumbbell_press|Seated Dumbbell Press
+fx_seated_flat_bench_leg_pull_in|Seated Flat Bench Leg Pull-In
+fx_seated_floor_hamstring_stretch|Seated Floor Hamstring Stretch
+fx_seated_front_deltoid|Seated Front Deltoid
+fx_seated_glute|Seated Glute
+fx_seated_good_mornings|Seated Good Mornings
+fx_seated_hamstring|Seated Hamstring
+fx_seated_hamstring_and_calf_stretch|Seated Hamstring and Calf Stretch
+fx_seated_head_harness_neck_resistance|Seated Head Harness Neck Resistance
+fx_seated_leg_tucks|Seated Leg Tucks
+fx_seated_one_arm_dumbbell_palms_down_wrist_curl|Seated One-Arm Dumbbell Palms-Down Wrist Curl
+fx_seated_one_arm_dumbbell_palms_up_wrist_curl|Seated One-Arm Dumbbell Palms-Up Wrist Curl
+fx_seated_one_arm_cable_pulley_rows|Seated One-arm Cable Pulley Rows
+fx_seated_overhead_stretch|Seated Overhead Stretch
+fx_seated_palm_up_barbell_wrist_curl|Seated Palm-Up Barbell Wrist Curl
+fx_seated_palms_down_barbell_wrist_curl|Seated Palms-Down Barbell Wrist Curl
+fx_seated_side_lateral_raise|Seated Side Lateral Raise
+fx_seated_triceps_press|Seated Triceps Press
+fx_seated_two_arm_palms_up_low_pulley_wrist_curl|Seated Two-Arm Palms-Up Low-Pulley Wrist Curl
+fx_see_saw_press_alternating_side_press|See-Saw Press (Alternating Side Press)
+fx_shadow_boxing|Shadow Boxing
+fx_shotgun_row|Shotgun Row
+fx_shoulder_circles|Shoulder Circles
+fx_shoulder_press_with_bands|Shoulder Press - With Bands
+fx_shoulder_raise|Shoulder Raise
+fx_shoulder_stretch|Shoulder Stretch
+fx_side_lying_floor_stretch|Side-Lying Floor Stretch
+fx_side_hop_sprint|Side Hop-Sprint
+fx_side_jackknife|Side Jackknife
+fx_side_laterals_to_front_raise|Side Laterals to Front Raise
+fx_side_leg_raises|Side Leg Raises
+fx_side_lying_groin_stretch|Side Lying Groin Stretch
+fx_side_neck_stretch|Side Neck Stretch
+fx_side_standing_long_jump|Side Standing Long Jump
+fx_side_to_side_chins|Side To Side Chins
+fx_side_wrist_pull|Side Wrist Pull
+fx_side_to_side_box_shuffle|Side to Side Box Shuffle
+fx_single_arm_cable_crossover|Single-Arm Cable Crossover
+fx_single_arm_linear_jammer|Single-Arm Linear Jammer
+fx_single_arm_push_up|Single-Arm Push-Up
+fx_single_cone_sprint_drill|Single-Cone Sprint Drill
+fx_single_leg_high_box_squat|Single-Leg High Box Squat
+fx_single_leg_hop_progression|Single-Leg Hop Progression
+fx_single_leg_lateral_hop|Single-Leg Lateral Hop
+fx_single_leg_leg_extension|Single-Leg Leg Extension
+fx_single_leg_stride_jump|Single-Leg Stride Jump
+fx_single_dumbbell_raise|Single Dumbbell Raise
+fx_single_leg_butt_kick|Single Leg Butt Kick
+fx_single_leg_push_off|Single Leg Push-off
+fx_sit_up|Sit-Up
+fx_sit_squats|Sit Squats
+fx_skating|Skating
+fx_sled_drag_harness|Sled Drag - Harness
+fx_sled_overhead_backward_walk|Sled Overhead Backward Walk
+fx_sled_overhead_triceps_extension|Sled Overhead Triceps Extension
+fx_sled_push|Sled Push
+fx_sled_reverse_flye|Sled Reverse Flye
+fx_sled_row|Sled Row
+fx_sledgehammer_swings|Sledgehammer Swings
+fx_smith_incline_shoulder_raise|Smith Incline Shoulder Raise
+fx_smith_machine_behind_the_back_shrug|Smith Machine Behind the Back Shrug
+fx_smith_machine_bent_over_row|Smith Machine Bent Over Row
+fx_smith_machine_calf_raise|Smith Machine Calf Raise
+fx_smith_machine_close_grip_bench_press|Smith Machine Close-Grip Bench Press
+fx_smith_machine_decline_press|Smith Machine Decline Press
+fx_smith_machine_hang_power_clean|Smith Machine Hang Power Clean
+fx_smith_machine_hip_raise|Smith Machine Hip Raise
+fx_smith_machine_incline_bench_press|Smith Machine Incline Bench Press
+fx_smith_machine_leg_press|Smith Machine Leg Press
+fx_smith_machine_one_arm_upright_row|Smith Machine One-Arm Upright Row
+fx_smith_machine_overhead_shoulder_press|Smith Machine Overhead Shoulder Press
+fx_smith_machine_pistol_squat|Smith Machine Pistol Squat
+fx_smith_machine_reverse_calf_raises|Smith Machine Reverse Calf Raises
+fx_smith_machine_squat|Smith Machine Squat
+fx_smith_machine_stiff_legged_deadlift|Smith Machine Stiff-Legged Deadlift
+fx_smith_machine_upright_row|Smith Machine Upright Row
+fx_smith_single_leg_split_squat|Smith Single-Leg Split Squat
+fx_snatch|Snatch
+fx_snatch_balance|Snatch Balance
+fx_snatch_deadlift|Snatch Deadlift
+fx_snatch_pull|Snatch Pull
+fx_snatch_shrug|Snatch Shrug
+fx_snatch_from_blocks|Snatch from Blocks
+fx_speed_band_overhead_triceps|Speed Band Overhead Triceps
+fx_speed_box_squat|Speed Box Squat
+fx_speed_squats|Speed Squats
+fx_spell_caster|Spell Caster
+fx_spider_crawl|Spider Crawl
+fx_spider_curl|Spider Curl
+fx_spinal_stretch|Spinal Stretch
+fx_split_clean|Split Clean
+fx_split_jerk|Split Jerk
+fx_split_jump|Split Jump
+fx_split_snatch|Split Snatch
+fx_split_squat_with_dumbbells|Split Squat with Dumbbells
+fx_split_squats|Split Squats
+fx_squat_jerk|Squat Jerk
+fx_squat_with_bands|Squat with Bands
+fx_squat_with_chains|Squat with Chains
+fx_squat_with_plate_movers|Squat with Plate Movers
+fx_stairmaster|Stairmaster
+fx_standing_alternating_dumbbell_press|Standing Alternating Dumbbell Press
+fx_standing_barbell_calf_raise|Standing Barbell Calf Raise
+fx_standing_barbell_press_behind_neck|Standing Barbell Press Behind Neck
+fx_standing_bent_over_one_arm_dumbbell_triceps_extension|Standing Bent-Over One-Arm Dumbbell Triceps Extension
+fx_standing_bent_over_two_arm_dumbbell_triceps_extension|Standing Bent-Over Two-Arm Dumbbell Triceps Extension
+fx_standing_biceps_cable_curl|Standing Biceps Cable Curl
+fx_standing_biceps_stretch|Standing Biceps Stretch
+fx_standing_bradford_press|Standing Bradford Press
+fx_standing_cable_chest_press|Standing Cable Chest Press
+fx_standing_cable_lift|Standing Cable Lift
+fx_standing_cable_wood_chop|Standing Cable Wood Chop
+fx_standing_concentration_curl|Standing Concentration Curl
+fx_standing_dumbbell_calf_raise|Standing Dumbbell Calf Raise
+fx_standing_dumbbell_press|Standing Dumbbell Press
+fx_standing_dumbbell_reverse_curl|Standing Dumbbell Reverse Curl
+fx_standing_dumbbell_straight_arm_front_delt_raise_above_head|Standing Dumbbell Straight-Arm Front Delt Raise Above Head
+fx_standing_dumbbell_triceps_extension|Standing Dumbbell Triceps Extension
+fx_standing_dumbbell_upright_row|Standing Dumbbell Upright Row
+fx_standing_elevated_quad_stretch|Standing Elevated Quad Stretch
+fx_standing_front_barbell_raise_over_head|Standing Front Barbell Raise Over Head
+fx_standing_gastrocnemius_calf_stretch|Standing Gastrocnemius Calf Stretch
+fx_standing_hamstring_and_calf_stretch|Standing Hamstring and Calf Stretch
+fx_standing_hip_circles|Standing Hip Circles
+fx_standing_hip_flexors|Standing Hip Flexors
+fx_standing_inner_biceps_curl|Standing Inner-Biceps Curl
+fx_standing_lateral_stretch|Standing Lateral Stretch
+fx_standing_leg_curl|Standing Leg Curl
+fx_standing_long_jump|Standing Long Jump
+fx_standing_low_pulley_deltoid_raise|Standing Low-Pulley Deltoid Raise
+fx_standing_low_pulley_one_arm_triceps_extension|Standing Low-Pulley One-Arm Triceps Extension
+fx_standing_military_press|Standing Military Press
+fx_standing_olympic_plate_hand_squeeze|Standing Olympic Plate Hand Squeeze
+fx_standing_one_arm_cable_curl|Standing One-Arm Cable Curl
+fx_standing_one_arm_dumbbell_curl_over_incline_bench|Standing One-Arm Dumbbell Curl Over Incline Bench
+fx_standing_one_arm_dumbbell_triceps_extension|Standing One-Arm Dumbbell Triceps Extension
+fx_standing_overhead_barbell_triceps_extension|Standing Overhead Barbell Triceps Extension
+fx_standing_palm_in_one_arm_dumbbell_press|Standing Palm-In One-Arm Dumbbell Press
+fx_standing_palms_in_dumbbell_press|Standing Palms-In Dumbbell Press
+fx_standing_palms_up_barbell_behind_the_back_wrist_curl|Standing Palms-Up Barbell Behind The Back Wrist Curl
+fx_standing_pelvic_tilt|Standing Pelvic Tilt
+fx_standing_rope_crunch|Standing Rope Crunch
+fx_standing_soleus_and_achilles_stretch|Standing Soleus And Achilles Stretch
+fx_standing_toe_touches|Standing Toe Touches
+fx_standing_towel_triceps_extension|Standing Towel Triceps Extension
+fx_standing_two_arm_overhead_throw|Standing Two-Arm Overhead Throw
+fx_star_jump|Star Jump
+fx_step_up_with_knee_raise|Step-up with Knee Raise
+fx_step_mill|Step Mill
+fx_stiff_legged_barbell_deadlift|Stiff-Legged Barbell Deadlift
+fx_stiff_legged_dumbbell_deadlift|Stiff-Legged Dumbbell Deadlift
+fx_stiff_leg_barbell_good_morning|Stiff Leg Barbell Good Morning
+fx_stomach_vacuum|Stomach Vacuum
+fx_straight_arm_dumbbell_pullover|Straight-Arm Dumbbell Pullover
+fx_straight_bar_bench_mid_rows|Straight Bar Bench Mid Rows
+fx_straight_raises_on_incline_bench|Straight Raises on Incline Bench
+fx_stride_jump_crossover|Stride Jump Crossover
+fx_sumo_deadlift|Sumo Deadlift
+fx_sumo_deadlift_with_bands|Sumo Deadlift with Bands
+fx_sumo_deadlift_with_chains|Sumo Deadlift with Chains
+fx_superman|Superman
+fx_supine_chest_throw|Supine Chest Throw
+fx_supine_one_arm_overhead_throw|Supine One-Arm Overhead Throw
+fx_supine_two_arm_overhead_throw|Supine Two-Arm Overhead Throw
+fx_suspended_fallout|Suspended Fallout
+fx_suspended_push_up|Suspended Push-Up
+fx_suspended_reverse_crunch|Suspended Reverse Crunch
+fx_suspended_split_squat|Suspended Split Squat
+fx_svend_press|Svend Press
+fx_t_bar_row_with_handle|T-Bar Row with Handle
+fx_tate_press|Tate Press
+fx_the_straddle|The Straddle
+fx_thigh_adductor|Thigh Adductor
+fx_tire_flip|Tire Flip
+fx_toe_touchers|Toe Touchers
+fx_torso_rotation|Torso Rotation
+fx_trail_running_walking|Trail Running/Walking
+fx_trap_bar_deadlift|Trap Bar Deadlift
+fx_tricep_side_stretch|Tricep Side Stretch
+fx_triceps_overhead_extension_with_rope|Triceps Overhead Extension with Rope
+fx_triceps_pushdown_rope_attachment|Triceps Pushdown - Rope Attachment
+fx_triceps_pushdown_v_bar_attachment|Triceps Pushdown - V-Bar Attachment
+fx_triceps_stretch|Triceps Stretch
+fx_tuck_crunch|Tuck Crunch
+fx_two_arm_dumbbell_preacher_curl|Two-Arm Dumbbell Preacher Curl
+fx_two_arm_kettlebell_clean|Two-Arm Kettlebell Clean
+fx_two_arm_kettlebell_jerk|Two-Arm Kettlebell Jerk
+fx_two_arm_kettlebell_military_press|Two-Arm Kettlebell Military Press
+fx_two_arm_kettlebell_row|Two-Arm Kettlebell Row
+fx_underhand_cable_pulldowns|Underhand Cable Pulldowns
+fx_upper_back_leg_grab|Upper Back-Leg Grab
+fx_upper_back_stretch|Upper Back Stretch
+fx_upright_barbell_row|Upright Barbell Row
+fx_upright_cable_row|Upright Cable Row
+fx_upright_row_with_bands|Upright Row - With Bands
+fx_upward_stretch|Upward Stretch
+fx_v_bar_pulldown|V-Bar Pulldown
+fx_v_bar_pullup|V-Bar Pullup
+fx_vertical_swing|Vertical Swing
+fx_walking_treadmill|Walking, Treadmill
+fx_weighted_ball_hyperextension|Weighted Ball Hyperextension
+fx_weighted_ball_side_bend|Weighted Ball Side Bend
+fx_weighted_bench_dip|Weighted Bench Dip
+fx_weighted_crunches|Weighted Crunches
+fx_weighted_jump_squat|Weighted Jump Squat
+fx_weighted_pull_ups|Weighted Pull Ups
+fx_weighted_sissy_squat|Weighted Sissy Squat
+fx_weighted_sit_ups_with_bands|Weighted Sit-Ups - With Bands
+fx_weighted_squat|Weighted Squat
+fx_wide_grip_barbell_bench_press|Wide-Grip Barbell Bench Press
+fx_wide_grip_decline_barbell_bench_press|Wide-Grip Decline Barbell Bench Press
+fx_wide_grip_decline_barbell_pullover|Wide-Grip Decline Barbell Pullover
+fx_wide_grip_pulldown_behind_the_neck|Wide-Grip Pulldown Behind The Neck
+fx_wide_grip_rear_pull_up|Wide-Grip Rear Pull-Up
+fx_wide_grip_standing_barbell_curl|Wide-Grip Standing Barbell Curl
+fx_wide_stance_barbell_squat|Wide Stance Barbell Squat
+fx_wide_stance_stiff_legs|Wide Stance Stiff Legs
+fx_wind_sprints|Wind Sprints
+fx_windmills|Windmills
+fx_worlds_greatest_stretch|World's Greatest Stretch
+fx_wrist_circles|Wrist Circles
+fx_wrist_roller|Wrist Roller
+fx_wrist_rotations_with_straight_bar|Wrist Rotations with Straight Bar
+fx_yoke_walk|Yoke Walk
+fx_zercher_squats|Zercher Squats
+fx_zottman_curl|Zottman Curl
+fx_zottman_preacher_curl|Zottman Preacher Curl
+lat_machine_close|Close-grip lat pulldown
+lat_machine_reverse|Underhand lat pulldown
+lat_machine_neutral|Neutral-grip lat pulldown
+cable_row_high|High cable row
+cable_row_single|Single-arm cable row
+low_row_machine|Machine low row
+t_bar_row_machine|Chest-supported T-bar row
+assisted_pull_up_machine|Assisted pull-up machine
+assisted_dip_machine|Assisted dip machine
+pullover_machine|Machine pullover
+incline_chest_press_machine|Incline machine chest press
+decline_chest_press_machine|Decline machine chest press
+cable_fly_single|Single-arm cable fly
+cable_pullover|Cable pullover
+cable_press_around|Standing cable press
+cable_triceps_overhead|Overhead cable triceps extension
+cable_triceps_single|Single-arm pushdown
+cable_lateral_single|Single-arm cable lateral raise
+cable_glute_kickback_ankle|Ankle-strap glute kickback
+cable_hip_abduction|Cable hip abduction
+cable_woodchop_low|Low-to-high cable woodchop
+cable_crunch_kneeling|Kneeling cable crunch
+leg_press_45|45° leg press
+leg_press_single|Single-leg press
+leg_press_high_feet|High-foot leg press
+pendulum_squat|Pendulum squat
+belt_squat|Belt squat machine
+vertical_leg_press|Vertical leg press
+hip_thrust_machine|Machine hip thrust
+glute_kickback_machine|Machine glute kickback
+standing_leg_curl_machine|Standing machine leg curl
+calf_press_machine|Leg press calf raise
+donkey_calf_machine|Machine donkey calf raise
+hammer_shoulder_press|Hammer Strength shoulder press
+lateral_raise_machine|Machine lateral raise
+rotary_torso_machine|Rotary torso machine
+back_extension_machine|Machine back extension
+captain_chair_raise|Captain's chair leg raise
+smith_squat_front|Smith machine front squat
+smith_row|Smith machine underhand row
+smith_lunge|Smith machine lunge
+smith_hip_thrust|Smith machine hip thrust
+kb_swing_american|American kettlebell swing
+kb_deadlift|Kettlebell deadlift
+kb_sumo_squat|Kettlebell sumo squat
+kb_lunge|Kettlebell lunge
+kb_cossack|Kettlebell Cossack squat
+kb_suitcase_carry|Kettlebell suitcase carry
+kb_rack_carry|Kettlebell front rack carry
+kb_waiter_walk|Kettlebell overhead carry
+kb_gorilla_row|Kettlebell gorilla row
+kb_clean_press|Kettlebell clean and press
+kb_curl|Kettlebell curl
+kb_skull_crusher|Kettlebell skull crusher
+kb_around_world|Kettlebell around the world
+kb_goblet_lunge|Goblet reverse lunge
+kb_single_leg_rdl|Single-leg kettlebell Romanian deadlift
+band_face_pull|Band face pull
+band_pulldown|Band lat pulldown
+band_pallof|Band Pallof press
+band_deadlift|Band deadlift
+band_hip_abduction|Band hip abduction
+band_clamshell|Band clamshell
+band_glute_bridge|Banded glute bridge
+band_pull_through|Band pull-through
+band_hammer_curl|Band hammer curl
+band_y_raise|Band Y raise
+band_squat_walk|Band squat walk
+band_woodchop|Band woodchop
+trx_chest_press|Suspension strap chest press
+trx_y_fly|Suspension strap Y fly
+trx_t_fly|Suspension strap T fly
+trx_face_pull|Suspension strap face pull
+trx_biceps_curl|Suspension strap biceps curl
+trx_triceps_extension|Suspension strap triceps extension
+trx_squat|Suspension strap squat
+trx_pistol|Suspension strap pistol squat
+trx_hamstring_curl|Suspension strap leg curl
+trx_pike|Suspension strap pike
+trx_mountain_climber|Suspension strap mountain climber
+trx_atomic_push_up|Suspension strap atomic push-up
+trx_lunge|Suspension strap lunge
+ring_row|Ring row
+ring_push_up|Ring push-ups
+ring_pull_up|Ring pull-ups
+ring_muscle_up|Ring muscle-up
+ring_support_hold|Ring support hold
+ring_fly|Ring fly
+ring_l_sit|Ring L-sit
+false_grip_hang|False-grip ring hang
+ring_skin_the_cat|Skin the cat
+front_lever|Front lever
+back_lever|Back lever
+planche|Planche
+tuck_planche|Tuck planche
+human_flag|Human flag
+l_sit|L-sit
+v_sit|V-sit
+handstand_hold|Handstand
+handstand_walk|Handstand walk
+pistol_squat|Pistol squat
+shrimp_squat|Shrimp squat
+dragon_flag|Dragon flag
+archer_push_up|Archer push-ups
+pseudo_planche_push_up|Pseudo planche push-ups
+clap_push_up|Clap push-ups
+hindu_push_up|Hindu push-ups
+knee_push_up|Knee push-ups
+wall_push_up|Wall push-ups
+spiderman_push_up|Spiderman push-ups
+typewriter_pull_up|Typewriter pull-up
+archer_pull_up|Archer pull-ups
+neutral_pull_up|Neutral-grip pull-ups
+wide_pull_up|Wide-grip pull-ups
+negative_pull_up|Negative pull-ups
+dead_hang|Dead hang
+scapular_push_up|Scapular push-ups
+toes_to_bar|Toes to bar
+windshield_wipers|Windshield wipers
+hollow_hold|Hollow body hold
+hollow_rock|Hollow rock
+arch_hold|Arch hold
+bear_plank|Bear plank
+bear_crawl|Bear crawl
+crab_walk|Crab walk
+wall_sit|Wall sit
+jump_squat|Jump squat
+tuck_jump|Tuck jump
+skater_jump|Skater jump
+jump_lunge|Jumping lunge
+sissy_squat|Sissy squat
+reverse_nordic|Reverse Nordic
+cossack_squat|Cossack squat
+reverse_lunge|Reverse lunge
+lateral_lunge|Lateral lunge
+curtsy_lunge|Curtsy lunge
+bird_dog|Bird dog
+donkey_kick|Donkey kick
+fire_hydrant|Fire hydrant
+clamshell|Clamshell
+hip_bridge_march|Glute bridge march
+leg_raise_lying|Lying leg raise
+v_up|V-up
+bicycle_crunch|Bicycle crunch
+plank_to_push_up|Plank to push-up
+plank_jack|Plank jack
+reverse_plank|Reverse plank
+side_plank_hip_dip|Side plank hip dip
+barbell_thruster|Barbell thruster
+db_thruster|Dumbbell thruster
+wall_ball|Wall ball
+double_under|Double under
+devil_press|Devil press
+db_snatch|Dumbbell snatch
+burpee_box_jump|Burpee box jump
+burpee_over_bar|Burpee over the bar
+chest_to_bar_pull_up|Chest-to-bar pull-ups
+kipping_pull_up|Kipping pull-ups
+butterfly_pull_up|Butterfly pull-ups
+ghd_sit_up|GHD sit-up
+ghd_hip_extension|GHD hip extension
+sumo_deadlift_high_pull|Sumo deadlift high pull
+overhead_walking_lunge|Barbell overhead walking lunge
+box_step_up|Weighted box step-up
+box_jump|Box jump
+hand_release_push_up|Hand-release push-ups
+shuttle_run|Shuttle run
+sprint|Sprint
+hill_sprint|Hill sprint
+sled_pull|Backward sled drag
+sandbag_squat|Sandbag squat
+sandbag_carry|Sandbag carry
+sandbag_clean|Sandbag clean
+log_press|Log press
+axle_clean_press|Axle clean and press
+stone_over_bar|Stone over bar
+medicine_ball_clean|Medicine ball clean
+medicine_ball_slam|Medicine ball slam
+medicine_ball_rotational_throw|Medicine ball rotational throw
+run_outdoor|Outdoor run
+interval_run|Interval run
+walking|Walking
+hiking|Hiking
+swimming|Swimming
+swimming_freestyle|Freestyle swimming
+road_cycling|Road cycling
+spin_class|Indoor cycling class
+ski_erg|SkiErg
+step_aerobics|Step aerobics
+hiit_circuit|High-intensity circuit
+high_knees|High knees
+butt_kicks|Butt kicks
+sun_salutation|Sun salutation
+downward_dog|Downward-facing dog
+cobra_stretch|Cobra stretch
+pigeon_stretch|Pigeon pose
+hip_90_90|90/90 hip mobility
+thoracic_rotation|Thoracic rotation
+thread_the_needle|Thread the needle
+deep_squat_hold|Deep squat hold
+couch_stretch|Couch stretch
+frog_stretch|Frog stretch
+ankle_mobility|Ankle mobility
+wrist_mobility|Wrist mobility
+neck_mobility|Neck mobility
+doorway_chest_stretch|Doorway chest stretch
+lat_stretch|Lat stretch
+spinal_twist|Supine spinal twist
+scorpion_stretch|Scorpion stretch
+butterfly_stretch|Butterfly stretch
+seated_forward_fold|Seated forward fold

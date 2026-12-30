@@ -1,0 +1,350 @@
+# Graduatoria degli esercizi per muscolo: «valutazione di WellCraft». NON è una verità clinica né un parere medico.
+# File leggibile e versionato: si corregge a mano; il nucleo lo legge all'avvio (smart.rs) e un test controlla che ogni codice esista nel catalogo.
+# Formato (separatore |):
+#   F|id|riferimento                          fonte bibliografica (solo fonti trovate e lette; nessuna inventata)
+#   C|sigla|nome|descrizione                  criterio, voto da 1 a 5, sempre «più alto = meglio per la persona»
+#   G|obiettivo|L|A|S|P|F|E|R                 pesi dei sette criteri per obiettivo (Massa, Forza, Entrambi, Salute)
+#   X|livello|L|A|S|P|F|E|R                   moltiplicatori per esperienza (beginner, intermediate, advanced)
+#   V|livello|minimo|medio|massimo            serie dirette settimanali per muscolo (non prioritario)
+#   R|codice|muscolo|L|A|S|P|F|E|R|prova|fonte|motivo     voto di un esercizio PER UN MUSCOLO
+# «prova»: studio = c'è uno studio o una revisione che confronta proprio questo caso (fonte in colonna);
+#          consenso = pratica comune descritta nelle posizioni ufficiali (fonte generale);
+#          stima = nostra valutazione ragionata, senza studio diretto (fonte «-»). La maggior parte dei voti è «stima».
+# Gli esercizi senza riga R ricevono voti da regole in smart.rs (attrezzo, nome, un lato) con prova «stima».
+# Le righe R sono scritte per i 250 esercizi più usati; un esercizio può avere più righe (una per muscolo).
+#
+F|S1|Schoenfeld BJ, Ogborn D, Krieger JW. Dose-response relationship between weekly resistance training volume and increases in muscle mass: a systematic review and meta-analysis. J Sports Sci 2017;35(11):1073-1082 (PMID 27433992).
+F|S2|Schoenfeld BJ, Ogborn D, Krieger JW. Effects of resistance training frequency on measures of muscle hypertrophy: a systematic review and meta-analysis. Sports Med 2016;46:1689-1697 (PMID 27102172).
+F|S3|Revisione su frequenza di allenamento e ipertrofia. J Sci Med Sport 2019;22(3):361-370 (PMID 30236847).
+F|S4|Maeo S et al. Greater hamstrings muscle hypertrophy but similar damage protection after training at long versus short muscle lengths. Med Sci Sports Exerc 2021;53(4):825-837 (PMID 33009197).
+F|S5|Maeo S et al. Triceps brachii hypertrophy is substantially greater after elbow extension training performed in the overhead versus neutral arm position. Eur J Sport Sci 2023 (online 2022; PMID 35819335).
+F|S6|Kassiano W et al. Greater gastrocnemius muscle hypertrophy after partial range of motion training performed at long muscle lengths. J Strength Cond Res 2023;37(9):1746-1753 (PMID 37015016).
+F|S7|Pallarés JG et al. Effects of range of motion on resistance training adaptations: a systematic review and meta-analysis. Scand J Med Sci Sports 2021 (PMID 34170576).
+F|S8|Wolf M, Androulakis-Korakakis P, Fisher J, Schoenfeld B, Steele J. Partial vs full range of motion resistance training: a systematic review and meta-analysis. Int J Strength Cond 2023.
+F|S9|Pedrosa GF et al. Partial range of motion training elicits favorable improvements in muscular adaptations when carried out at long muscle lengths. Eur J Sport Sci 2022.
+F|S10|Robinson et al. Exploring the dose-response relationship between estimated resistance training proximity to failure, strength gain, and muscle hypertrophy: a series of meta-regressions. Sports Med 2024;54(9):2209-2231.
+F|S11|Singer A et al. Give it a rest: a systematic review with Bayesian meta-analysis on the effect of inter-set rest interval duration on muscle hypertrophy. Front Sports Act Living 2024;6:1429789 (DOI 10.3389/fspor.2024.1429789).
+F|S12|Schoenfeld BJ, Grgic J, Van Every DW, Plotkin DL. Loading recommendations for muscle strength, hypertrophy, and local endurance: a re-examination of the repetition continuum. Sports 2021;9(2):32 (DOI 10.3390/sports9020032).
+F|S13|Bell L et al. Integrating deloading into strength and physique sports training programmes: an international Delphi consensus approach. Sports Med Open 2023;9:87.
+F|S14|Kassiano W et al. Does varying resistance exercises promote superior muscle hypertrophy and strength gains? A systematic review. J Strength Cond Res 2022;36(6):1753-1762 (PMID 35438660).
+F|S15|Schoenfeld BJ, Fisher J, Grgic J, Haun C, Helms E, Phillips S, Steele J, Vigotsky A. Resistance training recommendations to maximize muscle hypertrophy in an athletic population: position stand of the IUSCA. Int J Strength Cond 2021;1(1) (DOI 10.47206/ijsc.v1i1.81).
+F|S16|American College of Sports Medicine. Position stand: progression models in resistance training for healthy adults. Med Sci Sports Exerc 2009;41(3):687-708 (PMID 19204579).
+F|S17|Vigotsky AD, Halperin I, Trajano GS, Vieira TM. Longing for a longitudinal proxy: acutely measured surface EMG amplitude is not a validated predictor of muscle hypertrophy. Sports Med 2022;52:193-199.
+F|S18|Plotkin D et al. Hip thrust and back squat training elicit similar gluteus muscle hypertrophy and transfer similarly to the deadlift. Front Physiol 2023.
+# S19-S21: letti solo i riassunti (Europe PMC, 27 dicembre 2026), non i testi completi. Servono alla domanda sul tipo di forza.
+F|S19|Haugen e altri. Pesi liberi e macchine a confronto per forza massimale, massa e salto: revisione e meta-analisi. 2023, doi 10.1186/s13102-023-00713-4 (letto solo il riassunto).
+F|S20|American College of Sports Medicine. Posizione ufficiale sull'allenamento con i pesi. 2026, doi 10.1249/mss.0000000000003897 (letto solo il riassunto).
+F|S21|Nunes e altri. Ordine degli esercizi, forza e massa: revisione e meta-analisi. 2021, doi 10.1080/17461391.2020.1733672 (letto solo il riassunto).
+#
+C|L|Tensione in allungamento|Quanto il muscolo lavora sotto carico a lunghezza grande (fondo del movimento). Le prove su ipertrofia vanno in questa direzione per cosce posteriori, tricipite e polpacci (S4, S5, S6); per gli altri muscoli il quadro è aperto (S7, S8, S9).
+C|A|Tensione lungo l'arco|Resistenza costante lungo tutto il movimento: cavi e macchine bene, pesi liberi con punti morti meno.
+C|S|Stabilità|L'esercizio è sostenuto (schienale, macchina, appoggio) e il limite è il muscolo, non l'equilibrio. Non si usa l'EMG per sceglierla (S17).
+C|P|Facilità di progressione|Quanto si può aumentare il carico a piccoli passi e confrontare seduta dopo seduta.
+C|F|Poca fatica generale|5 = costa poca fatica sistemica e poco recupero; 2 = molto costoso (stacchi, squat pesanti).
+C|E|Facilità di apprendimento|Quanto è rapido imparare una buona tecnica senza un allenatore.
+C|R|Rapidità di preparazione|Tempo per sistemare attrezzo e carico: macchine e manubri bene, bilanciere con dischi e rack meno.
+#
+G|Massa|3.0|2.5|2.0|2.0|1.5|1.0|0.5
+G|Forza|0.5|0.5|1.5|3.0|1.5|2.0|1.0
+G|Entrambi|1.8|1.5|1.8|2.5|1.5|1.5|0.8
+G|Salute|1.0|1.0|3.0|1.5|3.0|3.0|2.0
+X|beginner|0.6|0.6|1.6|1.0|1.4|2.2|1.3
+X|intermediate|1.0|1.0|1.0|1.0|1.0|1.0|1.0
+X|advanced|1.3|1.2|0.8|1.2|0.9|0.5|0.7
+#
+V|beginner|6|8|10
+V|intermediate|10|12|14
+V|advanced|12|15|18
+#
+# ---------------- PETTO ----------------
+R|bench_press|Petto|3|3|3|5|3|3|3|consenso|S15|Base del petto: carico che sale a passi piccoli; la tecnica va imparata.
+R|db_bench_press|Petto|4|3|3|5|4|3|4|stima|-|Manubri: più escursione in basso, carichi piccoli a passi di 1-2 kg.
+R|db_incline_press|Petto|4|3|3|5|4|3|4|stima|-|Inclinata: lavora bene la parte alta; escursione ampia con i manubri.
+R|incline_bench_press|Petto|3|3|3|5|3|3|3|stima|-|Come la panca piana ma con la parte alta più in gioco.
+R|chest_press|Petto|3|4|5|5|5|5|5|stima|-|Macchina sostenuta: limite sul muscolo, nessun equilibrio da gestire.
+R|smith_bench_press|Petto|3|3|4|5|4|4|3|stima|-|Guida fissa: più semplice del bilanciere libero, traiettoria obbligata.
+R|pec_deck|Petto|4|4|5|4|5|5|5|stima|-|Isolamento a tensione costante; regolando la partenza si lavora in allungamento.
+R|cable_fly|Petto|5|5|3|4|5|4|4|stima|-|Cavi: tensione continua e allungamento marcato del petto.
+R|db_fly|Petto|5|2|3|3|4|3|4|stima|-|Allungamento forte ma tensione quasi nulla in cima; scegli carichi leggeri.
+R|push_up|Petto|3|3|3|2|4|5|5|stima|-|Nessun attrezzo, ma la progressione è difficile da dosare.
+R|band_chest_press|Petto|2|2|3|3|5|4|5|stima|-|Elastico: comodo a casa; la resistenza è più alta in cima che in basso.
+R|bar_dips|Petto|5|3|2|3|3|2|4|stima|-|Allungamento ampio, ma richiede forza di spalla e gomito: con cautela.
+R|fx_cable_crossover|Petto|4|5|3|4|5|4|4|stima|-|Incrocio ai cavi: tensione costante.
+R|fx_incline_dumbbell_flyes|Petto|5|2|3|3|4|3|4|stima|-|Croci su panca inclinata: allungamento ampio, parte alta del petto.
+R|fx_cable_chest_press|Petto|3|5|3|5|4|4|4|stima|-|Spinta ai cavi: tensione costante, carico a piccoli passi.
+R|fx_butterfly|Petto|4|4|5|4|5|5|5|stima|-|Pec deck: macchina sostenuta.
+R|fx_leverage_chest_press|Petto|3|4|5|5|5|5|5|stima|-|Macchina a leva: sostenuta e semplice.
+R|fx_leverage_incline_chest_press|Petto|3|4|5|5|5|5|5|stima|-|Macchina inclinata: parte alta del petto.
+R|fx_incline_cable_flye|Petto|5|5|3|4|5|4|4|stima|-|Croci ai cavi inclinate: allungamento e tensione costante.
+R|fx_low_cable_crossover|Petto|4|5|3|4|5|4|4|stima|-|Dal basso verso l'alto: parte alta del petto con tensione costante.
+R|fx_decline_push_up|Petto|2|3|3|2|4|4|5|stima|-|Variante più dura del piegamento.
+R|fx_incline_push_up|Petto|2|3|3|3|5|5|5|stima|-|Piegamenti con mani rialzate: livello facile per cominciare.
+R|fx_decline_barbell_bench_press|Petto|2|3|3|4|3|3|3|stima|-|Panca declinata: escursione corta, attenzione alle spalle.
+R|fx_one_arm_dumbbell_bench_press|Petto|4|3|2|3|3|2|4|stima|-|A un braccio: più equilibrio da gestire.
+R|fx_standing_cable_chest_press|Petto|3|4|2|4|4|4|4|stima|-|Spinta ai cavi in piedi: serve stabilità del busto.
+R|fx_smith_machine_incline_bench_press|Petto|3|3|4|5|4|4|3|stima|-|Panca inclinata guidata.
+R|fx_close_grip_dumbbell_press|Petto|3|3|3|4|4|3|4|stima|-|Manubri stretti: petto e tricipiti.
+# ---------------- SCHIENA ----------------
+R|pull_up|Schiena|5|3|3|2|3|2|4|stima|-|Trazioni: allungamento ampio; progressione a corpo libero a gradini grandi.
+R|chin_up|Schiena|5|3|3|2|3|2|4|stima|-|Presa supina: più bicipiti, escursione ampia.
+R|lat_machine|Schiena|5|4|4|5|5|5|5|stima|-|Lat machine: allungamento ampio e carico regolabile a piccoli passi.
+R|barbell_row|Schiena|3|2|2|4|2|2|2|consenso|S15|Rematore: efficace ma la schiena lavora in isometria, serve buona tecnica.
+R|db_row|Schiena|4|3|3|4|4|4|5|stima|-|Rematore con manubrio appoggiato: semplice, allungamento buono.
+R|seated_cable_row|Schiena|4|4|4|5|4|5|5|stima|-|Rematore ai cavi seduto: tensione costante e busto sostenuto.
+R|machine_row|Schiena|3|4|5|5|5|5|5|stima|-|Rematore in macchina con petto appoggiato: nessun equilibrio.
+R|straight_arm_pulldown|Schiena|5|4|4|4|5|4|5|stima|-|Pullover ai cavi: allungamento del gran dorsale con poca fatica.
+R|inverted_row|Schiena|3|3|3|3|4|4|5|stima|-|Rematore inverso a corpo libero: buon livello per cominciare a casa.
+R|trx_row|Schiena|3|3|3|3|4|4|4|stima|-|Rematore agli anelli o TRX: carico regolato dall'inclinazione.
+R|band_row|Schiena|3|2|3|3|5|4|5|stima|-|Elastico: comodo a casa, resistenza crescente.
+R|kb_row|Schiena|3|3|3|3|4|4|5|stima|-|Rematore con kettlebell.
+R|deadlift|Schiena|3|2|2|4|1|2|2|consenso|S15|Stacco: molto efficace per forza, ma costa molta fatica generale.
+R|back_extension|Schiena|4|3|4|3|4|4|4|stima|-|Estensioni lombari: tecnica semplice.
+R|fx_close_grip_front_lat_pulldown|Schiena|5|4|4|5|5|5|5|stima|-|Lat machine presa stretta.
+R|fx_full_range_of_motion_lat_pulldown|Schiena|5|4|4|5|5|5|5|stima|-|Lat machine a escursione completa.
+R|fx_one_arm_lat_pulldown|Schiena|5|4|3|4|5|4|5|stima|-|Lat a un braccio: allungamento molto ampio.
+R|fx_elevated_cable_rows|Schiena|4|4|4|5|4|5|5|stima|-|Rematore ai cavi.
+R|fx_leverage_high_row|Schiena|4|4|5|5|5|5|5|stima|-|Macchina high row: sostenuta, buona per la parte alta.
+R|fx_leverage_iso_row|Schiena|3|4|5|5|5|5|5|stima|-|Macchina iso row unilaterale: nessun equilibrio.
+R|fx_lying_t_bar_row|Schiena|3|3|5|5|4|4|3|stima|-|T-bar appoggiato sul petto: schiena scaricata.
+R|fx_t_bar_row_with_handle|Schiena|3|3|2|5|3|3|3|stima|-|T-bar in piedi.
+R|fx_bent_over_two_dumbbell_row|Schiena|4|3|2|4|3|3|4|stima|-|Rematore con due manubri.
+R|fx_dumbbell_incline_row|Schiena|4|3|5|4|4|4|4|stima|-|Rematore su panca inclinata, petto appoggiato: nessun equilibrio.
+R|fx_smith_machine_bent_over_row|Schiena|3|3|3|4|3|4|3|stima|-|Rematore guidato.
+R|fx_bent_over_two_arm_long_bar_row|Schiena|3|3|2|4|3|3|3|stima|-|Rematore con bilanciere lungo.
+R|fx_seated_one_arm_cable_pulley_rows|Schiena|4|4|4|5|4|4|5|stima|-|Rematore ai cavi a un braccio.
+R|fx_rope_straight_arm_pulldown|Schiena|5|4|4|4|5|4|5|stima|-|Pullover alla corda.
+R|fx_inverted_row_with_straps|Schiena|3|3|3|3|4|4|4|stima|-|Rematore inverso con cinghie.
+R|fx_rack_pulls|Schiena|2|2|3|4|2|3|2|stima|-|Stacco dai ferri: corsa breve, parte alta della schiena.
+R|fx_dumbbell_shrug|Schiena|3|2|4|5|5|5|5|stima|-|Scrollate: trapezio, semplice.
+R|fx_barbell_shrug|Schiena|3|2|4|5|4|5|3|stima|-|Scrollate con bilanciere.
+R|fx_band_assisted_pull_up|Schiena|5|3|3|4|4|3|4|stima|-|Trazioni assistite: livello d'ingresso con carico regolabile.
+R|fx_scapular_pull_up|Schiena|3|2|3|2|4|3|5|stima|-|Trazione scapolare: lavoro sulle scapole a corpo libero.
+# ---------------- SPALLE ----------------
+R|barbell_overhead_press|Spalle|3|3|2|4|2|2|3|consenso|S15|Lento avanti col bilanciere: efficace ma esigente.
+R|machine_shoulder_press|Spalle|3|4|5|5|5|5|5|stima|-|Macchina sostenuta: spalle al lavoro, poco equilibrio.
+R|db_shoulder_press|Spalle|3|3|3|5|4|4|5|stima|-|Manubri: carico a piccoli passi, escursione libera.
+R|lateral_raise|Spalle|2|2|3|4|5|4|5|stima|-|Alzate laterali: deltoide laterale; il momento è alto in cima, scarso in basso.
+R|cable_lateral_raise|Spalle|4|5|3|4|5|4|4|stima|-|Alzate ai cavi: tensione già in partenza, migliore dei manubri sul laterale.
+R|face_pull|Spalle|3|4|3|4|5|4|4|stima|-|Deltoide posteriore e cuffia: carico leggero.
+R|rear_delt_raise|Spalle|3|2|3|4|5|4|5|stima|-|Alzate posteriori con manubri.
+R|reverse_pec_deck|Spalle|3|4|5|4|5|5|5|stima|-|Pec deck inverso: posteriore sostenuto.
+R|front_raise|Spalle|2|2|3|4|5|4|5|stima|-|Alzate frontali: il deltoide anteriore è già molto usato nelle spinte.
+R|kb_press|Spalle|3|3|2|3|4|3|4|stima|-|Lento con kettlebell.
+R|pike_push_up|Spalle|3|3|3|2|4|3|5|stima|-|Piegamenti a candela: spalle a corpo libero.
+R|band_pull_apart|Spalle|3|3|4|3|5|5|5|stima|-|Apertura con elastico: posteriore e scapole.
+R|fx_arnold_dumbbell_press|Spalle|3|3|3|4|4|3|5|stima|-|Arnold press.
+R|fx_seated_dumbbell_press|Spalle|3|3|4|5|4|4|5|stima|-|Lento seduto con manubri: schiena sostenuta.
+R|fx_standing_military_press|Spalle|3|3|2|4|2|3|3|stima|-|Military press in piedi.
+R|fx_seated_barbell_military_press|Spalle|3|3|4|4|3|3|3|stima|-|Military press seduto: busto sostenuto.
+R|fx_cable_shoulder_press|Spalle|3|5|3|5|4|4|4|stima|-|Lento ai cavi: tensione costante.
+R|fx_leverage_shoulder_press|Spalle|3|4|5|5|5|5|5|stima|-|Macchina a leva per le spalle.
+R|fx_smith_machine_overhead_shoulder_press|Spalle|3|3|4|5|4|4|3|stima|-|Lento guidato.
+R|fx_cable_rear_delt_fly|Spalle|3|5|3|4|5|4|4|stima|-|Posteriore ai cavi: tensione costante.
+R|fx_bent_over_dumbbell_rear_delt_raise_with_head_on_bench|Spalle|3|2|5|4|5|4|4|stima|-|Posteriore con la testa appoggiata: nessun equilibrio.
+R|fx_cable_seated_lateral_raise|Spalle|4|5|4|4|5|4|4|stima|-|Laterale ai cavi da seduto.
+R|fx_one_arm_incline_lateral_raise|Spalle|4|3|4|4|5|3|4|stima|-|Laterale su panca inclinata: tensione in partenza.
+R|fx_seated_side_lateral_raise|Spalle|2|2|4|4|5|4|5|stima|-|Laterale da seduto.
+R|lateral_raise_machine|Spalle|3|5|5|5|5|5|5|stima|-|Macchina per le laterali: tensione costante e sostenuta.
+R|fx_upright_barbell_row|Spalle|2|2|3|4|3|3|3|stima|-|Tirata al mento: il trapezio lavora molto, spalle da curare.
+R|fx_dumbbell_scaption|Spalle|3|3|4|4|5|4|5|stima|-|Alzate a V: spalla e scapola.
+R|fx_external_rotation|Spalle|3|3|4|3|5|4|5|stima|-|Rotazione esterna leggera: cuffia dei rotatori.
+R|fx_cable_rope_rear_delt_rows|Spalle|3|4|4|4|5|4|4|stima|-|Rematore per il posteriore ai cavi.
+# ---------------- BICIPITI ----------------
+R|barbell_curl|Bicipiti|3|2|3|4|4|5|3|stima|-|Curl col bilanciere: carico che sale a piccoli passi.
+R|db_curl|Bicipiti|3|2|3|5|4|5|5|stima|-|Curl con manubri.
+R|cable_curl|Bicipiti|3|5|3|5|5|5|4|stima|-|Curl ai cavi: tensione costante.
+R|hammer_curl|Bicipiti|2|2|3|5|4|5|5|stima|-|Curl a martello: brachiale e brachioradiale.
+R|preacher_curl_machine|Bicipiti|4|4|5|5|5|5|5|stima|-|Panca Scott in macchina: busto fermo, tensione costante.
+R|incline_db_curl|Bicipiti|5|3|4|4|5|4|4|stima|-|Su panca inclinata il braccio parte dietro il corpo: bicipite in allungamento.
+R|band_curl|Bicipiti|2|2|3|3|5|5|5|stima|-|Curl con elastico.
+R|fx_preacher_curl|Bicipiti|4|3|5|4|4|4|3|stima|-|Panca Scott col bilanciere: busto fermo.
+R|fx_ez_bar_curl|Bicipiti|3|2|3|4|4|5|3|stima|-|Curl col bilanciere EZ: polsi più comodi.
+R|fx_spider_curl|Bicipiti|3|4|5|4|5|4|3|stima|-|Curl prono su panca inclinata: nessuna oscillazione.
+R|fx_dumbbell_prone_incline_curl|Bicipiti|3|3|5|4|5|4|4|stima|-|Curl prono su panca inclinata.
+R|fx_alternate_incline_dumbbell_curl|Bicipiti|5|3|4|4|5|4|4|stima|-|Curl alternato su inclinata.
+R|fx_seated_dumbbell_curl|Bicipiti|3|2|4|5|5|5|5|stima|-|Curl da seduto.
+R|fx_concentration_curls|Bicipiti|3|3|5|4|5|4|5|stima|-|Curl concentrato: braccio appoggiato.
+R|fx_cable_hammer_curls_rope_attachment|Bicipiti|3|5|3|5|5|5|4|stima|-|Martello ai cavi con la corda.
+R|fx_overhead_cable_curl|Bicipiti|4|5|3|4|5|4|4|stima|-|Curl ai cavi sopra la testa.
+R|fx_machine_bicep_curl|Bicipiti|3|4|5|5|5|5|5|stima|-|Curl in macchina.
+R|fx_zottman_curl|Bicipiti|3|2|3|4|4|3|5|stima|-|Zottman: bicipite e avambraccio.
+R|fx_cross_body_hammer_curl|Bicipiti|3|2|4|4|5|4|5|stima|-|Martello incrociato.
+R|fx_standing_biceps_cable_curl|Bicipiti|3|5|3|5|5|5|4|stima|-|Curl ai cavi in piedi.
+R|fx_incline_hammer_curls|Bicipiti|4|3|4|4|5|4|4|stima|-|Martello su panca inclinata: allungamento.
+# ---------------- TRICIPITI ----------------
+R|close_grip_bench|Tricipiti|3|3|3|5|3|3|3|stima|-|Panca presa stretta: tricipiti e petto.
+R|cable_pushdown|Tricipiti|2|5|4|5|5|5|5|stima|-|Pushdown ai cavi: tensione costante, braccio lungo il corpo.
+R|bar_dips|Tricipiti|4|3|2|3|3|2|4|stima|-|Parallele: lavoro ampio ma esigente per spalla e gomito.
+R|french_press|Tricipiti|5|3|3|4|4|3|3|studio|S5|Estensione sopra la testa: testa lunga del tricipite in allungamento.
+R|overhead_db_extension|Tricipiti|5|3|3|4|4|3|5|studio|S5|Con il braccio sopra la testa il tricipite cresce di più che col braccio lungo il corpo.
+R|db_kickback|Tricipiti|2|2|3|3|5|4|5|stima|-|Kickback: tensione solo in cima.
+R|bench_dips|Tricipiti|4|2|2|2|3|4|5|stima|-|Dip su panca: spalla in posizione scomoda, carico poco regolabile.
+R|diamond_push_up|Tricipiti|3|3|3|2|4|4|5|stima|-|Piegamenti stretti.
+R|band_pushdown|Tricipiti|2|3|3|3|5|5|5|stima|-|Pushdown con elastico.
+R|fx_cable_rope_overhead_triceps_extension|Tricipiti|5|5|3|5|5|4|4|studio|S5|Estensione ai cavi sopra la testa: allungamento e tensione costante.
+R|fx_triceps_overhead_extension_with_rope|Tricipiti|5|5|3|5|5|4|4|studio|S5|Estensione sopra la testa con la corda.
+R|fx_cable_incline_triceps_extension|Tricipiti|5|5|3|5|5|4|4|studio|S5|Estensione ai cavi da panca inclinata: braccio in alto.
+R|fx_triceps_pushdown_rope_attachment|Tricipiti|2|5|4|5|5|5|5|stima|-|Pushdown con la corda.
+R|fx_triceps_pushdown_v_bar_attachment|Tricipiti|2|5|4|5|5|5|5|stima|-|Pushdown con la barra a V.
+R|fx_reverse_grip_triceps_pushdown|Tricipiti|2|5|4|5|5|4|5|stima|-|Pushdown a presa inversa.
+R|fx_lying_dumbbell_tricep_extension|Tricipiti|4|3|4|4|4|3|4|stima|-|Estensione da sdraiato.
+R|fx_lying_triceps_press|Tricipiti|4|3|4|4|4|3|3|stima|-|French press da sdraiato (skull crusher).
+R|fx_decline_ez_bar_triceps_extension|Tricipiti|4|3|4|4|4|3|3|stima|-|French press declinata.
+R|fx_standing_dumbbell_triceps_extension|Tricipiti|5|3|3|4|4|4|5|studio|S5|Estensione in piedi sopra la testa.
+R|fx_seated_triceps_press|Tricipiti|5|3|4|4|4|4|5|studio|S5|Estensione sopra la testa da seduto.
+R|fx_machine_triceps_extension|Tricipiti|3|4|5|5|5|5|5|stima|-|Macchina per tricipiti: sostenuta.
+R|fx_dip_machine|Tricipiti|3|4|5|5|4|5|5|stima|-|Dip in macchina.
+R|fx_standing_overhead_barbell_triceps_extension|Tricipiti|5|3|3|4|4|3|3|studio|S5|Estensione col bilanciere sopra la testa.
+R|fx_smith_machine_close_grip_bench_press|Tricipiti|3|3|4|5|4|4|3|stima|-|Panca presa stretta guidata.
+R|fx_close_grip_ez_bar_press|Tricipiti|3|3|3|5|4|3|3|stima|-|Panca presa stretta con EZ.
+R|fx_one_arm_floor_press|Tricipiti|2|3|3|4|4|3|4|stima|-|Spinta a terra: corsa corta, gomiti protetti.
+# ---------------- QUADRICIPITI ----------------
+R|back_squat|Quadricipiti|4|2|2|4|2|2|2|consenso|S15|Squat: base per forza e gambe; molto utile ma costoso in fatica e tecnica.
+R|leg_press|Quadricipiti|4|4|5|5|4|5|5|stima|-|Pressa: sostenuta, carichi alti con poco equilibrio.
+R|front_squat|Quadricipiti|4|2|2|4|2|2|2|stima|-|Squat frontale: più quadricipiti e busto verticale; mobilità richiesta.
+R|walking_lunge|Quadricipiti|4|2|1|3|3|3|4|stima|-|Affondi camminati: unilaterale, richiede equilibrio.
+R|goblet_squat|Quadricipiti|4|2|3|3|4|5|5|stima|-|Squat col peso al petto: ottimo per imparare lo schema.
+R|leg_extension|Quadricipiti|3|4|5|5|5|5|5|stima|-|Leg extension: isola il quadricipite, sostenuta.
+R|hack_squat|Quadricipiti|4|4|5|5|3|4|4|stima|-|Hack squat: guidata, forte lavoro sui quadricipiti.
+R|bulgarian_split_squat|Quadricipiti|5|2|2|3|3|3|4|stima|-|Squat bulgaro: allungamento ampio, equilibrio da gestire.
+R|air_squat|Quadricipiti|3|2|3|2|5|5|5|stima|-|Squat a corpo libero: livello d'ingresso.
+R|step_up|Quadricipiti|3|2|2|3|4|4|4|stima|-|Salita su panca.
+R|cable_squat|Quadricipiti|3|4|3|4|4|4|4|stima|-|Squat ai cavi.
+R|band_squat|Quadricipiti|2|2|3|3|5|4|5|stima|-|Squat con elastico.
+R|fx_smith_machine_squat|Quadricipiti|4|3|4|5|3|4|3|stima|-|Squat guidato: più semplice del libero.
+R|fx_dumbbell_squat|Quadricipiti|4|2|3|4|3|4|5|stima|-|Squat con manubri.
+R|fx_barbell_lunge|Quadricipiti|4|2|2|3|3|3|3|stima|-|Affondi col bilanciere.
+R|fx_dumbbell_rear_lunge|Quadricipiti|4|2|2|3|3|3|4|stima|-|Affondo indietro con manubri: più controllo del passo.
+R|fx_split_squat_with_dumbbells|Quadricipiti|4|2|2|4|3|3|4|stima|-|Squat spaccato con manubri.
+R|fx_dumbbell_step_ups|Quadricipiti|3|2|2|4|3|4|4|stima|-|Salite con manubri.
+R|fx_barbell_hack_squat|Quadricipiti|3|2|2|3|2|2|2|stima|-|Hack squat col bilanciere.
+R|fx_smith_machine_leg_press|Quadricipiti|4|4|4|5|3|4|3|stima|-|Pressa guidata.
+R|fx_single_leg_leg_extension|Quadricipiti|3|4|5|5|5|5|5|stima|-|Leg extension a una gamba.
+R|fx_box_squat|Quadricipiti|3|2|3|4|2|3|2|stima|-|Squat su cassone.
+R|fx_wide_stance_barbell_squat|Quadricipiti|3|2|2|4|2|3|2|stima|-|Squat a base larga.
+R|fx_zercher_squats|Quadricipiti|3|2|2|4|2|2|3|stima|-|Zercher squat.
+R|fx_weighted_sissy_squat|Quadricipiti|5|2|2|3|4|2|4|stima|-|Sissy squat: quadricipite molto allungato; esigente per il ginocchio.
+R|fx_narrow_stance_leg_press|Quadricipiti|4|4|5|5|4|5|5|stima|-|Pressa a piedi stretti.
+R|fx_lying_machine_squat|Quadricipiti|4|4|5|5|3|4|4|stima|-|Squat in macchina sdraiati.
+R|pendulum_squat|Quadricipiti|5|4|5|5|3|4|4|stima|-|Squat a pendolo: guidato, forte allungamento.
+R|vertical_leg_press|Quadricipiti|4|4|5|5|4|5|5|stima|-|Pressa verticale.
+R|fx_bodyweight_walking_lunge|Quadricipiti|3|2|1|2|4|3|5|stima|-|Affondi camminati a corpo libero.
+R|reverse_lunge|Quadricipiti|3|2|2|2|4|4|5|stima|-|Affondo indietro a corpo libero.
+R|lateral_lunge|Quadricipiti|3|2|2|2|4|3|5|stima|-|Affondo laterale.
+# ---------------- FEMORALI ----------------
+R|romanian_deadlift|Femorali|5|3|3|4|2|3|3|studio|S4|Stacco rumeno: i femorali lavorano a lunghezza grande.
+R|lying_leg_curl|Femorali|3|4|5|5|5|5|5|studio|S4|Leg curl sdraiato: anca estesa, femorali meno allungati del leg curl seduto.
+R|seated_leg_curl|Femorali|5|4|5|5|5|5|5|studio|S4|Leg curl seduto: più ipertrofia dei femorali (S4: +14% contro +9% da sdraiato).
+R|db_romanian_deadlift|Femorali|5|3|3|5|3|4|5|studio|S4|Stacco rumeno con manubri: carico a piccoli passi.
+R|nordic_curl|Femorali|5|3|3|2|3|2|4|stima|-|Nordic curl: molto esigente, progressione a gradini.
+R|good_morning|Femorali|4|2|2|4|2|2|3|stima|-|Good morning: tecnica delicata, carico leggero.
+R|ball_leg_curl|Femorali|3|3|3|2|4|3|4|stima|-|Leg curl con palla: a casa.
+R|cable_leg_curl|Femorali|3|4|3|4|5|4|4|stima|-|Leg curl ai cavi.
+R|band_leg_curl|Femorali|3|2|3|3|5|4|5|stima|-|Leg curl con elastico.
+R|fx_stiff_legged_barbell_deadlift|Femorali|5|3|2|4|2|3|3|studio|S4|Stacco a gambe tese col bilanciere.
+R|fx_stiff_legged_dumbbell_deadlift|Femorali|5|3|3|5|3|4|5|studio|S4|Stacco a gambe tese con manubri.
+R|fx_smith_machine_stiff_legged_deadlift|Femorali|4|3|3|4|3|4|3|stima|-|Stacco a gambe tese guidato.
+R|fx_standing_leg_curl|Femorali|3|4|4|5|5|5|5|stima|-|Leg curl in piedi.
+R|fx_glute_ham_raise|Femorali|4|3|3|3|3|3|4|stima|-|Glute-ham raise.
+R|fx_reverse_hyperextension|Femorali|3|3|4|4|4|4|4|stima|-|Iperestensione inversa.
+R|fx_romanian_deadlift_from_deficit|Femorali|5|3|2|4|2|2|2|studio|S4|Stacco rumeno da rialzo.
+R|fx_good_morning_off_pins|Femorali|3|2|2|4|2|2|2|stima|-|Good morning dai ferri.
+R|fx_sumo_deadlift|Femorali|3|2|2|4|1|2|2|stima|-|Stacco sumo.
+# ---------------- GLUTEI ----------------
+R|hip_thrust|Glutei|2|4|4|5|4|4|3|studio|S18|Hip thrust: glutei con carichi alti; in uno studio ha dato un'ipertrofia dei glutei simile allo squat.
+R|glute_bridge|Glutei|2|3|4|3|5|5|5|stima|-|Ponte: livello d'ingresso.
+R|cable_kickback|Glutei|3|5|3|3|5|4|4|stima|-|Kickback ai cavi.
+R|abductor_machine|Glutei|3|4|5|4|5|5|5|stima|-|Abduttori in macchina: gluteo medio.
+R|single_leg_bridge|Glutei|2|3|3|2|5|4|5|stima|-|Ponte a una gamba.
+R|kb_swing|Glutei|2|2|2|3|3|3|4|stima|-|Swing: potenza, più atletico che di sola ipertrofia.
+R|band_lateral_walk|Glutei|3|3|3|2|5|4|5|stima|-|Camminata laterale con elastico.
+R|back_squat|Glutei|4|2|2|4|2|2|2|studio|S18|Squat: lavora anche i glutei.
+R|romanian_deadlift|Glutei|4|3|3|4|2|3|3|stima|-|Stacco rumeno: glutei in allungamento.
+R|bulgarian_split_squat|Glutei|5|2|2|3|3|3|4|stima|-|Squat bulgaro con busto inclinato.
+R|leg_press|Glutei|4|4|5|5|4|5|5|stima|-|Pressa a piedi alti e larghi.
+R|walking_lunge|Glutei|4|2|1|3|3|3|4|stima|-|Affondi camminati: glutei in allungamento.
+R|fx_barbell_glute_bridge|Glutei|2|3|3|4|3|4|4|stima|-|Ponte col bilanciere.
+R|fx_pull_through|Glutei|4|4|3|4|4|4|4|stima|-|Pull-through ai cavi.
+R|fx_one_legged_cable_kickback|Glutei|3|5|3|3|5|4|4|stima|-|Kickback a una gamba ai cavi.
+# ---------------- POLPACCI ----------------
+R|standing_calf_machine|Polpacci|5|3|5|5|5|5|5|studio|S6|Calf in piedi: gastrocnemio con gamba tesa; fondo del movimento in allungamento.
+R|seated_calf_machine|Polpacci|4|3|5|5|5|5|5|stima|-|Calf da seduto: lavora soprattutto il soleo.
+R|db_calf_raise|Polpacci|4|2|3|4|5|5|5|stima|-|Calf con manubrio: semplice e portatile.
+R|bodyweight_calf_raise|Polpacci|3|2|3|2|5|5|5|stima|-|Calf a corpo libero: su un gradino per l'escursione.
+R|barbell_calf_raise|Polpacci|4|2|3|4|4|4|3|stima|-|Calf col bilanciere.
+R|fx_calf_raise_on_a_dumbbell|Polpacci|4|3|4|4|5|5|5|stima|-|Calf in piedi a corpo libero.
+R|fx_smith_machine_calf_raise|Polpacci|4|3|4|5|5|5|4|stima|-|Calf al multipower.
+R|fx_calf_press_on_the_leg_press_machine|Polpacci|5|3|5|5|5|5|5|studio|S6|Calf alla pressa: gamba tesa e allungamento in basso.
+R|fx_standing_dumbbell_calf_raise|Polpacci|4|2|3|4|5|5|5|stima|-|Calf in piedi con manubri.
+R|fx_donkey_calf_raises|Polpacci|5|3|3|3|4|4|3|stima|-|Calf donkey: allungamento marcato.
+# ---------------- ADDOME ----------------
+R|cable_crunch|Addome|3|5|4|5|5|4|4|stima|-|Crunch ai cavi: carico regolabile.
+R|crunch|Addome|2|3|4|2|5|5|5|stima|-|Crunch a terra.
+R|plank|Addome|2|3|4|2|5|5|5|stima|-|Plank: resistenza del core, non una vera ipertrofia.
+R|hanging_knee_raise|Addome|3|3|2|3|4|3|4|stima|-|Sollevamento delle ginocchia alla sbarra.
+R|side_plank|Addome|2|3|3|2|5|4|5|stima|-|Plank laterale: obliqui.
+R|dead_bug|Addome|2|3|4|2|5|4|5|stima|-|Dead bug: controllo del tronco.
+R|pallof_press|Addome|2|5|3|3|5|4|4|stima|-|Pallof: anti-rotazione.
+R|ab_wheel|Addome|5|3|2|2|4|2|5|stima|-|Ruota: allungamento marcato, esigente per la schiena.
+R|machine_crunch|Addome|3|4|5|5|5|5|5|stima|-|Crunch in macchina: sostenuto.
+R|russian_twist_kb|Addome|2|2|3|3|5|4|5|stima|-|Rotazioni russe.
+R|fx_hanging_leg_raise|Addome|4|3|2|3|4|3|4|stima|-|Sollevamento delle gambe alla sbarra.
+R|fx_reverse_crunch|Addome|3|3|4|3|5|4|5|stima|-|Crunch inverso.
+R|fx_cable_seated_crunch|Addome|3|5|4|5|5|4|4|stima|-|Crunch ai cavi seduto.
+R|fx_standing_cable_wood_chop|Addome|3|5|3|4|5|4|4|stima|-|Wood chop ai cavi: obliqui.
+R|fx_decline_crunch|Addome|3|3|4|4|5|4|4|stima|-|Crunch declinato.
+R|fx_cable_reverse_crunch|Addome|3|5|4|4|5|4|4|stima|-|Crunch inverso ai cavi.
+R|fx_barbell_ab_rollout|Addome|5|3|2|3|4|2|4|stima|-|Rollout col bilanciere.
+R|fx_sit_up|Addome|2|3|4|2|5|5|5|stima|-|Sit-up.
+# ---------------- ALTRI ESERCIZI COMUNI (macchine, cavi, elastici, anelli) ----------------
+R|lat_machine_close|Schiena|5|4|4|5|5|5|5|stima|-|Lat machine presa stretta.
+R|lat_machine_neutral|Schiena|5|4|4|5|5|5|5|stima|-|Lat machine presa neutra: comoda per spalle e gomiti.
+R|lat_machine_reverse|Schiena|5|4|4|5|5|5|5|stima|-|Lat machine presa inversa: più bicipiti.
+R|cable_row_high|Schiena|3|4|4|5|5|4|5|stima|-|Rematore alto ai cavi: parte alta della schiena.
+R|cable_row_single|Schiena|4|4|4|5|5|4|5|stima|-|Rematore ai cavi a un braccio.
+R|low_row_machine|Schiena|4|4|5|5|5|5|5|stima|-|Rematore basso in macchina.
+R|t_bar_row_machine|Schiena|3|3|5|5|4|4|4|stima|-|T-bar in macchina con appoggio.
+R|assisted_pull_up_machine|Schiena|5|3|4|5|5|5|5|stima|-|Trazioni assistite in macchina: carico regolabile.
+R|pullover_machine|Schiena|5|4|5|4|5|5|5|stima|-|Pullover in macchina: allungamento del dorsale.
+R|cable_pullover|Schiena|5|4|4|4|5|4|5|stima|-|Pullover ai cavi.
+R|smith_row|Schiena|3|3|3|4|3|4|3|stima|-|Rematore al multipower.
+R|back_extension_machine|Schiena|4|3|5|4|4|5|5|stima|-|Estensioni in macchina.
+R|ring_row|Schiena|3|3|3|3|4|4|4|stima|-|Rematore agli anelli.
+R|neutral_pull_up|Schiena|5|3|3|2|3|3|4|stima|-|Trazioni presa neutra.
+R|wide_pull_up|Schiena|5|3|3|2|3|2|4|stima|-|Trazioni presa larga.
+R|incline_chest_press_machine|Petto|3|4|5|5|5|5|5|stima|-|Macchina inclinata per il petto.
+R|decline_chest_press_machine|Petto|3|4|5|5|5|5|5|stima|-|Macchina declinata per il petto.
+R|cable_fly_single|Petto|5|5|3|4|5|4|4|stima|-|Croci ai cavi a un braccio.
+R|trx_chest_press|Petto|3|3|3|3|4|4|4|stima|-|Spinta con TRX: carico regolato dall'inclinazione.
+R|knee_push_up|Petto|2|3|4|3|5|5|5|stima|-|Piegamenti sulle ginocchia: livello facile.
+R|assisted_dip_machine|Tricipiti|4|3|4|5|4|5|5|stima|-|Dip assistiti in macchina.
+R|cable_triceps_overhead|Tricipiti|5|5|3|5|5|4|4|studio|S5|Tricipiti sopra la testa ai cavi.
+R|cable_triceps_single|Tricipiti|2|5|4|5|5|5|5|stima|-|Pushdown a un braccio.
+R|cable_lateral_single|Spalle|4|5|3|4|5|4|4|stima|-|Laterale ai cavi a un braccio.
+R|hammer_shoulder_press|Spalle|3|4|5|5|5|5|5|stima|-|Spinta sopra la testa in macchina a leva.
+R|band_face_pull|Spalle|3|3|4|3|5|5|5|stima|-|Face pull con elastico.
+R|band_pulldown|Schiena|4|3|3|3|5|4|5|stima|-|Lat con elastico: comodo a casa.
+R|leg_press_45|Quadricipiti|4|4|5|5|4|5|5|stima|-|Pressa a 45 gradi.
+R|leg_press_single|Quadricipiti|4|4|5|5|4|4|5|stima|-|Pressa a una gamba.
+R|belt_squat|Quadricipiti|4|4|5|5|4|4|4|stima|-|Belt squat: gambe senza carico sulla schiena.
+R|smith_squat_front|Quadricipiti|4|3|4|5|3|4|3|stima|-|Squat frontale al multipower.
+R|smith_lunge|Quadricipiti|4|3|3|4|3|3|3|stima|-|Affondi al multipower.
+R|kb_goblet_lunge|Quadricipiti|4|2|2|3|4|3|5|stima|-|Affondi con kettlebell al petto.
+R|leg_press_high_feet|Glutei|4|4|5|5|4|5|5|stima|-|Pressa a piedi alti: più glutei.
+R|hip_thrust_machine|Glutei|2|4|5|5|4|5|4|studio|S18|Hip thrust in macchina: sostenuto, carico regolabile.
+R|glute_kickback_machine|Glutei|3|4|5|4|5|5|5|stima|-|Kickback in macchina.
+R|smith_hip_thrust|Glutei|2|4|4|5|4|4|3|studio|S18|Hip thrust al multipower.
+R|cable_hip_abduction|Glutei|3|5|3|3|5|4|4|stima|-|Abduzione ai cavi.
+R|cable_glute_kickback_ankle|Glutei|3|5|3|3|5|4|4|stima|-|Kickback ai cavi con cavigliera.
+R|curtsy_lunge|Glutei|4|2|2|3|4|3|5|stima|-|Affondo incrociato: glutei in allungamento.
+R|band_glute_bridge|Glutei|2|3|4|3|5|5|5|stima|-|Ponte con elastico.
+R|standing_leg_curl_machine|Femorali|3|4|4|5|5|5|5|stima|-|Leg curl in piedi in macchina.
+R|kb_single_leg_rdl|Femorali|5|2|1|3|4|2|4|studio|S4|Stacco rumeno a una gamba: allungamento, equilibrio da gestire.
+R|calf_press_machine|Polpacci|5|3|5|5|5|5|5|studio|S6|Calf alla pressa o in macchina: allungamento in basso.
+R|donkey_calf_machine|Polpacci|5|3|5|5|5|5|4|stima|-|Calf donkey in macchina.
+R|cable_woodchop_low|Addome|3|5|3|4|5|4|4|stima|-|Wood chop dal basso: obliqui.
+R|cable_crunch_kneeling|Addome|3|5|4|5|5|4|4|stima|-|Crunch ai cavi in ginocchio.
+R|rotary_torso_machine|Addome|2|4|5|4|5|5|5|stima|-|Rotazioni in macchina: obliqui.
+R|captain_chair_raise|Addome|4|3|4|3|4|4|5|stima|-|Sollevamento gambe alla sedia del capitano.
+R|bird_dog|Addome|2|3|3|2|5|4|5|stima|-|Bird dog: controllo del tronco.
+R|bicycle_crunch|Addome|2|3|4|2|5|4|5|stima|-|Crunch a bicicletta.

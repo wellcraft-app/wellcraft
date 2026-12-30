@@ -1,0 +1,136 @@
+codice | nome | muscolo | attrezzo
+barbell_overhead_press | Lento avanti con bilanciere | Spalle | Bilanciere
+machine_shoulder_press | Lento avanti alla macchina | Spalle | Macchina
+db_shoulder_press | Lento avanti con manubri | Spalle | Manubri
+lateral_raise | Alzate laterali | Spalle | Manubri
+cable_lateral_raise | Alzate laterali al cavo | Spalle | Cavi
+front_raise | Alzate frontali con manubri | Spalle | Manubri
+kb_press | Lento avanti con kettlebell | Spalle | Kettlebell
+kb_swing | Swing con kettlebell | Glutei | Kettlebell
+cable_kickback | Slanci al cavo | Glutei | Cavi
+farmer_walk | Camminata del contadino | Altro | Manubri
+treadmill | Tapis roulant | Altro | Macchina
+fx_alternating_cable_shoulder_press | Lento avanti ai cavi alternato | Spalle | Cavi
+fx_alternating_deltoid_raise | Alzate frontali alternate | Spalle | Manubri
+fx_alternating_kettlebell_press | Lento avanti con kettlebell alternato | Spalle | Kettlebell
+fx_anti_gravity_press | Anti-gravity press | Spalle | Bilanciere
+fx_arnold_dumbbell_press | Arnold press | Spalle | Manubri
+fx_atlas_stone_trainer | Atlas stone leggera | Schiena | Altro
+fx_atlas_stones | Atlas stones | Schiena | Altro
+fx_backward_medicine_ball_throw | Lancio della palla medica all'indietro | Spalle | Altro
+fx_barbell_incline_shoulder_raise | Alzata frontale con bilanciere su panca inclinata | Spalle | Bilanciere
+fx_battling_ropes | Funi da battaglia | Spalle | Altro
+fx_bear_crawl_sled_drags | Trascinamento slitta a quattro zampe | Quadricipiti | Altro
+fx_bradford_rocky_presses | Bradford press | Spalle | Bilanciere
+fx_cable_seated_lateral_raise | Alzate laterali ai cavi da seduto | Spalle | Cavi
+fx_cable_shoulder_press | Lento avanti ai cavi | Spalle | Cavi
+fx_car_drivers | Car drivers | Spalle | Bilanciere
+fx_catch_and_overhead_throw | Presa e lancio sopra la testa | Schiena | Altro
+fx_circus_bell | Circus bell | Spalle | Altro
+fx_cuban_press | Cuban press | Spalle | Manubri
+fx_double_kettlebell_push_press | Push press con due kettlebell | Spalle | Kettlebell
+fx_dumbbell_incline_shoulder_raise | Alzata frontale su panca inclinata con manubri | Spalle | Manubri
+fx_dumbbell_lying_pronation | Pronazione con manubrio | Altro | Manubri
+fx_dumbbell_lying_supination | Supinazione con manubrio | Altro | Manubri
+fx_dumbbell_one_arm_shoulder_press | Lento avanti con manubrio a un braccio | Spalle | Manubri
+fx_dumbbell_raise | Alzata con manubri | Spalle | Manubri
+fx_dumbbell_scaption | Scaption con manubri | Spalle | Manubri
+fx_front_cable_raise | Alzata frontale al cavo | Spalle | Cavi
+fx_front_incline_dumbbell_raise | Alzata frontale su panca inclinata | Spalle | Manubri
+fx_front_plate_raise | Alzata frontale con disco | Spalle | Altro
+fx_front_two_dumbbell_raise | Alzate frontali con due manubri | Spalle | Manubri
+fx_glute_kickback | Slanci per i glutei a quattro zampe | Glutei | Corpo libero
+fx_kettlebell_arnold_press | Arnold press con kettlebell | Spalle | Kettlebell
+fx_kettlebell_halo | Halo con kettlebell | Spalle | Kettlebell
+fx_kettlebell_halo_with_overhead_extension | Halo con estensione sopra la testa | Spalle | Kettlebell
+fx_kettlebell_pirate_ships | Pirate ship | Spalle | Kettlebell
+fx_kettlebell_seated_press | Lento avanti seduto con kettlebell | Spalle | Kettlebell
+fx_kettlebell_seesaw_press | Seesaw press con kettlebell | Spalle | Kettlebell
+fx_kettlebell_thruster | Thruster con kettlebell | Spalle | Kettlebell
+fx_kneeling_arm_drill | Esercizio di braccia in ginocchio | Spalle | Corpo libero
+fx_landmine_linear_jammer | Landmine jammer | Spalle | Bilanciere
+fx_lateral_raise_with_bands | Alzate laterali con elastico | Spalle | Elastici
+fx_log_lift | Log lift | Spalle | Altro
+fx_lying_face_down_plate_neck_resistance | Rinforzo del collo da prono con disco | Altro | Altro
+fx_lying_face_up_plate_neck_resistance | Rinforzo del collo supino con disco | Altro | Altro
+fx_lying_one_arm_lateral_raise | Alzata laterale sdraiato a un braccio | Spalle | Manubri
+fx_medicine_ball_chest_pass | Passaggio al petto con palla medica | Petto | Altro
+fx_medicine_ball_scoop_throw | Lancio a cucchiaio con palla medica | Spalle | Altro
+fx_one_arm_incline_lateral_raise | Alzata laterale a un braccio su panca inclinata | Spalle | Manubri
+fx_one_arm_kettlebell_military_press_to_the_side | Lento con kettlebell a un braccio laterale | Spalle | Kettlebell
+fx_one_arm_kettlebell_para_press | Para press con kettlebell | Spalle | Kettlebell
+fx_one_arm_kettlebell_push_press | Push press con kettlebell a un braccio | Spalle | Kettlebell
+fx_one_arm_medicine_ball_slam | Schianto della palla medica a un braccio | Addome | Altro
+fx_one_arm_side_laterals | Alzate laterali a un braccio | Spalle | Manubri
+fx_one_legged_cable_kickback | Slanci al cavo su una gamba | Glutei | Cavi
+fx_overhead_slam | Slam sopra la testa | Schiena | Altro
+fx_plate_pinch | Presa a pinza con dischi | Altro | Altro
+fx_power_partials | Power partials | Spalle | Manubri
+fx_push_press | Push press | Spalle | Bilanciere
+fx_push_press_behind_the_neck | Push press dietro la nuca | Spalle | Bilanciere
+fx_rack_delivery | Rack delivery | Spalle | Bilanciere
+fx_return_push_from_stance | Spinta di ritorno | Spalle | Altro
+fx_rickshaw_carry | Camminata con rickshaw | Altro | Altro
+fx_sandbag_load | Carico del sacco di sabbia | Quadricipiti | Altro
+fx_seated_barbell_military_press | Lento avanti da seduto con bilanciere | Spalle | Bilanciere
+fx_seated_cable_shoulder_press | Lento avanti seduto ai cavi | Spalle | Cavi
+fx_seated_dumbbell_press | Lento avanti seduto con manubri | Spalle | Manubri
+fx_seated_head_harness_neck_resistance | Rinforzo del collo con imbracatura | Altro | Altro
+fx_seated_side_lateral_raise | Alzate laterali da seduto | Spalle | Manubri
+fx_see_saw_press_alternating_side_press | See-saw press | Spalle | Manubri
+fx_shoulder_press_with_bands | Lento avanti con elastico | Spalle | Elastici
+fx_side_laterals_to_front_raise | Alzate laterali e frontali | Spalle | Manubri
+fx_single_arm_linear_jammer | Linear jammer a un braccio | Spalle | Bilanciere
+fx_single_dumbbell_raise | Alzata con un manubrio | Spalle | Manubri
+fx_sled_drag_harness | Trascinamento slitta con imbracatura | Quadricipiti | Altro
+fx_sled_overhead_backward_walk | Camminata all'indietro con slitta sopra la testa | Spalle | Altro
+fx_sled_overhead_triceps_extension | Estensioni tricipiti con slitta | Tricipiti | Altro
+fx_sled_push | Spinta della slitta | Quadricipiti | Altro
+fx_sled_reverse_flye | Aperture posteriori alla slitta | Spalle | Altro
+fx_sled_row | Rematore con slitta | Schiena | Altro
+fx_sledgehammer_swings | Colpi con mazza | Addome | Altro
+fx_smith_incline_shoulder_raise | Alzata frontale al multipower su panca inclinata | Spalle | Bilanciere
+fx_smith_machine_overhead_shoulder_press | Lento avanti al multipower | Spalle | Macchina
+fx_standing_alternating_dumbbell_press | Lento avanti alternato con manubri | Spalle | Manubri
+fx_standing_barbell_press_behind_neck | Lento dietro la nuca | Spalle | Bilanciere
+fx_standing_bradford_press | Bradford press in piedi | Spalle | Bilanciere
+fx_standing_dumbbell_press | Lento avanti in piedi con manubri | Spalle | Manubri
+fx_standing_dumbbell_straight_arm_front_delt_raise_above_head | Alzata frontale sopra la testa con manubri | Spalle | Manubri
+fx_standing_front_barbell_raise_over_head | Alzata frontale con bilanciere sopra la testa | Spalle | Bilanciere
+fx_standing_low_pulley_deltoid_raise | Alzata ai cavi bassi in piedi | Spalle | Cavi
+fx_standing_military_press | Lento avanti in piedi | Spalle | Bilanciere
+fx_standing_olympic_plate_hand_squeeze | Presa con disco olimpico | Altro | Altro
+fx_standing_palm_in_one_arm_dumbbell_press | Lento avanti a un braccio, presa neutra | Spalle | Manubri
+fx_standing_palms_in_dumbbell_press | Lento avanti con manubri, presa neutra | Spalle | Manubri
+fx_standing_two_arm_overhead_throw | Lancio sopra la testa a due braccia | Spalle | Altro
+fx_straight_raises_on_incline_bench | Alzate a braccia tese su panca inclinata | Spalle | Bilanciere
+fx_supine_chest_throw | Lancio al petto supino | Tricipiti | Altro
+fx_supine_one_arm_overhead_throw | Lancio sopra la testa a un braccio supino | Addome | Altro
+fx_supine_two_arm_overhead_throw | Lancio sopra la testa a due braccia supino | Addome | Altro
+fx_tire_flip | Ribaltamento del pneumatico | Quadricipiti | Altro
+fx_two_arm_kettlebell_military_press | Lento con due kettlebell | Spalle | Kettlebell
+fx_vertical_swing | Swing verticale con manubrio | Femorali | Manubri
+fx_wrist_roller | Wrist roller | Altro | Altro
+fx_yoke_walk | Yoke walk | Quadricipiti | Altro
+cable_lateral_single | Alzata laterale al cavo a un braccio | Spalle | Cavi
+hammer_shoulder_press | Shoulder press Hammer | Spalle | Macchina
+lateral_raise_machine | Alzate laterali alla macchina | Spalle | Macchina
+kb_swing_american | Swing americano con kettlebell | Spalle | Kettlebell
+kb_suitcase_carry | Suitcase carry con kettlebell | Addome | Kettlebell
+kb_rack_carry | Trasporto in rack con kettlebell | Addome | Kettlebell
+kb_waiter_walk | Camminata con kettlebell sopra la testa | Spalle | Kettlebell
+band_y_raise | Y raise con elastico | Spalle | Elastici
+planche | Planche | Spalle | Corpo libero
+tuck_planche | Tuck planche | Spalle | Corpo libero
+handstand_hold | Verticale | Spalle | Corpo libero
+handstand_walk | Camminata in verticale | Spalle | Corpo libero
+barbell_thruster | Thruster con bilanciere | Quadricipiti | Bilanciere
+db_thruster | Thruster con manubri | Quadricipiti | Manubri
+wall_ball | Wall ball | Quadricipiti | Altro
+devil_press | Devil press | Spalle | Manubri
+sled_pull | Trascinamento slitta all'indietro | Quadricipiti | Altro
+sandbag_carry | Trasporto del sacco di sabbia | Schiena | Altro
+log_press | Spinta con tronco | Spalle | Altro
+stone_over_bar | Pietra sopra la barra | Schiena | Altro
+medicine_ball_slam | Slam con palla medica | Addome | Altro
+medicine_ball_rotational_throw | Lancio rotatorio con palla medica | Addome | Altro

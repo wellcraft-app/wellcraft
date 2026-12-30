@@ -1,0 +1,331 @@
+# Esercizi che free-exercise-db non copre (macchine e cavi, kettlebell, elastici, TRX e anelli, calisthenics, olimpici, strongman, CrossFit, mobilità e cardio).
+# Testi scritti da noi (DAT-1): nessuna fonte esterna. DA RILEGGERE da una persona competente. Non sono consigli medici.
+# Righe «=codice|sinonimi»: sinonimi aggiunti ai 109 esercizi base (il codice, il nome e le istruzioni restano quelli di exercises_it.txt).
+# Altre righe: codice|nome|muscolo|secondari|attrezzo|tipo|un lato (0/1)|sinonimi|istruzioni
+=bench_press|bench press, panca piana bilanciere, distensioni su panca, panca
+=db_incline_press|incline dumbbell press, panca inclinata con manubri, distensioni inclinate
+=chest_press|chest press machine, pressa per il petto, macchina petto, pectoral press
+=push_up|push-up, pushup, flessioni, flessioni sulle braccia, piegamenti
+=incline_bench_press|incline barbell press, panca inclinata bilanciere, distensioni inclinate
+=db_bench_press|dumbbell bench press, panca con manubri, distensioni con manubri
+=pec_deck|pec fly machine, butterfly, pectoral machine, macchina pettorali
+=cable_fly|cable fly, croci ai cavi, croci cavi, cable crossover
+=db_fly|dumbbell fly, dumbbell flyes, croci con manubri, croci su panca
+=band_chest_press|band chest press, chest press con elastico
+=smith_bench_press|smith machine bench press, panca multipower, panca smith
+=pull_up|pullup, pull-up, trazioni, trazioni alla sbarra, trazioni presa prona
+=barbell_row|barbell row, bent over row, rematore, rematore bilanciere
+=lat_machine|lat machine, lat pulldown, pulldown, tirate al petto, lat, tiraggi dall'alto
+=db_row|dumbbell row, one arm row, rematore a un braccio, rematore manubrio
+=seated_cable_row|pulley, seated cable row, pulley basso, rematore ai cavi, low row
+=chin_up|chinup, chin-up, trazioni supine, trazioni presa inversa
+=deadlift|deadlift, stacco, stacco da terra, stacco con bilanciere, DL
+=machine_row|machine row, rematore alla macchina, row machine, hammer row
+=inverted_row|inverted row, australian pull-up, rematore sotto la sbarra, bodyweight row
+=straight_arm_pulldown|straight arm pulldown, pulldown braccia tese, pullover ai cavi
+=trx_row|trx row, rematore trx, suspension row, rematore alle cinghie, rematore sospeso
+=band_row|band row, rematore con elastico, seated band row
+=kb_row|kettlebell row, rematore kettlebell
+=back_extension|back extension, hyperextension, iperestensioni, estensioni lombari, panca romana, lombari
+=barbell_overhead_press|overhead press, military press, shoulder press, lento avanti, lento avanti bilanciere, OHP, military
+=machine_shoulder_press|shoulder press machine, lento avanti macchina, pressa spalle
+=db_shoulder_press|dumbbell shoulder press, lento avanti manubri, shoulder press manubri
+=lateral_raise|lateral raise, alzate laterali, alzate laterali manubri, side raise
+=face_pull|face pull, tirate al viso, face pulls
+=cable_lateral_raise|cable lateral raise, alzate laterali ai cavi
+=rear_delt_raise|rear delt raise, rear delt fly, alzate posteriori, alzate a busto flesso, reverse fly
+=front_raise|front raise, alzate frontali
+=reverse_pec_deck|reverse pec deck, reverse fly machine, rear delt machine, pec deck inverso
+=kb_press|kettlebell press, kettlebell overhead press, lento kettlebell
+=pike_push_up|pike push-up, piegamenti a V, push up spalle
+=band_pull_apart|band pull apart, aperture con elastico
+=barbell_curl|barbell curl, curl bilanciere, curl, curl bicipiti
+=db_curl|dumbbell curl, curl manubri, curl bicipiti manubri
+=cable_curl|cable curl, curl al cavo, curl cavi
+=hammer_curl|hammer curl, curl martello, curl a martello
+=preacher_curl_machine|preacher curl, curl alla Scott, Scott machine, panca Scott
+=incline_db_curl|incline dumbbell curl, curl panca inclinata
+=band_curl|band curl, curl elastico
+=close_grip_bench|close grip bench press, panca presa stretta, panca stretta, CGBP
+=cable_pushdown|triceps pushdown, pushdown, push down, tricipiti ai cavi, spinte ai cavi, pressdown
+=bar_dips|dips, dip, parallel bar dip, dip alle parallele, parallele
+=french_press|french press, skull crusher, skullcrusher, french press bilanciere, estensioni tricipiti sdraiato
+=overhead_db_extension|overhead triceps extension, french press manubrio, estensioni sopra la testa
+=db_kickback|tricep kickback, kickback, kickback manubrio
+=bench_dips|bench dips, dip su panca, dip sulla panca
+=diamond_push_up|diamond push-up, piegamenti diamante, flessioni diamante, mani strette
+=band_pushdown|band pushdown, pushdown elastico
+=back_squat|back squat, squat, squat bilanciere, squat con bilanciere, squat libero
+=leg_press|leg press, pressa, pressa orizzontale, pressa inclinata, leg press 45
+=front_squat|front squat, squat frontale, squat anteriore
+=walking_lunge|walking lunge, lunges, affondi, affondi camminati, affondi con manubri
+=goblet_squat|goblet squat, squat goblet, squat con kettlebell
+=leg_extension|leg extension, estensioni gambe, estensioni quadricipiti, quadricipiti macchina
+=hack_squat|hack squat, squat hack
+=bulgarian_split_squat|bulgarian split squat, split squat bulgaro, squat bulgaro, affondo bulgaro
+=air_squat|air squat, bodyweight squat, squat a corpo libero, squat libero
+=step_up|step up, step-up, salita sul gradino, salita su panca
+=cable_squat|cable squat, squat ai cavi
+=band_squat|band squat, squat elastico
+=romanian_deadlift|RDL, romanian deadlift, stacco rumeno, stacco gambe semitese, stacco rumeno bilanciere
+=lying_leg_curl|leg curl, lying leg curl, leg curl sdraiato, curl femorali, femorali macchina, hamstring curl
+=db_romanian_deadlift|dumbbell RDL, stacco rumeno manubri, dumbbell romanian deadlift
+=seated_leg_curl|seated leg curl, leg curl seduto, curl femorali seduto
+=nordic_curl|nordic curl, nordic hamstring curl, curl nordico
+=good_morning|good morning, good mornings, buongiorno
+=ball_leg_curl|ball leg curl, curl femorali con fitball, leg curl con palla
+=cable_leg_curl|cable leg curl, curl femorali ai cavi
+=band_leg_curl|band leg curl, curl femorali elastico
+=hip_thrust|hip thrust, barbell hip thrust, spinte d'anca, spinta d'anca, ponte con bilanciere, glute bridge bilanciere, thrust
+=kb_swing|kettlebell swing, swing, swing kettlebell, swing russo, russian swing
+=glute_bridge|glute bridge, ponte glutei, bridge, hip bridge
+=cable_kickback|cable kickback, glute kickback, slanci al cavo, kickback glutei
+=abductor_machine|abductor machine, hip abduction, abduttori, macchina abduttori
+=sumo_deadlift_kb|kettlebell sumo deadlift, stacco sumo kettlebell
+=band_lateral_walk|band walk, lateral band walk, camminata laterale con elastico
+=single_leg_bridge|single leg glute bridge, ponte a una gamba
+=standing_calf_machine|standing calf raise, calf raise, calf in piedi, polpacci in piedi, calf machine
+=seated_calf_machine|seated calf raise, calf seduto, polpacci seduto, soleo
+=db_calf_raise|single leg calf raise, calf con manubrio
+=bodyweight_calf_raise|bodyweight calf raise, calf a corpo libero, polpacci a corpo libero
+=barbell_calf_raise|barbell calf raise, calf con bilanciere
+=cable_crunch|cable crunch, crunch ai cavi, crunch alla corda
+=crunch|crunch, addominali, addominali crunch, sit up corto
+=plank|plank, plank frontale, asse, tavola, front plank
+=hanging_knee_raise|hanging knee raise, ginocchia al petto, sollevamento ginocchia
+=side_plank|side plank, plank laterale
+=dead_bug|dead bug, insetto morto
+=pallof_press|pallof press, pallof, anti-rotazione
+=ab_wheel|ab wheel, ab roller, rollout, ruota addominale, rullo addominali
+=machine_crunch|ab crunch machine, crunch macchina
+=russian_twist_kb|russian twist, rotazioni russe kettlebell
+=farmer_walk|farmer's walk, farmer carry, farmer walk, passeggiata del contadino, trasporto pesi
+=turkish_get_up|turkish get up, TGU, get up, alzata turca
+=burpee|burpee, burpees
+=treadmill|treadmill, tapis roulant, corsa, corsa sul tapis, nastro, running
+=stationary_bike|stationary bike, bike, spinning, cyclette, bicicletta
+=rowing_machine|rowing, vogatore, row machine, concept2, remoergometro, rower
+=elliptical|elliptical, ellittica, cross trainer, ellittico
+=jump_rope|jump rope, skipping, corda per saltare, salto alla corda, saltare la corda, double under
+=cat_cow|cat cow, gatto mucca, cat-camel
+=hip_flexor_stretch|hip flexor stretch, allungamento flessori anca, ileopsoas
+=band_dislocate|shoulder dislocates, band dislocates, circonduzioni spalle elastico
+=foam_roll_thoracic|foam roller thoracic, foam roller, schiena alta rullo
+# Macchine e cavi
+lat_machine_close|Lat machine presa stretta|Schiena|Bicipiti|Macchina|strength|0|close grip lat pulldown, pulldown presa stretta, lat machine triangolo|1. Siediti con le cosce bloccate e afferra il triangolo. 2. Tira il triangolo al petto portando i gomiti ai fianchi. 3. Risali piano a braccia distese.
+lat_machine_reverse|Lat machine presa inversa|Schiena|Bicipiti|Macchina|strength|0|underhand lat pulldown, lat supina, lat machine presa supina|1. Presa supina alla larghezza delle spalle. 2. Tira la sbarra al petto. 3. Risali piano.
+lat_machine_neutral|Lat machine presa neutra|Schiena|Bicipiti|Macchina|strength|0|neutral grip pulldown, lat con maniglie parallele|1. Afferra le maniglie parallele. 2. Tira verso il petto con i gomiti vicini ai fianchi. 3. Risali piano.
+cable_row_high|Pulley alto|Schiena|Spalle, Bicipiti|Cavi|strength|0|high row cable, rematore cavo alto|1. Cavo all'altezza del viso. 2. Tira la corda verso il collo aprendo i gomiti. 3. Torna piano.
+cable_row_single|Pulley a un braccio|Schiena|Bicipiti|Cavi|strength|1|single arm cable row, rematore unilaterale ai cavi|1. Cavo basso con una maniglia. 2. Tira il gomito indietro vicino al fianco. 3. Torna allungando il braccio.
+low_row_machine|Low row alla macchina|Schiena|Bicipiti|Macchina|strength|0|low row, rematore basso macchina, row a piastre|1. Petto contro il cuscino. 2. Tira le maniglie basse verso l'addome. 3. Torna piano.
+t_bar_row_machine|T-bar row con appoggio|Schiena|Bicipiti|Macchina|strength|0|chest supported t-bar row, rematore T-bar appoggiato|1. Petto sull'appoggio inclinato. 2. Tira le maniglie al petto. 3. Scendi controllando.
+assisted_pull_up_machine|Trazioni assistite alla macchina|Schiena|Bicipiti|Macchina|strength|0|assisted pull-up, gravitron, trazioni assistite|1. Scegli il contrappeso e sali sul supporto. 2. Tira finché il mento supera le maniglie. 3. Scendi a braccia distese.
+assisted_dip_machine|Dip assistiti alla macchina|Tricipiti|Petto, Spalle|Macchina|strength|0|assisted dips, dip assistiti|1. Ginocchia sul supporto, mani alle maniglie. 2. Scendi con i gomiti indietro. 3. Spingi fino a braccia distese.
+pullover_machine|Pullover alla macchina|Schiena|Petto, Tricipiti|Macchina|strength|0|machine pullover, pullover macchina|1. Gomiti sui cuscini. 2. Porta le braccia in avanti e in basso. 3. Risali in allungamento.
+incline_chest_press_machine|Chest press inclinata alla macchina|Petto|Spalle, Tricipiti|Macchina|strength|0|incline chest press machine, pressa inclinata, petto alto macchina|1. Regola il sedile a maniglie sotto il petto alto. 2. Spingi in avanti e in alto. 3. Torna piano.
+decline_chest_press_machine|Chest press declinata alla macchina|Petto|Tricipiti|Macchina|strength|0|decline chest press machine, petto basso macchina|1. Siediti con le maniglie sul petto basso. 2. Spingi in avanti e in basso. 3. Torna piano.
+cable_fly_single|Croci al cavo a un braccio|Petto|Spalle|Cavi|strength|1|single arm cable fly, croce unilaterale|1. Cavo all'altezza del petto, un braccio per volta. 2. Porta la mano davanti al corpo. 3. Torna piano.
+cable_pullover|Pullover ai cavi|Schiena|Petto, Tricipiti|Cavi|strength|0|cable pullover, pullover al cavo alto|1. Cavo alto con la barra. 2. Tira a braccia quasi tese verso le cosce. 3. Risali piano.
+cable_press_around|Spinta ai cavi in piedi|Petto|Spalle, Tricipiti|Cavi|strength|0|standing cable press, spinta al petto in piedi|1. Cavi all'altezza del petto, passo avanti. 2. Spingi in avanti. 3. Torna piano.
+cable_triceps_overhead|Estensioni tricipiti ai cavi sopra la testa|Tricipiti||Cavi|strength|0|overhead cable triceps extension, estensione cavo sopra la testa|1. Cavo basso, corda dietro la testa. 2. Distendi le braccia in avanti. 3. Torna piano.
+cable_triceps_single|Pushdown a un braccio|Tricipiti||Cavi|strength|1|single arm pushdown, pushdown unilaterale|1. Maniglia al cavo alto. 2. Spingi giù finché il braccio è disteso. 3. Torna piano.
+cable_lateral_single|Alzata laterale al cavo a un braccio|Spalle||Cavi|strength|1|single cable lateral raise|1. Cavo basso, mano opposta. 2. Solleva il braccio di lato. 3. Scendi piano.
+cable_glute_kickback_ankle|Kickback glutei alla cavigliera|Glutei|Femorali|Cavi|strength|1|ankle strap kickback|1. Cavigliera al cavo basso. 2. Porta la gamba indietro tesa. 3. Torna senza inarcare la schiena.
+cable_hip_abduction|Abduzione dell'anca al cavo|Glutei||Cavi|strength|1|cable abduction, abduzione al cavo|1. Cavigliera al cavo basso, di fianco. 2. Porta la gamba lontano dal corpo. 3. Torna piano.
+cable_woodchop_low|Wood chop ai cavi dal basso|Addome|Spalle|Cavi|strength|0|low to high woodchop, spaccalegna dal basso|1. Cavo basso. 2. Porta le mani in diagonale sopra la spalla opposta ruotando il busto. 3. Torna piano.
+cable_crunch_kneeling|Crunch ai cavi in ginocchio|Addome||Cavi|strength|0|kneeling cable crunch|1. In ginocchio sotto il cavo alto. 2. Piega il busto portando i gomiti alle cosce. 3. Risali piano.
+leg_press_45|Leg press 45°|Quadricipiti|Glutei|Macchina|strength|0|leg press inclinata, pressa 45 gradi, 45 degree leg press|1. Schiena appoggiata, piedi alla larghezza delle spalle. 2. Scendi finché le ginocchia sono a circa 90°. 3. Spingi senza bloccare le ginocchia.
+leg_press_single|Leg press a una gamba|Quadricipiti|Glutei|Macchina|strength|1|single leg press, pressa unilaterale|1. Un piede al centro della pedana. 2. Scendi piano. 3. Spingi senza bloccare il ginocchio.
+leg_press_high_feet|Leg press piedi alti|Glutei|Femorali, Quadricipiti|Macchina|strength|0|glute leg press, pressa piedi alti|1. Piedi in alto sulla pedana. 2. Scendi con il bacino fermo. 3. Spingi con i talloni.
+pendulum_squat|Pendulum squat|Quadricipiti|Glutei|Macchina|strength|0|squat a pendolo|1. Spalle sotto i cuscini. 2. Scendi in squat profondo. 3. Spingi per risalire.
+belt_squat|Squat con cintura alla macchina|Quadricipiti|Glutei|Macchina|strength|0|belt squat machine|1. Cintura attaccata al carico. 2. Scendi in squat profondo. 3. Risali spingendo sui piedi.
+vertical_leg_press|Pressa verticale|Quadricipiti|Glutei|Macchina|strength|0|vertical leg press|1. Sdraiato con i piedi sulla pedana sopra di te. 2. Scendi piano. 3. Spingi.
+hip_thrust_machine|Hip thrust alla macchina|Glutei|Femorali|Macchina|strength|0|glute bridge machine, hip thrust macchina|1. Schiena sul cuscino. 2. Spingi il bacino verso l'alto. 3. Scendi piano.
+glute_kickback_machine|Kickback glutei alla macchina|Glutei|Femorali|Macchina|strength|1|glute kickback machine, calcio ai glutei macchina|1. Appoggiati alla macchina. 2. Spingi indietro il piede. 3. Torna piano.
+standing_leg_curl_machine|Leg curl in piedi alla macchina|Femorali||Macchina|strength|1|standing leg curl, curl femorali in piedi|1. Appoggiati alla macchina. 2. Piega il ginocchio. 3. Scendi piano.
+calf_press_machine|Calf alla leg press|Polpacci||Macchina|strength|0|calf press, calf su pressa, calf raise leg press|1. Seduto alla pressa con le punte sul bordo. 2. Spingi sulle punte. 3. Torna in allungamento.
+donkey_calf_machine|Donkey calf alla macchina|Polpacci||Macchina|strength|0|donkey calf raise|1. Busto piegato in avanti sul supporto. 2. Solleva i talloni. 3. Scendi in allungamento.
+hammer_shoulder_press|Shoulder press Hammer|Spalle|Tricipiti|Macchina|strength|0|hammer strength shoulder press, press spalle leva|1. Maniglie all'altezza delle spalle. 2. Spingi in alto. 3. Scendi piano.
+lateral_raise_machine|Alzate laterali alla macchina|Spalle||Macchina|strength|0|lateral raise machine, side raise machine|1. Gomiti contro i cuscini. 2. Solleva le braccia di lato. 3. Scendi piano.
+rotary_torso_machine|Rotary torso alla macchina|Addome||Macchina|strength|0|torso rotation machine, rotazioni busto macchina|1. Siediti bloccando le gambe. 2. Ruota il busto da un lato. 3. Torna e cambia lato.
+back_extension_machine|Estensioni lombari alla macchina|Schiena|Glutei, Femorali|Macchina|strength|0|lumbar extension machine, macchina lombari|1. Siediti con il cuscino dietro la schiena. 2. Spingi indietro con il busto. 3. Torna piano.
+captain_chair_raise|Sollevamento gambe alla sedia romana|Addome||Macchina|strength|0|captains chair leg raise, vertical knee raise, sedia romana|1. Avambracci sugli appoggi, schiena al cuscino. 2. Porta le ginocchia al petto. 3. Scendi piano.
+smith_squat_front|Squat frontale al multipower|Quadricipiti|Glutei|Macchina|strength|0|smith front squat|1. Sbarra davanti alle spalle. 2. Scendi con il busto eretto. 3. Spingi per risalire.
+smith_row|Rematore al multipower a presa inversa|Schiena|Bicipiti|Macchina|strength|0|smith machine row|1. Busto inclinato, presa supina. 2. Tira la sbarra verso l'addome. 3. Scendi piano.
+smith_lunge|Affondi al multipower|Quadricipiti|Glutei|Macchina|strength|1|smith machine lunge|1. Sotto la sbarra, un piede avanti. 2. Scendi in affondo. 3. Spingi per risalire.
+smith_hip_thrust|Hip thrust al multipower|Glutei|Femorali|Macchina|strength|0|smith machine hip thrust|1. Schiena sulla panca, sbarra sul bacino. 2. Spingi i fianchi in alto. 3. Scendi piano.
+# Kettlebell
+kb_swing_american|Swing americano con kettlebell|Spalle|Glutei, Schiena|Kettlebell|strength|0|american kettlebell swing, swing sopra la testa|1. Come lo swing, ma continua fino sopra la testa. 2. Spingi l'anca in avanti. 3. Riporta il peso tra le gambe controllando.
+kb_deadlift|Stacco con kettlebell|Glutei|Femorali, Schiena|Kettlebell|strength|0|kettlebell deadlift|1. Kettlebell tra i piedi. 2. Piega l'anca e afferra. 3. Sali in piedi spingendo con le gambe.
+kb_sumo_squat|Squat sumo con kettlebell|Quadricipiti|Glutei|Kettlebell|strength|0|kettlebell sumo squat|1. Piedi larghi, kettlebell tra le gambe. 2. Scendi con il busto eretto. 3. Spingi per risalire.
+kb_lunge|Affondi con kettlebell|Quadricipiti|Glutei|Kettlebell|strength|1|kettlebell lunge, affondo kettlebell|1. Kettlebell in una mano o al petto. 2. Passo avanti e scendi. 3. Spingi per tornare.
+kb_cossack|Squat cosacco con kettlebell|Quadricipiti|Glutei, Quadricipiti|Kettlebell|strength|1|cossack squat, squat laterale|1. Piedi larghi, kettlebell al petto. 2. Scendi su una gamba tenendo l'altra tesa. 3. Risali e cambia lato.
+kb_suitcase_carry|Suitcase carry con kettlebell|Addome|Schiena, Spalle|Kettlebell|strength|1|valigetta, trasporto unilaterale|1. Una kettlebell in una mano lungo il fianco. 2. Cammina senza inclinare il busto. 3. Cambia mano.
+kb_rack_carry|Trasporto in rack con kettlebell|Addome|Spalle, Schiena|Kettlebell|strength|1|front rack carry|1. Kettlebell alla spalla. 2. Cammina con il busto eretto. 3. Cambia lato.
+kb_waiter_walk|Camminata con kettlebell sopra la testa|Spalle|Addome|Kettlebell|strength|1|waiter walk, overhead carry|1. Kettlebell in alto a braccio disteso. 2. Cammina con il busto stabile. 3. Cambia braccio.
+kb_gorilla_row|Gorilla row con kettlebell|Schiena|Bicipiti|Kettlebell|strength|0|gorilla row|1. Due kettlebell a terra, piedi larghi. 2. Tira un peso al fianco. 3. Posa e alterna.
+kb_clean_press|Clean and press con kettlebell|Spalle|Glutei, Tricipiti|Kettlebell|strength|1|kettlebell clean and press|1. Porta la kettlebell alla spalla con il clean. 2. Spingi sopra la testa. 3. Riporta alla spalla e a terra.
+kb_curl|Curl con kettlebell|Bicipiti||Kettlebell|strength|0|kettlebell curl|1. Kettlebell in mano. 2. Piega i gomiti. 3. Scendi piano.
+kb_skull_crusher|French press con kettlebell|Tricipiti||Kettlebell|strength|0|kettlebell skullcrusher|1. Sdraiato con la kettlebell sopra il petto. 2. Piega i gomiti portandola dietro la testa. 3. Distendi.
+kb_around_world|Giro del mondo con kettlebell|Addome|Spalle|Kettlebell|strength|0|around the world kettlebell|1. In piedi con una kettlebell. 2. Passala attorno alla vita da una mano all'altra. 3. Cambia verso.
+kb_goblet_lunge|Affondo indietro goblet|Quadricipiti|Glutei|Kettlebell|strength|1|goblet reverse lunge|1. Kettlebell al petto. 2. Passo indietro e scendi. 3. Spingi per tornare.
+kb_single_leg_rdl|Stacco rumeno a una gamba con kettlebell|Femorali|Glutei|Kettlebell|strength|1|single leg RDL kettlebell|1. Kettlebell in mano opposta alla gamba d'appoggio. 2. Piega l'anca portando l'altra gamba indietro. 3. Risali.
+# Elastici
+band_face_pull|Face pull con elastico|Spalle|Schiena|Elastici|strength|0|band face pull|1. Elastico fissato all'altezza del viso. 2. Tira verso il viso aprendo i gomiti. 3. Torna piano.
+band_pulldown|Lat machine con elastico|Schiena|Bicipiti|Elastici|strength|0|band lat pulldown, pulldown elastico|1. Elastico fissato in alto. 2. Tira le mani ai lati del petto. 3. Risali piano.
+band_pallof|Pallof press con elastico|Addome||Elastici|strength|0|band pallof press|1. Elastico fissato di lato. 2. Spingi le mani in avanti resistendo alla rotazione. 3. Torna.
+band_deadlift|Stacco con elastico|Glutei|Femorali, Schiena|Elastici|strength|0|band deadlift|1. Elastico sotto i piedi. 2. Piega l'anca e afferra. 3. Sali in piedi.
+band_hip_abduction|Abduzione dell'anca con elastico|Glutei||Elastici|strength|1|band hip abduction|1. Elastico alle caviglie. 2. Apri la gamba di lato. 3. Torna piano.
+band_clamshell|Clamshell con elastico|Glutei||Elastici|strength|1|clamshell, conchiglia|1. Sdraiato di lato, elastico sopra le ginocchia. 2. Apri il ginocchio superiore. 3. Chiudi piano.
+band_glute_bridge|Ponte glutei con elastico|Glutei|Femorali|Elastici|strength|0|banded glute bridge|1. Elastico sopra le ginocchia. 2. Spingi i fianchi in alto. 3. Scendi piano.
+band_pull_through|Pull through con elastico|Glutei|Femorali|Elastici|strength|0|band pull through|1. Elastico fissato in basso dietro di te. 2. Spingi il bacino indietro. 3. Estendi l'anca.
+band_hammer_curl|Curl a martello con elastico|Bicipiti||Elastici|strength|0|band hammer curl|1. Elastico sotto i piedi, presa neutra. 2. Piega i gomiti. 3. Scendi piano.
+band_y_raise|Y raise con elastico|Spalle|Schiena|Elastici|strength|0|band Y raise|1. Elastico tra le mani. 2. Solleva le braccia a Y. 3. Scendi piano.
+band_squat_walk|Camminata in squat con elastico|Glutei|Quadricipiti|Elastici|strength|0|band squat walk|1. Elastico sopra le ginocchia in mezzo squat. 2. Cammina di lato a passi piccoli. 3. Cambia direzione.
+band_woodchop|Wood chop con elastico|Addome|Spalle|Elastici|strength|0|band woodchop|1. Elastico fissato in alto. 2. Porta le mani in diagonale verso il fianco opposto. 3. Torna piano.
+# TRX e anelli
+trx_chest_press|Spinta al petto alle cinghie|Petto|Tricipiti, Addome|Altro|strength|0|TRX chest press, push-up inclinato alle cinghie|1. Cinghie sospese, corpo inclinato. 2. Scendi con il petto tra le mani. 3. Spingi.
+trx_y_fly|Y fly alle cinghie|Spalle|Schiena|Altro|strength|0|TRX Y fly|1. Corpo inclinato indietro, braccia tese. 2. Solleva le braccia a Y. 3. Torna piano.
+trx_t_fly|T fly alle cinghie|Spalle|Schiena|Altro|strength|0|TRX T fly, aperture alle cinghie|1. Corpo inclinato, braccia tese in avanti. 2. Apri le braccia a T. 3. Torna.
+trx_face_pull|Face pull alle cinghie|Spalle|Schiena|Altro|strength|0|TRX face pull|1. Corpo inclinato, mani all'altezza del viso. 2. Tira i gomiti larghi. 3. Torna.
+trx_biceps_curl|Curl alle cinghie|Bicipiti||Altro|strength|0|TRX biceps curl|1. Corpo inclinato indietro, palmi in su. 2. Piega i gomiti portando le mani verso la fronte. 3. Torna.
+trx_triceps_extension|Estensioni tricipiti alle cinghie|Tricipiti||Altro|strength|0|TRX triceps extension, french press alle cinghie|1. Corpo inclinato in avanti, mani all'altezza della fronte. 2. Distendi le braccia. 3. Torna.
+trx_squat|Squat alle cinghie|Quadricipiti|Glutei|Altro|strength|0|TRX squat, squat assistito|1. Impugna le cinghie. 2. Scendi in squat aiutandoti con le braccia. 3. Risali.
+trx_pistol|Pistol squat alle cinghie|Quadricipiti|Glutei|Altro|strength|1|TRX pistol squat|1. Impugna le cinghie, una gamba tesa avanti. 2. Scendi su una gamba. 3. Risali.
+trx_hamstring_curl|Leg curl alle cinghie|Femorali|Glutei|Altro|strength|0|TRX hamstring curl|1. Sdraiato con i talloni nelle cinghie. 2. Solleva il bacino e porta i talloni verso i glutei. 3. Torna.
+trx_pike|Pike alle cinghie|Addome|Spalle|Altro|strength|0|TRX pike|1. In plank con i piedi nelle cinghie. 2. Solleva il bacino portando i piedi verso le mani. 3. Torna.
+trx_mountain_climber|Mountain climber alle cinghie|Addome|Spalle|Altro|strength|0|TRX mountain climber|1. In plank con i piedi nelle cinghie. 2. Porta le ginocchia al petto alternando. 3. Mantieni il bacino fermo.
+trx_atomic_push_up|Atomic push-up alle cinghie|Petto|Addome, Tricipiti|Altro|strength|0|TRX atomic push-up|1. Piedi nelle cinghie, in posizione di piegamento. 2. Piegamento e ginocchia al petto. 3. Torna.
+trx_lunge|Affondo alle cinghie|Quadricipiti|Glutei|Altro|strength|1|TRX lunge, split squat alle cinghie|1. Piede posteriore nelle cinghie. 2. Scendi con il ginocchio davanti. 3. Risali.
+ring_row|Rematore agli anelli|Schiena|Bicipiti, Addome|Altro|strength|0|ring row, rematore anelli|1. Anelli a un'altezza bassa, corpo inclinato. 2. Tira il petto agli anelli. 3. Scendi controllando.
+ring_push_up|Piegamenti agli anelli|Petto|Tricipiti, Addome|Altro|strength|0|ring push-up|1. Mani sugli anelli in plank. 2. Scendi stabilizzando. 3. Spingi.
+ring_pull_up|Trazioni agli anelli|Schiena|Bicipiti|Altro|strength|0|ring pull-up|1. Appeso agli anelli. 2. Tira portando gli anelli al petto. 3. Scendi.
+ring_muscle_up|Muscle up agli anelli|Schiena|Tricipiti, Petto|Altro|strength|0|ring muscle-up|1. Appeso con false grip. 2. Tira esplosivo oltre gli anelli. 3. Spingi in appoggio a braccia tese.
+ring_support_hold|Appoggio agli anelli|Tricipiti|Petto, Addome|Altro|strength|0|ring support, support hold|1. Spingi su e sostieni il corpo a braccia tese. 2. Anelli vicini ai fianchi. 3. Mantieni.
+ring_fly|Croci agli anelli|Petto|Spalle, Addome|Altro|strength|0|ring fly|1. In posizione di piegamento sugli anelli. 2. Apri le braccia con i gomiti morbidi. 3. Richiudi.
+ring_l_sit|L-sit agli anelli|Addome|Tricipiti|Altro|strength|0|ring L-sit|1. Sostieniti sugli anelli. 2. Solleva le gambe tese in avanti. 3. Mantieni.
+false_grip_hang|Sospensione agli anelli con false grip|Schiena|Bicipiti|Altro|strength|0|false grip hang|1. Presa con il polso sopra l'anello. 2. Resta appeso a braccia tese. 3. Scendi.
+ring_skin_the_cat|Skin the cat|Schiena|Spalle|Altro|strength|0|skin the cat, giro all'indietro|1. Appeso agli anelli. 2. Porta le gambe sopra la testa e giù dietro di te. 3. Torna indietro.
+# Calisthenics
+front_lever|Front lever|Schiena|Addome|Corpo libero|strength|0|front lever, leva frontale|1. Appeso alla sbarra. 2. Porta il corpo in orizzontale a pancia in su. 3. Mantieni teso.
+back_lever|Back lever|Schiena|Spalle, Addome|Corpo libero|strength|0|back lever, leva dorsale|1. Appeso agli anelli o alla sbarra. 2. Ruota all'indietro fino al corpo orizzontale. 3. Mantieni teso.
+planche|Planche|Spalle|Addome, Petto|Corpo libero|strength|0|planche, planche statica|1. In appoggio sulle mani. 2. Porta il corpo in orizzontale. 3. Mantieni teso.
+tuck_planche|Tuck planche|Spalle|Addome, Petto|Corpo libero|strength|0|planche raccolta|1. Mani a terra, ginocchia al petto. 2. Inclinati in avanti sollevando i piedi. 3. Mantieni.
+human_flag|Bandiera umana|Addome|Spalle, Schiena|Corpo libero|strength|0|human flag, flag|1. Afferra un palo verticale. 2. Solleva il corpo in orizzontale di lato. 3. Mantieni teso.
+l_sit|L-sit|Addome|Tricipiti, Quadricipiti|Corpo libero|strength|0|L sit, seduta a L|1. Mani a terra o alle parallele. 2. Solleva le gambe tese in avanti. 3. Mantieni.
+v_sit|V-sit|Addome|Tricipiti|Corpo libero|strength|0|V sit|1. Mani a terra. 2. Solleva le gambe tese oltre i 90°. 3. Mantieni.
+handstand_hold|Verticale|Spalle|Addome, Tricipiti|Corpo libero|strength|0|handstand, verticale al muro, hold in verticale|1. Piedi al muro, mani a terra. 2. Sali a pancia verso il muro. 3. Mantieni in linea.
+handstand_walk|Camminata in verticale|Spalle|Addome|Corpo libero|strength|0|handstand walk|1. In verticale. 2. Sposta il peso su una mano e avanza. 3. Alterna con equilibrio.
+pistol_squat|Pistol squat|Quadricipiti|Glutei, Addome|Corpo libero|strength|1|pistol squat, squat a una gamba|1. In piedi su una gamba, l'altra tesa avanti. 2. Scendi più giù possibile. 3. Risali.
+shrimp_squat|Shrimp squat|Quadricipiti|Glutei|Corpo libero|strength|1|shrimp squat|1. Una gamba piegata dietro, afferra il piede. 2. Scendi finché il ginocchio sfiora terra. 3. Risali.
+dragon_flag|Dragon flag|Addome|Schiena|Corpo libero|strength|0|dragon flag, bandiera del drago|1. Sdraiato, mani alla panca dietro la testa. 2. Solleva il corpo rigido. 3. Scendi piano senza piegare i fianchi.
+archer_push_up|Piegamenti ad arciere|Petto|Tricipiti, Spalle|Corpo libero|strength|0|archer push-up|1. Mani larghe. 2. Scendi verso un braccio tenendo l'altro teso. 3. Spingi e alterna.
+pseudo_planche_push_up|Piegamenti pseudo planche|Spalle|Petto, Tricipiti|Corpo libero|strength|0|pseudo planche push-up|1. Mani all'altezza dei fianchi, busto inclinato in avanti. 2. Scendi. 3. Spingi.
+clap_push_up|Piegamenti con battito di mani|Petto|Tricipiti|Corpo libero|strength|0|clap push-up, piegamenti pliometrici|1. Scendi. 2. Spingi esplosivo staccando le mani. 3. Batti le mani e atterra morbido.
+hindu_push_up|Piegamenti indiani|Petto|Spalle, Schiena|Corpo libero|strength|0|hindu push-up, dive bomber|1. In V rovesciata. 2. Scendi in avanti e sali in cobra. 3. Torna indietro.
+knee_push_up|Piegamenti sulle ginocchia|Petto|Tricipiti|Corpo libero|strength|0|knee push-up, flessioni sulle ginocchia|1. Ginocchia a terra, busto in linea. 2. Scendi. 3. Spingi.
+wall_push_up|Piegamenti al muro|Petto|Tricipiti|Corpo libero|strength|0|wall push-up|1. Mani al muro. 2. Avvicina il petto. 3. Spingi.
+spiderman_push_up|Piegamenti spiderman|Petto|Addome|Corpo libero|strength|0|spiderman push-up|1. Piegamento. 2. Porta un ginocchio al gomito. 3. Alterna.
+typewriter_pull_up|Typewriter pull-up|Schiena|Bicipiti|Corpo libero|strength|0|typewriter pull-up|1. In alto alla trazione. 2. Spostati da un lato all'altro. 3. Scendi.
+archer_pull_up|Trazioni ad arciere|Schiena|Bicipiti|Corpo libero|strength|0|archer pull-up|1. Presa larga. 2. Tira verso una mano tenendo l'altro braccio teso. 3. Alterna.
+neutral_pull_up|Trazioni a presa neutra|Schiena|Bicipiti|Corpo libero|strength|0|neutral grip pull-up|1. Maniglie parallele. 2. Tira. 3. Scendi.
+wide_pull_up|Trazioni a presa larga|Schiena|Bicipiti|Corpo libero|strength|0|wide grip pull-up|1. Presa molto larga. 2. Tira. 3. Scendi.
+negative_pull_up|Trazioni negative|Schiena|Bicipiti|Corpo libero|strength|0|negative pull-up|1. Parti in alto sopra la sbarra. 2. Scendi piano in 4-5 secondi. 3. Riparti.
+dead_hang|Sospensione alla sbarra|Schiena|Bicipiti|Corpo libero|strength|0|dead hang, hang, appeso alla sbarra|1. Afferra la sbarra. 2. Resta appeso a braccia tese. 3. Respira e rilascia.
+scapular_push_up|Piegamenti scapolari|Petto|Spalle|Corpo libero|strength|0|scapular push-up|1. In plank a braccia tese. 2. Avvicina le scapole. 3. Allontanale.
+toes_to_bar|Toes to bar|Addome|Schiena|Corpo libero|strength|0|toes to bar, T2B, piedi alla sbarra|1. Appeso alla sbarra. 2. Porta i piedi a toccare la sbarra. 3. Scendi controllando.
+windshield_wipers|Tergicristalli|Addome||Corpo libero|strength|0|windshield wipers|1. Appeso o sdraiato, gambe verticali. 2. Ruota le gambe da un lato. 3. Torna e cambia lato.
+hollow_hold|Hollow body hold|Addome||Corpo libero|strength|0|hollow body, hollow hold|1. Sdraiato, schiena schiacciata a terra. 2. Solleva spalle e gambe tese. 3. Mantieni.
+hollow_rock|Hollow rock|Addome||Corpo libero|strength|0|hollow rock|1. In hollow hold. 2. Dondola avanti e indietro. 3. Mantieni la forma.
+arch_hold|Arch hold|Schiena|Glutei|Corpo libero|strength|0|superman hold|1. Prono. 2. Solleva petto e gambe tese. 3. Mantieni.
+bear_plank|Bear plank|Addome|Spalle, Quadricipiti|Corpo libero|strength|0|bear hold, plank con ginocchia sollevate|1. A quattro zampe. 2. Solleva le ginocchia di pochi cm. 3. Mantieni la schiena piatta.
+bear_crawl|Bear crawl|Addome|Spalle, Quadricipiti|Corpo libero|strength|0|bear crawl, camminata dell'orso|1. A quattro zampe con le ginocchia sollevate. 2. Avanza con mano e piede opposti. 3. Mantieni il bacino basso.
+crab_walk|Camminata del granchio|Tricipiti|Glutei, Spalle|Corpo libero|strength|0|crab walk|1. Seduto con le mani dietro. 2. Solleva il bacino. 3. Cammina all'indietro o avanti.
+wall_sit|Sedia al muro|Quadricipiti|Glutei|Corpo libero|strength|0|wall sit, sedia a muro, isometrico gambe|1. Schiena al muro. 2. Scendi con cosce parallele a terra. 3. Mantieni.
+jump_squat|Squat con salto|Quadricipiti|Glutei, Polpacci|Corpo libero|strength|0|jump squat, squat jump|1. Scendi in squat. 2. Salta con forza. 3. Atterra morbido.
+tuck_jump|Salto raccolto|Quadricipiti|Glutei, Addome|Corpo libero|strength|0|tuck jump|1. Salta in alto. 2. Porta le ginocchia al petto. 3. Atterra morbido.
+skater_jump|Salto del pattinatore|Quadricipiti|Glutei|Corpo libero|strength|1|skater jump, skater hop|1. Salta di lato su una gamba. 2. Atterra e fai un passo dietro. 3. Alterna.
+jump_lunge|Affondo con salto|Quadricipiti|Glutei|Corpo libero|strength|1|jumping lunge, affondo saltato|1. Affondo. 2. Salta e cambia le gambe. 3. Atterra in affondo.
+sissy_squat|Sissy squat|Quadricipiti||Corpo libero|strength|0|sissy squat|1. Tieniti a un appoggio. 2. Piega le ginocchia in avanti sollevando i talloni. 3. Torna.
+reverse_nordic|Reverse nordic|Quadricipiti||Corpo libero|strength|0|reverse nordic curl|1. In ginocchio. 2. Inclinati all'indietro tenendo il corpo in linea. 3. Torna.
+cossack_squat|Squat cosacco|Quadricipiti|Glutei|Corpo libero|strength|1|cossack squat|1. Piedi larghi. 2. Scendi su una gamba tenendo l'altra tesa. 3. Risali e cambia lato.
+reverse_lunge|Affondo indietro|Quadricipiti|Glutei|Corpo libero|strength|1|reverse lunge, passo indietro|1. In piedi. 2. Passo indietro e scendi. 3. Torna in piedi.
+lateral_lunge|Affondo laterale|Quadricipiti|Glutei|Corpo libero|strength|1|lateral lunge, side lunge|1. Piedi uniti. 2. Passo di lato e scendi su una gamba. 3. Torna.
+curtsy_lunge|Affondo incrociato|Glutei|Quadricipiti|Corpo libero|strength|1|curtsy lunge|1. In piedi. 2. Porta una gamba dietro in diagonale e scendi. 3. Torna.
+bird_dog|Bird dog|Addome|Glutei, Schiena|Corpo libero|strength|1|bird dog, quadrupedia|1. A quattro zampe. 2. Distendi il braccio e la gamba opposta. 3. Torna e alterna.
+donkey_kick|Donkey kick|Glutei|Femorali|Corpo libero|strength|1|donkey kick, calcio all'indietro|1. A quattro zampe. 2. Spingi un piede verso il soffitto. 3. Torna.
+fire_hydrant|Fire hydrant|Glutei||Corpo libero|strength|1|fire hydrant, idrante|1. A quattro zampe. 2. Apri il ginocchio di lato. 3. Torna.
+clamshell|Clamshell|Glutei||Corpo libero|strength|1|conchiglia|1. Sdraiato di lato, ginocchia piegate. 2. Apri il ginocchio superiore. 3. Chiudi piano.
+hip_bridge_march|Ponte glutei con marcia|Glutei|Addome|Corpo libero|strength|0|glute bridge march|1. In ponte. 2. Solleva un piede alla volta. 3. Mantieni il bacino fermo.
+leg_raise_lying|Sollevamento gambe sdraiato|Addome||Corpo libero|strength|0|lying leg raise, leg raise|1. Sdraiato, mani sotto i glutei. 2. Solleva le gambe tese. 3. Scendi piano senza toccare terra.
+v_up|V-up|Addome||Corpo libero|strength|0|V-up, jackknife|1. Sdraiato con braccia e gambe distese. 2. Solleva insieme busto e gambe. 3. Scendi piano.
+bicycle_crunch|Crunch a bicicletta|Addome||Corpo libero|strength|0|bicycle crunch, bicicletta, crunch bicicletta|1. Sdraiato, mani dietro la testa. 2. Porta il gomito al ginocchio opposto. 3. Alterna pedalando.
+plank_to_push_up|Plank e piegamento|Addome|Spalle, Tricipiti|Corpo libero|strength|0|up-down plank|1. Dal plank sugli avambracci. 2. Sali sulle mani una alla volta. 3. Torna agli avambracci.
+plank_jack|Plank jack|Addome|Spalle|Corpo libero|cardio|0|plank jack|1. In plank alto. 2. Salta aprendo e chiudendo le gambe. 3. Mantieni il bacino fermo.
+reverse_plank|Plank inverso|Glutei|Schiena, Tricipiti|Corpo libero|strength|0|reverse plank|1. Seduto con le mani dietro. 2. Solleva il bacino in linea. 3. Mantieni.
+side_plank_hip_dip|Plank laterale con discesa dell'anca|Addome||Corpo libero|strength|1|side plank hip dip|1. Plank laterale. 2. Abbassa e rialza l'anca. 3. Cambia lato.
+# Olimpici, strongman, CrossFit
+barbell_thruster|Thruster con bilanciere|Quadricipiti|Spalle, Glutei|Bilanciere|strength|0|thruster, barbell thruster|1. Bilanciere sulle spalle. 2. Squat profondo. 3. Risali spingendo il bilanciere sopra la testa.
+db_thruster|Thruster con manubri|Quadricipiti|Spalle, Glutei|Manubri|strength|0|dumbbell thruster|1. Manubri alle spalle. 2. Squat profondo. 3. Risali spingendo i manubri sopra la testa.
+wall_ball|Wall ball|Quadricipiti|Spalle, Glutei|Altro|strength|0|wall ball, lancio al muro, wall balls|1. Palla al petto davanti al muro. 2. Squat e lancia verso un bersaglio in alto. 3. Prendi la palla e ripeti.
+double_under|Double under|Polpacci|Spalle, Addome|Altro|cardio|0|double unders, doppi salti, DU|1. Salto alla corda. 2. Fai passare la corda due volte per salto. 3. Atterra sulle punte.
+devil_press|Devil press|Spalle|Glutei, Petto|Manubri|strength|0|devil press|1. Piegamento con le mani sui manubri. 2. Porta i manubri sopra la testa con uno swing. 3. Riporta a terra.
+db_snatch|Snatch con manubrio|Spalle|Glutei, Femorali|Manubri|strength|1|dumbbell snatch|1. Manubrio a terra. 2. Tira in un solo gesto sopra la testa. 3. Riporta giù.
+burpee_box_jump|Burpee con salto sul box|Quadricipiti|Petto, Spalle|Altro|cardio|0|burpee box jump|1. Burpee davanti al box. 2. Salta sopra il box. 3. Scendi e ripeti.
+burpee_over_bar|Burpee con salto sulla barra|Quadricipiti|Petto, Spalle|Bilanciere|cardio|0|bar-facing burpee|1. Burpee a fianco del bilanciere. 2. Salta lateralmente oltre il bilanciere. 3. Ripeti dall'altro lato.
+chest_to_bar_pull_up|Trazioni petto alla sbarra|Schiena|Bicipiti|Corpo libero|strength|0|chest to bar pull-up, C2B|1. Appeso. 2. Tira finché il petto tocca la sbarra. 3. Scendi.
+kipping_pull_up|Trazioni kipping|Schiena|Bicipiti|Corpo libero|strength|0|kipping pull-up|1. Appeso. 2. Usa l'oscillazione del corpo per salire. 3. Mento sopra la sbarra e scendi.
+butterfly_pull_up|Trazioni butterfly|Schiena|Bicipiti|Corpo libero|strength|0|butterfly pull-up|1. Appeso. 2. Pedalata continua con le gambe. 3. Mento sopra la sbarra e ripeti.
+ghd_sit_up|Sit-up alla GHD|Addome|Quadricipiti|Macchina|strength|0|GHD sit-up|1. Piedi bloccati alla GHD. 2. Scendi con la schiena. 3. Torna seduto con gli addominali.
+ghd_hip_extension|Estensione d'anca alla GHD|Glutei|Femorali, Schiena|Macchina|strength|0|GHD hip extension|1. Piedi bloccati, faccia in giù. 2. Scendi con il busto. 3. Risali con glutei e femorali.
+sumo_deadlift_high_pull|Sumo deadlift high pull|Spalle|Schiena, Glutei|Bilanciere|strength|0|SDHP|1. Piedi larghi, bilanciere a terra. 2. Spingi con le gambe e tira il bilanciere al mento. 3. Riporta giù.
+overhead_walking_lunge|Affondi camminati con bilanciere sopra la testa|Quadricipiti|Glutei, Spalle|Bilanciere|strength|1|overhead walking lunge|1. Bilanciere sopra la testa a braccia tese. 2. Passo lungo avanti e scendi. 3. Alterna avanzando.
+box_step_up|Salita sul box con peso|Quadricipiti|Glutei|Manubri|strength|1|weighted box step-up|1. Manubri ai lati. 2. Sali sul box con una gamba. 3. Scendi e alterna.
+box_jump|Box jump|Quadricipiti|Glutei, Polpacci|Altro|strength|0|box jump, salto sul box|1. Davanti al box, ginocchia piegate. 2. Salta e atterra sul box. 3. Scendi in sicurezza.
+hand_release_push_up|Piegamenti con rilascio delle mani|Petto|Tricipiti|Corpo libero|strength|0|hand release push-up|1. Scendi fino a terra. 2. Stacca le mani. 3. Riposizionale e spingi.
+shuttle_run|Navetta|Quadricipiti|Polpacci|Corpo libero|cardio|0|shuttle run, navette|1. Due segni a distanza. 2. Corri avanti e indietro. 3. Cambia direzione.
+sprint|Sprint|Quadricipiti|Polpacci, Glutei|Corpo libero|cardio|0|sprint, scatti, corsa veloce|1. Riscaldati. 2. Corri alla massima velocità per breve distanza. 3. Recupera camminando.
+hill_sprint|Sprint in salita|Quadricipiti|Glutei, Polpacci|Corpo libero|cardio|0|hill sprint, scatti in salita|1. Trova una salita. 2. Scatta per 10–20 secondi. 3. Scendi camminando.
+sled_pull|Trascinamento slitta all'indietro|Quadricipiti|Glutei|Altro|strength|0|sled pull, tirata slitta|1. Fune alla slitta. 2. Cammina all'indietro tirando. 3. Mantieni il busto eretto.
+sandbag_squat|Squat con sacco di sabbia|Quadricipiti|Glutei|Altro|strength|0|sandbag squat|1. Sacco sul petto. 2. Scendi. 3. Risali.
+sandbag_carry|Trasporto del sacco di sabbia|Schiena|Addome, Quadricipiti|Altro|strength|0|sandbag carry|1. Abbraccia il sacco. 2. Cammina con il busto eretto. 3. Posa con controllo.
+sandbag_clean|Clean con sacco di sabbia|Glutei|Schiena, Spalle|Altro|strength|0|sandbag clean|1. Sacco a terra. 2. Tira esplosivo alla spalla. 3. Riporta giù.
+log_press|Spinta con tronco|Spalle|Tricipiti|Altro|strength|0|log press, log clean and press|1. Tronco alle spalle. 2. Spingi sopra la testa. 3. Riporta giù.
+axle_clean_press|Clean and press con bilanciere spesso|Spalle|Schiena, Glutei|Altro|strength|0|axle clean and press|1. Barra spessa a terra. 2. Porta alle spalle e spingi. 3. Riporta giù.
+stone_over_bar|Pietra sopra la barra|Schiena|Glutei, Spalle|Altro|strength|0|stone over bar|1. Abbraccia la pietra. 2. Solleva sul grembo e lancia oltre la barra. 3. Recupera.
+medicine_ball_clean|Clean con palla medica|Glutei|Spalle, Quadricipiti|Altro|strength|0|medicine ball clean|1. Palla a terra. 2. Porta alla spalla scendendo in squat. 3. Rialzati.
+medicine_ball_slam|Slam con palla medica|Addome|Spalle|Altro|strength|0|slam ball, palla medica a terra|1. Palla sopra la testa. 2. Lancia a terra con forza. 3. Riprendi la palla.
+medicine_ball_rotational_throw|Lancio rotatorio con palla medica|Addome|Spalle|Altro|strength|1|rotational throw|1. Di fianco al muro. 2. Ruota e lancia. 3. Prendi la palla.
+# Mobilità e cardio
+run_outdoor|Corsa all'aperto|Quadricipiti|Polpacci, Glutei|Corpo libero|cardio|0|running, corsa, correre, jogging, footing|1. Riscaldati camminando. 2. Corri a ritmo che ti permette di parlare. 3. Finisci con una camminata.
+interval_run|Corsa a intervalli|Quadricipiti|Polpacci, Glutei|Corpo libero|cardio|0|interval running, ripetute, fartlek|1. Riscaldati. 2. Alterna fasi veloci e di recupero. 3. Defaticamento.
+walking|Camminata|Quadricipiti|Polpacci, Glutei|Corpo libero|cardio|0|walking, passeggiata, camminata veloce|1. Passo regolare. 2. Braccia rilassate. 3. Respira in modo naturale.
+hiking|Escursionismo|Quadricipiti|Glutei, Polpacci|Corpo libero|cardio|0|hiking, trekking, escursione|1. Scegli un sentiero adatto. 2. Mantieni un passo regolare. 3. Porta acqua e rispetta il tuo limite.
+swimming|Nuoto|Schiena|Spalle, Quadricipiti|Altro|cardio|0|swimming, nuoto libero, vasche|1. Scegli lo stile. 2. Nuota a ritmo regolare. 3. Respira in modo ritmico.
+swimming_freestyle|Nuoto stile libero|Schiena|Spalle, Quadricipiti|Altro|cardio|0|freestyle, crawl, stile libero|1. Braccia alternate, battito di gambe. 2. Respira di lato. 3. Mantieni il ritmo.
+road_cycling|Ciclismo su strada|Quadricipiti|Glutei, Polpacci|Altro|cardio|0|bici da strada, uscita in bici, cycling, bici|1. Regola il sellino. 2. Pedala a ritmo costante. 3. Rispetta la strada.
+spin_class|Spinning|Quadricipiti|Glutei, Polpacci|Macchina|cardio|0|spin bike, indoor cycling, lezione di spinning|1. Regola sellino e manubrio. 2. Pedala seguendo il ritmo. 3. Regola la resistenza.
+ski_erg|Ski erg|Schiena|Spalle, Addome|Macchina|cardio|0|skierg, sci ergometro|1. In piedi davanti alla macchina. 2. Tira le maniglie verso le cosce. 3. Torna in alto.
+step_aerobics|Step aerobico|Quadricipiti|Glutei|Altro|cardio|0|step, aerobica|1. Davanti allo step. 2. Sali e scendi a ritmo. 3. Cambia gamba.
+hiit_circuit|Circuito ad alta intensità|Quadricipiti|Addome, Spalle|Corpo libero|cardio|0|HIIT, circuito, interval training|1. Scegli 4–6 esercizi. 2. Alterna lavoro e riposo. 3. Mantieni la tecnica.
+high_knees|Ginocchia alte|Quadricipiti|Polpacci, Addome|Corpo libero|cardio|0|high knees, corsa sul posto|1. Corri sul posto. 2. Solleva le ginocchia ad altezza anca. 3. Ritmo veloce.
+butt_kicks|Talloni ai glutei|Femorali|Polpacci|Corpo libero|cardio|0|butt kicks|1. Corri sul posto. 2. Porta i talloni ai glutei. 3. Ritmo veloce.
+sun_salutation|Saluto al sole|Schiena|Spalle, Femorali|Corpo libero|mobility|0|surya namaskar, saluto al sole|1. Dalla posizione in piedi, braccia in alto. 2. Piega avanti, plank, cobra e cane a testa in giù. 3. Torna in piedi.
+downward_dog|Cane a testa in giù|Schiena|Femorali, Polpacci, Spalle|Corpo libero|mobility|0|downward facing dog, adho mukha svanasana|1. A quattro zampe. 2. Solleva il bacino in V rovesciata. 3. Allunga la schiena e respira.
+cobra_stretch|Cobra|Schiena|Addome|Corpo libero|mobility|0|cobra, bhujangasana, spinta in estensione|1. Prono, mani sotto le spalle. 2. Solleva il petto con le braccia. 3. Mantieni respirando.
+pigeon_stretch|Piccione|Glutei|Quadricipiti|Corpo libero|mobility|1|pigeon pose, eka pada rajakapotasana|1. Una gamba piegata davanti, l'altra distesa dietro. 2. Abbassa il busto. 3. Mantieni e cambia lato.
+hip_90_90|Mobilità dell'anca 90/90|Glutei|Quadricipiti|Corpo libero|mobility|1|90/90 hip, 90 90|1. Seduto con le ginocchia a 90° da lati opposti. 2. Ruota le ginocchia dall'altro lato. 3. Ripeti con controllo.
+thoracic_rotation|Rotazione toracica|Schiena|Spalle|Corpo libero|mobility|1|open book, apertura del libro, thoracic rotation|1. Sdraiato su un fianco, ginocchia piegate. 2. Apri il braccio superiore verso l'altro lato. 3. Torna.
+thread_the_needle|Thread the needle|Schiena|Spalle|Corpo libero|mobility|1|filo nell'ago|1. A quattro zampe. 2. Passa un braccio sotto il petto ruotando il busto. 3. Torna e cambia lato.
+deep_squat_hold|Squat profondo isometrico|Quadricipiti|Glutei, Schiena|Corpo libero|mobility|0|deep squat, squat da fermo, malasana|1. Scendi in squat profondo. 2. Gomiti all'interno delle ginocchia. 3. Mantieni.
+couch_stretch|Couch stretch|Quadricipiti|Glutei|Corpo libero|mobility|1|couch stretch|1. Ginocchio a terra contro il muro. 2. Spingi il bacino in avanti. 3. Mantieni e cambia lato.
+frog_stretch|Frog stretch|Quadricipiti|Glutei|Corpo libero|mobility|0|rana, frog|1. Ginocchia larghe a terra. 2. Spingi il bacino indietro. 3. Mantieni.
+ankle_mobility|Mobilità della caviglia|Polpacci|Quadricipiti|Corpo libero|mobility|1|knee to wall, ankle dorsiflexion|1. In affondo davanti a un muro. 2. Porta il ginocchio verso il muro senza alzare il tallone. 3. Ripeti.
+wrist_mobility|Mobilità dei polsi|Altro||Corpo libero|mobility|0|wrist mobility|1. A quattro zampe. 2. Sposta il peso avanti e indietro. 3. Ruota i polsi.
+neck_mobility|Mobilità del collo|Altro||Corpo libero|mobility|0|neck mobility|1. Seduto o in piedi. 2. Ruota e inclina piano la testa. 3. Non forzare.
+doorway_chest_stretch|Allungamento del petto allo stipite|Petto|Spalle|Corpo libero|mobility|1|doorway chest stretch|1. Avambraccio sullo stipite. 2. Fai un passo avanti. 3. Mantieni.
+lat_stretch|Allungamento del gran dorsale|Schiena||Corpo libero|mobility|1|lat stretch|1. Mani su un supporto, bacino indietro. 2. Abbassa il petto. 3. Mantieni.
+spinal_twist|Torsione della colonna|Schiena|Glutei|Corpo libero|mobility|1|supine spinal twist, torsione da sdraiato|1. Sdraiato, ginocchia al petto. 2. Lascia cadere le ginocchia di lato. 3. Mantieni e cambia lato.
+scorpion_stretch|Scorpione|Glutei|Schiena, Petto|Corpo libero|mobility|1|scorpion|1. Prono, braccia aperte. 2. Porta un piede oltre il lato opposto. 3. Torna e alterna.
+butterfly_stretch|Farfalla|Quadricipiti|Glutei|Corpo libero|mobility|0|butterfly stretch, farfalla|1. Seduto con le piante dei piedi unite. 2. Porta le ginocchia verso terra. 3. Mantieni.
+seated_forward_fold|Piegamento in avanti da seduto|Femorali|Schiena|Corpo libero|mobility|0|paschimottanasana, pinza|1. Seduto con le gambe tese. 2. Piega il busto in avanti. 3. Mantieni.

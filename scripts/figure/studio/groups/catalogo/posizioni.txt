@@ -1,0 +1,37 @@
+codice | nome | zona | come si fa
+pos:neck_side | Collo laterale | collo | Inclina l'orecchio verso la spalla, senza alzare la spalla opposta.
+pos:neck_fwd | Collo in avanti | collo | Porta il mento verso il petto e lascia pesare la testa.
+pos:neck_turn | Collo in rotazione | collo | Ruota la testa verso una spalla e guarda oltre, a mento basso.
+pos:overhead | Allungamento in alto | spalle | Intreccia le mani e spingi i palmi verso il soffitto.
+pos:cross_arm | Spalle incrociate | spalle | Porta un braccio teso davanti al petto e tienilo con l'altra mano.
+pos:arm_back | Spalle a braccio teso | spalle | Braccio teso dietro il corpo, palmo verso il basso, ruota piano il busto dall'altra parte.
+pos:tricep | Tricipiti sopra la testa | braccia | Piega un gomito dietro la testa e spingilo piano con l'altra mano.
+pos:wrist | Polsi e avambracci | braccia | Braccio teso, palmo verso l'alto: con l'altra mano tira piano le dita verso di te.
+pos:wrist_floor | Polsi a quattro zampe | braccia | A quattro zampe, dita verso le ginocchia, sposta piano il peso indietro.
+pos:chest_wall | Pettorali al muro | petto | Appoggia avambraccio e mano al muro, ruota il busto dalla parte opposta.
+pos:chest_open | Petto aperto | petto | Intreccia le mani dietro la schiena, apri il petto e abbassa le spalle.
+pos:catcow | Gatto e mucca | schiena | A quattro zampe, alterna schiena tonda e schiena concava respirando piano.
+pos:child | Posizione del bambino | schiena | Siediti sui talloni e allunga le braccia in avanti sul pavimento.
+pos:lat_kneel | Dorsali in ginocchio | schiena | In ginocchio, mani su un divano o una panca: lascia scendere il petto.
+pos:supine_twist | Torsione da sdraiati | schiena | Sdraiato, porta un ginocchio di lato e tieni le spalle a terra.
+pos:side_bend | Inclinazione laterale | schiena | In piedi, un braccio sopra la testa, inclinati di lato senza ruotare.
+pos:fold | Piegamento in avanti | schiena | In piedi, lascia pendere busto e braccia con le ginocchia morbide.
+pos:knees_chest | Ginocchia al petto | schiena | Sdraiato, abbraccia le ginocchia e tienile vicine al petto.
+pos:sphinx | Sfinge | schiena | A pancia in giù, appoggiati sugli avambracci e solleva il petto.
+pos:seated_twist | Torsione da seduti | schiena | Seduto, una gamba incrociata sull'altra: ruota il busto verso il ginocchio alto.
+pos:bridge | Ponte leggero | schiena | Sdraiato, piedi a terra: solleva piano il bacino e respira.
+pos:hip_flexor | Fianco in affondo | fianchi | Un ginocchio a terra: spingi il bacino in avanti senza inarcare la schiena.
+pos:pigeon | Piccione | fianchi | Gamba piegata davanti, l'altra distesa dietro: abbassa il busto.
+pos:fig4 | Quattro da sdraiati | fianchi | Sdraiato, caviglia sul ginocchio opposto: tira la coscia verso di te.
+pos:seat_fig4 | Gluteo da seduti | fianchi | Seduto, caviglia sul ginocchio opposto: inclina il busto in avanti a schiena lunga.
+pos:butterfly | Farfalla | fianchi | Seduto, piante dei piedi unite: lascia cadere le ginocchia ai lati.
+pos:ninety | Anche a 90 gradi | fianchi | Seduto con le gambe piegate a 90 gradi da un lato: inclinati sulla gamba davanti.
+pos:deep_squat | Squat profondo | fianchi | Accovacciato con i talloni a terra, gomiti dentro le ginocchia.
+pos:quad | Quadricipite in piedi | gambe | In piedi su un piede, tieni il collo dell'altro dietro e porta il tallone al gluteo.
+pos:hamstring | Femorali da seduti | gambe | Seduto, una gamba tesa davanti: scendi con il busto a schiena dritta.
+pos:ham_stand | Femorali in piedi | gambe | Tallone su un gradino basso, gamba tesa: inclinati avanti con la schiena dritta.
+pos:lying_ham | Femorali da sdraiati | gambe | Sdraiato, una gamba verso il soffitto: tienila dietro la coscia.
+pos:adductor | Adduttori a gambe larghe | gambe | Gambe larghe, scendi con il busto dritto e le mani avanti.
+pos:calf | Polpacci al muro | polpacci | Mani al muro, un piede indietro con il tallone a terra: spingi avanti.
+pos:soleus | Polpaccio basso | polpacci | Come il polpaccio al muro, ma con il ginocchio piegato.
+pos:foot | Piante dei piedi | piedi | In ginocchio, dita dei piedi a terra: siediti piano sui talloni.
