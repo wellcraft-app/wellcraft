@@ -167,7 +167,12 @@ fn write_atomic(path: &Path, data: &[u8]) -> io::Result<()> {
 /// restituito è aperto e cade da solo se il programma finisce. `None`: questo sistema non ha un lucchetto così.
 pub fn hold(dir: &Path) -> io::Result<Option<fs::File>> {
     fs::create_dir_all(dir)?;
-    let Ok(f) = fs::File::open(dir) else { return Ok(None) };
+    #[cfg(not(windows))]
+    let f = fs::File::open(dir);
+    // Windows non apre una cartella come un file: il lucchetto sta su un file vuoto lì dentro.
+    #[cfg(windows)]
+    let f = fs::OpenOptions::new().write(true).create(true).truncate(false).open(dir.join("casella.lock"));
+    let Ok(f) = f else { return Ok(None) };
     match f.try_lock() {
         Ok(()) => Ok(Some(f)),
         Err(fs::TryLockError::WouldBlock) => Err(io::Error::new(io::ErrorKind::WouldBlock, "la casella è accesa, o un altro comando la sta usando: fermala e riprova. Non ho cambiato nulla")),

@@ -1,0 +1,5 @@
+{
+  "bundle": {
+    "externalBin": ["programmi/wellcraft-mcp", "programmi/wellcraft-voce"]
+  }
+}

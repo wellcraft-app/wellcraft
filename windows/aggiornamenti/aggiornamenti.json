@@ -1,0 +1,12 @@
+{
+  "version": "1.0.0",
+  "pagina": "https://wellcraft.eu/scarica-windows.html",
+  "notes": "",
+  "pub_date": "2026-12-31T00:00:00Z",
+  "platforms": {
+    "windows-x86_64": {
+      "url": "https://wellcraft.eu/desk/windows/WellCraft-Desk-1.0.0.exe",
+      "signature": ""
+    }
+  }
+}

@@ -26,7 +26,7 @@ fn files(rel: &str) -> Vec<String> {
             if p.is_dir() {
                 todo.push(p);
             } else if p.file_name().is_some_and(|n| n != ".DS_Store") {
-                out.push(p.strip_prefix(root()).unwrap().to_str().unwrap().to_string());
+                out.push(p.strip_prefix(root()).unwrap().to_str().unwrap().replace(std::path::MAIN_SEPARATOR, "/"));
             }
         }
     }

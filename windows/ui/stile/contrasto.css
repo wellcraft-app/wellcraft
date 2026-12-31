@@ -1,0 +1,34 @@
+/* Contrasto elevato di Windows. Il sistema toglie fondi e ombre: qui torna visibile ciò che era detto solo dal colore. Va caricato per ultimo. */
+@media (forced-colors: active) {
+  .posto, .tasto, .sulla-testata { border: 1px solid; }
+  .tasto.collega, .tasto.link { border: 0; text-decoration: underline; }
+  dialog, [popover], [role=menu], [role=dialog], [role=alertdialog] { border: 2px solid; }
+  input:not([type=checkbox], [type=radio], [type=range]), textarea, select { border: 1px solid; }
+  /* Ciò che è scelto o acceso */
+  .segmenti .su, .aree .area.su, .fila-schede .su, .gettone.su { outline: 2px solid Highlight; }
+  button:not(.giorno-sette):is([aria-pressed=true], [aria-checked=true], [aria-selected=true]), [role=radio][aria-checked=true] { forced-color-adjust: none; background: Highlight !important; color: HighlightText !important; }
+  button:not(.giorno-sette):is([aria-pressed=true], [aria-checked=true], [aria-selected=true]) :is(b, small, span, .icona) { color: HighlightText !important; }
+  tr[aria-selected=true], [role=row][aria-selected=true], [role=option][aria-selected=true] { outline: 2px solid Highlight; outline-offset: -2px; }
+  input[role=switch], input[type=checkbox] { border: 1px solid; }
+  input[role=switch]::after { background: CanvasText; margin: -1px; }
+  input[role=switch]:checked { background: Highlight; }
+  input[role=switch]:checked::after { background: HighlightText; }
+  input[type=checkbox]:not([role=switch]):checked { background: Highlight; }
+  input[type=checkbox]:not([role=switch]):checked::after { border-color: HighlightText; }
+  :is(input[role=switch], input[type=checkbox]):disabled { border-color: GrayText; }
+  input[role=switch]:disabled::after { background: GrayText; }
+  /* Barre, colonne e giorni */
+  .barra, .striscia, .giorno-sette i, .quadretti i { outline: 1px solid GrayText; outline-offset: -1px; }
+  .barra i, .striscia i, .giorno-sette i b, .quadretti i.pieno, .colonnine i.su { background: Highlight !important; }
+  .colonnine i { background: CanvasText; }
+  .colonnine i.vuota-sett { background: GrayText; }
+  .settimana i { outline: 1px solid GrayText; }
+  .settimana i.si { forced-color-adjust: none; background: Highlight; color: HighlightText; }
+  .settimana i.oggi { outline: 2px solid CanvasText; }
+  .costanza .cella i { background: Highlight; }
+  .costanza .cella.si span { forced-color-adjust: none; color: HighlightText; }
+  .costanza .cella.segnata::after { border: 2px solid CanvasText; }
+  .righello :is(s, i, u), .righello-recupero :is(i, b) { background: CanvasText; }
+  .righello b, .righello-recupero em { background: Highlight; }
+  .righello .previsto { background: Canvas; }
+}

@@ -1,0 +1,22 @@
+[package]
+name = "wellcraft-ponte"
+version = "1.0.0"
+edition = "2021"
+publish = false
+license = "MPL-2.0"
+
+[dependencies]
+wellcraft-core = { path = "../../core" }
+serde_json = "1"
+chrono = { version = "0.4", default-features = false, features = ["std", "clock"] }
+base64 = "=0.22.1"
+getrandom = "=0.4.4"
+hmac = "=0.12.1"
+sha2 = "=0.10.9"
+lzfse_rust = "=0.2.1"
+qrcodegen = "=1.8.0"
+pdf-extract = "=0.12.1"
+ureq = { version = "=3.5.2", default-features = false, features = ["rustls", "gzip"] }
+
+[dev-dependencies]
+tempfile = "3"

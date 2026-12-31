@@ -554,22 +554,47 @@ fn read_secret(dir: &std::path::Path) -> Result<Vec<u8>, String> {
     if secret.len() < 32 { Err("il segreto è troppo corto".into()) } else { Ok(secret) }
 }
 
+/// Su Windows protegge il profilo: ciò che sta in %LOCALAPPDATA% lo legge solo chi lo usa. Altrove il canale non si apre.
 #[cfg(not(unix))]
-fn read_secret(_: &std::path::Path) -> Result<Vec<u8>, String> {
-    Err("la conferma nell'app funziona solo sul Mac".into())
+fn read_secret(dir: &std::path::Path) -> Result<Vec<u8>, String> {
+    let real = |p: &std::path::Path| std::fs::canonicalize(p).map_err(|e| e.to_string());
+    let home = std::env::var_os("LOCALAPPDATA").map(PathBuf::from).ok_or("manca la cartella dei dati di questo utente")?;
+    if !std::fs::symlink_metadata(dir).map_err(|e| e.to_string())?.is_dir() || !real(dir)?.starts_with(real(&home)?) {
+        return Err("la cartella deve stare fra i dati di questo utente (LOCALAPPDATA)".into());
+    }
+    let file = dir.join("segreto");
+    if !std::fs::symlink_metadata(&file).map_err(|e| e.to_string())?.is_file() {
+        return Err("il segreto deve essere un file".into());
+    }
+    let secret = std::fs::read(&file).map_err(|e| e.to_string())?;
+    if secret.len() < 32 { Err("il segreto è troppo corto".into()) } else { Ok(secret) }
 }
 
-#[cfg(unix)]
 mod channel {
     use super::{hmac, read_answer, Answer, Gate};
     use serde_json::json;
     use std::io::{Read, Write};
-    use std::os::unix::net::UnixStream;
     use std::time::{Duration, Instant};
 
-    pub struct Line(UnixStream);
+    #[cfg(unix)]
+    use std::os::unix::net::UnixStream as Stream;
+    #[cfg(not(unix))]
+    use std::net::TcpStream as Stream;
 
-    fn send(s: &mut UnixStream, gate: &Gate, kind: &str, body: &str) -> std::io::Result<()> {
+    #[cfg(unix)]
+    fn connect(dir: &std::path::Path) -> std::io::Result<Stream> {
+        Stream::connect(dir.join("s"))
+    }
+    /// Windows: l'app ascolta su 127.0.0.1 e scrive il numero della porta in `porta`. Le firme sono le stesse.
+    #[cfg(not(unix))]
+    fn connect(dir: &std::path::Path) -> std::io::Result<Stream> {
+        let port = std::fs::read_to_string(dir.join("porta"))?.trim().parse::<u16>().map_err(|_| std::io::ErrorKind::InvalidData)?;
+        Stream::connect((std::net::Ipv4Addr::LOCALHOST, port))
+    }
+
+    pub struct Line(Stream);
+
+    fn send(s: &mut Stream, gate: &Gate, kind: &str, body: &str) -> std::io::Result<()> {
         s.set_write_timeout(Some(Duration::from_secs(20)))?;
         let mac = hmac(&gate.secret, format!("{kind}\n{body}").as_bytes());
         s.write_all(format!("{}\n", json!({ "body": body, "mac": mac })).as_bytes())
@@ -577,7 +602,7 @@ mod channel {
 
     pub fn ask(gate: &Gate, body: &str) -> Result<Line, &'static str> {
         let gone = "WellCraft non risponde.";
-        let mut s = UnixStream::connect(gate.dir.join("s")).map_err(|_| gone)?;
+        let mut s = connect(&gate.dir).map_err(|_| gone)?;
         send(&mut s, gate, "richiesta", body).map_err(|_| gone)?;
         Ok(Line(s))
     }
@@ -585,7 +610,7 @@ mod channel {
     /// Una lettura che fa l'app. Vale solo la risposta firmata per questa richiesta.
     pub fn look(gate: &Gate, id: &str, body: &str) -> Option<serde_json::Value> {
         use std::io::{BufRead, BufReader};
-        let mut s = UnixStream::connect(gate.dir.join("s")).ok()?;
+        let mut s = connect(&gate.dir).ok()?;
         send(&mut s, gate, "lettura", body).ok()?;
         s.set_read_timeout(Some(gate.wait.min(Duration::from_secs(20)))).ok()?;
         let mut line = String::new();
@@ -625,24 +650,12 @@ mod channel {
     }
 }
 
-#[cfg(not(unix))]
-mod channel {
-    use super::{Answer, Gate};
-    pub struct Line;
-    pub fn look(_: &Gate, _: &str, _: &str) -> Option<serde_json::Value> { None }
-    pub fn ask(_: &Gate, _: &str) -> Result<Line, &'static str> { Err("La conferma nell'app funziona solo sul Mac.") }
-    impl Line {
-        pub fn answer(&mut self, _: &Gate, _: &str, _: &str) -> Answer { Answer::No }
-        pub fn report(&mut self, _: &Gate, _: &str) {}
-    }
-}
-
-#[cfg(all(test, unix))]
+#[cfg(test)]
 mod tests {
     use super::*;
     use std::io::{BufRead, BufReader, Write};
+    #[cfg(unix)]
     use std::os::unix::fs::PermissionsExt;
-    use std::os::unix::net::UnixListener;
     use std::sync::{Arc, Mutex};
 
     const ALL: &str = "nutrition_diary_log_text,nutrition_diary_day,nutrition_diary_delete,nutrition_shopping_add,notes_list,notes_sort,health_journal_save,health_journal_list,mind_entries_save,training_activity_save,settings_import_csv_apply,trash_restore,pantry_add_text";
@@ -664,20 +677,33 @@ mod tests {
 
     fn session(tools: &str) -> (tempfile::TempDir, Gate) {
         let dir = tempfile::tempdir().unwrap();
+        #[cfg(unix)]
         std::fs::set_permissions(dir.path(), std::fs::Permissions::from_mode(0o700)).unwrap();
         let file = dir.path().join("segreto");
         std::fs::write(&file, crate::crypto::random_bytes::<32>()).unwrap();
+        #[cfg(unix)]
         std::fs::set_permissions(&file, std::fs::Permissions::from_mode(0o600)).unwrap();
         let mut gate = Gate::from_args(Some(dir.path().to_string_lossy().into_owned()), Some(tools.into()), false).unwrap().unwrap();
         gate.wait = Duration::from_millis(1500);
         (dir, gate)
     }
 
+    #[cfg(unix)]
+    fn listen(dir: &std::path::Path) -> std::os::unix::net::UnixListener {
+        std::os::unix::net::UnixListener::bind(dir.join("s")).unwrap()
+    }
+    #[cfg(not(unix))]
+    fn listen(dir: &std::path::Path) -> std::net::TcpListener {
+        let l = std::net::TcpListener::bind((std::net::Ipv4Addr::LOCALHOST, 0)).unwrap();
+        std::fs::write(dir.join("porta"), l.local_addr().unwrap().port().to_string()).unwrap();
+        l
+    }
+
     type Seen = Arc<Mutex<Vec<(Value, Option<Value>)>>>;
 
     /// Un'app finta: per ogni richiesta firmata scrive la riga che `reply` compone (niente = resta in silenzio).
     fn app(dir: &tempfile::TempDir, gate: &Gate, reply: impl Fn(&str, &str, &[u8]) -> Option<String> + Send + 'static) -> Seen {
-        let l = UnixListener::bind(dir.path().join("s")).unwrap();
+        let l = listen(dir.path());
         let (secret, seen): (Vec<u8>, Seen) = (gate.secret.clone(), Arc::default());
         let out = seen.clone();
         std::thread::spawn(move || {
@@ -744,11 +770,14 @@ mod tests {
         let open = |t: Option<&str>, http| Gate::from_args(Some(path.clone()), t.map(String::from), http);
         assert!(open(Some("notes_list"), false).is_ok());
         assert!(open(None, false).is_err() && open(Some("notes_list"), true).is_err() && open(Some("notes_list,inventato"), false).is_err());
-        std::fs::set_permissions(dir.path(), std::fs::Permissions::from_mode(0o755)).unwrap();
-        assert!(open(Some("notes_list"), false).is_err());
-        std::fs::set_permissions(dir.path(), std::fs::Permissions::from_mode(0o700)).unwrap();
-        std::fs::set_permissions(dir.path().join("segreto"), std::fs::Permissions::from_mode(0o644)).unwrap();
-        assert!(open(Some("notes_list"), false).is_err());
+        #[cfg(unix)]
+        {
+            std::fs::set_permissions(dir.path(), std::fs::Permissions::from_mode(0o755)).unwrap();
+            assert!(open(Some("notes_list"), false).is_err());
+            std::fs::set_permissions(dir.path(), std::fs::Permissions::from_mode(0o700)).unwrap();
+            std::fs::set_permissions(dir.path().join("segreto"), std::fs::Permissions::from_mode(0o644)).unwrap();
+            assert!(open(Some("notes_list"), false).is_err());
+        }
         std::fs::remove_file(dir.path().join("segreto")).unwrap();
         assert!(open(Some("notes_list"), false).is_err());
     }
@@ -766,7 +795,7 @@ mod tests {
         assert!(!ask(&shut, &c, "chats_search", json!({})).0);
         for forged in [false, true] {
             let (s, g) = session("chats_search,chats_read");
-            let l = UnixListener::bind(s.path().join("s")).unwrap();
+            let l = listen(s.path());
             let secret = g.secret.clone();
             std::thread::spawn(move || {
                 let mut s = l.accept().unwrap().0;

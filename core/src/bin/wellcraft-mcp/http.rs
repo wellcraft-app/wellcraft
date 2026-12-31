@@ -228,6 +228,21 @@ fn write_response(stream: &mut TcpStream, r: &Response, head_only: bool) {
     let _ = stream.write_all(&bytes).and_then(|_| stream.flush());
 }
 
+/// Su Windows chiudere una connessione con byte non letti la interrompe, e chi chiama perde la risposta appena scritta (401, 413, 503).
+/// Dopo un rifiuto dato senza leggere tutto si chiude la scrittura e si svuota ciò che arriva, entro `quanto` e 256 KB. Altrove non fa nulla.
+fn drain_refused(stream: &mut TcpStream, quanto: Duration) {
+    if !cfg!(windows) || stream.shutdown(std::net::Shutdown::Write).is_err() {
+        return;
+    }
+    let (end, mut buf) = (Instant::now() + quanto, [0u8; 8192]);
+    for _ in 0..32 {
+        let left = end.saturating_duration_since(Instant::now());
+        if left.is_zero() || stream.set_read_timeout(Some(left)).is_err() || !matches!(stream.read(&mut buf), Ok(n) if n > 0) {
+            return;
+        }
+    }
+}
+
 // ---------- Lettura della richiesta ----------
 
 pub struct HttpError(pub u16, pub &'static str);
@@ -753,11 +768,13 @@ fn serve_connection(ctx: &Ctx, mut stream: TcpStream) {
         Err(HttpError(status, msg)) => {
             let Some((method, path, resp)) = refused else {
                 write_response(&mut stream, &Response::text(status, msg), false);
+                drain_refused(&mut stream, Duration::from_secs(1));
                 return;
             };
             // Rifiutata alle intestazioni: si registra come le altre e si risponde senza aver letto il corpo.
             log_request(&method, &path, &resp);
             write_response(&mut stream, &resp, method == "HEAD");
+            drain_refused(&mut stream, Duration::from_secs(1));
             return;
         }
     };
@@ -785,6 +802,7 @@ pub fn serve(listener: TcpListener, ctx: Arc<Ctx>) {
             ctx.conns.fetch_sub(1, Ordering::SeqCst);
             let _ = stream.set_write_timeout(Some(Duration::from_secs(2)));
             write_response(&mut stream, &Response::text(503, "Server occupato").header("Retry-After", "5"), false);
+            drain_refused(&mut stream, Duration::from_millis(100)); // breve: qui si aspettano le connessioni nuove
             continue;
         }
         let worker = ctx.clone();

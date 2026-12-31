@@ -1,0 +1,67 @@
+{
+  "$schema": "https://schema.tauri.app/config/2",
+  "productName": "WellCraft Desk",
+  "version": "1.0.0",
+  "identifier": "eu.wellcraft.windows",
+  "build": {
+    "frontendDist": "../ui"
+  },
+  "app": {
+    "withGlobalTauri": true,
+    "windows": [
+      {
+        "create": false,
+        "title": "WellCraft Desk",
+        "width": 1280,
+        "height": 800,
+        "minWidth": 1024,
+        "minHeight": 640,
+        "center": true,
+        "decorations": false,
+        "shadow": true,
+        "dragDropEnabled": true,
+        "backgroundColor": "#DADEE5",
+        "visible": false,
+        "scrollBarStyle": "fluentOverlay"
+      }
+    ],
+    "security": {
+      "csp": "default-src 'none'; script-src 'self'; style-src 'self'; font-src 'self'; img-src 'self' data: blob:; frame-src blob:; connect-src 'self' ipc: http://ipc.localhost"
+    }
+  },
+  "bundle": {
+    "active": true,
+    "targets": [
+      "nsis"
+    ],
+    "publisher": "WellCraft",
+    "icon": [
+      "icone/32x32.png",
+      "icone/128x128.png",
+      "icone/icon.ico"
+    ],
+    "resources": {
+      "../../apple/App/foods.sqlite": "foods.sqlite",
+      "../../apple/App/figure.bin": "figure.bin"
+    },
+    "windows": {
+      "webviewInstallMode": {
+        "type": "downloadBootstrapper",
+        "silent": true
+      },
+      "nsis": {
+        "installMode": "currentUser",
+        "installerHooks": "./installa.nsh",
+        "languages": [
+          "Italian",
+          "English"
+        ],
+        "displayLanguageSelector": false
+      }
+    },
+    "category": "HealthcareAndFitness",
+    "copyright": "MPL-2.0",
+    "shortDescription": "WellCraft Desk"
+  },
+  "mainBinaryName": "WellCraft Desk"
+}

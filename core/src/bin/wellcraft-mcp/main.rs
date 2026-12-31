@@ -125,9 +125,17 @@ fn run() -> CoreResult<()> {
 }
 
 /// Il catalogo alimenti dentro «WellCraft Desk.app», quando il programma sta in `Contents/Helpers`.
+#[cfg(not(windows))]
 fn bundled_catalog() -> Option<String> {
     let exe = std::env::current_exe().ok()?.canonicalize().ok()?;
     let file = exe.parent()?.parent()?.join("Resources/foods.sqlite");
+    file.is_file().then(|| file.to_string_lossy().into_owned())
+}
+
+/// Su Windows il catalogo sta accanto al programma, nella cartella di installazione.
+#[cfg(windows)]
+fn bundled_catalog() -> Option<String> {
+    let file = std::env::current_exe().ok()?.parent()?.join("foods.sqlite");
     file.is_file().then(|| file.to_string_lossy().into_owned())
 }
 

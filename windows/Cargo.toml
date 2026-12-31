@@ -1,0 +1,9 @@
+# App per computer su Windows. Spazio di lavoro a sé: non tocca core/ né le app Apple.
+[workspace]
+resolver = "2"
+members = ["ponte", "app"]
+default-members = ["ponte"]
+
+[profile.release]
+strip = true
+lto = "thin"

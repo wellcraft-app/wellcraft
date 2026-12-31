@@ -1,0 +1,6 @@
+{
+  "identifier": "base",
+  "description": "Solo i comandi scritti in src/main.rs e i pulsanti della finestra: la pagina non può aprire file né parlare in rete da sé.",
+  "windows": ["main", "vista-*"],
+  "permissions": ["core:default", "core:window:allow-start-dragging", "core:window:allow-minimize", "core:window:allow-toggle-maximize", "core:window:allow-close", "core:window:allow-show"]
+}
