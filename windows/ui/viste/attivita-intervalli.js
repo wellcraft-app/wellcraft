@@ -4,7 +4,7 @@ import { get, scrivi } from "../nucleo.js";
 import { elimina } from "../annulla.js";
 import { nav } from "../nav.js";
 import { s, f } from "../lingua.js";
-import { durata } from "../formati.js";
+import { durata, aNumero } from "../formati.js";
 import { Riquadro, Tasto, Segmenti, Icona, MenuTasto } from "../componenti.js";
 import { riquadro } from "../griglia.js";
 import { PaginaBacheca } from "../bacheca.js";
@@ -38,13 +38,14 @@ export function Intervalli() {
     : id === "pronti" ? html`<${Pronti} c=${c} modifica=${metti} />` : html`<${UltimeFatte} parte="intervals" titolo="Sedute fatte" c=${c} />`;
   return html`<${PaginaBacheca} area="training" pagina="training.intervals" titolo="Allenamento" luogo="training" riquadri=${[riquadro("timer", ["large"]), riquadro("pronti", ["tall"]), riquadro("fatti", ["full"])]} nome=${(id) => s({ timer: "Timer", pronti: "Timer pronti", fatti: "Sedute fatte" }[id] ?? id)} scelte=${html`<${SceltaParti} />`} coda=${html`<${AltroMenu} />`} contenuto=${contenuto} />`;
 }
+const intero = (t) => Math.trunc(aNumero(t) ?? NaN);
 /** Un numero con il suo passo: si scrive, o si cambia con − e + (anche con le frecce). */
 function Misura({ titolo, valore, passo, min, max, unita, cambia }) {
   const [t, setT] = useState(null), dentro = (v) => Math.min(max, Math.max(min, Math.round(v))), gira = (d) => { setT(null); cambia(dentro(valore + d * passo)); }, nome = s(titolo);
-  return html`<div class="misura-timer"><span title=${nome}>${nome}</span><input type="text" inputmode="numeric" role="spinbutton" aria-label=${nome} aria-valuenow=${valore} aria-valuemin=${min} aria-valuemax=${max} value=${t ?? valore} onInput=${(e) => { setT(e.currentTarget.value); const v = parseInt(e.currentTarget.value, 10); if (v >= min && v <= max) cambia(v); }} onBlur=${() => { if (t !== null && !Number.isNaN(parseInt(t, 10))) cambia(dentro(parseInt(t, 10))); setT(null); }}
+  return html`<div class="misura-timer"><span title=${nome}>${nome}</span><input type="text" inputmode="numeric" role="spinbutton" aria-label=${nome} aria-valuenow=${valore} aria-valuemin=${min} aria-valuemax=${max} value=${t ?? valore} onInput=${(e) => { setT(e.currentTarget.value); const v = intero(e.currentTarget.value); if (v >= min && v <= max) cambia(v); }} onBlur=${() => { if (t !== null && !Number.isNaN(intero(t))) cambia(dentro(intero(t))); setT(null); }}
       onKeyDown=${(e) => { const d = { ArrowUp: 1, ArrowDown: -1 }[e.key]; if (d) { e.preventDefault(); gira(d); } }} /><small>${unita}</small><span class="gradini"><button type="button" tabindex="-1" aria-label=${`${s("Più")}, ${nome}`} disabled=${valore >= max} onClick=${() => gira(1)}><${Icona} nome="chev" lato=${15} /></button><button type="button" tabindex="-1" aria-label=${`${s("Meno")}, ${nome}`} disabled=${valore <= min} onClick=${() => gira(-1)}><${Icona} nome="chev" lato=${15} /></button></span></div>`;
 }
-const Cifra = ({ nome, valore, largo, cambia }) => { const [t, setT] = useState(null); return html`<input type="text" inputmode="numeric" class="destra" style=${{ width: largo + "px" }} aria-label=${s(nome)} value=${t ?? valore} onInput=${(e) => { setT(e.currentTarget.value); const v = parseInt(e.currentTarget.value, 10); if (v >= 0) cambia(v); }} onBlur=${() => setT(null)} />`; };
+const Cifra = ({ nome, valore, largo, cambia }) => { const [t, setT] = useState(null); return html`<input type="text" inputmode="numeric" class="destra" style=${{ width: largo + "px" }} aria-label=${s(nome)} value=${t ?? valore} onInput=${(e) => { setT(e.currentTarget.value); const v = intero(e.currentTarget.value); if (v >= 0) cambia(v); }} onBlur=${() => setT(null)} />`; };
 function Imposta({ x, metti }) {
   const [salvato, setSalvato] = useState(false), campi = useRef(), che = useRef(), t = inTutto(x), cambia = (v) => { setSalvato(false); timer.guasto = null; metti({ ...x, ...v }); };
   // Cambiando tipo i campi non si spostano: compaiono i nuovi al loro posto.

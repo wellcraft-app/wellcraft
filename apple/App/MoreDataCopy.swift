@@ -64,8 +64,13 @@ extension SyncKeychain {
 }
 
 extension SyncModel {
-    private static let wipeKey = "copy.wipe"
+    static let wipeKey = "copy.wipe"
     private static let wipeToken = "copy-wipe"
+    /// Vero anche se una copia non c'è mai stata, o se l'ha fatta un altro telefono: da qui non si sa.
+    static var copyLeftText: String { L10n.s("Il server non ha ancora confermato di aver cancellato la copia per il recupero, se c’era. L’app riprova da sola finché non risponde.") }
+    static var copyRefusedText: String { L10n.s("Il server non accetta più questo telefono: la copia per il recupero, se c’è ancora, non si può togliere da qui.") }
+    /// L'avviso sulla copia rimasta, se c'è.
+    var copyNote: String? { copyLeft ? Self.copyLeftText : copyRefused ? Self.copyRefusedText : nil }
 
     /// Il segreto della copia. La prima volta nasce qui; se il Portachiavi non lo conserva, la copia non si fa.
     private func copySecret() -> String? {
@@ -105,9 +110,10 @@ extension SyncModel {
         #endif
     }
 
-    /// «Cancella tutto» e «Scollega»: sparisce anche la copia sul server. Senza rete si riprova alla prossima apertura.
+    /// «Cancella tutto», anche chiesto da un altro dispositivo, e «Scollega»: sparisce anche la copia sul server. Senza rete si riprova.
     /// Server e token vanno letti prima: dopo, questo telefono non li ricorda più. Qui restano finché non si è riusciti.
-    func wipeCopy(relay: String, token: String?) {
+    /// `say`: se il primo tentativo non riesce lo si dice subito, oltre che nelle pagine.
+    func wipeCopy(relay: String, token: String?, say: Bool = false) {
         #if os(iOS)
         guard relay.hasPrefix("https://"), let token else { return }
         // Il Portachiavi non conserva il token: dopo non si potrà riprovare. Si prova ora, e se non riesce lo si dice.
@@ -115,32 +121,52 @@ extension SyncModel {
             Task {
                 switch await Self.background("sync.copy.remove", ["relay": relay, "token": token]) {
                 case .success(let r): dropRecoveryCode(relay, if: r["removed"].bool)
-                case .failure(let e) where e.code == "relay_unauthorized": break
+                case .failure(let e) where e.code == "relay_unauthorized": copyRefused = true
                 case .failure: CoreStore.shared.failure = CoreFailure(code: "copy", message: L10n.s("La copia cifrata sul server non è stata cancellata: il server non ha risposto e il Portachiavi non permette di riprovare. Chiedi a chi gestisce il server di cancellarla."))
                 }
             }
             return
         }
         UserDefaults.standard.set(relay, forKey: Self.wipeKey)
-        Task { _ = await finishCopyWipe() }
+        copyLeft = true; copyRefused = false
+        Task {
+            await finishCopyWipe()
+            // `copyNote` e non la risposta: un'altra richiesta partita insieme può essere già riuscita.
+            if let note = copyNote, say, CoreStore.shared.failure == nil { CoreStore.shared.failure = CoreFailure(code: "copy", message: L10n.s("I dati su questo telefono sono cancellati.") + " " + note) }
+            retryCopyWipe()
+        }
         #endif
+    }
+
+    /// All'avvio, tornando nell'app e dopo un tentativo non riuscito: una volta al minuto, finché il server non risponde.
+    func retryCopyWipe() {
+        guard copyLeft, copyRetry == nil else { return }
+        copyRetry = Task {
+            while !Task.isCancelled, !(await finishCopyWipe()) { try? await Task.sleep(nanoseconds: 60_000_000_000) }
+            copyRetry = nil
+        }
     }
 
     /// Vero se non resta nulla da cancellare.
     @discardableResult
     func finishCopyWipe() async -> Bool {
         guard let relay = UserDefaults.standard.string(forKey: Self.wipeKey), let token = SyncKeychain.get(Self.wipeToken) else { return true }
+        var refused = false
         switch await Self.background("sync.copy.remove", ["relay": relay, "token": token]) {
         case .success(let r): dropRecoveryCode(relay, if: r["removed"].bool)
-        // Un altro telefono ha preso il posto di questo: la copia ormai è sua.
-        case .failure(let e) where e.code == "relay_unauthorized": break
+        // Un altro telefono ha preso il posto di questo, o questo è stato tolto dal gruppo: riprovare non serve.
+        case .failure(let e) where e.code == "relay_unauthorized": refused = true
         case .failure: return false
         }
+        // Se intanto ne è stata chiesta un'altra, quella resta.
+        guard UserDefaults.standard.string(forKey: Self.wipeKey) == relay, SyncKeychain.get(Self.wipeToken) == token else { return false }
         forgetCopyWipe()
+        copyRefused = refused
         return true
     }
 
-    private func forgetCopyWipe() {
+    func forgetCopyWipe() {
+        copyLeft = false; copyRefused = false
         UserDefaults.standard.removeObject(forKey: Self.wipeKey)
         SyncKeychain.delete(Self.wipeToken)
     }
@@ -159,7 +185,7 @@ extension SyncModel {
         // Se non riesce, un telefono già collegato resta com'era e riprende a sincronizzare.
         defer { recovering = false; reload(); follow(restart: true) }
         let r = try await Self.call("sync.copy.restore", ["code": code]) ?? J(nil)
-        CoreStore.shared.refresh()
+        MoreData.recovered(CoreStore.shared)
         guard SyncKeychain.set("key", r["key"].str), SyncKeychain.set("token", r["token"].str) else {
             throw SyncBridge.Failure(code: "keychain", message: "I dati sono tornati, ma il Portachiavi non risponde: riprova.")
         }

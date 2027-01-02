@@ -13,11 +13,18 @@ struct MacProgramsEditor: View {
     /// La scheda com'era nell'archivio all'ultima lettura: se cambia, un altro dispositivo (o l'IA) l'ha modificata.
     @State private var loaded: [String: Any]?
     @State private var message: String?
+    /// Il numero che si sta scrivendo: com'era, e le serie una per una che ha tolto. Tornato uguale, le serie tornano.
+    @State private var retyped: (place: String, value: Int?, sets: [Any])?
+    /// Dove sta la bozza messa da parte, finché le modifiche non si salvano o si scartano.
+    @State private var kept: String?
+    @State private var keeping: Task<Void, Never>?
     @State private var pickerDay: Int?
     /// Esercizio di cui si vedono nota e settimane («giorno-posizione»).
     @State private var detail: String?
     @State private var pendingSelection: String??
     @State private var confirmDelete = false
+    /// La scheda è cambiata altrove e non si è salvata: si sceglie quale tenere. Il valore è se si stava anche attivando.
+    @State private var conflict: Bool?
     @State private var pendingNew = false
     @State private var sheet: ProgramSheet?
     @State private var undoStack: [[String: Any]] = []
@@ -57,8 +64,8 @@ struct MacProgramsEditor: View {
                 switch which {
                 case .guide, .questions:
                     MacProgramGuide(guided: which == .questions, onDraft: { d in
-                        sheet = nil; selected = nil; loaded = nil; undoStack = []; redoStack = []; picked = []
-                        draft = d; dirty = true; message = Self.fresh
+                        sheet = nil; kept = nil; selected = nil; loaded = nil; undoStack = []; redoStack = []; picked = []; retyped = nil
+                        draft = d; dirty = true; message = Self.fresh; keepSoon()
                     }, onFile: { sheet = .importFile }, cancel: { sheet = nil })
                 case .importFile:
                     MacImportSheet(done: { id in sheet = nil; if let id { open(String(id)) } })
@@ -75,14 +82,19 @@ struct MacProgramsEditor: View {
         .onChange(of: core.revision) { _, _ in changedElsewhere() }
         .confirmationDialog("Ci sono modifiche non salvate.", isPresented: Binding(get: { pendingSelection != nil }, set: { if !$0 { pendingSelection = nil } })) {
             Button("Salva e continua") { if save() { apply(pendingSelection ?? nil) }; pendingSelection = nil }
-            Button("Scarta le modifiche", role: .destructive) { apply(pendingSelection ?? nil); pendingSelection = nil }
+            Button("Scarta le modifiche", role: .destructive) { dropDraft(); apply(pendingSelection ?? nil); pendingSelection = nil }
             Button("Annulla", role: .cancel) { pendingSelection = nil }
         }
         .confirmationDialog("Ci sono modifiche non salvate.", isPresented: $pendingNew) {
             Button("Salva e continua") { if save() { guide() } }
-            Button("Scarta le modifiche", role: .destructive) { if let selected { open(selected) } else { apply(nil) }; guide() }
+            Button("Scarta le modifiche", role: .destructive) { dropDraft(); if let selected { open(selected) } else { apply(nil) }; guide() }
             Button("Annulla", role: .cancel) { nav.programGuide = false }
         }
+        .confirmationDialog("Questa scheda è cambiata altrove", isPresented: Binding(get: { conflict != nil }, set: { if !$0 { conflict = nil } }), presenting: conflict) { on in
+            Button("Salva la mia versione") { keepMine(on) }
+            Button("Apri quella nuova", role: .destructive) { let id = selected; dropDraft(); if let id { open(id) } }
+            Button("Annulla", role: .cancel) {}
+        } message: { _ in Text("Le tue modifiche non sono ancora salvate. Salvando la tua versione, i cambiamenti fatti altrove si perdono.") }
         .confirmationDialog("Eliminare la scheda?", isPresented: $confirmDelete) {
             Button("Elimina", role: .destructive) { deleteCurrent() }
             Button("Annulla", role: .cancel) {}
@@ -110,7 +122,7 @@ struct MacProgramsEditor: View {
                     TextField("Nome della scheda", text: strBinding(\.self, key: "name")).accessibilityLabel("Nome della scheda").textFieldStyle(.plain).deskType(.big, .semibold)
                     Text(L10n.s(summary(days))).deskType(.note).foregroundStyle(t.sub).monospacedDigit()
                     AIWrittenMark(by: draft?["written_by"] as? String)
-                    if let message { Text(L10n.s(message)).deskType(.note, .medium).foregroundStyle(message == "Salvato" ? t.accent(.nutrition) : message == Self.fresh || message == Self.kept ? t.sub : t.color(0xB3261E, 0xF2B8B5)) }
+                    if let message { Text(L10n.s(message)).deskType(.note, .medium).foregroundStyle(message == "Salvato" ? t.accent(.nutrition) : message == Self.fresh || message == Self.again ? t.sub : t.color(0xB3261E, 0xF2B8B5)) }
                 }
                 schemeCard(days, t)
                 if !picked.isEmpty { bulkBar(t) }
@@ -298,11 +310,11 @@ struct MacProgramsEditor: View {
         guard var p = draft else { return }
         // Annulla/ripeti vivono nell'editor: ogni modifica mette da parte la bozza di prima (le battute ravvicinate contano una volta).
         if Date().timeIntervalSince(lastPush) > 0.8 { undoStack.append(p); if undoStack.count > 100 { undoStack.removeFirst() }; redoStack = [] }
-        lastPush = Date()
-        f(&p); draft = p; dirty = true; message = nil
+        lastPush = Date(); retyped = nil
+        f(&p); draft = p; dirty = true; message = nil; keepSoon()
     }
-    private func undo() { guard let prev = undoStack.popLast(), let cur = draft else { return }; redoStack.append(cur); draft = prev; dirty = true; lastPush = .distantPast; picked = [] }
-    private func redo() { guard let next = redoStack.popLast(), let cur = draft else { return }; undoStack.append(cur); draft = next; dirty = true; lastPush = .distantPast; picked = [] }
+    private func undo() { guard let prev = undoStack.popLast(), let cur = draft else { return }; retyped = nil; redoStack.append(cur); keepNote(prev); draft = prev; dirty = true; lastPush = .distantPast; picked = []; keepSoon() }
+    private func redo() { guard let next = redoStack.popLast(), let cur = draft else { return }; retyped = nil; undoStack.append(cur); keepNote(next); draft = next; dirty = true; lastPush = .distantPast; picked = []; keepSoon() }
     /// Applica i valori scelti a tutti gli esercizi spuntati.
     private func applyBulk() {
         let targets = picked.compactMap { k -> (Int, Int)? in let p = k.split(separator: "-").compactMap { Int($0) }; return p.count == 2 ? (p[0], p[1]) : nil }
@@ -311,8 +323,9 @@ struct MacProgramsEditor: View {
             var days = p["days"] as? [[String: Any]] ?? []
             for (d, e) in targets {
                 guard d < days.count, var ex = days[d]["exercises"] as? [[String: Any]], e < ex.count else { continue }
-                // Le serie scritte una per una nasconderebbero la modifica.
-                if bulkSets != nil || bulkMin != nil || bulkMax != nil || bulkRir != nil, ex[e]["set_list"] is [Any] { ex[e]["set_list"] = NSNull() }
+                // Le serie scritte una per una nasconderebbero la modifica; se i numeri sono quelli di prima, restano.
+                let changed = [("sets", bulkSets), ("reps_min", bulkMin), ("reps_max", bulkMax), ("rir", bulkRir)].contains { k, v in v != nil && ex[e][k] as? Int != v }
+                if changed, ex[e]["set_list"] is [Any] { ex[e]["set_list"] = NSNull() }
                 if let v = bulkSets { ex[e]["sets"] = v }; if let v = bulkMin { ex[e]["reps_min"] = v }; if let v = bulkMax { ex[e]["reps_max"] = v }
                 if let v = bulkRir { ex[e]["rir"] = v }; if let v = bulkRest { ex[e]["rest_s"] = v }
                 if let dl = bulkLoadDelta, let cur = ex[e]["load_kg"] as? Double { ex[e]["load_kg"] = max(0, cur + dl) }
@@ -334,13 +347,17 @@ struct MacProgramsEditor: View {
         picked = []
     }
     private func setEx(_ d: Int, _ e: Int, _ key: String, _ v: Any) {
+        let place = "\(d)-\(e)-\(key)"; var was = retyped?.place == place ? retyped : nil
+        defer { retyped = was }
         edit { p in
             var days = p["days"] as? [[String: Any]] ?? []
             guard d < days.count else { return }
             var ex = days[d]["exercises"] as? [[String: Any]] ?? []
             guard e < ex.count else { return }
             // Le serie scritte una per una nasconderebbero la modifica.
-            if ["sets", "reps_min", "reps_max", "rir"].contains(key), ex[e]["set_list"] is [Any], (ex[e][key] as? Int) != (v as? Int) { ex[e]["set_list"] = NSNull() }
+            if ["sets", "reps_min", "reps_max", "rir"].contains(key), ex[e]["set_list"] is [Any], (ex[e][key] as? Int) != (v as? Int) {
+                was = (place, ex[e][key] as? Int, ex[e]["set_list"] as? [Any] ?? []); ex[e]["set_list"] = NSNull()
+            } else if let w = was, w.value == v as? Int { ex[e]["set_list"] = w.sets; was = nil } // riscritto uguale: un tasto alla volta «12» passa da «1»
             ex[e][key] = v; days[d]["exercises"] = ex; p["days"] = days
         }
     }
@@ -352,8 +369,31 @@ struct MacProgramsEditor: View {
             f(&ex); days[d]["exercises"] = ex; p["days"] = days
         }
     }
-    private func move(_ d: Int, _ e: Int, _ by: Int) { mutateExercises(d) { ex in let n = e + by; guard ex.indices.contains(n) else { return }; ex.swapAt(e, n) } }
-    private func removeExercise(_ d: Int, _ e: Int) { mutateExercises(d) { ex in if ex.indices.contains(e) { ex.remove(at: e) } } }
+    private func move(_ d: Int, _ e: Int, _ by: Int) {
+        let n = e + by
+        guard exercise(d, e) != nil, exercise(d, n) != nil else { return }
+        mutateExercises(d) { $0.swapAt(e, n) }
+        follow { a, b in a != d ? (a, b) : (a, b == e ? n : b == n ? e : b) }
+    }
+    private func removeExercise(_ d: Int, _ e: Int) {
+        guard exercise(d, e) != nil else { return }
+        mutateExercises(d) { $0.remove(at: e) }
+        follow { a, b in a != d || b < e ? (a, b) : b == e ? nil : (a, b - 1) }
+    }
+    /// Le righe scelte e la nota aperta sono posizioni: quando le righe cambiano posto, restano sugli stessi esercizi.
+    private func follow(_ to: (Int, Int) -> (Int, Int)?) {
+        func moved(_ k: String) -> String? {
+            let p = k.split(separator: "-").compactMap { Int($0) }
+            return p.count == 2 ? to(p[0], p[1]).map { "\($0.0)-\($0.1)" } : nil
+        }
+        picked = Set(picked.compactMap(moved)); detail = detail.flatMap(moved)
+        if picked.isEmpty { bulkOpen = false }
+    }
+    /// «Annulla» e «Ripeti»: se gli esercizi cambiano posto o numero, la nota aperta potrebbe essere di un altro, e si chiude.
+    private func keepNote(_ to: [String: Any]) {
+        func order(_ p: [String: Any]?) -> [[Int]] { J(p ?? [:])["days"].array.map { $0["exercises"].array.map { $0["exercise_id"].int ?? 0 } } }
+        if order(draft) != order(to) { detail = nil }
+    }
     private func add(_ x: J, to d: Int) {
         mutateExercises(d) { $0.append(["exercise_id": x["id"].int ?? 0, "name": x.str("name"), "sets": 3, "reps_min": 8, "reps_max": 12, "rir": 2, "rest_s": 120]) }
     }
@@ -363,7 +403,10 @@ struct MacProgramsEditor: View {
             days.append(["name": String(localized: "Giorno \(days.count + 1)"), "exercises": [[String: Any]]()]); p["days"] = days
         }
     }
-    private func removeDay(_ d: Int) { edit { p in var days = p["days"] as? [[String: Any]] ?? []; if days.indices.contains(d) { days.remove(at: d) }; p["days"] = days } }
+    private func removeDay(_ d: Int) {
+        edit { p in var days = p["days"] as? [[String: Any]] ?? []; if days.indices.contains(d) { days.remove(at: d) }; p["days"] = days }
+        follow { a, b in a == d ? nil : (a > d ? a - 1 : a, b) }
+    }
 
     // MARK: caricamento, salvataggio, azioni
     private func choose(_ id: String?) {
@@ -375,10 +418,16 @@ struct MacProgramsEditor: View {
         }
     }
     private func apply(_ id: String?) {
-        if let id { open(id) } else { selected = nil; draft = nil; dirty = false }
+        guard let id else { kept = nil; selected = nil; draft = nil; dirty = false; return }
+        open(id)
+        // Di questa scheda può esserci una bozza lasciata da un'altra finestra.
+        guard let n = Int(id) else { return }
+        do { if let d = try core.deskDraft(CoreStore.deskDraftKey(n)) { resume(d, CoreStore.deskDraftKey(n)) } } catch { unreadDraft(error) }
     }
     private func open(_ id: String) {
-        selected = id; dirty = false; message = nil; undoStack = []; redoStack = []; picked = []
+        // Chi arriva qui senza aver salvato né scartato (importazione, copia) ritrova la bozza al suo posto.
+        keepDraft(); kept = nil
+        selected = id; dirty = false; message = nil; undoStack = []; redoStack = []; picked = []; retyped = nil
         draft = core.get("training.programs.get", ["id": Int(id) ?? 0]).dict
         loaded = draft
     }
@@ -390,7 +439,7 @@ struct MacProgramsEditor: View {
         }
         let fresh = core.get("training.programs.get", ["id": Int(id) ?? 0]).dict
         if let loaded, NSDictionary(dictionary: loaded).isEqual(to: fresh) { return }
-        if dirty { loaded = fresh; message = "Questa scheda è cambiata altrove. Se salvi, vale la tua versione." } else { let m = message; open(id); message = m }
+        if dirty { loaded = fresh; message = Self.moved } else { let m = message; open(id); message = m }
     }
     /// Scheda chiesta da un'altra vista (⌘K, Settimana).
     private func openRequested() { if let id = nav.openProgram { nav.openProgram = nil; choose(id) } }
@@ -403,20 +452,53 @@ struct MacProgramsEditor: View {
         return false
     }
     /// Uscire dalla pagina non butta via le modifiche (A-08): si riprendono al ritorno, anche dopo aver chiuso l'app.
-    private static let draftKey = "program.draft.mac"
-    private static let fresh = "Bozza generata: controllala e salvala.", kept = "Modifiche non ancora salvate, riprese da dove eri."
-    private func keepDraft() { if dirty, !untouched, let draft { core.taSet(Self.draftKey, draft) } }
-    private func resumeDraft() {
-        let kept = core.taGet(Self.draftKey)
-        guard draft == nil, !kept.isNull else { return }
-        core.taClear(Self.draftKey)
-        let id = kept["id"].int
-        // Scheda eliminata nel frattempo: le modifiche restano, come scheda nuova.
-        let alive = id.map { i in programs.contains { $0["id"].int == i } } ?? false
-        if let id, alive { open(String(id)) }
-        var d = kept.dict; if !alive { d["id"] = nil }
-        draft = d; dirty = true; message = Self.kept
+    /// Una bozza per scheda, scritta mentre si modifica: riprenderla non la toglie, va via quando si salva o si scarta.
+    private static let fresh = "Bozza generata: controllala e salvala.", again = "Modifiche non ancora salvate, riprese da dove eri."
+    private static let moved = "Questa scheda è cambiata altrove. Quando salvi scegli quale versione tenere."
+    private static let another = "La bozza di questa scheda è cambiata in un’altra finestra: le modifiche fatte qui non sono al sicuro finché non salvi."
+    private func keepSoon() {
+        keeping?.cancel()
+        keeping = Task { try? await Task.sleep(nanoseconds: 800_000_000); if !Task.isCancelled { keepDraft() } }
     }
+    private func keepDraft() {
+        keeping?.cancel()
+        guard dirty, !untouched, let draft else { return }
+        let key = kept ?? CoreStore.deskDraftKey(draftID)
+        do {
+            // Una bozza che questa finestra non ha letto né scritto è di un'altra: non si sostituisce.
+            if try core.deskForeign(key, nav.drafts) { message = Self.another; return }
+            try core.deskKeepDraft(key, draft); kept = key
+            nav.drafts[key] = try core.deskDraft(key).map { CoreStore.shape($0.raw) }
+        } catch { message = error.localizedDescription }
+    }
+    private func dropDraft() {
+        keeping?.cancel(); dirty = false
+        guard let kept else { return }
+        do {
+            if try !core.deskForeign(kept, nav.drafts) { try core.deskDropDraft(kept); nav.drafts[kept] = nil }
+            self.kept = nil
+        } catch { core.failure = error as? CoreFailure }
+    }
+    private func resumeDraft() {
+        guard draft == nil else { return }
+        do {
+            guard let last = try core.deskLastDraft() else { return }
+            // Scheda eliminata nel frattempo: le modifiche restano, come scheda nuova.
+            let id = last.draft["id"].int, alive = try id.map { i in try core.read("training.programs.list").array.contains { $0["id"].int == i } } ?? false
+            if let id, alive { open(String(id)) }
+            resume(last.draft, last.key, alive: alive)
+        } catch { unreadDraft(error) }
+    }
+    private func resume(_ d: J, _ key: String, alive: Bool = true) {
+        let seen = CoreStore.shape(d.raw)
+        var d = d.dict; if !alive { d["id"] = nil; d["revision"] = nil }
+        // La bozza ricorda la versione da cui è partita: se intanto è cambiata si dice subito.
+        let old = d["revision"] as? String
+        draft = d; dirty = true; kept = key; nav.drafts[key] = seen
+        message = old != nil && old != loaded?["revision"] as? String ? Self.moved : Self.again
+    }
+    /// Una bozza che non si legge non è una bozza che non c'è: lo si dice, prima di scriverci sopra.
+    private func unreadDraft(_ e: Error) { core.failure = e as? CoreFailure ?? CoreFailure(code: "read", message: e.localizedDescription) }
     private func requestNew() {
         if dirty, !untouched { pendingNew = true } else { guide() }
     }
@@ -425,19 +507,25 @@ struct MacProgramsEditor: View {
     private static var blank: [String: Any] { ["name": L10n.s("Nuova scheda"), "days": [["name": L10n.s("Giorno 1"), "exercises": [[String: Any]]()] as [String: Any]]] }
     /// Una scheda nuova in cui non si è scritto nulla: non c'è niente da salvare né da riprendere.
     private var untouched: Bool { draft.map { NSDictionary(dictionary: $0).isEqual(to: Self.blank) } ?? true }
+    /// La persona ha visto che è cambiata e tiene la sua: si salva su quella di adesso.
+    private func keepMine(_ activate: Bool) {
+        guard let id = draftID else { return }
+        do { draft?["revision"] = try core.read("training.programs.get", ["id": id])["revision"].str; save(activate: activate) } catch { unreadDraft(error) }
+    }
     @discardableResult private func save(activate: Bool = false) -> Bool {
         guard var p = draft else { return false }
+        if draftID != nil, let r = p["revision"] as? String { p["expected"] = r }
         // I giorni che non si sono toccati non si rimandano: intanto possono essere cambiati nella settimana.
         if draftID != nil, let days = p["days"] as? [[String: Any]] { p["days"] = days.map { d in d["weekdays"] is [Any] ? d : d.filter { $0.key != "weekdays" } } }
         do {
             let r = try core.run("training.programs.save", p)
             if activate { PlanFlow.follow(core, "strength", id: r["id"].int ?? 0, name: L10n.s(p["name"] as? String ?? "")) }
-            open(r["id"].string ?? selected ?? ""); message = "Salvato"; return true
-        } catch let e as CoreFailure { message = e.message; return false } catch { return false }
+            dropDraft(); open(r["id"].string ?? selected ?? ""); message = "Salvato"; return true
+        } catch let e as CoreFailure { if e.code == "changed" { conflict = activate }; message = e.message; return false } catch { return false }
     }
     private func deleteCurrent() {
         guard let id = draftID else { return }
-        if core.perform("training.programs.delete", ["id": id]) != nil { selected = nil; draft = nil; dirty = false }
+        if core.perform("training.programs.delete", ["id": id]) != nil { dropDraft(); selected = nil; draft = nil; dirty = false }
     }
 
     /// Nel menu della testata un nome lunghissimo spingerebbe la pagina fuori dalla finestra: si accorcia in mezzo. Intero resta nella pagina.
@@ -453,7 +541,7 @@ struct MacProgramsEditor: View {
     }
     @ViewBuilder private var barTrail: some View {
         Group {
-            Button { undo() } label: { Image(systemName: "arrow.uturn.backward") }.accessibilityLabel("Annulla").keyboardShortcut("z", modifiers: .command).disabled(undoStack.isEmpty || sheet != nil).help("Annulla l'ultima modifica alla scheda (⌘Z)")
+            Button { undo() } label: { Image(systemName: "arrow.uturn.backward") }.accessibilityLabel("undo.action").keyboardShortcut("z", modifiers: .command).disabled(undoStack.isEmpty || sheet != nil).help("Annulla l'ultima modifica alla scheda (⌘Z)")
             Button { redo() } label: { Image(systemName: "arrow.uturn.forward") }.accessibilityLabel("Ripeti").keyboardShortcut("z", modifiers: [.command, .shift]).disabled(redoStack.isEmpty || sheet != nil).help("Ripete la modifica annullata (⇧⌘Z)")
             Button { requestNew() } label: { Label("Nuova scheda", systemImage: "plus").modifier(DeskTightLabel(on: editorW < 800)) }.help("Nuova scheda (⇧⌘N)")
             Button { save() } label: { Label("Salva", systemImage: "square.and.arrow.down").modifier(DeskTightLabel(on: editorW < 800)) }
@@ -511,11 +599,53 @@ struct MacExercisePicker: View {
             TAExerciseFilters(gear: $gear, side: $side, onlyGym: $onlyGym).clipped()   // il riquadro è stretto: ciò che scorre resta dentro
             List(Array(shown)) { x in
                 Button { onPick(x) } label: {
-                    HStack { Text(L10n.s(x["name"].str)).deskType(.body); Spacer(); Text(L10n.s(x["muscle"].str)).deskType(.note).foregroundStyle(DeskSub()) }
+                    HStack { Text(L10n.s(x["name"].str)).deskType(.body); Spacer(); Text(L10n.kind(x["muscle"].str)).deskType(.note).foregroundStyle(DeskSub()) }
                 }.buttonStyle(.plain)
             }
-            Text(L10n.s(all.count > 80 && q.isEmpty ? String(localized: "Primi 80 di \(all.count): scrivi per cercare.") : "\(shown.count) esercizi")).deskType(.note).foregroundStyle(DeskSub())
+            Text(L10n.s(all.count > 80 && q.isEmpty ? String(localized: "Primi 80 di \(all.count): scrivi per cercare.") : String(localized: "\(shown.count) esercizi"))).deskType(.note).foregroundStyle(DeskSub())
             if let close { HStack { Spacer(); Button("Annulla", action: close) } }
         }.padding(close == nil ? 12 : 0).frame(width: close == nil ? 380 : nil, height: close == nil ? 460 : 400).frame(maxWidth: 640, alignment: .leading)
+    }
+}
+
+/// Le bozze non salvate dell'editor da scrivania: una per scheda, e una per ogni scheda nuova. Prima ce n'era una sola in `program.draft.mac`, e due
+/// finestre se la toglievano a vicenda: quella rimasta lì si legge ancora. L'elenco ritrova quelle senza una scheda; l'ultima è la più recente.
+extension CoreStore {
+    private static let deskDrafts = "program.draft.mac", deskList = "program.draft.mac.elenco"
+    static func deskDraftKey(_ id: Int?) -> String { deskDrafts + "." + (id.map(String.init) ?? "nuova-" + UUID().uuidString) }
+
+    /// Nessun valore se non c'è; lancia se non si legge.
+    func deskDraft(_ key: String) throws -> J? {
+        let v = try read("training.state.get", ["key": key])["value"]
+        return v["days"].array.isEmpty && v["name"].isNull ? nil : v
+    }
+    private func deskKeys() throws -> [String] { try read("training.state.get", ["key": Self.deskList])["value"].array.map(\.str) }
+    private func deskWrite(_ key: String, _ value: Any?) throws { if let e = value.map({ taSet(key, $0) }) ?? taClear(key) { throw e } }
+
+    func deskKeepDraft(_ key: String, _ draft: [String: Any]) throws {
+        let keys = try deskKeys()
+        try deskWrite(key, draft)
+        if keys.last != key { try deskWrite(Self.deskList, keys.filter { $0 != key } + [key]) }
+    }
+    /// Un valore dell'archivio in una forma che si confronta, con i campi sempre nello stesso ordine.
+    nonisolated static func shape(_ v: Any?) -> String {
+        (try? JSONSerialization.data(withJSONObject: [v ?? NSNull()], options: .sortedKeys)).map { String(decoding: $0, as: UTF8.self) } ?? ""
+    }
+    /// La bozza salvata non è quella che la finestra ha letto o scritto per ultima (`mine`).
+    func deskForeign(_ key: String, _ mine: [String: String]) throws -> Bool { try deskDraft(key).map { Self.shape($0.raw) != mine[key] } ?? false }
+    func deskDropDraft(_ key: String) throws {
+        let keys = try deskKeys()
+        try deskWrite(key, nil)
+        if keys.contains(key) { try deskWrite(Self.deskList, keys.filter { $0 != key }) }
+    }
+    /// La bozza lasciata a metà più di recente.
+    func deskLastDraft() throws -> (key: String, draft: J)? {
+        if let old = try deskDraft(Self.deskDrafts) {
+            let key = Self.deskDraftKey(old["id"].int)
+            if try deskDraft(key) == nil { try deskKeepDraft(key, old.dict) }
+            try deskWrite(Self.deskDrafts, nil)
+        }
+        for key in try deskKeys().reversed() { if let d = try deskDraft(key) { return (key, d) } }
+        return nil
     }
 }

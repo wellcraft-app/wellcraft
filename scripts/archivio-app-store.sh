@@ -21,7 +21,7 @@ if [ -n "$ridotta" ]; then
 else
   unset WC_STORE
 fi
-cargo test --manifest-path core/Cargo.toml ${cargo_opt[@]+"${cargo_opt[@]}"} -- --test-threads=4 > build/test-store.log 2>&1 \
+cargo test --release --manifest-path core/Cargo.toml ${cargo_opt[@]+"${cargo_opt[@]}"} -- --test-threads=4 > build/test-store.log 2>&1 \
   || { tail -n 40 build/test-store.log; echo 'ERRORE: i test del nucleo falliscono.' >&2; exit 1; }
 xcodebuild -project apple/WellCraft.xcodeproj -scheme WellCraft -configuration Release \
   -destination 'generic/platform=iOS' -archivePath build/WellCraft-Store.xcarchive \

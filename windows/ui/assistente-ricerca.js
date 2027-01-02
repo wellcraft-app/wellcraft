@@ -73,10 +73,10 @@ export function chiusa(c, p) {
 
 // ── Il racconto per un programma che non c'era: circa 15.000 parole-pezzo, i messaggi più recenti per primi.
 const TUTTO = 60_000, OGNI = 8_000;
-/** `restano`: quanti messaggi restano fuori. */
+/** `restano`: quanti messaggi restano fuori. `file`: gli allegati di quelli che ci sono, e di nessun altro. */
 export function racconto(messaggi) {
   const detti = messaggi.filter((m) => m.author !== "line" && m.pair?.decided !== true && !(!m.text && !m.card && !m.pair && !m.files?.length));
-  if (!detti.length) return { testo: "", restano: 0 };
+  if (!detti.length) return { testo: "", restano: 0, file: [] };
   const righe = []; let lungo = 0;
   for (const m of [...detti].reverse()) {
     let l = m.author === "person" ? "Persona: " : `Risposta${m.by ? ` di ${etichetta(m.by)}` : ""}: `;
@@ -89,7 +89,7 @@ export function racconto(messaggi) {
     righe.push(l);
   }
   const restano = detti.length - righe.length;
-  return { testo: `[WellCraft: la conversazione riprende da qui. Finora${restano > 0 ? `, tolti i primi ${restano} messaggi` : ""}:\n${righe.reverse().join("\n")}\nFine. Il messaggio di adesso è:]\n\n`, restano };
+  return { testo: `[WellCraft: la conversazione riprende da qui. Finora${restano > 0 ? `, tolti i primi ${restano} messaggi` : ""}:\n${righe.reverse().join("\n")}\nFine. Il messaggio di adesso è:]\n\n`, restano, file: detti.slice(restano).flatMap((m) => m.files ?? []) };
 }
 
 // ── La ricerca, per chi risponde nel pannello. → {risultato, aree}

@@ -2,8 +2,23 @@
 import SwiftUI
 import AppKit
 
+/// Uscendo dall'app, anche per cambiare lingua, con una bozza non salvata decide la persona.
+@MainActor final class DeskQuitAsk: NSObject, NSApplicationDelegate {
+    /// Vero se si esce lo stesso. Le prove rispondono da sé.
+    static var leaves: ([String]) -> Bool = { lost in
+        let a = NSAlert(); a.messageText = L10n.s("Hai modifiche non salvate."); a.informativeText = lost.joined(separator: "\n")
+        a.addButton(withTitle: L10n.s("Continua a scrivere")); a.addButton(withTitle: L10n.s("Esci senza salvare"))
+        return a.runModal() == .alertSecondButtonReturn
+    }
+    func applicationShouldTerminate(_ app: NSApplication) -> NSApplication.TerminateReply {
+        let lost = MacNavigator.unsaved
+        return lost.isEmpty || Self.leaves(lost) ? .terminateNow : .terminateCancel
+    }
+}
+
 @main
 struct WellCraftMacApp: App {
+    @NSApplicationDelegateAdaptor(DeskQuitAsk.self) private var quit
     // Barre di scorrimento sottili, visibili solo mentre si scorre: vale per questa app, senza cambiare le preferenze del Mac.
     private let bars: Void = {
         let d = UserDefaults.standard
@@ -24,7 +39,7 @@ struct WellCraftMacApp: App {
         WindowGroup("WellCraft Desk") {
             Group {
                 if let e = core.openError { ArchiveClosedView(failure: e) }
-                else { DeskTermsFirst { MacRootView().onAppear { SyncModel.shared.start(); FileKeeper.shared.start(core); MacHealthAlerts.changed(core); JournalReminders.schedule(core) } } }
+                else { DeskTermsFirst { MacRootView().onAppear { MoreData.finishWipe(core); SyncModel.shared.start(); FileKeeper.shared.start(core); MacHealthAlerts.changed(core); JournalReminders.schedule(core) } } }
             }
                 .onAppear { DeskUpdates.shared.start() }
                 .modifier(DeskUpdateNews())

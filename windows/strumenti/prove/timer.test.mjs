@@ -52,3 +52,12 @@ test("salvato ma non chiuso, e riaperta l'app: salvando di nuovo l'attività res
   await timer.salva(); assert.equal(storico.length, 1); assert.equal(timer.tipo, null); assert.ok(!st.v.timer2);
   await timer.avvia("Prova", "tabata", {}); passano(200); timer.batti(); await timer.salva(); assert.equal(storico.length, 2, "un altro timer è un'altra attività");
 });
+test("lo stesso timer salvato da due finestre insieme è un'attività sola", async () => {
+  let fila = Promise.resolve(); if (!navigator.locks) Object.defineProperty(navigator, "locks", { value: { request: (_, fai) => (fila = fila.then(fai)) } });   // come nel browser: uno alla volta fra le finestre
+  const { timer: altro } = await import("../../ui/viste/timer.js?altra-finestra");
+  await timer.avvia("Prova", "tabata", {}); await altro.sveglia(); assert.equal(altro.tipo, "timer"); passano(200); timer.batti(); altro.batti(); attesa = 20;
+  await Promise.all([timer.salva(), altro.salva()]); attesa = 0; assert.equal(storico.length, 1); assert.deepEqual([timer.tipo, altro.tipo], [null, null]); assert.ok(!st.v.timer2);
+  // Chiuso di qua e cominciatone un altro: «Salva» di là non tocca quello nuovo.
+  await timer.avvia("Primo", "tabata", {}); await altro.sveglia(); passano(200); timer.batti(); await timer.salva(); await timer.avvia("Secondo", "tabata", {}); await altro.salva();
+  assert.equal(storico.length, 2); assert.equal(st.v.timer2.name, "Secondo"); assert.equal(altro.nome, "Secondo"); await altro.scarta(); await timer.scarta();   // un timer acceso terrebbe aperta la prova
+});

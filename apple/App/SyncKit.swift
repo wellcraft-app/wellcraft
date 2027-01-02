@@ -203,7 +203,14 @@ enum SyncMerge: Equatable {
 final class SyncModel: ObservableObject {
     static let shared = SyncModel()
 
-    @Published private(set) var link: J = J(nil)
+    @Published private(set) var link: J = J(nil) {
+        didSet {
+            #if os(macOS)
+            // Un telefono arrivato o scollegato: cambia dove suonano i promemoria. Dopo l'assegnazione, non mentre si disegna.
+            if link["phone"].bool != oldValue["phone"].bool { Task { @MainActor in CoreStore.shared.refresh(); MacHealthAlerts.changed(CoreStore.shared) } }
+            #endif
+        }
+    }
     @Published private(set) var host: J = J(nil)
     @Published private(set) var summary: J = J(nil)
     @Published private(set) var review: [SyncReviewItem] = []
@@ -219,6 +226,11 @@ final class SyncModel: ObservableObject {
     // La copia per recuperare i dati (MoreDataCopy.swift).
     @Published var copyState = ""
     @Published var copyError: String?
+    /// Il server non ha ancora confermato di aver tolto la copia: finché è vero si riprova, e si dice.
+    @Published var copyLeft = UserDefaults.standard.string(forKey: SyncModel.wipeKey) != nil
+    /// Il server non accetta più questo telefono: la copia da qui non si toglie. Si dice finché non ci si ricollega.
+    @Published var copyRefused = UserDefaults.standard.bool(forKey: "copy.refused") { didSet { UserDefaults.standard.set(copyRefused, forKey: "copy.refused") } }
+    var copyRetry: Task<Void, Never>?
     @Published var copying = false
     @Published var recovering = false
     /// Il giorno in cui il server cancella i dati, se l'account è in chiusura.
@@ -330,6 +342,7 @@ final class SyncModel: ObservableObject {
         }
         if isLinked || isPaused { _ = try await Self.call("sync.unlink") }
         _ = try await Self.call("sync.link", ["key": key, "group": group, "relay": url, "slot": slot])
+        copyRefused = false
         let code = pair ? try await pairingCode(key: key, group: group, relay: url, ownerToken: token, fresh: true) : ""
         reload(); CoreStore.shared.refresh()
         follow(restart: true)
@@ -445,6 +458,7 @@ final class SyncModel: ObservableObject {
         }
         if isLinked || isPaused { _ = try await Self.call("sync.unlink") }
         _ = try await Self.call("sync.link", ["key": p.key, "group": p.group, "relay": p.relay, "slot": p.slot, "peer_name": p.name ?? "", "peer_trial": p.trial ?? false])
+        copyRefused = false
         stop = nil
         reload()
         await syncNow()
@@ -619,6 +633,7 @@ final class SyncModel: ObservableObject {
 
     private func exchange(_ key: String, _ token: String) async -> Result<J, SyncBridge.Failure> {
         exchanging = true
+        let before = blocksIn
         let result = await Self.background("sync.run", ["key": key, "token": token])
         exchanging = false
         switch result {
@@ -629,24 +644,17 @@ final class SyncModel: ObservableObject {
             if closing != nil { noteClosing(nil) }
             Task { await finishDisconnect() }
             failures = 0; retryAt = .distantPast
-            // Ciò che è arrivato non è passato da CoreStore: senza rileggere, `check` guarderebbe la disposizione di prima.
-            if (r["applied"].int ?? 0) > 0 { CoreStore.shared.refresh() }
+            // Prima di `check`, che altrimenti guarderebbe la disposizione di prima.
+            if (r["applied"].int ?? 0) > 0 { arrived() }
             exchanged += 1; DeskShared.shared.check()
             Task { await updateCopy() }
             FileKeeper.shared.start(CoreStore.shared)
-            // Un promemoria del Diario acceso, spostato o spento sull'altro dispositivo.
-            if (r["applied"].int ?? 0) > 0 { JournalReminders.schedule(CoreStore.shared) }
-            #if os(iOS)
-            // Una visita o una scadenza scritta sul Mac avvisa sul telefono: senza, l'avviso partirebbe solo dopo aver aperto un modulo qui.
-            #if os(macOS) || !WC_STORE
-            if !CraftStore.noHealth, (r["applied"].int ?? 0) > 0 { Task { await HealthReminders.sync(CoreStore.shared) } }
-            #endif
-            #else
-            if (r["applied"].int ?? 0) > 0 { MacHealthAlerts.changed(CoreStore.shared) }
-            #endif
         case .failure(let e):
             failed = true; stop = e
             noteFailure()
+            // La rete può cadere dopo che qualcosa è già arrivato: il giro dopo non lo ridice, quindi si guarda adesso.
+            await readLink()
+            if blocksIn > before { arrived(); loadReview() }
             #if os(macOS)
             // All'avvio la rete poteva non esserci ancora: la casella di questo Mac si riaccende appena si può.
             if e.code == "network" { await startHost() }
@@ -654,6 +662,25 @@ final class SyncModel: ObservableObject {
             if e.code == "relay_closing", closing == nil { Task { await readClosing() } }
         }
         return result
+    }
+
+    /// I blocchi ricevuti dagli altri dispositivi: il nucleo li conta uno per uno, anche se poi il giro non riesce.
+    private var blocksIn: Int { link["peers"].array.reduce(0) { $0 + ($1["blocks"].int ?? 0) } }
+
+    /// Sono arrivate modifiche, e non sono passate da CoreStore: si rileggono le schermate e si rimettono gli avvisi.
+    private func arrived() {
+        let core = CoreStore.shared
+        core.refresh()
+        // Un promemoria del Diario acceso, spostato o spento sull'altro dispositivo.
+        JournalReminders.schedule(core)
+        #if os(iOS)
+        // Una visita o una scadenza scritta sul Mac avvisa sul telefono: senza, l'avviso partirebbe solo dopo aver aperto un modulo qui.
+        #if os(macOS) || !WC_STORE
+        if !CraftStore.noHealth { Task { await HealthReminders.sync(core) } }
+        #endif
+        #else
+        MacHealthAlerts.changed(core)
+        #endif
     }
 
     private func noteFailure() {
@@ -767,17 +794,21 @@ final class SyncModel: ObservableObject {
         UserDefaults.standard.removeObject(forKey: Self.lastProofs)
     }
 
-    func unlink() {
+    /// `anyway`: i dati sono già cancellati, quindi chiave e token vanno via anche se il nucleo non si scollega. Falso se non si è scollegato.
+    @discardableResult func unlink(anyway: Bool = false) -> Bool {
         sendProofs()
         let (relay, token) = (link["relay"].str, SyncKeychain.get("token"))
-        if case .failure(let e) = SyncBridge.call("sync.unlink") { message = e.message; failed = true; return }
+        var off = true
+        if case .failure(let e) = SyncBridge.call("sync.unlink") { message = e.message; failed = true; off = false; if !anyway { return false } }
         stopFollowing()
         exchanged = 0; DeskShared.shared.unlinked()
-        SyncKeychain.delete("key"); SyncKeychain.delete("token")
+        // Prima la copia sul server, che si tiene da parte il token: se l'app si chiude qui in mezzo, si riprova.
         wipeCopy(relay: relay, token: token)
+        SyncKeychain.delete("key"); SyncKeychain.delete("token")
         stop = nil; codeNote = nil
-        failed = false; message = "Dispositivo scollegato. I dati qui restano; l'altro dispositivo non riceve più nulla da qui."
+        if off { failed = false; message = "Dispositivo scollegato. I dati qui restano; l'altro dispositivo non riceve più nulla da qui." }
         reload()
+        return off
     }
 
     func stopHosting() {
@@ -824,13 +855,14 @@ final class SyncModel: ObservableObject {
         #endif
         NotificationCenter.default.addObserver(forName: active, object: nil, queue: .main) { [weak self] _ in
             // Chi riapre l'app non aspetta la pausa di un errore vecchio.
-            Task { @MainActor in if let self { self.follow(restart: self.failures > 0); await self.finishCopyWipe(); await self.finishProofs() } }
+            Task { @MainActor in if let self { self.follow(restart: self.failures > 0); await self.finishCopyWipe(); self.retryCopyWipe(); await self.finishProofs() } }
         }
         watching = CoreStore.shared.$revision.dropFirst().debounce(for: .seconds(0.8), scheduler: DispatchQueue.main).sink { [weak self] _ in
             Task { @MainActor in await self?.sendIfNeeded() }
         }
         reload()
         follow()
+        retryCopyWipe()
     }
 
     #if os(iOS)

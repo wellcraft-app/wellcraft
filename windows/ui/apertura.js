@@ -7,14 +7,16 @@
 //   useNonSalvato(vero)        lo stesso, quando il modulo sa già che cosa è salvato
 //   useDomandaQui(vero, testo) lo stesso con parole proprie: torna la domanda da mettere sopra ciò che c'è, senza cambiarne l'altezza (deskUnsavedHere)
 //   useProtetta(vero)          lo stesso per ciò che si scrive in una pagina, fuori da un riquadro: torna la domanda da disegnare. Chi cambia scelta passa da `lascia`
-//   useChiudi()                la funzione che chiude il pannello in cui ci si trova
+//   useChiudi()                la funzione che chiude il pannello in cui ci si trova, senza chiedere: dopo un salvataggio, o con «Annulla»
+//   useEsci()                  per i tasti «Chiudi»: come Esc, con modifiche non salvate chiede
 import { html, createContext, useContext, useEffect, useLayoutEffect, useRef, useState } from "./terze/preact-htm.js";
 import { notifica } from "./nucleo.js";
 import { s } from "./lingua.js";
 import { useTrapasso, porta } from "./movimento.js";
+import { chiediPrimaDiChiudere } from "./chiusura.js";
 
 export const Posto = createContext(null);      // { pagina, tile, larga, piena } messo dalla bacheca
-export const Pannello = createContext(null);   // { gettone, chiudi, imbottito }
+export const Pannello = createContext(null);   // { gettone, chiudi, esci, imbottito }
 
 let conta = 0, strati = [], domanda = null, protetta = null;
 const bozze = new Set(), parole = new Map();
@@ -42,25 +44,33 @@ export const apertura = {
   /** Prima di andare altrove: con modifiche non salvate si chiede, altrimenti si chiude e si va. */
   lascia(poi, resta = () => {}, qui = false) {   // `qui`: si apre un altro riquadro, la pagina resta
     const l = strati.findLast((x) => bozze.has(x.gettone));
-    if (l) chiedi({ gettone: l.gettone, via: () => { tutti(); this.lascia(poi, resta, qui); }, resta }); else if (protetta && !qui) chiedi({ gettone: protetta, via: () => { tutti(); poi(); }, resta }); else { tutti(); poi(); }
+    if (l) chiedi({ gettone: l.gettone, via: () => { solo(l); this.lascia(poi, resta, qui); }, resta }); else if (protetta && !qui) chiedi({ gettone: protetta, via: () => { tutti(); poi(); }, resta }); else { tutti(); poi(); }
   },
   indietro(g) {
     const l = strati.find((x) => x.gettone === g);
     if (!l) return;
-    if (domanda) this.tieni(); else if (bozze.has(g)) chiedi({ gettone: g, via: l.chiudi, resta: () => {} }); else l.chiudi();
+    if (domanda) return this.tieni();
+    // Anche ciò che si scrive in un passaggio più interno: chiudendo questo si perderebbe.
+    const b = strati.slice(strati.indexOf(l)).findLast((x) => bozze.has(x.gettone));
+    if (b) chiedi({ gettone: b.gettone, via: () => { if (b !== l) solo(b); this.indietro(g); }, resta: () => {} }); else l.chiudi();
   },
   tieni() { const d = domanda; domanda = null; d?.resta(); notifica(); },
   scarta() { const d = domanda; domanda = null; if (d) bozze.delete(d.gettone); d?.via(); notifica(); },
   bozza(g, si) { if (si) bozze.add(g); else bozze.delete(g); },
 };
 function chiedi(d) { domanda?.resta(); domanda = d; notifica(); }
+/** Scartato uno, si chiude solo quello con i suoi passaggi interni: di ciò che è scritto negli altri si chiede ancora. */
+function solo(l) { apertura.chiuso(l.gettone); l.chiudi(); }
 function tutti() { const p = strati[0]; if (p) { apertura.chiuso(p.gettone); p.chiudi(); } }
 
 const uguali = (a, b) => JSON.stringify(a) === JSON.stringify(b);
 export const useChiudi = () => useContext(Pannello)?.chiudi ?? (() => {});
-export function useNonSalvato(si) { const g = useContext(Pannello)?.gettone; useEffect(() => { if (g) apertura.bozza(g, !!si); }, [g, !!si]); }
+export const useEsci = () => { const p = useContext(Pannello); return p?.esci ?? p?.chiudi ?? (() => {}); };
+/** Anche chiudere la finestra del programma passa da qui: vale per ogni modulo, dentro o fuori da un riquadro. */
+const useChiedeChiudendo = (si) => useEffect(() => (si ? chiediPrimaDiChiudere(() => true) : undefined), [!!si]);
+export function useNonSalvato(si) { const g = useContext(Pannello)?.gettone; useEffect(() => { if (g) apertura.bozza(g, !!si); }, [g, !!si]); useChiedeChiudendo(si); }
 export function useProtetta(si) {
-  const [g] = useState(() => "pagina-" + ++conta), qui = useRef(), chiede = domanda?.gettone === g;
+  const [g] = useState(() => "pagina-" + ++conta), qui = useRef(), chiede = domanda?.gettone === g; useChiedeChiudendo(si);
   useEffect(() => { if (!si) return; protetta = g; return () => { if (protetta === g) protetta = null; if (domanda?.gettone === g) apertura.tieni(); }; }, [si]);
   useEffect(() => { if (chiede) porta(qui.current, "vicino"); }, [chiede]);
   return chiede && html`<div ref=${qui}><${Domanda} /></div>`;
@@ -109,8 +119,10 @@ function Aperto({ gettone, titolo, chiudi, classe, imbottito, children }) {
     return () => clearTimeout(t);
   }, []);
   useTrapasso(() => d.current, domanda?.gettone === gettone, "fade", { sfuma: ":scope > .domanda, .domanda-qui", soloEsce: true });
+  // In un modulo lungo la domanda compare in fondo: senza portarla in vista «Chiudi» sembra non fare niente.
+  const chiede = domanda?.gettone === gettone; useEffect(() => { if (chiede) porta(d.current?.querySelector(":scope > .domanda, .domanda-qui"), "vicino"); }, [chiede]);
   const esc = (e) => { if (e.key === "Escape" && !e.defaultPrevented && apertura.strati.at(-1)?.gettone === gettone) { e.preventDefault(); e.stopPropagation(); apertura.indietro(gettone); } };
-  return html`<${Pannello.Provider} value=${{ gettone, chiudi, imbottito }}><div ref=${d} class=${"aperto " + classe} tabindex="-1" role="group" aria-label=${s(titolo)} onKeyDown=${esc}>
+  return html`<${Pannello.Provider} value=${{ gettone, chiudi, esci: () => apertura.indietro(gettone), imbottito }}><div ref=${d} class=${"aperto " + classe} tabindex="-1" role="group" aria-label=${s(titolo)} onKeyDown=${esc}>
     ${children}${domanda?.gettone === gettone && !parole.has(gettone) && html`<${Domanda} />`}</div><//>`;
 }
 /** `false` finché nessuno chiede; poi la domanda, da disegnare dentro un elemento con la classe `chiede-qui` quando è vera. */
@@ -129,9 +141,11 @@ addEventListener("keydown", (e) => { if (e.key === "Escape" && !e.defaultPrevent
 export function Foglio({ titolo, chiudi, children, largo, senzaTesta, nuda, classe = "" }) {
   const d = useRef(), [mio] = useState(() => -++conta), [chiede, setChiede] = useState(false);
   useEffect(() => { d.current.showModal(); primoCampo(d.current); return () => bozze.delete(mio); }, []);
-  const via = () => (bozze.has(mio) && !chiede ? setChiede(true) : chiudi());
-  return html`<dialog ref=${d} class=${`${largo ? "largo " : ""}${classe}`} aria-label=${s(titolo)} onCancel=${(e) => { e.preventDefault(); if (chiede) setChiede(false); else via(); }}>
-    <${Posto.Provider} value=${null}><${Pannello.Provider} value=${{ gettone: mio, chiudi, imbottito: true }}>
+  useEffect(() => { if (chiede) porta(d.current?.querySelector(":scope > .domanda"), "vicino"); }, [chiede]);
+  // Con la domanda a schermo, un'altra X vale «Continua a scrivere»: si scarta solo con il suo tasto.
+  const via = () => (chiede ? setChiede(false) : bozze.has(mio) ? setChiede(true) : chiudi());
+  return html`<dialog ref=${d} class=${`${largo ? "largo " : ""}${classe}`} aria-label=${s(titolo)} onCancel=${(e) => { e.preventDefault(); via(); }}>
+    <${Posto.Provider} value=${null}><${Pannello.Provider} value=${{ gettone: mio, chiudi, esci: via, imbottito: true }}>
     ${!senzaTesta && html`<header><h2>${s(titolo)}</h2>${!nuda && html`<button type="button" class="tasto tondo" aria-label=${s("Chiudi")} title=${s("Chiudi")} onClick=${via}>✕</button>`}</header>`}
     ${children}
     ${chiede && html`<div class="domanda" role="alertdialog"><b>${s("Hai modifiche non salvate.")}</b><span><button type="button" class="tasto" autofocus onClick=${() => setChiede(false)}>${s("Continua a scrivere")}</button><button type="button" class="tasto pericolo" onClick=${chiudi}>${s("Scarta")}</button></span></div>`}

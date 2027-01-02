@@ -194,9 +194,11 @@ struct TTBigClock: View {
 
 struct TTStopwatch {
     var start: Double
+    /// Quando si è cominciato davvero: `start` si sposta saltando le fasi, questo no. È l'ora che va nello Storico.
+    var started: Double
     var pausedTotal: Double
     var pausedAt: Double?
-    init(_ j: J) { start = j["start"].double ?? Date().timeIntervalSince1970; pausedTotal = j["paused_total"].double ?? 0; pausedAt = j["paused_at"].double }
+    init(_ j: J) { start = j["start"].double ?? Date().timeIntervalSince1970; started = j["started"].double ?? start; pausedTotal = j["paused_total"].double ?? 0; pausedAt = j["paused_at"].double }
     var paused: Bool { pausedAt != nil }
     func elapsed(_ now: Date = Date()) -> Int {
         let end = pausedAt ?? now.timeIntervalSince1970
@@ -212,7 +214,7 @@ struct TTStopwatch {
         start = now - pausedTotal - Double(max(0, target))
     }
     func fields() -> [String: Any] {
-        var d: [String: Any] = ["start": start, "paused_total": pausedTotal]
+        var d: [String: Any] = ["start": start, "started": started, "paused_total": pausedTotal]
         if let pausedAt { d["paused_at"] = pausedAt }
         return d
     }
@@ -223,7 +225,7 @@ struct TTStopwatch {
     for k in ["start", "paused_total", "paused_at"] { d[k] = nil }
     for (k, v) in sw.fields() { d[k] = v }
     for (k, v) in extra { d[k] = v }
-    core.taSet(key, d); core.refresh()
+    core.taSave(key, d); core.refresh()
 }
 
 @MainActor func ttSaveActivity(_ core: CoreStore, kind: String, name: String, start: Double, seconds: Int, distance: Double? = nil, splits: [Int]? = nil, planId: Int? = nil, route: Any? = nil) -> Result<Int, CoreFailure> {
@@ -232,6 +234,10 @@ struct TTStopwatch {
     if let splits, !splits.isEmpty { a["splits_s"] = splits }
     if let planId { a["run_plan_id"] = planId }
     if let route { a["route"] = route }
+    // Già scritta, ma lo stato in corso non si era cancellato: riprovando non se ne salva un'altra uguale.
+    // Se però è andata avanti più di un minuto è un'altra attività, e si salva: meglio due righe che perdere i chilometri in più.
+    let at = a["started_at"] as? String ?? ""
+    if let had = (try? core.read("training.history.list", ["kind": kind, "month": String(at.prefix(7))]))?.array.first(where: { $0["started_at"].str.prefix(19) == at && abs(($0["duration_s"].int ?? seconds) - seconds) <= 60 })?["id"].int { return .success(had) }
     return core.taTry("training.activity.save", a).map { $0["id"].int ?? 0 }
 }
 

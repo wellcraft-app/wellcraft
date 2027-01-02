@@ -154,7 +154,7 @@ const FRAMEWORKS: &[&str] = &[
 ];
 /// Indirizzi ammessi nel codice: Open Food Facts (spento di base), la casella di sincronizzazione, le pagine che si aprono nel browser
 /// (fra queste l'informativa dell'app su wellcraft.eu e le pagine per installare Claude Code e Codex: si aprono nel browser e non scambiano dati).
-const HOSTS: &[&str] = &["wellcraft.eu", "world.openfoodfacts.org", "127.0.0.1", "homeserver", "chatgpt.com", "claude.ai", "claude.com", "developers.openai.com", "gemini.google.com", "muse.ai", "www.mozilla.org"];
+const HOSTS: &[&str] = &["wellcraft.eu", "world.openfoodfacts.org", "search.openfoodfacts.org", "127.0.0.1", "homeserver", "chatgpt.com", "claude.ai", "claude.com", "developers.openai.com", "gemini.google.com", "muse.ai", "www.mozilla.org"];
 /// Gli unici file che possono aprire connessioni.
 const NETWORK: &[&str] = &["apple/App/SyncKit.swift", "apple/App/NutritionOnline.swift", "apple/App/MoreConnect.swift"];
 

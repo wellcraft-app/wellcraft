@@ -68,7 +68,7 @@ struct MacJournalScales: View {
 /// Ore di sonno e nota da scrivere, sotto le domande o accanto.
 struct MacJournalSleepNote: View {
     @Binding var draft: PsycheDraft
-    let fromHealth: Bool, wide: Bool
+    let fromHealth: Bool, slept: J, wide: Bool
     @Environment(\.colorScheme) private var scheme
     var body: some View {
         let t = CraftTheme(dark: scheme == .dark)
@@ -85,6 +85,7 @@ struct MacJournalSleepNote: View {
                 number($draft.minutes, t).accessibilityLabel("Ore di sonno, minuti")
                 Text(verbatim: "min").deskType(.note).foregroundStyle(t.sub).accessibilityHidden(true)
             }.deskHeight(max(38, DeskTouch.least))
+            if let gone = SleepTimes.gone(slept, draft) { Text(verbatim: gone).deskType(.note).foregroundStyle(t.sub).fixedSize(horizontal: false, vertical: true) }
             note(t).padding(.top, wide ? 20 : 14)
         }
     }

@@ -1731,6 +1731,19 @@ mod tests {
         assert_eq!(n("mcp_log"), log + 1);
     }
 
+    /// Con la lingua del testo «1.500 g» sono millecinquecento grammi.
+    #[test]
+    fn the_pantry_reads_thousands_in_the_language_of_the_text() {
+        let c = open_for_ai();
+        for (lang, text) in [("it", "1.500 g farro inventato"), ("en", "1,500 g invented spelt")] {
+            let r = call(&c, "prova", tool("pantry.parse"), json!({ "text": text, "lang": lang })).unwrap();
+            assert_eq!(r["items"][0]["qty"].as_f64(), Some(1500.0), "{lang}: {r}");
+        }
+        for t in ["pantry.add_text", "pantry.from_shopping"] {
+            assert!(tool(t).params.contains("lang:it|en"), "{t}");
+        }
+    }
+
     /// Spegnere gli avvisi delle scadenze di Salute tocca Salute: serve il suo permesso.
     #[test]
     fn health_reminders_need_the_health_permission() {

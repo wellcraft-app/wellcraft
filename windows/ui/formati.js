@@ -35,10 +35,24 @@ const vuotoN = (v) => v === null || v === undefined || v === "" || Number.isNaN(
 export const n = (v, cifre = 1) => (vuotoN(v) ? "—" : new Intl.NumberFormat(locale, { maximumFractionDigits: cifre, useGrouping: "always", roundingMode: "halfEven" }).format(String(+v)));
 export const kcal = (v) => `${n(v, 0)} kcal`;
 export const kg = (v) => `${n(v, 2)} kg`;
-/** Per un campo che si riscrive: niente migliaia, virgola in italiano e punto in inglese. `numero` legge tutti e due. */
+/** Per un campo che si riscrive: niente migliaia, virgola in italiano e punto in inglese. `numero` lo rilegge uguale. */
 export const scritto = (v, cifre = 2) => (vuotoN(v) ? "" : new Intl.NumberFormat(italiano ? "it-IT" : "en-US", { maximumFractionDigits: cifre, useGrouping: false, roundingMode: "halfEven" }).format(String(+v)));
+/** Solo cifre e un decimale: «1e3» e «0x10» per JavaScript sono numeri, per chi scrive in un campo no. */
+const CIFRE = /^[+-]?(\d+\.?\d*|\.\d+)$/;
+/** Un numero scritto a mano, o null. In italiano il punto seguito da gruppi di tre cifre divide le migliaia («1.850» = 1850), altrimenti è un decimale («1.5», «0.125»); la virgola è
+ *  sempre decimale. In inglese il contrario: «1,850» = 1850 e il punto è sempre decimale. */
+export const aNumero = (x, it = italiano) => {
+  const t = String(x ?? "").trim(), g = (it ? /^([+-]?[1-9]\d{0,2}(?:\.\d{3})+)(?:,(\d*))?$/ : /^([+-]?[1-9]\d{0,2}(?:,\d{3})+)(?:\.(\d*))?$/).exec(t);
+  const v = g ? `${g[1].replace(/[.,]/g, "")}.${g[2] ?? ""}` : t.replace(",", "."); return CIFRE.test(v) ? +v : null;
+};
+/** Chilometri e miglia: «1.850» può voler dire 1 km e 850 m, quindi il punto e la virgola sono sempre decimali, in tutte e due le lingue. */
+export const decimale = (x) => { const v = String(x ?? "").trim().replace(",", "."); return CIFRE.test(v) ? +v : null; };
+/** Un numero che può voler dire due cose, «1.234» in italiano e «1,234» in inglese: i due modi di scriverlo senza dubbi, o null. Negli Esami e nelle misure lo dice la persona. */
+export function dubbio(v, it = italiano) { const t = String(v ?? "").trim(), sep = it ? "." : ","; if (!new RegExp(`^[<>≤≥]?=?[+-]?[1-9][0-9]{0,2}[${sep}][0-9]{3}$`).test(t)) return null; return [t.replace(sep, ""), t.replace(sep, it ? "," : ".")]; }
+/** Per `aria-invalid`: "true" se ciò che è scritto non è un numero o sta fuori dai limiti; un campo vuoto va bene. */
+export const fuori = (t, max = Infinity, min = 0) => { const x = aNumero(t); return String(t ?? "").trim() !== "" && !(x !== null && x >= min && x <= max) ? "true" : null; };
 /** Testo di un campo → numero o null. `era`: se il campo non è stato toccato torna il numero di partenza, con tutte le sue cifre. */
-export const numero = (x, era, cifre = 2) => { const t = String(x ?? "").trim(); if (era !== undefined && era !== null && t === scritto(era, cifre)) return era; const v = t.replace(",", "."); return v === "" || Number.isNaN(+v) ? null : +v; };
+export const numero = (x, era, cifre = 2, legge = aNumero) => { const t = String(x ?? "").trim(); if (era !== undefined && era !== null && t === scritto(era, cifre)) return era; return legge(t); };
 
 /** Secondi → «54 min», «2 h 42 min». */
 export const durata = (x) => { if (vuotoN(x)) return "—"; x = Math.round(x); const h = Math.floor(x / 3600), m = Math.floor((x % 3600) / 60); return h ? (m ? `${h} h ${m} min` : `${h} h`) : `${m} min`; };

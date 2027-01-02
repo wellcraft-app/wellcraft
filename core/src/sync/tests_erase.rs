@@ -84,6 +84,32 @@ fn erasing_everywhere_reaches_rows_the_eraser_never_saw() {
     assert!(!run(mac, "privacy.get", json!({})).to_string().contains(ERASE_ALL));
 }
 
+/// Se qualcosa si interrompe a metà resta tutto com'era, richiesta compresa; altrimenti è tutto cancellato e la casella si svuota.
+#[test]
+fn an_interrupted_erase_leaves_everything_or_nothing() {
+    let (d, _) = group(&["telefono", "mac"]);
+    let tel = &d[0];
+    food(tel, "Mela inventata");
+    tel.execute("INSERT INTO mcp_log (at, client, command, summary) VALUES ('2026-12-12T10:00:00', 'claude', 'system.ping', 'prova')", []).unwrap();
+    let asked = |c: &Connection| one(c, "SELECT COUNT(*) FROM privacy_choices WHERE purpose = 'erase_all'");
+    let erase = |c: &Connection| one(c, "SELECT erase FROM _sync_link");
+    let (given, before) = (one(tel, "SELECT COUNT(*) FROM _sync_given"), erase(tel));
+    // Si ferma all'ultima scrittura: la richiesta c'è già e le righe sono già via.
+    tel.execute_batch("CREATE TEMP TRIGGER ferma BEFORE UPDATE ON _sync_link WHEN NEW.erase = 2 BEGIN SELECT RAISE(ABORT, 'interrotta'); END").unwrap();
+    assert!(dispatch(tel, "system.erase_everywhere", &json!({})).is_err());
+    assert!(has(tel, "Mela inventata"));
+    assert_eq!((asked(tel), erase(tel), one(tel, "SELECT COUNT(*) FROM mcp_log")), (0, before, 1));
+    assert_eq!(one(tel, "SELECT COUNT(*) FROM _sync_given"), given);
+    assert_eq!(one(tel, "SELECT erase_cut IS NULL FROM _sync_link"), 1);
+    food(tel, "Fico inventato");
+    assert_eq!(one(tel, "SELECT COUNT(*) FROM foods WHERE name = 'Fico inventato' AND hlc IS NOT NULL"), 1, "i trigger sono di nuovo accesi");
+
+    tel.execute_batch("DROP TRIGGER ferma").unwrap();
+    assert_eq!(run(tel, "system.erase_everywhere", json!({}))["erased"], true);
+    assert!(!has(tel, "Mela inventata") && !has(tel, "Fico inventato"));
+    assert_eq!((asked(tel), erase(tel), one(tel, "SELECT COUNT(*) FROM mcp_log")), (1, 2, 0));
+}
+
 #[test]
 fn nothing_older_comes_back_from_an_offline_device_or_a_full_resend() {
     let (d, key) = group(&["telefono", "mac", "spento"]);
@@ -197,4 +223,73 @@ fn a_receiver_also_loses_its_pro_space_but_keeps_its_exit_log() {
         assert_eq!(one(mac, &format!("SELECT COUNT(*) FROM {t}")), 0, "{t}");
     }
     assert_eq!(one(mac, "SELECT COUNT(*) FROM mcp_log"), logs);
+}
+
+/// Fra la richiesta e il sì passa del tempo: ciò che la persona scrive intanto resta, ciò che c'era prima va via comunque.
+#[test]
+fn what_is_written_between_the_request_and_the_answer_stays() {
+    let (d, key) = group(&["telefono", "mac"]);
+    let (tel, mac) = (&d[0], &d[1]);
+    let later = (chrono::Local::now() + chrono::Duration::hours(1)).format("%Y-%m-%dT%H:%M:%S").to_string();
+    let before = "2026-12-12T10:00:00".to_string();
+    let add = |name: &str, at: &str| {
+        mac.execute("INSERT INTO doc_queue (batch, area, file_path, file_type, original, title, created_at) VALUES ('b', 'training', ?1, 'pdf', ?1, ?1, ?2)", (format!("{name}.pdf"), at)).unwrap();
+        mac.execute("INSERT INTO pro_clients (name, created_at) VALUES (?1, ?2)", (name, at)).unwrap();
+        mac.execute("INSERT INTO pro_agenda (client_id, title, starts_at) VALUES (last_insert_rowid(), ?1, '2027-06-01T10:00:00')", [name]).unwrap();
+        mac.execute("INSERT INTO pro_notes (client_id, text, created_at, replaces) VALUES ((SELECT id FROM pro_clients WHERE name = ?1), ?1, ?2, (SELECT MAX(id) FROM pro_notes))", (name, at)).unwrap();
+        mac.execute("INSERT INTO health_trash (cmd, area, title, client, at, content) VALUES ('docs.delete', 'training', ?1, 'Prova', ?2, '[]')", (name, at)).unwrap();
+    };
+    add("prima", &before);
+    let pending = |hlc: String, gid: &str| {
+        let ch = json!({ "op": "put", "tbl": "recipe_items", "gid": gid, "hlc": hlc, "origin": "altro", "row": {} });
+        mac.execute("INSERT INTO _sync_pending (tbl, gid, change, reason, at) VALUES ('recipe_items', ?1, ?2, 'prova', ?3)", (gid, ch.to_string(), &before)).unwrap();
+        mac.execute("INSERT INTO _sync_conflicts (ckey, tbl, gid, kind, detected_at, loser_op, loser_hlc, loser_row) VALUES (?1, 'foods', ?1, 'prova', ?3, 'put', ?2, '{}')", (gid, &hlc, &before)).unwrap();
+    };
+    pending("000000000000001.0000000000.altro".into(), "vecchia");
+    run(mac, "training.state.set", json!({ "key": "run", "value": { "start": 1000.0 } }));
+    run(mac, "training.state.set", json!({ "key": "rest", "value": { "end": chrono::Utc::now().timestamp() as f64 + 7200.0, "total_s": 120 } }));
+    run(tel, "system.erase_everywhere", json!({}));
+    pump(tel, &[mac], &key);
+    add("dopo", &later);
+    pending(format!("{:015}.0000000000.altro", chrono::Utc::now().timestamp_millis() + 3_600_000), "nuova");
+    food(mac, "Kiwi inventato");
+    yes(mac);
+    let names = |sql: &str| rows(mac, sql, []).unwrap().iter().map(|r| r["n"].as_str().unwrap_or("").to_string()).collect::<Vec<_>>();
+    assert!(has(mac, "Kiwi inventato"));
+    for (what, sql) in [("coda", "SELECT substr(title, 1, 4) AS n FROM doc_queue"), ("clienti", "SELECT name AS n FROM pro_clients"), ("agenda", "SELECT title AS n FROM pro_agenda"), ("note", "SELECT text AS n FROM pro_notes")] {
+        assert_eq!(names(sql), ["dopo"], "{what}");
+    }
+    assert_eq!(names("SELECT gid AS n FROM _sync_pending"), ["nuova"]);
+    assert_eq!(names("SELECT gid AS n FROM _sync_conflicts"), ["nuova"]);
+    assert_eq!(names("SELECT key AS n FROM training_state WHERE key IN ('run', 'rest')"), ["rest"]);
+    // Una voce del cestino non dice quando era stata scritta: va via sempre.
+    assert_eq!(one(mac, "SELECT COUNT(*) FROM health_trash"), 0);
+    assert_eq!(run(mac, "files.owned", json!({}))["files"], json!(["Documenti/dopo.pdf"]));
+    assert_eq!(one(mac, "SELECT COUNT(*) FROM pragma_foreign_key_check"), 0);
+}
+
+/// La lettura messa in coda dopo, di un documento che va via, non ha più il suo file.
+#[test]
+fn a_later_reading_of_an_erased_document_goes_with_it() {
+    let (d, key) = group(&["telefono", "mac"]);
+    let (tel, mac) = (&d[0], &d[1]);
+    let id = run(mac, "docs.save", json!({ "area": "training", "title": "Scheda inventata", "file_path": "a.pdf", "file_type": "pdf" }))["id"].clone();
+    run(tel, "system.erase_everywhere", json!({}));
+    pump(tel, &[mac], &key);
+    run(mac, "labs.queue.add", json!({ "area": "training", "batch": "b", "doc_id": id }));
+    mac.execute("UPDATE doc_queue SET created_at = '2099-01-01T00:00:00'", []).unwrap();
+    yes(mac);
+    assert_eq!((one(mac, "SELECT COUNT(*) FROM area_docs"), one(mac, "SELECT COUNT(*) FROM doc_queue")), (0, 0));
+    assert_eq!(run(mac, "files.owned", json!({}))["files"], json!([]));
+}
+
+/// Chi cancella dal proprio dispositivo non lascia niente, nemmeno con una data sbagliata.
+#[test]
+fn the_eraser_itself_keeps_nothing() {
+    let (d, _) = group(&["telefono", "mac"]);
+    let mac = &d[1];
+    mac.execute("INSERT INTO pro_clients (name, created_at) VALUES ('Cliente inventato', '2099-01-01')", []).unwrap();
+    run(mac, "training.state.set", json!({ "key": "run", "value": { "start": 4e9 } }));
+    run(mac, "system.erase_everywhere", json!({}));
+    assert_eq!((one(mac, "SELECT COUNT(*) FROM pro_clients"), one(mac, "SELECT COUNT(*) FROM training_state WHERE key = 'run'")), (0, 0));
 }

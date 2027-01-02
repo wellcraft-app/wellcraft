@@ -137,8 +137,8 @@ private struct HealthDocumentFields: View {
                     HealthField(label: "Nome") { HealthTextValue(placeholder: "Nome del documento", text: $name) }
                     HealthField(label: "Tipo") {
                         Menu {
-                            ForEach(HealthKinds.documentKinds, id: \.self) { k in Button(L10n.s(k)) { kind = k } }
-                        } label: { Text(L10n.s(kind)).foregroundStyle(HealthPalette(dark: scheme == .dark).ink) }.menuStyle(.button).buttonStyle(.plain).menuIndicator(.hidden)
+                            ForEach(HealthKinds.documentKinds, id: \.self) { k in Button(L10n.kind(k)) { kind = k } }
+                        } label: { Text(L10n.kind(kind)).foregroundStyle(HealthPalette(dark: scheme == .dark).ink) }.menuStyle(.button).buttonStyle(.plain).menuIndicator(.hidden)
                     }
                     HealthField(label: "Data del documento") { HealthDateValue(date: $date, display: HealthFmt.short(HealthFmt.day(date)), chevron: true) }
                     HealthField(label: "Studio") { HealthTextValue(placeholder: "Studio o struttura", text: $facility) }
@@ -217,6 +217,7 @@ struct HealthImportScreen: View {
             }
         }
         .onAppear { if !saved && picked == nil, let d = HealthFmt.date(core.today) { date = d } }
+        .leaveAsks([picked?.name ?? "", name, kind, "\(date)", facility])
         .fileImporter(isPresented: $showFiles, allowedContentTypes: [.pdf, .image]) { result in
             switch result {
             case .success(let url): take { try HealthFiles.importFile(at: url) }
@@ -226,7 +227,11 @@ struct HealthImportScreen: View {
         .onChange(of: photo) { _, item in
             guard let item else { return }
             Task {
-                if let data = try? await item.loadTransferable(type: Data.self) {
+                let data = try? await item.loadTransferable(type: Data.self)
+                // Salvato mentre la foto si leggeva: prenderla toglierebbe il file del documento appena salvato.
+                // Scelto altro intanto: vale l'ultima scelta, non l'ultima a finire.
+                guard !saved, photo == item else { return }
+                if let data {
                     let ext = item.supportedContentTypes.first?.preferredFilenameExtension ?? "jpg"
                     take { let w = try HealthFiles.write(data, ext: ext); return (w.name, w.type, "Foto") }
                 } else { error = "Non sono riuscito a leggere la foto." }
@@ -250,11 +255,17 @@ struct HealthImportScreen: View {
         return String(localized: "Scelto: \(picked.original) · \(pages.replacingOccurrences(of: L10n.s("PDF · "), with: "")). I dati li scrivi tu.")
     }
 
+    /// Il file di prima si toglie solo quando quello nuovo c'è: se non si legge, resta scelto quello.
+    static func swap(_ old: String?, _ work: () throws -> (name: String, type: String, original: String)) throws -> (name: String, type: String, original: String) {
+        let r = try work()
+        HealthFiles.delete(old)
+        return r
+    }
+
     private func take(_ work: () throws -> (name: String, type: String, original: String)) {
         do {
-            if let old = picked { HealthFiles.delete(old.name) }
-            let r = try work()
-            picked = r
+            let r = try Self.swap(picked?.name, work)
+            picked = r; photo = nil
             error = nil
             if name.isEmpty { name = r.original }
         } catch { self.error = error.localizedDescription }
@@ -313,6 +324,7 @@ struct HealthDocumentEditScreen: View {
     @EnvironmentObject private var core: CoreStore
     @EnvironmentObject private var router: CraftRouter
     @State private var loaded = false
+    @State private var unread = false
     @State private var name = ""
     @State private var kind = "Referto"
     @State private var date = Date()
@@ -335,10 +347,11 @@ struct HealthDocumentEditScreen: View {
                     }
                 }
                 if let error { Text(L10n.s(error)).healthFont(13).foregroundStyle(HealthPalette(dark: scheme == .dark).danger).padding(.horizontal, 6) }
-                HealthCTA(title: "Salva", top: 2) { save(id) }
+                if unread { Text(verbatim: CoreStore.unread).healthFont(13).foregroundStyle(HealthPalette(dark: scheme == .dark).danger).fixedSize(horizontal: false, vertical: true).padding(.horizontal, 6) }
+                HealthCTA(title: "Salva", enabled: !unread, top: 2) { save(id) }
                 HealthCTA(title: "Elimina documento", kind: .danger, top: 0) { confirmDelete = true }
             }
-        }.onAppear { load(id) }
+        }.onAppear { load(id) }.leaveAsks([name, kind, "\(date)", facility, tags, note])
             .confirmationDialog("Eliminare il documento?", isPresented: $confirmDelete, titleVisibility: .visible) {
                 Button("Elimina", role: .destructive) { delete(id) }
                 Button("Annulla", role: .cancel) {}
@@ -348,7 +361,7 @@ struct HealthDocumentEditScreen: View {
     private func load(_ id: Int) {
         guard !loaded else { return }
         loaded = true
-        let d = core.get("health.documents.get", ["id": id])
+        guard let d = core.opened("health.documents.get", ["id": id]) else { unread = true; return }
         name = d["title"].str; kind = d["kind"].str.isEmpty ? L10n.s("Referto") : d["kind"].str
         date = HealthFmt.date(d["date"].string) ?? Date(); facility = d["facility"].str; tags = d["tags"].str; note = d["note"].str
     }
@@ -361,9 +374,8 @@ struct HealthDocumentEditScreen: View {
     }
 
     private func delete(_ id: Int) {
-        let d = core.get("health.documents.get", ["id": id])
-        if let r = core.perform("health.documents.delete", ["id": id, "at": HealthFmt.nowISO(core)]) {
-            HealthFiles.delete(r["file_path"].string ?? d["file_path"].string)
+        if core.perform("health.documents.delete", ["id": id, "at": HealthFmt.nowISO(core)]) != nil {
+            FileKeeper.shared.released(core)
             router.sheet = nil
             router.path.removeAll { $0.screen.hasPrefix("s3") }
         }
@@ -433,8 +445,8 @@ struct HealthDocumentScreen: View {
         .quickLookPreview($previewURL)
         .confirmationDialog("Eliminare il documento?", isPresented: $confirmDelete, titleVisibility: .visible) {
             Button("Elimina", role: .destructive) {
-                if let r = core.perform("health.documents.delete", ["id": id, "at": HealthFmt.nowISO(core)]) {
-                    HealthFiles.delete(r["file_path"].string)
+                if core.perform("health.documents.delete", ["id": id, "at": HealthFmt.nowISO(core)]) != nil {
+                    FileKeeper.shared.released(core)
                     router.back()
                 }
             }

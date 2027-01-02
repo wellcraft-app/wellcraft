@@ -170,7 +170,7 @@ extension MacDeskCheck {
     }
 
     /// In un elenco di sistema la riga non si preme: si sceglie dalla tabella, finché a destra c'è quella giusta.
-    private static func choose(_ right: () -> Bool) async {
+    static func choose(_ right: () -> Bool) async {
         var tables: [NSTableView] = []
         func walk(_ v: NSView) { if let t = v as? NSTableView { tables.append(t) }; v.subviews.forEach(walk) }
         if let v = main?.contentView { walk(v) }

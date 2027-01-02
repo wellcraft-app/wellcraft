@@ -156,8 +156,12 @@ struct NutGoalsScreen: View {
         #endif
     }
 
+    static func unreadable(_ text: String) -> Bool { !text.trimmingCharacters(in: .whitespaces).isEmpty && Fmt.read(text) == nil }
+
     /// Le quote si salvano quando sommano 100.
     private func saveShares() {
+        // Una quota che non si legge non vale zero.
+        guard !NutFormat.meals.contains(where: { Self.unreadable(shares[$0] ?? "") }) else { sharesNote = L10n.s("Non ancora salvato: una quota non è un numero."); return }
         var args: [String: Any] = [:]
         var total = 0.0
         for m in NutFormat.meals {
@@ -185,6 +189,23 @@ struct NutGoalsScreen: View {
     }
 }
 
+/// I campi del profilo a schermo.
+struct NutProfileFields: Equatable {
+    var height = "", year = "", sex = "M", activity = 1.55, change = 0.0
+    /// Ciò che si scrive per i campi non toccati dopo `base`: il valore che c'è adesso nell'archivio. Altezza e anno scritti adesso li aggiunge chi salva.
+    func kept(from base: Self, stored: J) -> [String: Any] {
+        var a: [String: Any] = ["sex": sex == base.sex ? stored["sex"].string ?? sex : sex, "activity": activity == base.activity ? stored["activity"].double ?? activity : activity,
+                                "weekly_change_kg": change == base.change ? stored["weekly_change_kg"].double ?? change : change]
+        if height == base.height, let v = stored["height_cm"].double { a["height_cm"] = v }
+        if year == base.year, let v = stored["birth_year"].int { a["birth_year"] = v }
+        return a
+    }
+    /// Com'è l'archivio dopo una scrittura riuscita: un'altezza o un anno non validi non sono stati scritti, e restano quelli di `base`.
+    func written(over base: Self, height okHeight: Bool, year okYear: Bool) -> Self {
+        var n = self; if !okHeight { n.height = base.height }; if !okYear { n.year = base.year }; return n
+    }
+}
+
 /// Gli obiettivi della pagina, per distinguere ciò che ha cambiato la persona da ciò che è cambiato nell'archivio.
 struct NutGoalDraft: Equatable {
     var kcal = 2000.0, protein = 100.0, carbs = 250.0, fat = 65.0
@@ -202,6 +223,17 @@ struct NutGoalDraft: Equatable {
         // Nessun obiettivo ancora: il primo si scrive intero.
         try core.run("nutrition.goals.set", ["date_from": core.today, "kcal": kcal, "protein": protein, "carbs": carbs, "fat": fat, "visible": vis.token])
         return true
+    }
+    /// Solo le calorie, da oggi: il resto lo rilegge il nucleo. Se l'obiettivo non si legge non si scrive niente al suo posto.
+    @MainActor static func calories(_ core: CoreStore, _ kcal: Double) throws {
+        if try core.run("nutrition.goals.change", ["date_from": core.today, "kcal": kcal, "on": [String](), "off": [String]()])["saved"].bool { return }
+        try core.run("nutrition.goals.set", ["date_from": core.today, "kcal": kcal, "protein": 100, "carbs": 250, "fat": 65, "visible": "kcal,macros,bars"])
+    }
+    /// I numeri toccati sul Mac, da oggi; senza un obiettivo, il primo intero.
+    @MainActor static func touched(_ core: CoreStore, _ now: [String: Double], from old: J) throws {
+        let mine = now.filter { $0.value != old[$0.key].double ?? 0 }
+        if try core.run("nutrition.goals.change", ["date_from": core.today, "on": [String](), "off": [String]()].merging(mine) { $1 })["saved"].bool { return }
+        try core.run("nutrition.goals.set", ["date_from": core.today].merging(now) { $1 })
     }
     /// Questa bozza dopo che l'archivio è passato da `old` a `new`: i campi non toccati seguono.
     func merged(from old: Self, to new: Self) -> Self {
@@ -221,6 +253,24 @@ struct NutGoalDraft: Equatable {
 
 // MARK: - Profilo
 
+/// Il peso scritto nel profilo. «Usa questo peso» e poi l'uscita dalla pagina sono lo stesso peso: la seconda volta non se ne scrive un altro.
+struct NutWeight {
+    /// `day`: il giorno in cui si è scritto. Corretto dopo mezzanotte, resta di quel giorno.
+    let id: Int, text: String, day: String
+    static func weight(_ text: String) -> Double? { Fmt.read(text).flatMap { (30...300).contains($0) ? $0 : nil } }
+    static func lost(_ text: String, _ why: String) -> CoreFailure { CoreFailure(code: "weight", message: "\(L10n.s("Non salvato: "))\(L10n.s("Peso")) \(text) kg. \(L10n.s(why))") }
+    /// Restituisce il motivo se non si è salvato.
+    @MainActor static func save(_ core: CoreStore, _ text: String, _ done: inout NutWeight?) -> String? {
+        guard !text.isEmpty, text != done?.text else { return nil }
+        // Si scrive anche se intanto un peso c'è già: chi lo ha scritto lo crede salvato.
+        guard let w = weight(text) else { return "Peso non salvato: scrivi un numero fra 30 e 300 kg." }
+        let day = done?.day ?? core.today
+        var a: [String: Any] = ["date": day, "kind": "weight", "value": w, "unit": "kg"]
+        if let done { a["id"] = done.id }
+        do { done = NutWeight(id: try core.run("training.body.save", a)["id"].int ?? 0, text: text, day: day); return nil } catch { return error.localizedDescription }
+    }
+}
+
 struct NutProfileScreen: View {
     @EnvironmentObject private var core: CoreStore
     @EnvironmentObject private var router: CraftRouter
@@ -231,6 +281,7 @@ struct NutProfileScreen: View {
     @State private var activity = 1.55
     @State private var change = -0.25
     @State private var weight = ""
+    @State private var weighed: NutWeight?
     @State private var loaded = false
     @State private var error: String?
     @State private var saved = ""
@@ -298,13 +349,15 @@ struct NutProfileScreen: View {
             }
         } dock: {
             if !energy.isNull, let target = energy["target_kcal"].double {
-                NutDock(solid: true) { NutButton(title: String(localized: "Usa \(NutFormat.int(target)) kcal come obiettivo")) { saveProfile(); useTarget(target) } }
+                NutDock(solid: true) { NutButton(title: String(localized: "Usa \(NutFormat.int(target)) kcal come obiettivo")) { useTarget(target) } }
             }
         }
         .onAppear(perform: load)
         .onChange(of: snapshot) { _, now in if loaded, now != saved { saveProfile() } }
         // Il peso si scrive uscendo (o con «Usa questo peso»): salvarlo a ogni cifra registrerebbe numeri a metà.
         .onDisappear { saveWeight(report: false) }
+        // Un peso che non si legge non si può scrivere uscendo: prima si chiede.
+        .leaveAsks(NutWeight.weight(weight) == nil ? weight : "")
     }
 
     private func row<C: View>(_ title: String, detail: String? = nil, @ViewBuilder _ trailing: () -> C) -> some View {
@@ -337,48 +390,58 @@ struct NutProfileScreen: View {
 
     private func load() {
         guard !loaded else { return }
+        // Se il profilo non si legge i campi restano fermi: salvarli coprirebbe quello che c'è.
+        guard let p = try? core.read("nutrition.profile.get") else { error = CoreStore.unread; return }
         loaded = true
-        let p = core.nutGet("nutrition.profile.get")
         if !p.isNull {
             height = p["height_cm"].double.map { Fmt.typed($0, digits: 1) } ?? ""; year = p["birth_year"].int.map(String.init) ?? ""
             sex = p["sex"].string ?? "M"; activity = p["activity"].double ?? 1.55; change = p["weekly_change_kg"].double ?? 0
         }
-        saved = snapshot
+        saved = snapshot; base = fields
     }
+    /// I campi come erano all'ultima lettura o scrittura: ciò che la persona non ha toccato resta quello dell'archivio, anche se è cambiato altrove.
+    @State private var base = NutProfileFields()
+    private var fields: NutProfileFields { NutProfileFields(height: height, year: year, sex: sex, activity: activity, change: change) }
 
+    static var years: ClosedRange<Int> { 1900...max(1900, Calendar(identifier: .gregorian).component(.year, from: Date())) }
     /// Salva appena i campi sono completi; un'altezza o un anno a metà restano nel campo senza essere scritti.
-    private func saveProfile() {
-        var args: [String: Any] = ["sex": sex, "activity": activity, "weekly_change_kg": change]
-        let h = height.trimmingCharacters(in: .whitespaces), y = year.trimmingCharacters(in: .whitespaces)
-        var problems: [String] = []
-        if !h.isEmpty { if let v = Fmt.read(h, was: core.nutGet("nutrition.profile.get")["height_cm"].double, digits: 1), (100...250).contains(v) { args["height_cm"] = v } else { problems.append("l'altezza va da 100 a 250 cm") } }
-        if !y.isEmpty { if let v = Int(y), (1900...2026).contains(v) { args["birth_year"] = v } else { problems.append("l'anno di nascita ha quattro cifre") } }
+    @discardableResult private func saveProfile(typing free: Bool = true) -> Bool {
+        guard loaded, let old = try? core.read("nutrition.profile.get") else { error = CoreStore.unread; return false }
+        var args = fields.kept(from: base, stored: old)
+        let h = height == base.height ? "" : height.trimmingCharacters(in: .whitespaces), y = year == base.year ? "" : year.trimmingCharacters(in: .whitespaces)
+        var problems: [String] = [], okHeight = true, okYear = true
+        if !h.isEmpty { if let v = Fmt.read(h, was: old["height_cm"].double, digits: 1), (100...250).contains(v) { args["height_cm"] = v } else { okHeight = false; problems.append("l'altezza va da 100 a 250 cm") } }
+        if !y.isEmpty { if let v = Int(y), Self.years.contains(v) { args["birth_year"] = v } else { okYear = false; problems.append("l'anno di nascita ha quattro cifre") } }
         // Un campo non valido tiene il valore già salvato, invece di cancellarlo.
-        let old = core.nutGet("nutrition.profile.get")
         if args["height_cm"] == nil, !h.isEmpty, let v = old["height_cm"].double { args["height_cm"] = v }
         if args["birth_year"] == nil, !y.isEmpty, let v = old["birth_year"].int { args["birth_year"] = v }
         do {
             try core.run("nutrition.profile.set", args)
-            saved = snapshot
-            let typing = (!h.isEmpty && h.count < 3) || (!y.isEmpty && y.count < 4)
+            saved = snapshot; base = fields.written(over: base, height: okHeight, year: okYear)
+            let typing = free && ((!h.isEmpty && h.count < 3) || (!y.isEmpty && y.count < 4))
             error = problems.isEmpty || typing ? nil : L10n.s("Non salvato: ") + problems.joined(separator: "; ") + "."
-        } catch let e as CoreFailure { error = e.message } catch {}
+            return problems.isEmpty
+        } catch let e as CoreFailure { error = e.message } catch { self.error = error.localizedDescription }
+        return false
     }
 
-    /// Un peso scritto qui entra nel calcolo solo se Salute non ne ha già uno.
     private func saveWeight(report: Bool) {
-        guard !weight.isEmpty, core.get("nutrition.energy", ["date": core.today]).isNull else { return }
-        guard let w = Fmt.read(weight), (30...300).contains(w) else {
-            if report { error = "Peso non salvato: scrivi un numero fra 30 e 300 kg." }
-            return
-        }
-        _ = try? core.run("training.body.save", ["date": core.today, "kind": "weight", "value": w, "unit": "kg"])
+        var done = weighed
+        let wrong = NutWeight.save(core, weight, &done)
+        weighed = done
+        if report { error = wrong }
+        // Uscendo la pagina non c'è più: si dice fuori. Un peso che non si legge lo si è già chiesto prima di uscire.
+        else if let wrong, NutWeight.weight(weight) != nil { core.failure = NutWeight.lost(weight, wrong) }
     }
 
     private func useTarget(_ target: Double) {
-        let g = core.nutGet("nutrition.goals.get", ["date": core.today])
-        core.perform("nutrition.goals.set", ["date_from": core.today, "kcal": target, "protein": g["protein"].double ?? 100, "carbs": g["carbs"].double ?? 250, "fat": g["fat"].double ?? 65, "visible": g["visible"].string ?? "kcal,macros,bars"])
-        router.nutPop(2)
+        // Profilo e peso prima: se uno non si salva, o col peso nuovo la stima cambia, si resta qui a vederlo.
+        guard saveProfile(typing: false) else { return }
+        if !weight.isEmpty, weight != weighed?.text { saveWeight(report: true); if error != nil { return } }
+        let now = core.get("nutrition.energy", ["date": core.today])["target_kcal"].double
+        guard now == target else { return }
+        do { try NutGoalDraft.calories(core, target); router.nutPop(2) }
+        catch let e as CoreFailure { error = e.message } catch { self.error = "Non riesco a salvare." }
     }
 }
 
@@ -732,9 +795,8 @@ struct NutCalcScreen: View {
 
     /// Cambia le calorie da oggi; i macro restano quelli di adesso.
     private func use(_ target: Double) {
-        let g = core.nutGet("nutrition.goals.get", ["date": core.today])
         do {
-            try core.run("nutrition.goals.set", ["date_from": core.today, "kcal": target, "protein": g["protein"].double ?? 100, "carbs": g["carbs"].double ?? 250, "fat": g["fat"].double ?? 65, "visible": g["visible"].string ?? "kcal,macros,bars"])
+            try NutGoalDraft.calories(core, target)
             error = nil
         } catch let e as CoreFailure { error = e.message } catch { self.error = "Non riesco a salvare." }
     }
@@ -745,6 +807,40 @@ struct NutCalcScreen: View {
 }
 
 // MARK: - Piano del nutrizionista
+
+/// Registrare il piano mette le sue voci al posto di quelle previste in quei pasti: se ne spariscono, prima si chiede.
+struct PlanLog {
+    let days: [(date: String, meal: String?)], gone: [String]
+    static func text(_ gone: [String]) -> String { String(localized: "Registrando il piano, queste voci previste escono dai pasti: \(gone.joined(separator: ", ")).") }
+    /// «Oggi» e «Domani» solo se lo sono davvero: aperto dal diario di un altro giorno, il piano dice la data in cui si registra.
+    static func tab(_ day: String, today: String) -> String { day == today ? "Oggi" : day == NutFormat.shift(today, days: 1) ? "Domani" : Fmt.date(day, .short) }
+    static func title(_ day: String, today: String) -> String {
+        let full = Fmt.date(day, .full)
+        return day == today ? L10n.s("Registrare fra i pasti?") : String(localized: "Registrare fra i pasti di \(L10n.isItalian ? full.lowercased() : full)?")
+    }
+    /// Com'è andata: quanto è entrato e che cosa è rimasto fuori.
+    static func said(_ total: Int, _ left: [String]) -> String {
+        let out = left.isEmpty ? nil : String(localized: "Non registrati, perché non sono in catalogo: \(left.joined(separator: ", ")).")
+        let done = total > 0 ? String(localized: "Registrati \(total) alimenti fra i pasti.") : nil
+        return done == nil && out == nil ? L10n.s("Quei pasti sono già registrati.") : [done, out].compactMap { $0 }.joined(separator: " ")
+    }
+
+    /// Le voci previste che il piano non rimette uguali, con la stessa regola di `plan_log_removes` nel nucleo. Lancia se non si legge.
+    @MainActor static func removes(_ core: CoreStore, _ date: String, meal: String?) throws -> [String] {
+        let plan = try core.read("nutrition.plan.get", ["date": date])["items"].array.filter { !$0["food_id"].isNull }
+        var out = Set<String>()
+        func key(_ x: J) -> String { "\(x["food_id"].int ?? 0)|\(x["grams"].double ?? 0)" }
+        for m in try core.read("nutrition.diary.day", ["date": date])["meals"].array where meal == nil || m["meal"].str == meal {
+            let back = plan.filter { ($0["meal"].string ?? "Cena") == m["meal"].str }.map(key)
+            // Un pasto che il piano non ha, o ha solo con alimenti fuori catalogo, non si tocca. Le voci veloci restano.
+            guard !back.isEmpty else { continue }
+            let own = m["items"].array.filter { !$0["quick"].bool }, eaten = Set(own.filter { $0["status"].str == "eaten" }.map(key))
+            // Due previste e una sola nel piano: una sparisce. Se è già mangiata, il piano non la rimette.
+            for (k, l) in Dictionary(grouping: own.filter { $0["planned"].bool }, by: key) where l.count > (eaten.contains(k) ? 0 : back.filter { $0 == k }.count) { out.insert(L10n.s(l[0]["name"].str)) }
+        }
+        return out.sorted()
+    }
+}
 
 struct NutPlanScreen: View {
     let route: NutRoute
@@ -762,6 +858,7 @@ struct NutPlanScreen: View {
     @State private var confirmOff = false
     @State private var pending: [String: Any]?
     @State private var pendingText = ""
+    @State private var asked: PlanLog?
 
     private var baseDate: String { route["date"] ?? core.today }
 
@@ -796,6 +893,10 @@ struct NutPlanScreen: View {
             Button("No, resta mio") { core.perform("nutrition.plan.set_share", ["share": false]) }
             Button("Annulla", role: .cancel) {}
         } message: { Text("Per ora non è collegato nulla: la scelta vale quando ci sarà un collegamento.") }
+        .confirmationDialog(PlanLog.title(baseDate, today: core.today), isPresented: Binding(get: { asked != nil }, set: { if !$0 { asked = nil } }), titleVisibility: .visible, presenting: asked) { a in
+            Button("Registra e togli") { a.days.forEach { write($0.date) } }
+            Button("Annulla", role: .cancel) {}
+        } message: { a in Text(verbatim: PlanLog.text(a.gone)) }
         .confirmationDialog("Spegnere il piano?", isPresented: $confirmOff, titleVisibility: .visible) {
             Button("Spegni il piano") { core.perform("nutrition.plan.set_enabled", ["enabled": false]) }
             Button("Annulla", role: .cancel) {}
@@ -826,7 +927,7 @@ struct NutPlanScreen: View {
     }
 
     @ViewBuilder private func onState(_ plan: J, date: String, t: CraftTheme) -> some View {
-        NutChips(items: ["Oggi", "Domani", "Settimana"], selection: $tab)
+        NutChips(items: [PlanLog.tab(baseDate, today: core.today), PlanLog.tab(NutFormat.shift(baseDate, days: 1), today: core.today), "Settimana"], selection: $tab)
         let items = plan["items"].array
         if items.isEmpty {
             NutCard(pad: true) { NutEmpty(icon: "doc", title: tab == 2 ? L10n.s("Niente in questa settimana") : L10n.s("Niente in programma"), text: "Il piano non ha pasti per questo periodo.") }
@@ -844,7 +945,7 @@ struct NutPlanScreen: View {
                             HStack { Text(L10n.s(it["name"].str)).nutFont(15); Spacer(); Text(L10n.s(NutFormat.g(it["grams"].double, digits: 0))).nutFont(13).foregroundStyle(t.sub) }.frame(minHeight: 44).nutTopRule()
                         }
                         NutButton(title: "Cambia un alimento", style: .text) { swapItems = g.items; swapTitle = g.meal; swapOpen = true }
-                            .accessibilityLabel("Cambia un alimento di \(g.meal.lowercased())").nutTopRule()
+                            .accessibilityLabel("Cambia un alimento di \(L10n.s(g.meal).lowercased())").nutTopRule()
                     }
                 }
             }
@@ -882,10 +983,17 @@ struct NutPlanScreen: View {
     }
 
     private func log(_ date: String) {
+        do {
+            let gone = try PlanLog.removes(core, date, meal: nil)
+            if gone.isEmpty { write(date) } else { asked = PlanLog(days: [(date, nil)], gone: gone) }
+        } catch { message = error.localizedDescription }
+    }
+
+    private func write(_ date: String) {
         guard let r = core.perform("nutrition.plan.log", ["date": date]) else { return }
-        let skipped = r["skipped"].array.map(\.str)
+        let skipped = r["skipped"].array.map { L10n.s($0.str) }
         if skipped.isEmpty { router.nutPop(1) }
-        else { message = String(localized: "Registrati \(r["logged"].int ?? 0) alimenti. Non sono nel catalogo: \(skipped.joined(separator: ", ")). Aggiungili a mano.") }
+        else { message = PlanLog.said(r["logged"].int ?? 0, skipped) }
     }
 
     private func propose(_ args: [String: Any]) {
@@ -938,11 +1046,17 @@ enum NutFastReminders {
 
     /// Dalla finestra che c'è adesso nell'archivio: se non c'è più, gli avvisi si tolgono.
     static func sync(_ core: CoreStore) async {
-        let w = window(core)
+        // Se non si legge, gli avvisi che ci sono restano: toglierli li spegnerebbe senza dirlo.
+        guard let w = try? window(core) else { return }
         await sync(on: w.on, from: w.from, to: w.to)
     }
-    static func window(_ core: CoreStore) -> (on: Bool, from: String, to: String) {
-        let f = core.get("nutrition.fast.get", ["time": core.nowTime])
+    /// All'avvio: gli avvisi già in attesa qui prendono i testi e la lingua di adesso. Dove non ce ne sono non se ne accendono.
+    static func renew(_ core: CoreStore) async {
+        guard Bundle.main.bundleIdentifier != nil else { return }
+        if await UNUserNotificationCenter.current().pendingNotificationRequests().contains(where: { ids.contains($0.identifier) }) { await sync(core) }
+    }
+    static func window(_ core: CoreStore) throws -> (on: Bool, from: String, to: String) {
+        let f = try core.read("nutrition.fast.get", ["time": core.nowTime])
         return (f["enabled"].bool && f["remind"].bool, f["from"].str, f["to"].str)
     }
 
@@ -951,10 +1065,10 @@ enum NutFastReminders {
         let center = UNUserNotificationCenter.current()
         center.removePendingNotificationRequests(withIdentifiers: ids)
         guard on else { return }
-        for (id, time, title) in [(ids[0], from, "La finestra si apre"), (ids[1], to, "La finestra si chiude")] {
+        for (id, time, text) in [(ids[0], from, NoticeText.fast(opens: true, other: to)), (ids[1], to, NoticeText.fast(opens: false, other: from))] {
             let parts = time.split(separator: ":").compactMap { Int($0) }
             guard parts.count == 2 else { continue }
-            let c = UNMutableNotificationContent(); c.title = L10n.s(title); c.body = String(localized: "Sono le \(time)."); c.sound = .default
+            let c = UNMutableNotificationContent(); c.title = text.title; c.body = text.body; c.sound = .default
             var when = DateComponents(); when.hour = parts[0]; when.minute = parts[1]
             try? await center.add(UNNotificationRequest(identifier: id, content: c, trigger: UNCalendarNotificationTrigger(dateMatching: when, repeats: true)))
         }

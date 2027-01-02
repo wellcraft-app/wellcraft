@@ -49,13 +49,14 @@ import UIKit
     }
     /// Prima di andare altrove: con modifiche non salvate decide la persona, altrimenti si chiude e si va.
     func leave(stay: @escaping () -> Void = {}, _ then: @escaping () -> Void) {
-        if let l = layers.last(where: { drafts.contains($0.token) }) { ask(Ask(token: l.token, leave: { self.closeAll(); then() }, stay: stay)) }
+        if let l = layers.last(where: { drafts.contains($0.token) }) { ask(Ask(token: l.token, leave: { self.shut(l); self.leave(stay: stay, then) }, stay: stay)) }
         else { closeAll(); then() }
     }
-    /// Esc.
+    /// Esc, e «Chiudi». Conta anche ciò che si sta scrivendo in un riquadro aperto dentro questo.
     func back(_ token: UUID) {
-        guard let l = layers.first(where: { $0.token == token }) else { return }
-        if asking != nil { keep() } else if drafts.contains(token) { ask(Ask(token: token, leave: l.close, stay: {})) } else { l.close() }
+        guard let i = layers.firstIndex(where: { $0.token == token }) else { return }
+        let l = layers[i]
+        if asking != nil { keep() } else if let d = layers[i...].last(where: { drafts.contains($0.token) }) { ask(Ask(token: d.token, leave: { self.shut(d); self.back(token) }, stay: {})) } else { l.close() }
     }
     private func ask(_ a: Ask) {
         asking?.stay()
@@ -64,7 +65,9 @@ import UIKit
     }
     func keep() { let a = asking; withAnimation(CraftMotion.animation(.fade)) { asking = nil }; a?.stay() }
     func discard() { let a = asking; asking = nil; if let a { drafts.remove(a.token) }; a?.leave() }
-    private func closeAll() { if let first = layers.first { let close = first.close; closed(first.token); close() } }
+    private func closeAll() { if let first = layers.first { shut(first) } }
+    /// Chiude quello e ciò che ha dentro. Quelli che lo contengono restano: se hanno modifiche, si chiede anche di quelle.
+    private func shut(_ l: Layer) { closed(l.token); l.close() }
 
     func draft(_ token: UUID, _ on: Bool, words w: String? = nil) { if on { drafts.insert(token) } else { drafts.remove(token) }; words[token] = on ? w : nil }
     func speaks(_ token: UUID) -> Bool { words[token] != nil }
@@ -232,7 +235,7 @@ private struct DeskUnfoldPanel<Content: View>: View {
         .accessibilityAction(.escape) { store.back(token) }
         .task { try? await Task.sleep(nanoseconds: 90_000_000); finder.focus() }
     }
-    private var question: some View { DeskAsk(text: L10n.s("Hai modifiche non salvate."), stay: "Continua a scrivere").modifier(DeskAskLook()) }
+    private var question: some View { DeskAsk(text: L10n.s("Hai modifiche non salvate."), stay: "Continua a scrivere").modifier(DeskAskLook()).background(DeskInView()) }
 }
 private struct DeskAsk: View {
     let text: String, stay: LocalizedStringKey
@@ -337,10 +340,27 @@ private struct DeskFieldFinder: NSViewRepresentable {
 }
 #endif
 
+#if os(macOS)
+/// La domanda nasce in fondo al modulo: se da dove si è premuto «Chiudi» non si vede, la pagina scorre fin lì.
+struct DeskInView: NSViewRepresentable {
+    func makeNSView(context: Context) -> NSView { Mark() }
+    func updateNSView(_ v: NSView, context: Context) {}
+    final class Mark: NSView {
+        override func hitTest(_ point: NSPoint) -> NSView? { nil }
+        override func viewDidMoveToWindow() {
+            super.viewDidMoveToWindow()
+            guard window != nil else { return }
+            // Quando il modulo le ha già fatto posto.
+            Task { @MainActor [weak self] in try? await Task.sleep(nanoseconds: 380_000_000); if let self { self.scrollToVisible(self.bounds.insetBy(dx: 0, dy: -12)) } }
+        }
+    }
+}
+#endif
+
 #if os(iOS)
 /// Un modulo aperto da un altro punto («Registra», «Aggiungi» in basso, un rimando) può nascere fuori dallo schermo: la pagina scorre finché si vede.
 /// Se si vede già tutto non si muove niente.
-private struct DeskInView: UIViewRepresentable {
+struct DeskInView: UIViewRepresentable {
     func makeUIView(context: Context) -> UIView { let v = Mark(); v.isUserInteractionEnabled = false; return v }
     func updateUIView(_ v: UIView, context: Context) {}
     final class Mark: UIView {

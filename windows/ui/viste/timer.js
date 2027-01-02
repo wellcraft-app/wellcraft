@@ -109,8 +109,12 @@ export const timer = {
     try { await this.registra(); } finally { salvando = false; avvisa(); }
   },
   get salvando() { return salvando; },
-  async registra() {
+  /** Una finestra alla volta: con due, tutte e due guarderebbero lo Storico prima che l'altra abbia scritto. */
+  registra() { const fai = () => this.registraSolo(); return globalThis.navigator?.locks ? navigator.locks.request("wellcraft.timer", fai) : fai(); },
+  async registraSolo() {
     const { tipo, base, giri, modo } = this; if (!tipo) return;
+    const c = await calcola("training.state.get", { key: VOCI[tipo] }); if (!c.ok) { this.fallito(c.error, () => this.salva()); return; }
+    if (c.data?.value?.started !== base.started) { this.guasto = this.riprova = null; return this.sveglia(); }   // un'altra finestra l'ha già salvato e chiuso
     const a = { kind: tipo, name: modo === "amrap" && giri.length ? this.nome + f(" · %lld giri", giri.length) : this.nome, started_at: marca(new Date((base.started ?? base.start) * 1000)), duration_s: Math.min(this.finitoA ?? this.passati(), this.totale ?? Infinity) };
     if (modo === "fortime" && giri.length) a.splits_s = giri.map((x, i) => x - (giri[i - 1] ?? 0));
     if (this.registrata === null) {
@@ -190,7 +194,7 @@ export function TimerInCorso({ c }) {
   const chiede = () => html`<div class="comandi-timer" ref=${domanda} role="group" aria-label=${s("Fermare il timer?")} onKeyDown=${(e) => { if (e.key === "Escape") { e.preventDefault(); e.stopPropagation(); setFerma(false); } }}><b>${s("Fermare il timer?")}</b><span class="spazio" /><${Tasto} onClick=${() => setFerma(false)}>Continua<//><${Tasto} pericolo onClick=${() => t.scarta()}>Ferma senza salvare<//><${Tasto} tipo="primario" disabled=${t.trascorsi < 10 || t.salvando} onClick=${() => t.salva()}>Ferma e salva<//></div>`;
   // Con una seduta aperta il timer ne fa parte: si chiude e basta, ma lo si può salvare a parte.
   const finito = () => html`<div class="comandi-timer">${aperta && html`<small>${s("Hai una seduta aperta: questo timer ne fa già parte.")}</small>`}<span class="spazio" /><${Tasto} disabled=${t.salvando} onClick=${() => (aperta ? t.salva() : t.scarta())}>${aperta ? "Salva a parte" : "Non salvare"}<//><${Tasto} tipo="primario" disabled=${t.salvando} onClick=${() => (aperta ? t.scarta() : t.salva())}>${aperta ? "Chiudi" : "Salva nello storico"}<//></div>`;
-  return html`<div class="timer-in-corso" ref=${tela}><div class="fase" role="timer" aria-label=${`${p.testo}, ${orario(p.restano ?? t.trascorsi)}. ${sotto}`}>${item && c.dentro > 520 && html`<${FiguraStretching} nome=${item.figure} zona=${item.zone} largo=${Math.min(210, c.interno - 76)} animata=${!t.pausa && !calmo()} sinistra=${p.giri === 2 ? p.giro === 2 : undefined} />`}
+  return html`<div class="timer-in-corso" ref=${tela}><div class="fase" role="timer" aria-label=${`${p.testo}, ${orario(p.restano ?? t.trascorsi)}. ${sotto}`}>${item && c.dentro > 520 && html`<${FiguraStretching} nome=${item.name} zona=${item.zone} largo=${Math.min(210, c.interno - 76)} animata=${!t.pausa && !calmo()} sinistra=${p.giri === 2 ? p.giro === 2 : undefined} />`}
       <div><b class="grande" aria-hidden="true">${p.testo}</b><strong aria-hidden="true" class=${`${c.alto ? "alte" : ""}${p.che === "rest" || p.finito ? " ferme" : ""}`}>${cifre(p)}</strong><p class="sub cifre" aria-hidden="true">${sotto}</p>${item && !p.finito && html`<p class="come">${s(item.how)}</p>`}</div></div>
     ${!p.finito && t.totale > 0 && html`<div class="passati" aria-hidden="true"><i style=${{ width: Math.min(1, t.trascorsi / t.totale) * 100 + "%" }} /></div>`}${t.guasto && html`<small class="timer-guasto" role="alert">${t.guasto}${t.riprova && html`<${Tasto} disabled=${t.salvando} onClick=${() => t.riprova?.()}>Riprova<//>`}</small>`}
     ${p.finito ? finito() : ferma ? chiede() : comandi()}</div>`;

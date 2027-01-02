@@ -2,13 +2,14 @@
 // seduta, «Genera» e la domanda dopo una registrazione. L'editor è in attivita-editor.js, la settimana in attivita-settimana.js, la guida in attivita-guida.js.
 //   PlanHead, PlanFoot, PlanGenera servono anche alla Pesistica.
 import { html, useState } from "../terze/preact-htm.js";
-import { get, leggi, prova, scrivi, calcola, aggiorna, notifica, ricordo } from "../nucleo.js";
+import { get, leggi, prova, scrivi, calcola, aggiorna, notifica, ricordo, mostraErrore } from "../nucleo.js";
 import { offri, chiudi as chiudiAnnulla } from "../annulla.js";
 import { s, f, nucleo } from "../lingua.js";
 import { oggi, durata } from "../formati.js";
 import { Riquadro, Tasto, MenuTasto, Icona, Foglio } from "../componenti.js";
 import { Figura, FiguraStretching } from "../figura.js";
 import { PARTI } from "../nav.js";
+import { aTurno } from "../serratura.js";
 import { sportDi, lontano, FoglioElenco, Niente } from "./attivita-comune.js";
 import { posizioni, nPosizioni } from "./attivita-stretching.js";
 import { WeekWarning, WeekPlan } from "./attivita-settimana.js";
@@ -32,11 +33,13 @@ export async function offriPiano(undo, nome) { if (!undo) return; await chiudiAn
 /** Il programma nato dalla guida: «Ora segui …». */
 export async function offriNato(r) { const p = await leggi("plans.get", { id: r.id }); offriPiano(r.undo, nomePiano(p)); }
 /** Si riscrivono tutte le sedute con il loro id, perché quelle che mancano verrebbero tolte. */
-async function allunga(piano, g) {
+const allunga = (piano, g) => aTurno("piani", async () => {
   const p = await leggi("plans.get", { id: piano.id });
   if (!g.field || g.to == null || !p?.sessions?.length) return;
-  await scrivi("plans.save", { id: p.id, area: p.area, name: p.name, sessions: p.sessions.map((x) => ({ id: x.id, name: x.name, ...(x.id === g.session_id ? { [g.field]: g.to } : {}) })) });
-}
+  // La proposta parte da un valore: se intanto è cambiato, scriverla lo riporterebbe indietro.
+  if (p.sessions.find((x) => x.id === g.session_id)?.[g.field] !== g.from) { mostraErrore({ code: "stale", message: s("Questa seduta è cambiata altrove: la proposta non vale più.") }); aggiorna(); return; }
+  await scrivi("plans.save", { id: p.id, area: p.area, name: p.name, expected: p.revision, sessions: p.sessions.map((x) => ({ id: x.id, name: x.name, ...(x.id === g.session_id ? { [g.field]: g.to } : {}) })) });
+});
 
 // ── Dopo una registrazione. «Era «Il lungo»?»: il legame si scrive solo con un sì.
 export const domandaPiano = { voce: null };
@@ -100,7 +103,7 @@ export function PlanProssima({ area, piano: n, guasto, scelta, scegli, occupato,
   else if (!x) dentro = html`<div class="tre"><b class="grande">${f("Hai finito «%@»", nomePiano(n.plan))}</b><small>${s("Puoi ricominciarlo da capo o farne uno nuovo.")}</small></div>${principale("Ricomincia il piano", null, ricomincia)}<${Tasto} alto pieno onClick=${genera}>Genera una nuova programmazione<//>`;
   else {
     const nome = nomePiano(x), p = posizioni(x.items), g = n.grow, k = g && `${n.plan?.id ?? 0}-${g.session_id ?? 0}-${g.to ?? ""}`, parola = s(area === "mobility" ? "Inizia" : "Registra");
-    dentro = html`<div class="seduta-prossima">${p[0] && html`<${FiguraStretching} nome=${p[0].figure} zona=${p[0].zone} largo=${64} />`}<div class="tre">${n.today && !altra && html`<small class="tinta forte">${s("Oggi")}</small>`}<b class="grande">${nome}</b><small>${fatti(x)}</small></div></div>
+    dentro = html`<div class="seduta-prossima">${p[0] && html`<${FiguraStretching} nome=${p[0].name} zona=${p[0].zone} largo=${64} />`}<div class="tre">${n.today && !altra && html`<small class="tinta forte">${s("Oggi")}</small>`}<b class="grande">${nome}</b><small>${fatti(x)}</small></div></div>
       ${x.note && html`<p>${nucleo(x.note)}</p>`}${p.length > 0 && html`<small class="quattro-righe">${p.map((q) => s(q.name)).join(", ")}</small>`}
       ${g && no !== k && !altra && html`<div class="allunga" role="group"><b>${nucleo(g.text)}</b><div class="fila"><${Tasto} tipo="primario" onClick=${() => allunga(n.plan, g)}>Sì, allunga<//><${Tasto} onClick=${() => { ricordo.scrivi("desk.programmi.no", k); setNo(k); }}>Lascia così<//></div></div>`}
       ${principale(parola, `${parola}, ${nome}`, () => inizia(x), occupato)}`;

@@ -48,7 +48,12 @@ struct TALiveKey: Equatable {
         #endif
     }
 
-    /// Chiude l'attività (seduta finita o scartata).
+    #if DEBUG && os(iOS) && canImport(ActivityKit)
+    /// Per il collaudo: quante ne restano accese.
+    static var live: Int { Activity<SedutaAttributes>.activities.filter { $0.activityState == .active }.count }
+    #endif
+
+    /// Chiude l'attività (seduta finita o scartata, dati cancellati o sostituiti).
     static func end() {
         #if os(iOS) && canImport(ActivityKit)
         for live in Activity<SedutaAttributes>.activities {

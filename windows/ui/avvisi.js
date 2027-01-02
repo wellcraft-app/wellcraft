@@ -2,10 +2,12 @@
 //   avvisi.spenti            vero se Windows non li lascia passare
 //   avvisi.rifai()           dopo una scrittura parte da sé: serve solo dove si vuole aspettare
 //   avvisi.impostazioni()    apre le notifiche di Windows
-import { sistema, nellApp, daFuori, alCambio, notifica } from "./nucleo.js";
+import { sistema, nellApp, daFuori, alCambio, notifica, get } from "./nucleo.js";
 import { lingua } from "./lingua.js";
 
-let attesa, riprova, pausa = 15000;
+let attesa, riprova, pausa = 15000; const dopo = [];
+/** Che cosa rifare quando i dati sono altri, dopo aver tolto gli avvisi (il recupero della seduta). */
+export const alDimentica = (fn) => dopo.push(fn);
 export const avvisi = {
   spenti: false,
   async rifai() {
@@ -18,8 +20,10 @@ export const avvisi = {
   },
   impostazioni: () => sistema("impostazioni_avvisi"),
   /** Dati cancellati o sostituiti: via anche gli avvisi già sullo schermo. */
-  async dimentica() { await sistema("dimentica_avvisi"); return this.rifai(); },
+  async dimentica() { await sistema("dimentica_avvisi"); for (const x of dopo) x(); return this.rifai(); },
 };
+/** Dove suonano i promemoria che non sono del Diario: "qui", "computer" (ogni computer collegato) o "telefono". Lo decide il nucleo; null finché non si sa. */
+export const doveSuonano = () => { const d = get("settings.reminders.on_computer"); return !d ? null : !d.rings ? "telefono" : d.others ? "computer" : "qui"; };
 export function avviaAvvisi() {
   if (!nellApp) return;
   const presto = (ms) => { clearTimeout(attesa); attesa = setTimeout(() => avvisi.rifai(), ms); };

@@ -80,10 +80,12 @@ function Diario({ c, anteprima }) {
 /** Il totale del giorno: quello importato, se conta. */
 export const totaliDi = (g) => (g?.imported?.counts ? g.imported : g?.totals) ?? {};
 export const MACRO = [["Proteine", "protein"], ["Carboidrati", "carbs"], ["Grassi", "fat"]];
-function Calorie({ c }) {
+export function Calorie({ c }) {
   const g = get("nutrition.diary.day", { date: oggi() }), ob = g?.goal, t = totaliDi(g), mostra = (k) => !ob || (ob.visible ?? "kcal macros").includes(k), mira = ob?.kcal ?? 0;
   const grande = c.span === "large", largo = grande && c.dentro > 560, lato = !c.alto ? 124 : largo ? 200 : Math.min(176, italiano && ob?.carbs && c.dentro < 320 ? Math.max(118, c.dentro * 0.41) : Math.max(124, c.dentro * 0.46)), scritta = html`<b class="grande">${kc(t.kcal)}</b><small>${mira > 0 ? f("di %@ kcal", kc(mira)) : s("kcal oggi")}</small>`;
-  const pasti = html`<ul class="righe pasti">${(g?.meals ?? []).map((m) => html`<li><b>${s(m.meal)}</b><small>${m.eaten_kcal > 0 ? `${kc(m.eaten_kcal)} kcal` : m.planned_kcal > 0 ? f("%@ pianificate", kc(m.planned_kcal)) : "—"}</small></li>`)}</ul>`;
+  // Chi ha nascosto le calorie non le trova neanche qui: resta se il pasto è registrato o previsto (MacKcalTile).
+  const delPasto = (m) => (m.eaten_kcal > 0 ? (mostra("kcal") ? `${kc(m.eaten_kcal)} kcal` : s("Registrato")) : m.planned_kcal > 0 ? (mostra("kcal") ? f("%@ pianificate", kc(m.planned_kcal)) : s("Nel tuo piano")) : "—");
+  const pasti = html`<ul class="righe pasti">${(g?.meals ?? []).map((m) => html`<li><b>${s(m.meal)}</b><small>${delPasto(m)}</small></li>`)}</ul>`;
   return html`<${Riquadro} icona="food" titolo="Nutrizione" area="nutrition" azione=${["Apri", "Apri Nutrizione", () => nav.mostra("nutHome")]}>${g && html`<div class=${"calorie" + (largo ? " larga" : "")}>
     ${mostra("kcal") && (mira > 0 ? html`<${Anello} valore=${t.kcal ?? 0} traguardo=${mira} lato=${lato}>${scritta}<//>` : html`<div class="anello" style=${{ width: lato + "px", height: lato + "px" }}><div>${scritta}</div></div>`)}
     ${mostra("macros") && html`<div class="macri">${MACRO.map(([nome, k]) => html`<${Macro} key=${k} nome=${nome} valore=${t[k] ?? 0} traguardo=${ob?.[k]} />`)}</div>`}${largo && pasti}</div>
@@ -107,13 +109,14 @@ function voce(e) {
   const dett = { session: () => [quanti(e.exercises ?? 0, "1 esercizio", "%lld esercizi"), e.sets > 0 && quanti(e.sets, "1 serie", "%lld serie")].filter(Boolean).join(", "), resume: () => s("La seduta è rimasta aperta"), appointment: () => e.place ?? "" }[e.kind]?.() ?? "";
   return { e, titolo, corta, quando: qnd, dett, azione: { session: "Inizia", resume: "Riprendi", meal: e.planned ? "Conferma" : "Aggiungi", checkin: "Rispondi" }[e.kind] ?? "Apri", vai: () => nav.chiedi({ session: "session", resume: "resume", appointment: "appointment", deadline: "deadline", meal: "meal" }[e.kind] ?? "checkin", e.kind === "meal" ? e.title : e.id) };
 }
-function Giornata({ pag, si, c }) {
+export function Giornata({ pag, si, c }) {
+  const diario = get("nutrition.diary.day", { date: oggi() }), calorie = !!diario && (diario.goal?.visible ?? "kcal").includes("kcal");
   const g = get("today.day", { date: oggi(), now: adesso() }), doppia = (e) => (["session", "resume"].includes(e.kind) ? si.has("adesso") : e.kind === "checkin" && si.has("diario"));
   const fatte = (pag.done ?? []).map(voce), poi = [pag.now, ...(pag.later ?? [])].filter((e) => e && !doppia(e)).map(voce), per = Math.max(1, Math.floor((c.dentro + 10) / 262)), posto = per * Math.max(2, Math.floor((c.interno - 66) / 54));
   const aperte = poi.slice(0, posto), tenute = posto > aperte.length ? fatte.slice(-(posto - aperte.length)) : [], resto = fatte.slice(0, fatte.length - tenute.length), piu = (pag.more ?? 0) + poi.length - aperte.length, voci = [...tenute.map((v) => [v, true]), ...aperte.map((v) => [v, false])];
   const conta = [...resto.reduce((m, v) => m.set(v.corta, (m.get(v.corta) ?? 0) + 1), new Map())].map(([k, q]) => (q > 1 ? `${k} (${q})` : k)).join(", ");
   const riassunto = [conta && f("Già fatto: %@", conta), piu === 1 ? s("E un’altra cosa, nella pagina della sua area.") : piu > 1 && f("E altre %lld, nelle pagine delle loro aree.", piu)].filter(Boolean).join(" · ");
-  const sotto = ([v, ok]) => { const e = v.e; if (!ok) return e.kind === "meal" && e.planned ? s("Nel tuo piano") : e.kind === "checkin" ? s("Cinque domande") : e.kind === "deadline" ? v.quando : [v.quando, e.kind === "meal" ? "" : v.dett].filter(Boolean).join(" · "); const k = e.kind === "meal" ? (g?.timeline ?? g?.agenda ?? []).find((x) => x.kind === "meal" && x.title === e.title)?.kcal : null; return [e.time, k != null && `${kc(k)} kcal`].filter(Boolean).join(" · ") || s("Fatto oggi"); };
+  const sotto = ([v, ok]) => { const e = v.e; if (!ok) return e.kind === "meal" && e.planned ? s("Nel tuo piano") : e.kind === "checkin" ? s("Cinque domande") : e.kind === "deadline" ? v.quando : [v.quando, e.kind === "meal" ? "" : v.dett].filter(Boolean).join(" · "); const k = e.kind === "meal" && calorie ? (g?.timeline ?? g?.agenda ?? []).find((x) => x.kind === "meal" && x.title === e.title)?.kcal : null; return [e.time, k != null && `${kc(k)} kcal`].filter(Boolean).join(" · ") || s("Fatto oggi"); };
   return html`<${Riquadro} icona="timer" titolo="La giornata" coda=${c.dentro > 560 && riassunto && html`<small class="riassunto">${riassunto}</small>`}>${c.dentro <= 560 && riassunto && html`<small class="riassunto alto">${riassunto}</small>`}<${Righello} r=${g?.ruler} />
     ${!voci.length && html`<p class="sub">${s("Oggi non c’è ancora niente di registrato.")}</p>`}<ul class="giornata" style=${{ gridTemplateColumns: `repeat(${Math.min(per, Math.max(1, voci.length))}, minmax(0, 1fr))` }}>${voci.map((x, i) => { const [v, ok] = x; return html`<li class=${"area-" + v.e.area + (i % Math.min(per, voci.length) ? "" : " prima")}><${Glifo} nome=${AREE[v.e.area]?.[1] ?? "calendar"} /><span><b>${ok ? maiuscola(v.corta) : v.titolo}</b><small>${sotto(x)}</small></span>${ok ? html`<span class="tinta" role="img" aria-label=${s("Fatto")}><${Icona} nome="tick" lato=${18} /></span>` : html`<${Tasto} tipo="collega" etichetta=${`${s(v.azione)}, ${v.titolo}`} onClick=${v.vai}>${v.azione}<//>`}</li>`; })}</ul><//>`;
 }

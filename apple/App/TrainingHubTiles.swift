@@ -16,7 +16,7 @@ struct TrainingHubTiles: View {
             ("timer", "Timer", timerOn ? L10n.s("In corso") : L10n.s("AMRAP, EMOM, Tabata"), "timer", "timer"),
             ("stretch", "Stretching", stretchOn ? L10n.s("In corso") : ((k["days_28"].int ?? 0) > 0 ? String(localized: "\(k["days_28"].int ?? 0) giorni su 28") : L10n.s("Routine pronte")), "body", "stretch"),
             ("corsa", "Corsa", runOn ? L10n.s("In registrazione") : (km > 0 ? String(localized: "\(Fmt.n(km, digits: 1)) km questa settimana") : L10n.s("Registra e piano")), "flag", "corsa"),
-            ("misure", "Misure", weight.isNull ? L10n.s("Peso, misure, foto") : "\(Fmt.n(weight["value"].double, digits: 1)) kg", "scale", "misure"),
+            ("misure", "Misure", weight.isNull ? L10n.s("Peso, misure, foto") : "\(Fmt.n(LibBody.value(weight), digits: 1)) kg", "scale", "misure"),
         ]
         VStack(alignment: .leading, spacing: 0) {
             Text("Strumenti").taFont(16, .semibold).padding(.leading, 5).padding(.top, 18).accessibilityAddTraits(.isHeader)

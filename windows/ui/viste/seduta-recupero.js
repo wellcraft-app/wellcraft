@@ -1,11 +1,11 @@
 // Il recupero fra le serie (apple/App/TrainingARuntime.swift · TrainingRuntime; TrainingASession.swift · RestDock, TARestLine, TARestNotch).
 // La data di fine sta nel nucleo (`training.state`, chiave `rest`), la stessa del telefono e del Mac: sopravvive al riavvio.
 import { html, useEffect, useReducer } from "../terze/preact-htm.js";
-import { leggi, prova, notifica, sistema } from "../nucleo.js";
+import { leggi, calcola, prova, notifica, sistema, alCambio, mostraErrore } from "../nucleo.js";
 import { s, f } from "../lingua.js";
 import { Icona, Tasto } from "../componenti.js";
 import { TastoTestata } from "../bacheca.js";
-import { avvisi } from "../avvisi.js";
+import { avvisi, alDimentica } from "../avvisi.js";
 import { impostazioniAllenamento } from "./timer.js";
 import { minuti } from "./seduta-dati.js";
 
@@ -33,38 +33,77 @@ async function prenota(fine) {
 let fila = Promise.resolve();
 const avvisa = (titolo, testo, secondi) => { fila = fila.then(() => sistema("avviso_recupero", { titolo, testo: testo ?? "", secondi })).catch(() => {}); };
 
-let sveglia = 0, letto = false;
+// Il recupero salvato è uno solo per tutte le finestre. `noto`: come sta nell'archivio, per quanto ne sa questa; se là ce n'è un altro, vale quello.
+// Letture e scritture vanno in fila, anche fra finestre. `epoca` cambia quando i dati sono altri: ciò che era in coda per quelli di prima non si scrive.
+const REST = { key: "rest" }, stesso = (a, b) => (a?.end && b?.end ? Math.abs(a.end - b.end) < .01 && (a.paused ?? 0) === (b.paused ?? 0) : !a?.end && !b?.end);
+let sveglia = 0, letto = false, noto = null, epoca = 0, inCoda = 0, coda = Promise.resolve();
+const unoAllaVolta = (fai) => (globalThis.navigator?.locks ? navigator.locks.request("wellcraft.recupero", fai) : (coda = coda.then(fai, fai)));
+/** `value` nullo: si toglie. `mio`: solo se nell'archivio c'è ancora quello di questa finestra. `suona`: se ce n'è un altro, l'avviso che si è appena tolto si rimette. */
+const tieni = (value, mio, suona) => { inCoda++; const nata = epoca; return unoAllaVolta(async () => {
+  if (nata !== epoca) return { ok: true };
+  if (mio) { const r = await calcola("training.state.get", REST); if (!r.ok || nata !== epoca) return nata === epoca ? r : { ok: true }; if (!stesso(r.data?.value, noto)) { if (inCoda === 1) recupero.accogli(r.data?.value, suona); return { ok: true }; } }
+  const r = await (value ? prova("training.state.set", { ...REST, value }) : prova("training.state.clear", REST));
+  if (nata !== epoca) { if (r.ok && value) await prova("training.state.clear", REST); return { ok: true }; }   // i dati sono cambiati proprio adesso: via ciò che è finito nei nuovi
+  if (r.ok) noto = value; return r;
+}).finally(() => { inCoda--; }); };
 export const recupero = {
   /** Fine del recupero (secondi dal 1970), nullo se non ce n'è. Resta a recupero finito, fino alla serie dopo. */
   fine: null, totale: 0, fermo: null, testo: "",
   restano() { return this.fermo ?? (this.fine ? Math.max(0, Math.ceil(this.fine - adesso())) : 0); },
-  async riprendiSalvato() {
-    if (letto) return; letto = true;
-    const v = (await leggi("training.state.get", { key: "rest" }))?.value; if (!v?.end || this.fine) return;
-    this.testo = v.body ?? "";
-    if (v.paused > 0) { this.fermo = v.paused; this.totale = v.total ?? v.paused; this.fine = adesso() + v.paused; } else if (v.end - adesso() > -3600) { this.fine = v.end; this.totale = v.total ?? Math.max(1, Math.round(v.end - adesso())); this.arma(); } else prova("training.state.clear", { key: "rest" });
+  async riprendiSalvato() { if (!letto) await this.allinea(true); },
+  /** Rilegge l'archivio. `suona`: il segnale e l'avviso tocca a questa finestra; se il recupero l'ha avviato un'altra, ci pensa lei. */
+  allinea(suona) {
+    letto = true; const nata = epoca;
+    return unoAllaVolta(async () => {
+      const r = await calcola("training.state.get", REST); if (nata !== epoca || inCoda) return;   // ciò che si sta per scrivere vale di più
+      if (!r.ok) { if (suona) letto = false; return; }   // si riprova alla prossima occasione
+      if (!stesso(r.data?.value, noto)) this.accogli(r.data?.value, suona);
+    });
+  },
+  /** Il recupero è quello dell'archivio. */
+  accogli(v, suona) {
+    noto = v?.end ? v : null; if (!noto && this.fine && this.fermo == null && this.restano() === 0) return;   // finito: resta scritto fino alla serie dopo
+    this.taci(); this.fine = this.fermo = null; this.totale = 0; this.testo = v?.body ?? "";
+    if (v?.paused > 0) { this.fermo = v.paused; this.totale = v.total ?? v.paused; this.fine = adesso() + v.paused; }
+    else if (noto && v.end - adesso() > -3600) { this.fine = v.end; this.totale = v.total ?? Math.max(1, Math.round(v.end - adesso())); this.arma(suona); } else if (noto) tieni(null, true);
     notifica();
   },
-  avvia(secondi, testo, intero) { this.fine = adesso() + secondi; this.totale = intero ?? secondi; this.fermo = null; this.testo = testo; this.salva(); this.arma(); },
+  /** Dati cancellati o sostituiti: via il recupero di prima, e si riprende quello che c'è nei nuovi. */
+  rileggi(suona) {
+    epoca++; if (suona) this.disarma(); else this.taci();
+    this.fine = this.fermo = noto = null; this.totale = 0; this.testo = ""; notifica(); return this.allinea(suona);
+  },
+  avvia(secondi, testo, intero, mio) { this.fine = adesso() + secondi; this.totale = intero ?? secondi; this.fermo = null; this.testo = testo; this.salva(mio); this.arma(true); },
   dopoSerie(secondi, automatico, testo) { if (secondi <= 0) this.salta(); else if (automatico) this.avvia(secondi, testo); },
   /** In pausa non suona niente: né l'app né l'avviso già programmato. */
-  pausa() { const r = this.restano(); if (this.fermo != null || r <= 0) return; this.disarma(); this.fermo = r; this.salva(); },
-  riprendi() { if (this.fermo != null) this.avvia(this.fermo, this.testo, this.totale); },
+  pausa() { const r = this.restano(); if (this.fermo != null || r <= 0) return; this.disarma(); this.fermo = r; this.salva(true); },
+  riprendi() { if (this.fermo != null) this.avvia(this.fermo, this.testo, this.totale, true); },
   premi(base, testo) { if (this.fermo != null) this.riprendi(); else if (this.restano() > 0) this.pausa(); else this.avvia(Math.max(base, 1), testo); },
   ritocca(di) {
     if (!this.fine) return; const r = this.restano() + di; if (r <= 0) return this.salta();
-    this.fine = adesso() + r; this.totale = Math.max(this.totale, r); if (this.fermo != null) this.fermo = r; else this.arma(); this.salva();
+    this.fine = adesso() + r; this.totale = Math.max(this.totale, r); if (this.fermo != null) this.fermo = r; else this.arma(true); this.salva(true);
   },
-  salta() { this.disarma(); this.fine = this.fermo = null; this.totale = 0; prova("training.state.clear", { key: "rest" }); notifica(); },
-  salva() { prova("training.state.set", { key: "rest", value: { end: this.fine, total: this.totale, body: this.testo, ...(this.fermo != null ? { paused: this.fermo } : {}) } }); notifica(); },
-  arma() {
-    this.disarma(); const fine = this.fine, manca = fine - adesso(); if (manca <= 0) return;
-    prenota(fine); avvisa(s("Recupero finito"), this.testo, Math.round(manca));
-    sveglia = setTimeout(() => { prova("training.state.clear", { key: "rest" }); notifica(); }, manca * 1000);
+  /** Solo il proprio: se intanto un'altra finestra ne ha avviato uno, quello resta e si vede anche qui. */
+  salta() { this.disarma(); this.fine = this.fermo = null; this.totale = 0; this.salva(true); },
+  /** Scrive com'è adesso. Se non riesce lo si dice, e si può riprovare. */
+  async salva(mio) {
+    notifica(); const nata = epoca, r = await tieni(this.fine ? { end: this.fine, total: this.totale, body: this.testo, ...(this.fermo != null ? { paused: this.fermo } : {}) } : null, mio, true);
+    if (!r.ok && nata === epoca) mostraErrore({ ...r.error, riprova: () => { if (nata === epoca) this.salva(mio); } });
   },
-  disarma() { clearTimeout(sveglia); zitto(); avvisa("", "", 0); },
+  arma(suona) {
+    if (suona) this.disarma(); else this.taci(); const fine = this.fine, manca = fine - adesso(); if (manca <= 0) return;
+    if (suona) { prenota(fine); const poi = this.testo && this.testo !== s("Seduta completa: puoi terminare"); avvisa(s(poi ? "Recupero finito, tocca a te" : "Recupero finito"), poi ? this.testo : "", Math.round(manca)); }
+    sveglia = setTimeout(() => { tieni(null, true); notifica(); }, manca * 1000);   // se non si toglie, fra un'ora non conta più
+  },
+  taci() { clearTimeout(sveglia); zitto(); },
+  disarma() { this.taci(); avvisa("", "", 0); },
   get tasto() { return this.fermo != null ? ["play", s("Riprendi il recupero")] : this.restano() > 0 ? ["pausa-piena", s("Metti in pausa il recupero")] : ["play", s("Avvia il recupero")]; },
 };
+
+alCambio(() => { if (letto) recupero.allinea(); });
+const altre = globalThis.BroadcastChannel ? new BroadcastChannel("wellcraft.recupero") : null; altre?.unref?.();   // `unref`: solo nelle prove, per poter finire
+if (altre) altre.onmessage = () => recupero.rileggi();
+alDimentica(() => { recupero.rileggi(true); altre?.postMessage("altri dati"); });
 
 /** Nella testata: il tempo e il suo comando. */
 export function RecuperoTestata({ base, testo }) {

@@ -58,7 +58,7 @@ struct HealthAllCard: View {
             }
         }
         let docs = core.get("health.documents.list").array.map { d in
-            Row(id: "d-\(d.id)", name: d["title"].str, last: [L10n.s(d["kind"].str), d["facility"].str].filter { !$0.isEmpty }.joined(separator: " · "), date: d["date"].str, count: "", history: { go(.documents, nil) }, update: ("Modifica", { ask(.document(d["id"].int ?? 0, nil, visit: nil)) }))
+            Row(id: "d-\(d.id)", name: d["title"].str, last: [L10n.kind(d["kind"].str), d["facility"].str].filter { !$0.isEmpty }.joined(separator: " · "), date: d["date"].str, count: "", history: { go(.documents, nil) }, update: ("Modifica", { ask(.document(d["id"].int ?? 0, nil, visit: nil)) }))
         }
         let notes = core.get("health.journal.list").array.map { n in
             Row(id: "n-\(n.id)", name: String(n["text"].str.split(separator: "\n").first ?? "").prefix(90).description, last: "", date: n["at"].str, count: "", history: { go(.notes, nil) }, update: ("Modifica", { ask(.note(n["id"].int ?? 0)) }))
@@ -75,7 +75,7 @@ struct HealthAllCard: View {
     private var about: [Row] {
         core.get("health.about.list").array.map { x in
             let id = x["id"].int ?? 0, d = x["date"].str
-            return Row(id: "u-\(id)", name: x["text"].str, last: L10n.s(AboutText.kinds.first { $0.id == x["kind"].str }?.one ?? "Altro"), date: d.count == 10 ? d : "", count: d.count == 10 || d.isEmpty ? "" : AboutText.date(d), history: { go(.about, nil) }, update: ("Modifica", { ask(.about(id)) }))
+            return Row(id: "u-\(id)", name: x["text"].str, last: L10n.kind(AboutText.kinds.first { $0.id == x["kind"].str }?.one ?? "Altro"), date: d.count == 10 ? d : "", count: d.count == 10 || d.isEmpty ? "" : AboutText.date(d), history: { go(.about, nil) }, update: ("Modifica", { ask(.about(id)) }))
         }
     }
     private var readings: [Row] {

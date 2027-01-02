@@ -63,7 +63,7 @@ struct HealthGuideMore: View {
         busy = true; note = nil
         Task {
             switch await HealthKitBridge.importRecent(core) {
-            case .success(let r): note = r.added == 0 ? L10n.s("Nessun valore nuovo in Apple Salute.") : String(localized: "Valori aggiunti da Apple Salute: \(r.added).")
+            case .success(let r): m.touch(); note = r.added == 0 ? L10n.s("Nessun valore nuovo in Apple Salute.") : String(localized: "Valori aggiunti da Apple Salute: \(r.added).")
             case .failure(let e): note = L10n.s(e.message)
             }
             busy = false

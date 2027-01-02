@@ -69,6 +69,38 @@ fn a_yes_from_outside_opens_nothing_until_the_person_confirms_here() {
     }
 }
 
+/// Ciò che resta fermo dice il motivo vero, lo stesso della pagina dei permessi: sì dato solo altrove, testo cambiato, sì tolto.
+#[test]
+fn what_is_held_back_says_why_like_the_permissions_page() {
+    let (tel, other, key) = pair(false);
+    run(&tel, "training.body.save", json!({ "date": "2026-12-01", "kind": "weight", "value": 70, "unit": "kg" }));
+    // (revoked, renew, elsewhere), oppure niente di fermo.
+    let why = || {
+        let held = run(&tel, "sync.status", json!({}))["link"]["held"].as_array().unwrap().iter().find(|h| h["purpose"] == "server").cloned();
+        let page = choice(&tel, "server");
+        if let Some(h) = &held {
+            assert_eq!((&h["renew"], &h["elsewhere"]), (&page["renew"], &page["elsewhere"]));
+        }
+        held.map(|h| (h["revoked"] == true, h["renew"] == true, h["elsewhere"] == true))
+    };
+    assert_eq!(why(), Some((false, false, false)), "mai chiesto");
+    forge(&other, "server");
+    pump(&other, &tel, &key);
+    assert_eq!(why(), Some((false, false, true)), "sì solo altrove");
+    run(&tel, "privacy.set", json!({ "purpose": "server", "granted": true }));
+    assert_eq!(why(), None);
+    tel.execute("UPDATE privacy_choices SET version = 1 WHERE purpose = 'server'", []).unwrap();
+    assert_eq!(why(), Some((false, true, false)), "testo cambiato");
+    run(&tel, "privacy.set", json!({ "purpose": "server", "granted": false }));
+    assert_eq!(why(), Some((true, false, false)), "sì tolto");
+    // Tolto qui e poi acceso altrove: resta fermo, e si dice dove è acceso.
+    pump(&tel, &other, &key);
+    std::thread::sleep(std::time::Duration::from_millis(20));
+    forge(&other, "server");
+    pump(&other, &tel, &key);
+    assert_eq!(why(), Some((true, false, true)), "tolto qui, acceso altrove");
+}
+
 #[test]
 fn a_no_from_outside_counts_at_once_and_a_no_given_here_cannot_be_undone_from_outside() {
     let (tel, other, key) = pair(false);

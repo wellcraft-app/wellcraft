@@ -224,7 +224,7 @@ struct MacShoppingView: View {
             } else {
                 MacGrid(minimum: 320) {
                     ForEach(groups.keys.sorted(), id: \.self) { dep in
-                        MacCard(title: dep, icon: "cart", area: .nutrition) { ForEach(groups[dep] ?? [], id: \.id) { row($0, t) } }
+                        MacCard(title: L10n.kind(dep), icon: "cart", area: .nutrition) { ForEach(groups[dep] ?? [], id: \.id) { row($0, t) } }
                     }
                     if !recipes.isEmpty {
                         MacCard(title: "Ricette da cucinare", icon: "book.pages", area: .nutrition) { ForEach(recipes, id: \.id) { r in recipe(r, chosen[r["id"].int ?? 0] ?? 0, t) } }

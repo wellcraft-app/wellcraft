@@ -9,6 +9,7 @@ pub mod assistente;
 pub mod avvisi;
 pub mod blocchi;
 pub mod cartelle;
+pub mod chiusure;
 mod figure;
 pub mod files;
 pub mod mappa;
@@ -16,6 +17,7 @@ pub mod online;
 pub mod pdf;
 mod resti;
 pub mod rete;
+mod interrotta;
 mod secret;
 pub mod sync;
 mod voce;
@@ -56,7 +58,13 @@ pub fn data_dir() -> Option<PathBuf> {
 /// Apre l'archivio una volta sola. La prova parte solo con `demo`, o fuori da Windows: se su Windows manca la cartella
 /// dei dati è un errore e non si scrive niente, altrimenti ciò che la persona registra sparirebbe alla chiusura.
 pub fn start(demo: bool, catalog: Option<&Path>) -> Result<Opened, Failure> {
-    OPENED.get_or_init(|| open(demo || cfg!(not(windows)), data_dir(), catalog)).clone()
+    static RESUMED: std::sync::Once = std::sync::Once::new();
+    let o = OPENED.get_or_init(|| open(demo || cfg!(not(windows)), data_dir(), catalog)).clone();
+    // Una volta sola: le altre finestre aspettano qui, e nessuna legge prima.
+    RESUMED.call_once(|| if let Ok(o) = &o {
+        if let Some(dir) = o.path.parent().filter(|_| !o.demo) { interrotta::finish(dir) }
+    });
+    o
 }
 
 fn open(demo: bool, data: Option<PathBuf>, catalog: Option<&Path>) -> Result<Opened, Failure> {
@@ -152,13 +160,9 @@ pub fn call(cmd: &str, args: Value) -> Value {
         };
     }
     let args = with_language(cmd, args);
-    match wellcraft_core::call(cmd, &args) {
-        Ok(data) => {
-            if cmd == "sync.erase.confirm" && data["erased"] == true {
-                archivio::erased_elsewhere();   // ciò che resta sul disco lo dice `archivio.resti`
-            }
-            json!({ "ok": true, "data": data })
-        }
+    let r = if cmd == "sync.erase.confirm" { archivio::erase_asked() } else { wellcraft_core::call(cmd, &args) };
+    match r {
+        Ok(data) => json!({ "ok": true, "data": data }),
         Err(e) => failure(&e.code, &e.message),
     }
 }
@@ -206,6 +210,7 @@ mod tests {
         sync::tests::links_here_makes_a_code_and_exchanges();
         resti::tests::leftovers_are_told_retried_and_nothing_newer_is_touched();
         archivio::tests::exports_reads_back_and_wipes();
+        interrotta::tests::an_interrupted_erase_is_finished_at_the_next_start();
         cleanup();
         assert!(!o.path.parent().unwrap().exists(), "l'archivio di prova resta sul disco");
     }

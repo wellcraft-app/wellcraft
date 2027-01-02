@@ -115,8 +115,12 @@ struct LibDraftEx: Identifiable, Equatable {
         if !note.isEmpty { d["note"] = note }
         return d
     }
+    /// Gli stessi numeri: una riga importata con un valore illeggibile resta da correggere finché la persona non ne cambia uno.
+    func sameNumbers(_ o: LibDraftEx) -> Bool {
+        (sets, repsMin, repsMax, rir, restS) == (o.sets, o.repsMin, o.repsMax, o.rir, o.restS) && loadKg == o.loadKg
+    }
     /// «4 serie × 8 rip.» / «3 serie × 8–10 rip.»
-    var summary: String { String(localized: "\(sets) serie × \(repsMin == repsMax ? "\(repsMin)" : "\(repsMin)–\(repsMax)") rip.") }
+    var summary: String { repsMin == repsMax ? String(localized: "\(sets) serie × \(repsMin) rip.") : String(localized: "\(sets) serie × \("\(repsMin)–\(repsMax)") rip.") }
 }
 
 /// Obiettivo di una serie.
@@ -175,6 +179,8 @@ struct LibDraft: Equatable {
     var wasActive = false
     /// Richiesta del programma guidato (JSON), se la bozza viene da lì: serve a rigenerare cambiando il numero di sedute.
     var generator: String?
+    /// La versione del nucleo da cui è partita: se intanto è cambiata altrove, il salvataggio lo dice.
+    var revision: String?
 
     init(name: String, days: [LibDraftDay] = []) { self.name = name; self.days = days; open = days.first?.id }
     /// Da un programma del nucleo (programs.get / programs.generate).
@@ -199,6 +205,7 @@ struct LibDraft: Equatable {
         applied = j["applied"].array.map(\.str)
         warnings = j["warnings"].array.map(\.str)
         wasActive = j["active"].bool
+        revision = j["revision"].string
     }
     var args: [String: Any] {
         var d: [String: Any] = [
@@ -208,12 +215,16 @@ struct LibDraft: Equatable {
         d.merge(planArgs) { a, _ in a }
         if let color { d["color"] = color }
         if let icon { d["icon"] = icon }
-        if let programId { d["id"] = programId }
+        if let programId { d["id"] = programId; if let revision { d["expected"] = revision } }
         return d
     }
     /// Andamento nelle settimane, come lo vuole il nucleo.
     var planArgs: [String: Any] {
         ["rep_scheme": repScheme, "deload": deload, "deload_at": deloadAt, "cycles": cycles, "rir_weeks": rirWeeks, "rir_sets": rirSets]
+    }
+    /// Durata, colore e icona letti da un file importato: si passano com'erano a `training.import.commit`, solo se il file li dice.
+    static func keepLook(_ parsed: J, in args: inout [String: Any]) {
+        for k in ["minutes", "color", "icon"] { if let v = parsed[k].raw, !(v is NSNull) { args[k] = v } }
     }
     /// Andamento letto da un file importato: ciò che il file non dice resta com'è.
     mutating func readPlan(_ j: J) {
@@ -469,7 +480,7 @@ struct LibSig: View {
     @Environment(\.colorScheme) private var scheme
     var body: some View {
         let t = CraftTheme(dark: scheme == .dark)
-        Text(L10n.s(text)).taFont(13, .semibold).foregroundStyle(t.libTrain)
+        Text(text).taFont(13, .semibold).foregroundStyle(t.libTrain)
             .frame(width: 40, height: 40)
             .background(LibMix(shape: RoundedRectangle(cornerRadius: 12), color: t.libTrain, pct: 0.10, t: t))
             .accessibilityHidden(true)

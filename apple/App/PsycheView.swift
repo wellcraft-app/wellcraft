@@ -266,7 +266,7 @@ struct PsycheView: View {
                 ForEach(Self.planFields, id: \.0) { key, label in
                     field(label, Binding(get: { plan[key] ?? "" }, set: { plan[key] = $0 }))
                 }
-                HealthCTA(title: "Salva piano", icon: "check", top: 0) { if core.perform("mind.plan.save", plan) != nil { loadPlan(core.get("mind.plan.get")["plan"]) } }
+                HealthCTA(title: "Salva piano", icon: "check", top: 0) { if JournalPlan.write(core, plan.filter { savedPlan[$0.key] != $0.value }) { loadPlan(core.get("mind.plan.get")["plan"]) } }
             }.padding(.horizontal, 17)
         }
     }
@@ -502,6 +502,8 @@ struct PsycheEntryEditor: View {
         if let id = editor.entry { args["id"] = id } else {
             args["kind"] = editor.kind; args["date"] = core.today; args["title"] = editor.title; args["prompt"] = editor.promptKey; args["completed"] = completed
             if editor.timed { args["minutes"] = minutes }
+            // Il giorno è quello in cui si è cominciato, anche se intanto è passata la mezzanotte.
+            if let started { let s = CoreStore.stamp(started); args["date"] = s.date; args["at"] = s.at }
         }
         if core.perform("mind.entries.save", args) != nil { dismiss() }
     }

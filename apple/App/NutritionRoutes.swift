@@ -33,7 +33,7 @@ struct NutritionScreen: View {
         case "vuoto": NutDiaryScreen(date: CoreStore.shared.today, root: true, forceEmpty: true)
         case "obiettivi-nascosti": NutDiaryScreen(date: CoreStore.shared.today, root: true, hideNumbers: true)
         case "giorno": NutDayScreen(date: r["date"] ?? CoreStore.shared.today)
-        case "pasto": NutMealScreen(meal: r["meal"] ?? L10n.s("Cena"), date: r["date"] ?? CoreStore.shared.today)
+        case "pasto": NutMealScreen(meal: r["meal"] ?? "Cena", date: r["date"] ?? CoreStore.shared.today)
         case "aggiungi": NutAddScreen(route: r)
         case "scheda": NutFoodScreen(route: r)
         case "veloce": NutQuickScreen(route: r)

@@ -20,7 +20,16 @@ struct NutPlateItem: Identifiable {
     var kcal: Double { food == nil ? kcalBase : (kcalBase * grams / 100).rounded() }
 }
 
+/// Una voce veloce che si sta scrivendo: resta cambiando scheda, e uscendo si chiede.
+struct NutQuickFields: Equatable {
+    var energy = "", joule = false, protein = "", carbs = "", fat = "", alcohol = "", label = ""
+    var blank: Bool { [energy, protein, carbs, fat, alcohol, label].allSatisfy { $0.trimmingCharacters(in: .whitespaces).isEmpty } }
+}
+
 @MainActor final class NutPlate: ObservableObject {
+    @Published var quick = NutQuickFields()
+    /// C'è qualcosa che uscendo si perderebbe.
+    var unsaved: Bool { !items.isEmpty || !quick.blank }
     @Published var items: [NutPlateItem] = []
     /// La tastiera della ricerca è aperta.
     @Published var typing = false
@@ -91,15 +100,15 @@ struct NutLoggerScreen: View {
             case .scansiona: NutScanTab(plate: plate, date: date, meal: meal)
             case .cerca: NutSearchTab(plate: plate, date: date, meal: meal)
             case .veloce: NutQuickTab(plate: plate) { register() }
-            case .raccolta: NutCollectionTab(plate: plate, date: date, meal: meal)
+            case .raccolta: NutCollectionTab(plate: plate, date: date, meal: meal, time: hhmm)
             }
         } dock: {
             if !plate.items.isEmpty { plateDock() }
         }
         // Con una scelta non ancora aggiunta, chiudere chiede prima.
-        .environment(\.nutLeave, plate.items.isEmpty ? nil : { leaving = true })
-        .craftHoldsBack(!plate.items.isEmpty) { leaving = true }
-        .nutLeaveAsk($leaving, foods: plate.items.filter { $0.food != nil }.count, others: plate.items.filter { $0.food == nil }.count) { router.nutPop(1) }
+        .environment(\.nutLeave, plate.unsaved ? { leaving = true } : nil)
+        .craftHoldsBack(plate.unsaved) { leaving = true }
+        .nutLeaveAsk($leaving, foods: plate.items.filter { $0.food != nil }.count, others: plate.items.filter { $0.food == nil }.count + (plate.quick.blank ? 0 : 1)) { router.nutPop(1) }
         .sheet(item: $editing) { p in
             NutKeypad(foodId: p.food ?? 0, grams: p.grams, unit: "g") { g, _ in if let i = plate.items.firstIndex(where: { $0.id == p.id }) { plate.items[i].grams = g } }.environmentObject(core).presentationDetents([.large])
         }
@@ -169,7 +178,8 @@ struct NutLoggerScreen: View {
                 try core.run("nutrition.diary.quick_save", a)
                 plate.items.removeAll { $0.id == q.id }
             }
-            router.nutPop(1)
+            // Una voce veloce ancora a metà resta lì da finire.
+            if plate.quick.blank { router.nutPop(1) } else { tab = .veloce }
         } catch let e as CoreFailure { message = e.message } catch { message = "Non riesco a registrare." }
     }
 }
@@ -233,12 +243,22 @@ private struct NutSearchTab: View {
         }
         if !q.isEmpty {
             NutButton(title: String(localized: "Cerca «\(q)» online"), style: .ghost) { router.nutOpen("aggiungi", ["q": q, "meal": meal, "date": date == core.today ? nil : date]) }
-            NutButton(title: "Crea un alimento", style: .text) { router.nutOpen("nuovo", ["name": q, "meal": meal, "date": date == core.today ? nil : date, "then": "scheda"]) }
+            NutButton(title: "Crea un alimento", style: .text) { router.nutOpen("nuovo", ["name": q, "meal": meal, "date": date == core.today ? nil : date, "then": "scheda", "scelti": plate.kept(router, core)]) }
         }
     }
 }
 
 // MARK: - Scansiona
+
+extension NutPlate {
+    /// Dove torna chi crea un alimento con qualcosa già nel vassoio, o una voce veloce a metà: qui, con l'alimento nuovo aggiunto.
+    func kept(_ router: CraftRouter, _ core: CoreStore) -> String? {
+        router.nutKeep(unsaved) { [weak self] id in
+            let f = core.get("nutrition.foods.get", ["id": id])
+            if let self, !f.isNull, !self.has(f) { self.add(f, core: core) }
+        }
+    }
+}
 
 private struct NutScanTab: View {
     @ObservedObject var plate: NutPlate
@@ -269,7 +289,7 @@ private struct NutScanTab: View {
                 Text("Nessuna foto viene salvata o inviata.").nutFont(15).foregroundStyle(t.sub).padding(.top, 4)
                 NutButton(title: "Apri la fotocamera") {
                     AVCaptureDevice.requestAccess(for: .video) { ok in DispatchQueue.main.async {
-                        if ok, AVCaptureDevice.default(for: .video) != nil { camera = true } else { router.nutOpen("codice", ["meal": meal, "date": day]) }
+                        if ok, AVCaptureDevice.default(for: .video) != nil { camera = true } else { router.nutOpen("codice", ["meal": meal, "date": day, "scelti": plate.kept(router, core)]) }
                     } }
                 }.padding(.top, 12)
             }
@@ -283,7 +303,7 @@ private struct NutScanTab: View {
             NutCard(pad: true) {
                 Text("Prodotto non trovato").nutFont(17, .semibold).tracking(-0.3)
                 Text("Il codice \(code) non è tra i tuoi alimenti.").nutFont(15).foregroundStyle(t.sub).padding(.top, 4)
-                NutButton(title: "Cerca online o aggiungilo") { router.nutOpen("codice", ["code": code, "meal": meal, "date": day]) }.padding(.top, 12)
+                NutButton(title: "Cerca online o aggiungilo") { router.nutOpen("codice", ["code": code, "meal": meal, "date": day, "scelti": plate.kept(router, core)]) }.padding(.top, 12)
                 NutButton(title: "Riprova", style: .text) { lost = nil; typed = "" }
             }
         }
@@ -297,7 +317,7 @@ private struct NutScanTab: View {
                 NutButton(title: "Cerca il codice", style: .ghost, enabled: typed.filter(\.isNumber).count >= 8) { lookup(typed) }
             }
         }
-        NutCard { NutRow(glyph: "camera", title: "Fotografa l'etichetta", detail: "Legge la tabella nutrizionale sul telefono", chevron: true) { router.nutOpen("etichetta", ["meal": meal, "date": day]) } }
+        NutCard { NutRow(glyph: "camera", title: "Fotografa l'etichetta", detail: "Legge la tabella nutrizionale sul telefono", chevron: true) { router.nutOpen("etichetta", ["meal": meal, "date": day, "scelti": plate.kept(router, core)]) } }
     }
     private func lookup(_ raw: String) {
         let code = raw.filter(\.isNumber)
@@ -330,37 +350,40 @@ private struct NutQuickTab: View {
     @ObservedObject var plate: NutPlate
     let register: () -> Void
     @Environment(\.colorScheme) private var scheme
-    @State private var energy = ""
-    @State private var joule = false
-    @State private var protein = ""
-    @State private var carbs = ""
-    @State private var fat = ""
-    @State private var alcohol = ""
-    @State private var label = ""
-    private func n(_ s: String) -> Double { max(0, Double(s.trimmingCharacters(in: .whitespaces).replacingOccurrences(of: ",", with: ".")) ?? 0) }
+    private var energy: String { plate.quick.energy }
+    private var joule: Bool { plate.quick.joule }
+    private var protein: String { plate.quick.protein }
+    private var carbs: String { plate.quick.carbs }
+    private var fat: String { plate.quick.fat }
+    private var alcohol: String { plate.quick.alcohol }
+    private var label: String { plate.quick.label }
+    private func n(_ s: String) -> Double { max(0, Fmt.plain(s) ?? 0) }
     private var fromMacros: Double { (4 * n(protein) + 4 * n(carbs) + 9 * n(fat) + 7 * n(alcohol)).rounded() }
+    private var wrong: [String] { NutNewFoodScreen.unreadable([("Energia", energy), ("Proteine", protein), ("Carboidrati", carbs), ("Grassi", fat), ("Alcol", alcohol)]) }
     private var kcal: Double { n(energy) > 0 ? (joule ? n(energy) / 4.184 : n(energy)).rounded() : fromMacros }
     var body: some View {
         let t = CraftTheme(dark: scheme == .dark)
-        let valid = kcal >= 1 && kcal <= 10000 && [protein, carbs, fat].allSatisfy { n($0) <= 1000 } && n(alcohol) <= 500
+        let wrong = self.wrong, valid = wrong.isEmpty && kcal >= 1 && kcal <= 10000 && [protein, carbs, fat].allSatisfy { n($0) <= 1000 } && n(alcohol) <= 500
         NutCard {
             VStack(spacing: 0) {
                 HStack {
                     Text("Energia").nutFont(15, .medium)
                     Spacer()
-                    Menu { Button("kcal") { joule = false }; Button("kJ") { joule = true } } label: {
+                    Menu { Button("kcal") { plate.quick.joule = false }; Button("kJ") { plate.quick.joule = true } } label: {
                         HStack(spacing: 4) { Text(L10n.s(joule ? "kJ" : "kcal")).nutFont(15); Image(systemName: "chevron.up.chevron.down").nutFont(11) }.foregroundStyle(t.ink).frame(minHeight: 44)
                     }.menuStyle(.button).buttonStyle(CraftPressStyle(scale: 1)).menuIndicator(.hidden).accessibilityLabel("Unità dell'energia")
-                    NutInput(text: $energy, unit: "", placeholder: fromMacros > 0 && n(energy) == 0 ? NutFormat.int(joule ? fromMacros * 4.184 : fromMacros) : "0", label: "Energia")
+                    NutInput(text: $plate.quick.energy, unit: "", placeholder: fromMacros > 0 && n(energy) == 0 ? NutFormat.int(joule ? fromMacros * 4.184 : fromMacros) : "0", label: "Energia")
                 }.frame(minHeight: 50)
-                row("Proteine", $protein).nutTopRule()
-                row("Carboidrati", $carbs).nutTopRule()
-                row("Grassi", $fat).nutTopRule()
-                row("Alcol", $alcohol).nutTopRule()
+                row("Proteine", $plate.quick.protein).nutTopRule()
+                row("Carboidrati", $plate.quick.carbs).nutTopRule()
+                row("Grassi", $plate.quick.fat).nutTopRule()
+                row("Alcol", $plate.quick.alcohol).nutTopRule()
             }
         }
+        // Un valore che non si legge varrebbe zero: si dice quale, e finché c'è non si aggiunge niente.
+        if !wrong.isEmpty { NutWarn(text: String(localized: "Scrivi solo numeri, senza unità: \(wrong.joined(separator: ", ")).")) }
         if fromMacros > 0 { NutNote(String(localized: "La somma dei macro è \(NutFormat.int(fromMacros)) kcal.")) }
-        NutField(label: "Nome", placeholder: "Facoltativo", text: $label)
+        NutField(label: "Nome", placeholder: "Facoltativo", text: $plate.quick.label)
         HStack(spacing: 8) {
             NutButton(title: "Scegli", style: .ghost, enabled: valid) { put() }
             if plate.items.isEmpty { NutButton(title: "Aggiungi", enabled: valid) { put(); register() } }
@@ -372,7 +395,7 @@ private struct NutQuickTab: View {
     private func put() {
         let name = label.trimmingCharacters(in: .whitespaces)
         plate.items.append(NutPlateItem(title: name.isEmpty ? L10n.s("Voce veloce") : name, quick: ["label": name, "kcal": kcal, "protein": n(protein), "carbs": n(carbs), "fat": n(fat), "alcohol": n(alcohol)], kcalBase: kcal))
-        energy = ""; protein = ""; carbs = ""; fat = ""; alcohol = ""; label = ""
+        plate.quick = NutQuickFields(joule: joule)
     }
 }
 
@@ -382,6 +405,7 @@ private struct NutCollectionTab: View {
     @ObservedObject var plate: NutPlate
     let date: String
     let meal: String
+    let time: String
     @EnvironmentObject private var core: CoreStore
     @EnvironmentObject private var router: CraftRouter
     @State private var kind = 0
@@ -397,7 +421,7 @@ private struct NutCollectionTab: View {
                         for it in core.nutGet("nutrition.meals.get", ["id": m["id"].int ?? 0])["items"].array {
                             plate.add(core.nutGet("nutrition.foods.get", ["id": it["food_id"].int ?? 0]), grams: it["grams"].double, core: core)
                         }
-                    }, open: { router.nutOpen("salvato", ["id": m.id, "meal": meal, "date": date == core.today ? nil : date]) }).nutTopRule(i > 0)
+                    }, open: { router.nutOpen("salvato", ["id": m.id, "meal": meal, "date": date == core.today ? nil : date, "time": time, "pop": "1"]) }).nutTopRule(i > 0)
                 }
             }
         } else {
@@ -409,7 +433,7 @@ private struct NutCollectionTab: View {
             }
         }
         NutButton(title: kind == 0 ? L10n.s("Nuova ricetta") : (kind == 1 ? L10n.s("Gestisci i pasti salvati") : L10n.s("Nuovo alimento")), style: .ghost) {
-            switch kind { case 0: router.nutOpen("ricetta", ["new": "1", "meal": meal, "date": date == core.today ? nil : date]); case 1: router.nutOpen("salvati", ["meal": meal, "date": date == core.today ? nil : date]); default: router.nutOpen("nuovo", ["meal": meal, "date": date == core.today ? nil : date]) }
+            switch kind { case 0: router.nutOpen("ricetta", ["new": "1", "meal": meal, "date": date == core.today ? nil : date]); case 1: router.nutOpen("salvati", ["meal": meal, "date": date == core.today ? nil : date, "time": time]); default: router.nutOpen("nuovo", ["meal": meal, "date": date == core.today ? nil : date]) }
         }
     }
     private func match(_ s: String) -> Bool { filter.isEmpty || s.localizedCaseInsensitiveContains(filter.trimmingCharacters(in: .whitespaces)) }

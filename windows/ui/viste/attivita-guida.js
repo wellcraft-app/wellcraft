@@ -4,7 +4,7 @@ import { html, useEffect, useLayoutEffect, useRef, useState } from "../terze/pre
 import { get, leggi, calcola, prova } from "../nucleo.js";
 import { parteAccesa } from "../nav.js";
 import { s, f, nucleo } from "../lingua.js";
-import { oggi, sposta, scritto } from "../formati.js";
+import { oggi, sposta, scritto, decimale } from "../formati.js";
 import { Tasto, Icona, Menu, Interruttore, Passo, Foglio, useLarga, useNonSalvato } from "../componenti.js";
 import { anima } from "../movimento.js";
 import { daRegistrare, sportDi, miglia, MIGLIO } from "./attivita-comune.js";
@@ -25,7 +25,7 @@ const conta = (a, sport, n) => { const counts = { ...a.counts }; if (n) counts[s
 const tutte = (a) => Object.values(a.counts).reduce((t, x) => t + x, 0);
 const pesi = (a, k) => (k.conPesi ? a.strength ?? k.pesi : 0);
 const daDire = (a, k) => a.order.filter((x) => (k.recenti[x] ?? 0) < BASTA);
-const cifra = (x) => { const v = String(x).trim().replace(",", "."); return v === "" || Number.isNaN(+v) ? null : +v; };
+const cifra = (x) => decimale(x);
 /** Le domande da fare, nell'ordine. Le altre sono già risolte. */
 function passi(area, a, k) {
   const n = pesi(a, k), chiede = k.conPesi && (k.pesi === 0 || a.strength !== null);

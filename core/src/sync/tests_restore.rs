@@ -88,11 +88,11 @@ fn erasing_everywhere_takes_the_run_being_recorded() {
     let c = dev();
     let key = super::seal::GroupKey::generate().unwrap();
     run(&c, "sync.link", json!({ "key": key.encode(), "group": "g1", "relay": "http://127.0.0.1:7077", "slot": "telefono" }));
-    for (k, v) in [("run", r#"{"route":[[41.9,12.5]]}"#), ("rest", r#"{"until":"2026-12-28T10:00:00"}"#), ("run_map", "true")] {
+    for (k, v) in [("run", r#"{"route":[[41.9,12.5]]}"#), ("rest", r#"{"until":"2026-12-28T10:00:00"}"#), ("run_map", "true"), ("program.draft.7", r#"{"name":"Bozza inventata"}"#)] {
         c.execute("INSERT OR REPLACE INTO training_state (key, value) VALUES (?1, ?2)", (k, v)).unwrap();
     }
     run(&c, "system.erase_everywhere", json!({}));
-    assert_eq!(text(&c, "SELECT group_concat(key) FROM training_state WHERE key IN ('run', 'rest')"), "", "la corsa in corso è andata via");
+    assert_eq!(text(&c, "SELECT group_concat(key) FROM training_state WHERE key IN ('run', 'rest', 'program.draft.7')"), "", "la corsa in corso e la bozza sono andate via");
     assert_eq!(one(&c, "SELECT COUNT(*) FROM training_state WHERE key = 'run_map'"), 1, "la scelta sulla mappa resta: è di questo dispositivo");
 }
 

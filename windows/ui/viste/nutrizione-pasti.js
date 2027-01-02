@@ -1,10 +1,10 @@
 // I pasti di un giorno (MacDiaryDayView in mac/App/MacNutrition.swift): una riga per pasto, le voci si aprono sotto e allora l'elenco scorre dentro il riquadro.
 // Con la voce rapida (MacQuickEntrySheet), la modifica in blocco e la proposta di scalare dalla credenza (NutPantryOffer).
 import { html, useEffect, useLayoutEffect, useRef, useState } from "../terze/preact-htm.js";
-import { get, erroreDi, leggi, scrivi, aggiorna } from "../nucleo.js";
+import { get, erroreDi, calcola, scrivi, aggiorna } from "../nucleo.js";
 import { nav } from "../nav.js";
-import { s, f } from "../lingua.js";
-import { oggi, scritto, numero } from "../formati.js";
+import { s, f, nucleo } from "../lingua.js";
+import { oggi, scritto, numero, fuori } from "../formati.js";
 import { Riquadro, Tasto, Icona, Spunta, MenuTasto, MenuPunto, Apribile, Campo, Modulo, Menu, Vuoto, useBozza } from "../componenti.js";
 import { elimina } from "../annulla.js";
 import { anima, scorri } from "../movimento.js";
@@ -59,7 +59,8 @@ function TuttiInteri({ giorno, chiudi }) {
 /** Modifica in blocco: gli stessi comandi della riga, applicati a più voci. */
 function Blocco({ voci, scelte, scegli, largo, conferma, chiedi }) {
   const mie = voci.filter((v) => scelte.includes(chiave(v))), normali = mie.filter((v) => !v.quick), previste = normali.filter((v) => v.planned === 1);
-  const tuttePer = async (lista, fai) => { scegli([]); for (const v of lista) await fai(v); };
+  // Al primo errore ci si ferma: le voci non fatte restano scelte, per riprovare.
+  const tuttePer = async (lista, fai) => { scegli([]); for (const [i, v] of lista.entries()) if ((await fai(v)) === null) return scegli(lista.slice(i).map(chiave)); };
   return html`<div class="blocco-pasti"><p><b role="status">${!scelte.length ? s("Seleziona le voci") : scelte.length === 1 ? s("1 selezionata") : f("%lld selezionate", scelte.length)}</b><span class="spazio" /><${Tasto} tipo="collega" onClick=${() => scegli(voci.map(chiave))}>Tutte<//><${Tasto} tipo="collega" disabled=${!scelte.length} onClick=${() => scegli([])}>Nessuna<//></p>
     ${conferma && mie.length ? html`<p class="chiede-togli" role="alertdialog"><b>${mie.length === 1 ? s("Togliere la voce dai pasti?") : f("Togliere %lld voci dai pasti?", mie.length)}</b><span class="spazio" /><${Tasto} tipo="collega" autofocus onClick=${() => chiedi(false)}>Annulla<//><${Tasto} tipo="collega" pericolo onClick=${() => { chiedi(false); tuttePer(mie, (v) => scrivi(v.quick ? "nutrition.diary.quick_delete" : "nutrition.diary.delete", { id: (v.quick ? v.quick_id : v.id) ?? 0 })); }}>Togli<//></p>`
       : html`<p>${normali.length ? html`<${MenuTasto} classe="tasto collega" testo="Sposta in…" voci=${PASTI.map((x) => ({ testo: x, fai: () => tuttePer(normali, (v) => cambia(v, { meal: x })) }))} />` : html`<${Tasto} tipo="collega" disabled>Sposta in…<//>`}
@@ -73,7 +74,7 @@ function Pasto({ m, primo, riempie, aperto, intero, largo, kcal, eOggi, sceglie,
   const nomi = voci.slice(0, 6).map((v) => s(v.name)).join(", "), dettaglio = largo ? voci.slice(0, 6).map((v) => s(v.name) + (v.quick ? "" : ` ${num(v.grams)} g`)).join(", ") : nomi;
   const testa = voci.length === 0 ? html`<div class="testa-pasto"><span><b>${nome}</b><small>${s(eOggi ? "Da registrare" : "Niente registrato.")}</small></span><${Tasto} tipo="collega" aria-label=${aggiungiA} onClick=${aggiungi}>Aggiungi<//></div>`
     : html`<div class="testa-pasto"><button type="button" aria-expanded=${aperto} aria-label=${[nome, nomi, tutto].filter(Boolean).join(", ")} title=${s(aperto ? "Chiude le voci" : "Mostra le voci")} onClick=${gira}><b>${nome}<${Icona} nome=${aperto ? "su" : "giu"} lato=${18} /></b><small class=${riempie ? "due-righe" : ""}>${dettaglio}</small></button>
-      <div class=${"lato-pasto" + (largo ? " largo" : "")}>${(!kcal ? [] : largo ? [tutto] : colonna).map((x) => html`<span aria-hidden="true" onClick=${gira}>${x}</span>`)}${daFare.length > 0 && !sceglie && html`<${Tasto} tipo="collega" aria-label=${f("Mangiato, %@", nome)} onClick=${async () => { for (const v of daFare) await mangiato(v); }}>Mangiato<//>`}</div>
+      <div class=${"lato-pasto" + (largo ? " largo" : "")}>${(!kcal ? [] : largo ? [tutto] : colonna).map((x) => html`<span aria-hidden="true" onClick=${gira}>${x}</span>`)}${daFare.length > 0 && !sceglie && html`<${Tasto} tipo="collega" aria-label=${f("Mangiato, %@", nome)} onClick=${async () => { for (const v of daFare) if ((await mangiato(v)) === null) return; }}>Mangiato<//>`}</div>
       <${Tasto} tipo="tondo" aria-label=${aggiungiA} title=${aggiungiA} onClick=${aggiungi}><${Icona} nome="plus" lato=${20} /><//></div>`;
   // Una voce aggiunta entra con la dissolvenza degli elenchi; aprendo un pasto le sue voci ci sono e basta.
   const viste = useRef(null), gia = viste.current; useEffect(() => { viste.current = new Set(voci.map(chiave)); });
@@ -97,20 +98,29 @@ function Voce({ v, nuova, largo, kcal, sceglie, su, segna, modifica }) {
 
 /** Campo dei grammi di una voce: salva con Invio e quando si va altrove (A-09). */
 export function Grammi({ grammi, nome, salva, larga = 64 }) {
-  const [testo, setTesto] = useState(null), stato = useRef(); stato.current = { testo, grammi, salva };
-  const fatto = () => { const { testo: t, grammi: era, salva: fai } = stato.current; if (t === null) return; const v = numero(t, era, 2); setTesto(null); stato.current.testo = null; if (v > 0 && v !== era) fai(v); };
+  const [testo, setTesto] = useState(null), stato = useRef({}).current, va = useRef(null); Object.assign(stato, { testo, grammi, salva });
+  const lascia = () => { setTesto(null); stato.testo = null; };
+  // Il testo va via solo quando è salvato, e se intanto non se n'è scritto un altro. `va`: ciò che si sta salvando, che non si rimanda.
+  const fatto = async () => {
+    const { testo: t, grammi: era, salva: fai } = stato; if (t === null || va.current?.t === t) return; const v = numero(t, era, 2); if (v > 10000) return; if (!(v > 0) || v === (va.current?.v ?? era)) return lascia();
+    const mio = (va.current = { t, v }), r = await fai(v); if (va.current === mio) va.current = null; if (r && stato.testo === t) lascia();
+  };
   useEffect(() => () => fatto(), []);
-  return html`<input type="text" inputmode="decimal" class="destra" style=${{ width: larga + "px" }} aria-label=${nome} value=${testo ?? scritto(grammi, 2)} onInput=${(e) => setTesto(e.currentTarget.value)} onFocus=${(e) => e.currentTarget.select()} onKeyDown=${(e) => { if (e.key === "Enter") { e.preventDefault(); fatto(); } }} onBlur=${fatto} />`;
+  return html`<input type="text" inputmode="decimal" class="destra" style=${{ width: larga + "px" }} aria-label=${nome} aria-invalid=${testo === null ? null : fuori(testo, 10000)} value=${testo ?? scritto(grammi, 2)} onInput=${(e) => { stato.testo = e.currentTarget.value; setTesto(stato.testo); }} onFocus=${(e) => e.currentTarget.select()} onKeyDown=${(e) => { if (e.key === "Enter") { e.preventDefault(); fatto(); } }} onBlur=${fatto} />`;
 }
 
 /** Voce rapida, solo calorie e macro: `nutrition.diary.quick_save` (con `id` modifica), `quick_delete` la toglie. */
 export function VoceRapida({ giorno, voce, chiudi }) {
-  const [x, setX] = useState({ meal: "Pranzo", label: "", time: "", kcal: "0", protein: "0", carbs: "0", fat: "0" }), [letta, setLetta] = useState(!voce);
-  useEffect(() => { if (voce) leggi("nutrition.diary.quick_get", { id: voce.quick_id }).then((q) => { if (q) setX({ meal: q.meal || "Pranzo", label: q.label ?? "", time: q.time ?? "", ...Object.fromEntries(["kcal", "protein", "carbs", "fat"].map((k) => [k, scritto(q[k] ?? 0, 2)])) }); setLetta(true); }); }, []);
+  const [x, setX] = useState({ meal: "Pranzo", label: "", time: "", kcal: "0", protein: "0", carbs: "0", fat: "0" }), [letta, setLetta] = useState(!voce), [errore, setErrore] = useState(null), alcol = useRef(0), letti = useRef({}), va = useRef(false);   // `letti`: un numero non toccato torna com'era, con tutte le sue cifre
+  // Finché la voce non è letta non si salva: i macro andrebbero a zero.
+  const prendi = () => { setErrore(null); calcola("nutrition.diary.quick_get", { id: voce.quick_id }).then(({ ok, data: q, error }) => { if (!ok || !q) return setErrore(error?.message ?? "Non riesco a leggere i dati"); setX({ meal: q.meal || "Pranzo", label: q.label ?? "", time: q.time ?? "", ...Object.fromEntries(["kcal", "protein", "carbs", "fat"].map((k) => [k, scritto(q[k] ?? 0, 2)])) }); alcol.current = q.alcohol ?? 0; letti.current = q; setLetta(true); }); };
+  useEffect(() => { if (voce) prendi(); }, []);
   useBozza(x, letta);
-  const v = Object.fromEntries(["kcal", "protein", "carbs", "fat"].map((k) => [k, numero(x[k], null, 2) ?? 0])), pronta = v.kcal > 0 || v.protein + v.carbs + v.fat > 0;
-  const salva = async () => { if (!pronta) return; const a = { date: giorno, meal: x.meal, protein: v.protein, carbs: v.carbs, fat: v.fat }; if (v.kcal > 0) a.kcal = v.kcal; if (voce || x.label) a.label = x.label; if (voce || x.time) a.time = x.time; if (voce) a.id = voce.quick_id; if (await scrivi("nutrition.diary.quick_save", a)) chiudi(); };
-  const testo = (nome, k, cifra) => html`<${Campo} titolo=${nome}><input type="text" inputmode=${cifra ? "decimal" : null} value=${x[k]} onFocus=${cifra ? (e) => e.currentTarget.select() : null} onInput=${(e) => setX({ ...x, [k]: e.currentTarget.value })} /><//>`;
+  const v = Object.fromEntries(["kcal", "protein", "carbs", "fat"].map((k) => [k, numero(x[k], letti.current[k], 2) ?? 0])), tetto = (k) => (k === "kcal" ? 10000 : 1000), pronta = letta && Object.keys(v).every((k) => !fuori(x[k], tetto(k))) && (v.kcal > 0 || v.protein + v.carbs + v.fat > 0);
+  // Senza le kcal le calcola il nucleo: gli serve anche l'alcol che la voce ha già, e che qui non si vede. Un secondo clic mentre si salva farebbe due voci.
+  const salva = async () => { if (!pronta || va.current) return; va.current = true; const a = { date: giorno, meal: x.meal, protein: v.protein, carbs: v.carbs, fat: v.fat }; if (v.kcal > 0) a.kcal = v.kcal; else if (alcol.current > 0) a.alcohol = alcol.current; if (voce || x.label) a.label = x.label; if (voce || x.time) a.time = x.time; if (voce) a.id = voce.quick_id; if (await scrivi("nutrition.diary.quick_save", a)) chiudi(); else va.current = false; };
+  const testo = (nome, k, cifra) => html`<${Campo} titolo=${nome}><input type="text" inputmode=${cifra ? "decimal" : null} aria-invalid=${cifra ? fuori(x[k], tetto(k)) : null} value=${x[k]} onFocus=${cifra ? (e) => e.currentTarget.select() : null} onInput=${(e) => setX({ ...x, [k]: e.currentTarget.value })} /><//>`;
+  if (errore) return html`<div class="voce-rapida"><h2 class="grande">${s("Modifica la voce rapida")}</h2><div class="esito-lettura" role="alert"><${Icona} nome="alert" lato=${20} /><div><p>${nucleo(errore)}</p><${Tasto} onClick=${prendi}>Riprova<//></div></div><footer class="comandi senza-margine"><span class="spazio" /><${Tasto} onClick=${chiudi}>Annulla<//></footer></div>`;
   return html`<div class="voce-rapida" onKeyDown=${(e) => { if (e.key === "Enter" && e.target.tagName === "INPUT") { e.preventDefault(); salva(); } }}><h2 class="grande">${s(voce ? "Modifica la voce rapida" : "Voce rapida")}</h2><small>${s("Per quando non hai un alimento da cercare: scrivi le calorie, oppure solo i macro e le calorie le calcola il nucleo.")}</small>
     <${Modulo}><${Campo} titolo="Pasto"><${Menu} valore=${x.meal} voci=${PASTI_MENU} cambia=${(m) => setX({ ...x, meal: m })} /><//>${testo("Nome (facoltativo)", "label")}${testo("Orario (HH:MM, facoltativo)", "time")}${testo("kcal", "kcal", true)}${testo("Proteine (g)", "protein", true)}${testo("Carboidrati (g)", "carbs", true)}${testo("Grassi (g)", "fat", true)}<//>
     <footer class="comandi senza-margine">${voce && html`<${Tasto} pericolo onClick=${async () => { chiudi(); await elimina("nutrition.diary.quick_delete", { id: voce.quick_id }, x.label || s("Voce rapida")); }}>Elimina<//>`}<span class="spazio" /><${Tasto} onClick=${chiudi}>Annulla<//><${Tasto} tipo="primario" disabled=${!pronta} onClick=${salva}>Salva<//></footer></div>`;

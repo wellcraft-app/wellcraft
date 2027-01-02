@@ -215,7 +215,7 @@ struct MacTrainingSessionTile: View {
                 under(f, t)
                 if f.empty { DeskEmpty(text: "Questo giorno non ha ancora esercizi.").padding(.top, 8) }
                 if f.lines.isEmpty { Spacer(minLength: 8) }
-                else { list(f, DeskTouch.least > 0 ? (whole ? .greatestFiniteMagnitude : CGFloat(min(6, f.lines.count)) * (Rows.tight + 1) + (f.lines.count > 6 ? Rows.foot : 0)) : cell.inner - used, t).padding(.top, 8).frame(maxHeight: .infinity, alignment: .top) }
+                else { list(f, DeskTouch.least > 0 ? (whole ? .greatestFiniteMagnitude : CGFloat(min(6, f.lines.count)) * (Rows.tight + 1) + (f.lines.count > 6 ? Rows.foot : 0) + (f.past ? LastTime.high : 0)) : cell.inner - used, t).padding(.top, 8).frame(maxHeight: .infinity, alignment: .top) }
                 buttons(f)
             }
         }
@@ -316,7 +316,7 @@ struct MacTrainingMusclesTile: View {
             let n = m["sets"].int ?? 0
             VStack(spacing: 5) {
                 HStack {
-                    Text(L10n.s(m["muscle"].str)).deskType(.note).deskLines(1)
+                    Text(L10n.kind(m["muscle"].str)).deskType(.note).deskLines(1)
                     Spacer(minLength: 8)
                     Text(week ? String(localized: "\(n) serie · \(MacFmt.number(m["per_week"].double, 1)) a settimana") : n == 1 ? L10n.s("1 serie") : String(localized: "\(n) serie")).deskType(.note, .semibold).monospacedDigit().fixedSize()
                 }

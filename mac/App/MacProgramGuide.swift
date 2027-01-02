@@ -340,7 +340,7 @@ struct MacProgramGuide: View {
             ForEach(a.include, id: \.self) { id in
                 let e = core.get("training.exercises.get", ["id": id]), n = L10n.s(e["name"].str)
                 HStack(spacing: 10) {
-                    Text(n).deskType(.body, .medium); Text(L10n.s(e["muscle"].str)).deskType(.note).foregroundStyle(t.sub); Spacer(minLength: 0)
+                    Text(n).deskType(.body, .medium); Text(L10n.kind(e["muscle"].str)).deskType(.note).foregroundStyle(t.sub); Spacer(minLength: 0)
                     Button { a.include.removeAll { $0 == id } } label: { Image(systemName: "xmark") }.buttonStyle(.deskIcon).accessibilityLabel("Togli \(n)")
                 }
             }
@@ -432,6 +432,12 @@ enum PlateText {
         let parts = loose ? text.split { $0 == ";" || $0.isWhitespace }.map { $0.trimmingCharacters(in: [","]).replacingOccurrences(of: ",", with: ".") } : text.split(separator: ",").map(String.init)
         return Array(Set(parts.compactMap(Double.init).filter { $0 > 0 && $0 <= 100 })).sorted(by: >)
     }
+    /// Ciò che si scrive nel campo. «2,5» da solo è un disco da due e mezzo, non un 2 e un 5; «25,20» restano due dischi.
+    static func typed(_ text: String) -> [Double] {
+        let p = text.trimmingCharacters(in: .whitespaces).split(separator: ",", omittingEmptySubsequences: false)
+        if p.count == 2, let a = Int(p[0]), a < 10, p[1].allSatisfy(\.isNumber), let v = Double("\(p[0]).\(p[1])"), v > 0, (v * 4).rounded() == v * 4, v != v.rounded() { return [v] }
+        return read(text)
+    }
     static func stored(_ p: [Double]) -> String { p.map { $0 == $0.rounded() ? "\(Int($0))" : "\($0)" }.joined(separator: ",") }
     static func shown(_ p: [Double]) -> String { p.map { $0.formatted(.number.precision(.fractionLength(0...3)).grouping(.never)) }.joined(separator: "; ") }
 }
@@ -447,7 +453,7 @@ struct MacPlatesField: View {
             .help(L10n.s("Per esempio 20; 10; 2,5"))
     }
     private func save() {
-        let new = PlateText.read(text)
+        let new = PlateText.typed(text)
         if !new.isEmpty, new != saved { if PlateText.stored(new) == Self.base { core.perform("settings.delete", ["key": "training.plates"]) } else { core.put("training.plates", PlateText.stored(new)) } }
         text = PlateText.shown(new.isEmpty ? saved : new)
     }

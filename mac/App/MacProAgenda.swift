@@ -102,7 +102,7 @@ struct MacAppointmentForm: View {
             }.deskRow("Cliente", menu: true)
             DatePicker("Quando", selection: $start).deskRow("Quando")
             DeskStep(String(localized: "Durata: \(minutes) min"), value: $minutes, in: 15...240, step: 15)
-            Picker("Tipo", selection: $kind) { ForEach(kinds, id: \.self) { Text(L10n.s($0)).tag($0) } }.deskRow("Tipo", menu: true)
+            Picker("Tipo", selection: $kind) { ForEach(kinds, id: \.self) { Text(L10n.kind($0)).tag($0) } }.deskRow("Tipo", menu: true)
             TextField("Luogo", text: $place, prompt: Text("")).deskRow("Luogo")
             TextField("Nota privata", text: $note, axis: .vertical).lineLimit(2...4).deskRow("Nota privata", multiline: true)
         }

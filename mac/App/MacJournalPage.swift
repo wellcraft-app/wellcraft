@@ -287,7 +287,7 @@ struct MacJournalCheckin: View {
                         Text(state.draft.sleepWrong ? "Scrivi le ore da 0 a 24 e i minuti da 0 a 59." : "1 è il minimo, 5 il massimo. Puoi saltare ciò che vuoi.").deskType(.note).foregroundStyle(state.draft.sleepWrong ? t.ink : t.sub).fixedSize(horizontal: false, vertical: true)
                         shape {
                             MacJournalScales(answers: $state.draft.answers, live: true, wide: wide, low: cell.height < 500)
-                            MacJournalSleepNote(draft: $state.draft, fromHealth: sleep["source"].str == "health", wide: wide)
+                            MacJournalSleepNote(draft: $state.draft, fromHealth: sleep["source"].str == "health", slept: sleep, wide: wide)
                         }
                     }
                     #if os(iOS)
@@ -337,7 +337,7 @@ struct MacJournalCheckin: View {
         }
     }
     @ViewBuilder private func fields(_ sleep: J) -> some View {
-        JournalQuestions(draft: $state.draft, sleepFromHealth: sleep["source"].str == "health")
+        JournalQuestions(draft: $state.draft, sleepFromHealth: sleep["source"].str == "health", slept: sleep)
         actions(fill: false).padding(.top, 4)
     }
 

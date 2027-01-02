@@ -58,6 +58,76 @@ private extension View {
     }
 }
 
+// MARK: - La lingua, prima di tutto
+
+/// Al primissimo avvio, prima del benvenuto: English già scelto, Italiano accanto. Le parole stanno qui nelle due lingue, fuori dal catalogo.
+struct LanguageFirst: View {
+    let done: (String) -> Void
+    @State private var code = "en"
+    @Environment(\.colorScheme) private var scheme
+
+    var body: some View {
+        let t = CraftTheme(dark: scheme == .dark)
+        GeometryReader { g in
+            ZStack(alignment: .top) {
+                #if os(iOS)
+                OBHero(model: OBModel(), top: g.safeAreaInsets.top, dark: scheme == .dark)
+                #endif
+                VStack(spacing: 0) {
+                    ScrollView {
+                        VStack(spacing: 0) {
+                            mark
+                            VStack(spacing: 4) {
+                                Text(verbatim: "Choose your language").obFont(24, .semibold, .title2).accessibilityAddTraits(.isHeader)
+                                Text(verbatim: "Scegli la lingua").obFont(17).foregroundStyle(t.sub)
+                            }.multilineTextAlignment(.center).fixedSize(horizontal: false, vertical: true).padding(.top, 52).padding(.bottom, 24)
+                            // Accanto; una sotto l'altra solo coi caratteri molto grandi.
+                            ViewThatFits(in: .horizontal) {
+                                HStack(spacing: 10) { choice("en", "English", t); choice("it", "Italiano", t) }
+                                VStack(spacing: 10) { choice("en", "English", t); choice("it", "Italiano", t) }
+                            }.frame(maxWidth: 440)
+                        }.padding(.horizontal, 14).padding(.bottom, 24).frame(maxWidth: .infinity)
+                    }
+                    go.padding(.horizontal, 14).padding(.bottom, 14).frame(maxWidth: 620)
+                }
+            }.frame(maxWidth: .infinity)
+        }.foregroundStyle(t.ink).background(t.background.ignoresSafeArea())
+    }
+    private var mark: some View {
+        VStack(spacing: 14) {
+            CraftLogoMark(lineWidth: 7).frame(width: 120, height: 60).accessibilityHidden(true)
+            Text(verbatim: "WellCraft").obFont(34, .semibold, .largeTitle).tracking(-1.3).foregroundStyle(.white).lineLimit(1).minimumScaleFactor(0.7)
+        }.dynamicTypeSize(...DynamicTypeSize.xLarge).padding(.bottom, 40).frame(maxWidth: .infinity).frame(height: OB.titleBlock, alignment: .bottom)
+        #if os(macOS)
+            .background { LinearGradient(stops: CraftArea.today.bandStops, startPoint: .leading, endPoint: .trailing)
+                .clipShape(UnevenRoundedRectangle(bottomLeadingRadius: 23, bottomTrailingRadius: 23)).padding(.horizontal, -14).padding(.top, -400) }
+        #endif
+    }
+    private func choice(_ c: String, _ name: String, _ t: CraftTheme) -> some View {
+        let on = code == c
+        return Button { code = c } label: {
+            HStack(spacing: 12) {
+                Text(verbatim: name).obFont(17, on ? .semibold : .regular).lineLimit(1)
+                Spacer(minLength: 8)
+                if on { CraftIcon(name: "check", size: 20).accessibilityHidden(true) }
+            }.padding(.horizontal, 18).padding(.vertical, 8).frame(minHeight: 56)
+                .background(t.surface, in: RoundedRectangle(cornerRadius: 18))
+                .overlay(RoundedRectangle(cornerRadius: 18).strokeBorder(on ? t.ink : t.edge, lineWidth: on ? 2 : 1)).contentShape(Rectangle())
+        }.buttonStyle(.plain).accessibilityAddTraits(on ? .isSelected : [])
+    }
+    @ViewBuilder private var go: some View {
+        let title = code == "it" ? "Continua" : "Continue"
+        #if os(macOS)
+        Button { done(code) } label: { Text(verbatim: title) }.buttonStyle(.deskPrimary).keyboardShortcut(.defaultAction).padding(.bottom, 14)
+        #else
+        Button { done(code) } label: {
+            Text(verbatim: title).todayFont(17, .semibold).frame(maxWidth: .infinity, minHeight: 52)
+                .foregroundStyle(CraftTheme(dark: scheme == .dark).onAction).background(CraftTheme(dark: scheme == .dark).action, in: Capsule())
+        }.buttonStyle(CraftPressStyle())
+        #endif
+    }
+}
+
 // MARK: - Flusso
 
 struct OnboardingFlow: View {
@@ -84,6 +154,12 @@ struct OnboardingFlow: View {
         _pageID = State(initialValue: step)
         let accepted = review || (CoreStore.shared.get("settings.get", ["key": "onboarding.terms"])["value"].string == "true")
         _terms = State(initialValue: accepted)
+    }
+
+    /// Nessun passo fatto e nessuna lingua già scelta per l'app: solo allora la si chiede.
+    static var untouched: Bool {
+        OB.savedStep() == nil && !GuideState.here.open && !(CraftLaunch.remembers && L10n.chosen != "system")
+            && CoreStore.shared.get("settings.get", ["key": "onboarding.terms"])["value"].string != "true"
     }
 
     private var t: CraftTheme { CraftTheme(dark: scheme == .dark) }

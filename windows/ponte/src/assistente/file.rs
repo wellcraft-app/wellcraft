@@ -60,7 +60,12 @@ pub fn drop_folder(p: &Path) {
 }
 fn gone(p: &Path) -> Result<()> {
     for n in 0..20 {
-        let r = if p.is_dir() { std::fs::remove_dir_all(p) } else if p.exists() { std::fs::remove_file(p) } else { return Ok(()) };
+        let r = match p.metadata() {
+            Ok(m) if m.is_dir() => std::fs::remove_dir_all(p),
+            Ok(_) => std::fs::remove_file(p),
+            Err(e) if e.kind() == std::io::ErrorKind::NotFound => return Ok(()),
+            Err(e) => Err(e),
+        };
         if n == 19 {
             return r;
         }

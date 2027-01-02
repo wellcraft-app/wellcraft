@@ -22,6 +22,7 @@ struct MoreSyncDevicesScreen: View {
         MorePage(title: "Sincronizzazione") {
             if sync.state == "unlinked" { unlinked } else { linked }
             if let m = sync.note { MoreWarnLine(text: m, failed: sync.failed) }
+            if let note = sync.copyNote { MoreWarn(lead: note) }
             // Porta all'offerta con i piani di prova: fuori dall'archivio per Apple.
             if !CraftStore.hidesUnfinished {
                 MoreLabel(text: "Altro")

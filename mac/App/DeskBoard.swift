@@ -191,12 +191,22 @@ extension EnvironmentValues { var deskRoom: CGFloat? { get { self[DeskRoomKey.se
 struct DeskHeading: View {
     let title: String
     var detail = ""
+    /// Una frase al posto della riga della data, subito sotto il titolo. `wraps`: a capo, quando accanto ai comandi non ci sta intera.
+    var caption: String?
+    var wraps = false
     var body: some View {
         VStack(alignment: .leading, spacing: 3) {
             Text(L10n.s(title)).deskType(.title, .semibold).tracking(-0.8).lineLimit(1).minimumScaleFactor(0.8).accessibilityAddTraits(.isHeader)
+            if let caption {
+                if wraps {
+                    // Occupa una riga sola come nelle altre sezioni, e la seconda scende nello spazio sotto: comandi e nota restano fermi.
+                    Text(verbatim: " ").deskType(.body, .medium).accessibilityHidden(true).frame(width: 300, alignment: .leading)
+                        .overlay(alignment: .topLeading) { Text(verbatim: caption).deskType(.note, .medium).opacity(0.92).frame(width: 300, alignment: .leading).fixedSize(horizontal: false, vertical: true) }
+                } else { Text(verbatim: caption).deskType(.body, .medium).opacity(0.92).fixedSize() }
+            }
             // Senza data lo spazio resta: il campo della nota non sale.
-            Text(verbatim: detail.isEmpty ? " " : detail).deskType(.body, .medium).lineLimit(1).minimumScaleFactor(0.8).opacity(0.92).accessibilityHidden(detail.isEmpty)
-        }.frame(width: 190, alignment: .leading).deskStay("titolo \(title) \(detail)")
+            else { Text(verbatim: detail.isEmpty ? " " : detail).deskType(.body, .medium).lineLimit(1).minimumScaleFactor(0.8).opacity(0.92).accessibilityHidden(detail.isEmpty) }
+        }.frame(width: caption == nil ? 190 : nil, alignment: .leading).deskStay("titolo \(title) \(detail)")
     }
 }
 
@@ -207,7 +217,7 @@ struct DeskBoardPage<Trail: View, Content: View>: View {
     let title: String
     /// Una riga breve accanto al titolo, per esempio il giorno.
     var detail = ""
-    /// Un testo più lungo: sotto il campo della nota, per esteso.
+    /// Una frase da vedere sempre, per esteso: sta subito sotto il titolo.
     var caption: String?
     let place: QuickNoteField.Place
     let widgets: [DeskWidget]
@@ -262,18 +272,14 @@ struct DeskBoardPage<Trail: View, Content: View>: View {
         VStack(alignment: .leading, spacing: 14) {
             // Una riga sola, alta uguale in tutte le sezioni: il titolo a sinistra, tutti i comandi insieme a destra, la nota per prima. Se non ci
             // stanno si stringono prima loro, poi «Chiedi», poi gli spazi; la nota tiene il nome; per ultimo scorrono, senza andare a capo.
-            HStack(alignment: .center, spacing: 16) {
-                heading
+            if caption != nil {
                 ViewThatFits(in: .horizontal) {
-                    commands(editing)
-                    commands(editing, gear: true)
-                    commands(editing, gear: true, all: true)
-                    commands(editing, gear: true, all: true, note: true)
-                    commands(editing, gear: true, all: true, note: true, gap: 8)
-                    commands(editing, gear: true, all: true, note: true, gap: 5)
-                    commands(editing, gear: true, all: true, note: true, slides: true, gap: 5)
+                    HStack(alignment: .center, spacing: 16) { heading(); commands(editing) }
+                    HStack(alignment: .center, spacing: 16) { heading(); commands(editing, gear: true) }
+                    HStack(alignment: .center, spacing: 16) { heading(); commands(editing, gear: true, all: true) }
+                    HStack(alignment: .center, spacing: 16) { heading(wraps: true); fitting(editing) }
                 }
-            }
+            } else { HStack(alignment: .center, spacing: 16) { heading(); fitting(editing) } }
             // La nota resta al suo posto anche in modifica, solo nascosta: quello che si è scritto non si perde.
             let open = notes.open(place)
             if open || editing {
@@ -287,7 +293,6 @@ struct DeskBoardPage<Trail: View, Content: View>: View {
             }
             // Sotto il campo, così il campo sta nello stesso punto anche dove ci sono le schede.
             DeskTabRow().deskStay("schede")
-            if let caption { Text(verbatim: caption).deskType(.body, .medium).opacity(0.92).fixedSize(horizontal: false, vertical: true).deskStay(caption) }
         }
         .foregroundStyle(.white)
         .padding(.horizontal, DeskBoardMetrics.side + 12).padding(.top, 20).padding(.bottom, 70)
@@ -301,8 +306,19 @@ struct DeskBoardPage<Trail: View, Content: View>: View {
         }.deskBand()
     }
 
-    private var heading: some View {
-        DeskHeading(title: title, detail: detail)
+    private func heading(wraps: Bool = false) -> some View {
+        DeskHeading(title: title, detail: detail, caption: caption, wraps: wraps)
+    }
+    private func fitting(_ editing: Bool) -> some View {
+        ViewThatFits(in: .horizontal) {
+            commands(editing)
+            commands(editing, gear: true)
+            commands(editing, gear: true, all: true)
+            commands(editing, gear: true, all: true, note: true)
+            commands(editing, gear: true, all: true, note: true, gap: 8)
+            commands(editing, gear: true, all: true, note: true, gap: 5)
+            commands(editing, gear: true, all: true, note: true, slides: true, gap: 5)
+        }
     }
     private func commands(_ editing: Bool, gear: Bool = false, all: Bool = false, note: Bool = false, slides: Bool = false, gap: CGFloat = 12) -> some View {
         HStack(spacing: gap) {

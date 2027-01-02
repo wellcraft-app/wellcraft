@@ -9,16 +9,17 @@ import { BarraAnnulla, chiudi as chiudiAnnulla } from "./annulla.js";
 import { applicaTema } from "./tema.js";
 import { ElencoTasti, TASTI } from "./tasti.js";
 import { Cerca } from "./cerca.js";
-import { sincro, sincronizza, condivise } from "./sincro.js";
+import { sincro, sincronizza, ripulisci } from "./sincro.js";
 import { avvisi } from "./avvisi.js";
 import { Palco } from "./palco.js";
 import { anima, scorri } from "./movimento.js";
-import { PulsantiFinestra } from "./finestra.js";
+import { PulsantiFinestra, StrisciaFinestra } from "./finestra.js";
 import { PillolaTimer } from "./viste/timer.js";
 import { controllaResti } from "./resti.js";
 import { Novita, PulsanteAggiorna } from "./aggiornamenti.js";
 import { Colonna, segnoIA, usaColonna } from "./assistente.js";
 import { Guida } from "./viste/benvenuto-guida.js";
+import { DomandaChiusura } from "./chiusura-domanda.js";
 
 function Barra() {
   const d = useRef(), stretta = nav.stretta, lista = aree(), [fuoco, setFuoco] = useState(-1);
@@ -35,7 +36,7 @@ function Barra() {
 /** Una richiesta arrivata con la sincronizzazione non cancella da sola: decide la persona (EraseAsked, apple/App/MorePrivacyAI.swift). */
 export async function rispondiCancella(si) {
   const r = await scrivi(si ? "sync.erase.confirm" : "sync.erase.refuse");
-  if (r?.erased) { condivise.cancellate(); avvisi.dimentica(); controllaResti(); }
+  if (r?.erased) { ripulisci(); controllaResti(); }
 }
 const CancellaQui = () => html`<${Foglio} titolo="Cancellare tutto anche qui?" nuda chiudi=${() => {}}><p>${s("Un altro dispositivo collegato ha chiesto di cancellare tutti i tuoi dati. Se non sei stato tu, tieni i dati e controlla i dispositivi collegati in Sincronizzazione.")}</p>
   <footer class="comandi"><${Tasto} pericolo onClick=${() => rispondiCancella(true)}>${s("Cancella tutto qui")}<//><${Tasto} tipo="primario" autofocus onClick=${() => rispondiCancella(false)}>${s("Tieni i dati")}<//></footer><//>`;
@@ -51,8 +52,8 @@ export function Guscio({ prova, sola }) {
   useEffect(() => { chiudiAnnulla(); }, []);
   const chiudiErrore = () => mostraErrore(null);
   return html`<div class=${"guscio" + (sola ? " sola" : nav.stretta ? " stretto" : "") + (colonna ? " con-chat" : "")}>${!sola && html`<${Barra} />`}
-    <main tabindex="-1" ref=${main} style=${{ right: (sola ? 0 : chat.spazio) + "px" }}>${prova && html`<div class="avviso-prova" role="note">${s("Dati di prova, inventati.")}</div>`}<${Palco} vista=${nav.vista} pagine=${PAGINE} /></main>${!sola && html`<${Colonna} su=${colonna} />`}
-    <${PulsantiFinestra} vista=${nav.vista} /><${BarraAnnulla} /><${PillolaTimer} />${nav.palette && html`<${Cerca} />`}${nav.tasti && html`<${ElencoTasti} />`}<${Guida} /><${Novita} />
+    <main tabindex="-1" ref=${main} style=${{ right: (sola ? 0 : chat.spazio) + "px" }}>${prova && html`<div class="avviso-prova" role="note">${s("Dati di prova, inventati.")}</div>`}<${Palco} vista=${nav.vista} pagine=${PAGINE} /><${StrisciaFinestra} vista=${nav.vista} /></main>${!sola && html`<${Colonna} su=${colonna} />`}
+    <${PulsantiFinestra} vista=${nav.vista} /><${BarraAnnulla} /><${PillolaTimer} />${nav.palette && html`<${Cerca} />`}${nav.tasti && html`<${ElencoTasti} />`}<${Guida} /><${Novita} /><${DomandaChiusura} />
     ${get("sync.erase.asked")?.asked && html`<${CancellaQui} />`}
     ${stato.errore && html`<${Foglio} titolo="Non è riuscito" chiudi=${chiudiErrore}><p>${s(stato.errore.message)}</p><footer class="comandi">${stato.errore.riprova && html`<${Tasto} onClick=${() => { const { riprova } = stato.errore; chiudiErrore(); riprova(); }}>Riprova<//>`}<${Tasto} tipo="primario" autofocus onClick=${chiudiErrore}>OK<//></footer><//>`}</div>`;
 }

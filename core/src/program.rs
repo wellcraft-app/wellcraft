@@ -6,10 +6,11 @@ use crate::store::{opt_i, row, rows};
 use crate::{dispatch, CoreError, CoreResult};
 use rusqlite::Connection;
 use serde_json::{json, Map, Value};
+use sha2::{Digest, Sha256};
 use std::collections::HashSet;
 
 const PROGRAM_KEYS: &[&str] = &["format", "version", "id", "name", "goal", "days_per_week", "minutes", "rep_scheme", "deload", "days",
-    "cycles", "deload_at", "rir_weeks", "rir_sets", "color", "icon"];
+    "cycles", "deload_at", "rir_weeks", "rir_sets", "color", "icon", "revision"];
 const DAY_KEYS: &[&str] = &["id", "name", "kind", "exercises", "gym", "weekdays"];
 const EXERCISE_KEYS: &[&str] = &["id", "exercise_id", "name", "muscle", "equipment", "sets", "reps", "reps_min", "reps_max", "rir", "load_kg", "rest_s", "superset", "custom",
     "weeks", "set_list", "note"];
@@ -1376,7 +1377,23 @@ fn has_exercises(program: &Value) -> bool {
     program["days"].as_array().is_some_and(|d| d.iter().any(|d| d["exercises"].as_array().is_some_and(|e| !e.is_empty())))
 }
 
+/// `training.programs.get`: la scheda con la sua `revision`, l'impronta di ciò che un salvataggio riscrive.
+/// I giorni della settimana non contano: si cambiano dalla settimana, e chi salva li manda solo se li ha toccati.
+pub(crate) fn revised(mut p: Value) -> Value {
+    let pick = |v: &Value, keys: &[&str]| -> Vec<Value> { keys.iter().map(|k| v[*k].clone()).collect() };
+    let days: Vec<Value> = p["days"].as_array().into_iter().flatten().map(|d| {
+        let ex: Vec<Vec<Value>> = d["exercises"].as_array().into_iter().flatten().map(|e| pick(e, &["exercise_id", "sets", "reps_min", "reps_max", "rir",
+            "load_kg", "rest_s", "superset", "custom", "weeks", "set_list", "note"])).collect();
+        json!([pick(d, &["id", "name", "kind", "gym"]), ex])
+    }).collect();
+    let head = pick(&p, &["name", "goal", "days_per_week", "minutes", "rep_scheme", "deload", "cycles", "deload_at", "rir_weeks", "rir_sets", "color", "icon"]);
+    let mark: String = Sha256::digest(json!([head, days]).to_string().as_bytes())[..8].iter().map(|b| format!("{b:02x}")).collect();
+    p["revision"] = json!(mark);
+    p
+}
+
 /// `training.programs.save`: salvataggio dall'interfaccia (programma completo, anche bozza).
+/// `expected` (facoltativo) è la `revision` letta con `get`: se intanto la scheda è cambiata risponde `changed` e non scrive.
 pub fn save(conn: &Connection, a: &Value) -> CoreResult<Value> {
     save_as(conn, a, None)
 }
@@ -1385,15 +1402,25 @@ pub fn save(conn: &Connection, a: &Value) -> CoreResult<Value> {
 /// programma stesso (per esempio quello di `programs.get`) non conta.
 pub fn save_as(conn: &Connection, a: &Value, written_by: Option<&str>) -> CoreResult<Value> {
     let activate = a["activate"].as_bool().unwrap_or(false);
-    let (program, mut c) = check(conn, a, false, false)?;
+    // Il confronto e la scrittura stanno nella stessa transazione.
+    let tx = crate::store::begin(conn)?;
+    if let (Some(id), false) = (opt_i(a, "id"), a["expected"].is_null()) {
+        let expected = a["expected"].as_str().ok_or_else(|| CoreError::arg("expected"))?;
+        if revised(crate::training::program(&tx, id)?)["revision"] != expected {
+            return Err(CoreError::new("changed", "Questa scheda è cambiata altrove dopo che l’hai aperta: non è stato salvato nulla. Chiudi e riaprila per vedere com’è ora."));
+        }
+    }
+    let (program, mut c) = check(&tx, a, false, false)?;
     if activate && !has_exercises(&program) {
         c.err("days", "Per attivare la scheda serve almeno un giorno con esercizi.");
     }
     if !c.errors.is_empty() {
         return Err(CoreError::new("invalid_program", message(&c.errors)));
     }
-    let (id, _) = write(conn, &program, activate, false, written_by)?;
-    Ok(json!({ "id": id }))
+    let (id, _) = write(&tx, &program, activate, false, written_by)?;
+    let revision = revised(crate::training::program(&tx, id)?)["revision"].clone();
+    tx.commit()?;
+    Ok(json!({ "id": id, "revision": revision }))
 }
 
 /// `training.programs.apply {program, dry_run?, activate?, create_missing?, strict?}`.

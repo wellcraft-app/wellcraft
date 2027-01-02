@@ -225,7 +225,7 @@ struct MacExercisesView: View {
         DeskSplit {
             if !phone || now == nil { VStack(spacing: 0) {
                 picks {
-                    DeskPick { Picker("Muscolo", selection: $muscle) { Text("Tutti i muscoli").tag(""); ForEach(muscles, id: \.self) { Text(L10n.s($0)).tag($0) } } }.fixedSize()
+                    DeskPick { Picker("Muscolo", selection: $muscle) { Text("Tutti i muscoli").tag(""); ForEach(muscles, id: \.self) { Text(L10n.kind($0)).tag($0) } } }.fixedSize()
                     DeskPick { Picker("Ordine", selection: $order) { Text("Più eseguiti").tag("sessions"); Text("Più recenti").tag("date"); Text("Nome").tag("name") } }.fixedSize()
                     DeskPick { Picker("Periodo", selection: $days) { ForEach(TrainPeriod.options, id: \.0) { Text(L10n.s($0.1)).tag($0.0) } } }.fixedSize()
                     if !phone { Spacer(minLength: 0) }
@@ -268,7 +268,7 @@ struct MacExercisesView: View {
                 head {
                     VStack(alignment: .leading, spacing: 4) {
                         Text(verbatim: ExerciseText.name(e)).deskType(.big, .semibold).tracking(-0.6).fixedSize(horizontal: false, vertical: true).accessibilityAddTraits(.isHeader)
-                        Text([L10n.s(e["muscle"].str), L10n.isItalian ? e["equipment"].str : gearName(e["equipment"].str), ExerciseText.times(e)].filter { !$0.isEmpty }.joined(separator: " · ")).deskType(.note).foregroundStyle(t.sub)
+                        Text([L10n.kind(e["muscle"].str), L10n.isItalian ? e["equipment"].str : gearName(e["equipment"].str), ExerciseText.times(e)].filter { !$0.isEmpty }.joined(separator: " · ")).deskType(.note).foregroundStyle(t.sub)
                     }
                     if !phone { Spacer(minLength: 0) }
                     ExerciseLoadButton(id: e["id"].int ?? 0) { loading = Loading(id: $0) }.buttonStyle(.desk)

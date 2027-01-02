@@ -32,6 +32,8 @@ struct MacWorkoutView: View {
     @State private var adding = false
     /// La serie di cui si sceglie il tipo.
     @State private var typing: TASetRow?
+    /// Un esercizio che compare più volte: prima di toglierlo si chiede.
+    @State private var doubled: J?
     @State private var top: WorkoutTop?
     @State private var panel: WorkoutPanel?
     @State private var noteText = ""
@@ -42,16 +44,19 @@ struct MacWorkoutView: View {
     @State private var draft = TAFinishDraft(J(nil))
     @State private var finishError: String?
     /// Vista concentrata, sull'esercizio di cui si è fatta l'ultima serie.
-    @State private var focusing = false
+    @State private var focusing = CraftLaunch.args.contains("--focus")
     @State private var current: Int?
     @State private var width: CGFloat = 1200
     @State private var summary: J?
     /// Serie per cui si è scelto «Non indicata»: la spunta non registra la riserva prevista.
     @State private var rirUnknown: Set<Int> = []
-    /// Proposta di adattamento dopo una serie: si applica solo col sì, si annulla col suo inverso.
-    @State private var adaptProposal: (setId: Int, text: String, changes: [[String: Any]])?
-    @State private var adaptApplied: [[String: Any]]?
+    /// Proposte di adattamento dopo una serie, le stesse nella pagina e a schermo intero.
+    @State private var adapts = TAAdapts()
+    /// L'esercizio che si guarda nella vista concentrata, quando non è quello in corso.
+    @State private var watching: Int?
     @State private var tickError: (message: String, retry: () -> Void)?
+    /// Un numero scritto e non salvato: la sua serie non si segna «fatta» con quello di prima senza dirlo.
+    @State private var unsaved: [Int: (args: [String: Any], message: String)] = [:]
 
     var body: some View {
         let t = CraftTheme(dark: scheme == .dark)
@@ -77,47 +82,42 @@ struct MacWorkoutView: View {
         let next = TASessionData.nextText(data, current: now?.id)
         return VStack(spacing: 0) {
             header(w, t, w["paused"].bool)
-            adaptation
+            // A schermo intero la mostra quella vista: qui sotto sarebbe letta due volte.
+            if !focusing { adaptation }
             if let tickError { TAInlineError(title: "La serie non è stata salvata", message: tickError.message, retry: tickError.retry).padding(.horizontal, 20).padding(.bottom, 8) }
             if runtime.restEnd != nil { restBanner(t) }
             page(w, data, t)
         }
         .overlay {
             if focusing {
-                TAFocusView(exercise: now, rest: idle, next: next, done: { s, e in tick(s, e, on: true) }, close: { focusing = false },
+                TAFocusView(exercise: pending(data.first { $0.place == watching } ?? now), look: TAFocusLook(data, current: now, watching: watching),
+                            go: { watching = TAFocusLook.go($0, data, current: now) }, back: { watching = nil }, adapts: $adapts,
+                            change: { s, a in write(s, a.filter { $0.key != "id" }) },
+                            rest: idle, next: next, rir: { shownRir($0, $1) }, setRir: { setRir($0, $1) }, done: { s, e in tick(s, e, on: true) }, close: { focusing = false; watching = nil }, list: data.contains(where: \.hasOpen),
                             errorMessage: tickError?.message, retry: tickError?.retry ?? {}).transition(.opacity)
             }
         }
         .deskBar(lead: { HStack(spacing: 0) { Spacer(minLength: 0); rest(idle, next) } }, trail: { commands(w) })
         .modifier(TADiscard(asking: $confirmDiscard, workoutId: wid, then: { top = nil; focusing = false }))
+        .modifier(TADoubled(name: doubled?["name"].str, asking: Binding(get: { doubled != nil }, set: { if !$0 { doubled = nil } })) { [doubled] in if let ex = doubled { takeOff(wid, ex) } })
         .confirmationDialog("Azzerare la seduta?", isPresented: $confirmReset) {
-            Button("Azzera", role: .destructive) { if core.perform("training.workout.reset", ["id": wid]) != nil { runtime.skipRest() } }
+            Button("Azzera", role: .destructive) { if core.perform("training.workout.reset", ["id": wid]) != nil { runtime.skipRest(); forgetReps() } }
             Button("Annulla", role: .cancel) {}
         } message: { Text("Le serie spuntate tornano da fare e il tempo riparte da zero. Esercizi e carichi restano.") }
     }
 
     @ViewBuilder private var adaptation: some View {
-        if let adaptProposal {
+        if let e = adapts.latest, let p = adapts[e] {
             HStack(spacing: 10) {
-                Text(adaptProposal.text).deskType(.body).fixedSize(horizontal: false, vertical: true)
+                Text(p.applied ? L10n.s("Serie successive adattate.") : p.text).deskType(.body).fixedSize(horizontal: false, vertical: true)
                 Spacer()
-                Button("Applica") {
-                    if core.perform("training.progression.adapt_apply", ["changes": adaptProposal.changes]) != nil {
-                        adaptApplied = adaptProposal.changes
-                        self.adaptProposal = nil
-                    }
+                if p.applied {
+                    Button("undo.action") { adapts.undo(core, e) }
+                    Button("Chiudi") { adapts.close(e) }
+                } else {
+                    Button("Applica") { adapts.apply(core, e) }
+                    Button("No") { adapts.close(e) }
                 }
-                Button("No") { self.adaptProposal = nil }
-            }.padding(.horizontal, 20).padding(.vertical, 8)
-        } else if let adaptApplied {
-            HStack(spacing: 10) {
-                Text("Serie successive adattate.").deskType(.body)
-                Spacer()
-                Button("Annulla") {
-                    core.perform("training.progression.adapt_undo", ["changes": adaptApplied])
-                    self.adaptApplied = nil
-                }
-                Button("Chiudi") { self.adaptApplied = nil }
             }.padding(.horizontal, 20).padding(.vertical, 8)
         }
     }
@@ -189,7 +189,7 @@ struct MacWorkoutView: View {
             Button { core.perform(paused ? "training.workout.resume" : "training.workout.pause", ["id": wid]) } label: { Label(L10n.s(paused ? L10n.s("Riprendi") : L10n.s("Pausa")), systemImage: paused ? "play.fill" : "pause.fill") }
                 .help(L10n.s(paused ? L10n.s("Riprendi la seduta") : L10n.s("Metti in pausa la seduta")))
             Menu {
-                Button("Vista concentrata") { focusing = true }
+                Button("Vista concentrata") { watching = nil; focusing = true }
                 Divider()
                 Button("Rinomina la seduta") { newName = w["name"].str; top = .rename }
                 Button("Impostazioni allenamento") { top = .settings }
@@ -203,7 +203,7 @@ struct MacWorkoutView: View {
                 .menuStyle(.button).menuIndicator(.hidden).fixedSize().help("Altro")
             Button { confirmDiscard = true } label: { Label("Scarta", image: "icon-trash") }.help("Scarta la seduta")
             // Lontano da «Scarta»: un clic sbagliato non deve arrivare a togliere la seduta.
-            Button { draft = TAFinishDraft(w); finishError = nil; top = .finish } label: { Label("Termina", systemImage: "checkmark.circle") }
+            Button { if top != .finish { draft = TAFinishDraft(w); finishError = nil; top = .finish } } label: { Label("Termina", systemImage: "checkmark.circle") }
                 .buttonStyle(DeskBandButton(main: true)).padding(.leading, 18).help("Termina la seduta").deskOpener(top == .finish)
         }.environment(\.deskBandBare, bare).fixedSize()
     }
@@ -230,6 +230,8 @@ struct MacWorkoutView: View {
         }
     }
 
+    private func takeOff(_ wid: Int, _ ex: J) { UndoCenter.shared.remove(core, "training.workout.remove_exercise", ["workout_id": wid, "exercise_id": ex["exercise_id"].int ?? 0], name: L10n.s(ex["name"].str)) }
+
     private func finish(_ w: J, _ t: CraftTheme) -> some View {
         let change = TAFinish.changes(core, w)
         return VStack(alignment: .leading, spacing: 12) {
@@ -247,7 +249,8 @@ struct MacWorkoutView: View {
                 HStack { Spacer()
                     Button("Annulla") { top = nil }.deskCancel()
                     Button("Termina e salva") {
-                        finishError = TAFinish.close(core, w, draft, plan: change.plan)
+                        // Un numero scritto e non salvato si riprova prima: chiusa la seduta, resterebbe quello vecchio.
+                        finishError = storeAll(w) ?? TAFinish.close(core, w, draft, plan: change.plan)
                         // Il riquadro si chiude solo a salvataggio riuscito.
                         if finishError == nil { summary = runtime.finishedExtra; top = nil; focusing = false }
                     }.buttonStyle(.deskPrimary)
@@ -308,12 +311,56 @@ struct MacWorkoutView: View {
 
     /// Falso se non si è salvata: il motivo resta sotto la testata, con «Riprova».
     @discardableResult private func mark(_ s: TASetRow, _ e: TAExercise?, on: Bool, retry: @escaping () -> Void) -> Bool {
+        // Un numero scritto e non salvato si riprova prima: la serie non si segna con quello vecchio.
+        if on, unsaved[s.id] != nil, let f = store(s, [:]) { tickError = (f.message, retry); return false }
         var a: [String: Any] = ["id": s.id, "done": on]
         // Si registra la riserva che si vede nel pallino.
         if on, s.rir == nil, s.type != "warmup", let rir = shownRir(s, e) { a["rir"] = rir }
         if case .failure(let f) = core.taTry("training.set.update", a) { tickError = (f.message, retry); return false }
         tickError = nil
         return true
+    }
+
+    /// L'esercizio con i numeri scritti e non salvati, gli stessi che la pagina tiene nelle caselle.
+    private func pending(_ e: TAExercise?) -> TAExercise? {
+        guard var x = e else { return nil }
+        for i in x.sets.indices {
+            guard let a = unsaved[x.sets[i].id]?.args else { continue }
+            if let kg = a["load_kg"] as? Double { x.sets[i].kg = kg }
+            if let reps = a["reps"] as? Int { x.sets[i].reps = reps }
+        }
+        return x
+    }
+
+    private func write(_ s: TASetRow, _ a: [String: Any]) { if let f = store(s, a) { core.failure = f } }
+
+    /// Salva ciò che si è scritto, con ciò che prima non si era salvato. Se non riesce il numero resta nella casella.
+    private func store(_ s: TASetRow, _ a: [String: Any]) -> CoreFailure? {
+        let all = (unsaved[s.id]?.args ?? [:]).merging(a) { $1 }
+        if case .failure(let f) = core.taTry("training.set.update", all.merging(["id": s.id]) { $1 }) { unsaved[s.id] = (all, f.message); return f }
+        unsaved[s.id] = nil
+        adapts.changed(core, s)
+        return nil
+    }
+
+    /// Riprova tutti i numeri non salvati di questa seduta. `nil` se non ne resta nessuno, altrimenti il motivo.
+    private func storeAll(_ w: J) -> String? {
+        for s in TASessionData.exercises(w, widen: false).flatMap(\.sets) where unsaved[s.id] != nil { if let f = store(s, [:]) { return L10n.s(f.message) } }
+        return nil
+    }
+
+    /// Azzerata la seduta, le ripetizioni tornano quelle previste: quelle scritte e non salvate non devono tornare. I carichi restano.
+    private func forgetReps() {
+        for (id, u) in unsaved {
+            var v = u; v.args["reps"] = nil
+            unsaved[id] = v.args.keys.allSatisfy { $0 == "propagate" } ? nil : v
+        }
+    }
+
+    /// Si è riscritto il numero già salvato: non c'è più niente da riprovare.
+    private func forget(_ s: TASetRow, _ key: String) {
+        guard var u = unsaved[s.id], u.args.removeValue(forKey: key) != nil else { return }
+        unsaved[s.id] = u.args.keys.allSatisfy { $0 == "propagate" } ? nil : u
     }
 
     private func tick(_ s: TASetRow, _ e: TAExercise?, on: Bool) {
@@ -325,17 +372,24 @@ struct MacWorkoutView: View {
         propose(s)
         guard let r = core.perform("training.workout.after_set", ["set_id": s.id]) else { return }
         let next = r["next"]["exercise_id"].int
-        current = next ?? e?.id
+        current = next ?? e?.id; watching = nil
         let list = TASessionData.exercises(core.get("training.workout.active"), widen: false)
         runtime.afterSet(rest: r["rest_s"].int ?? e?.rest ?? 0, auto: TASettings.load(core).autoRest,
-                         body: TASessionData.nextText(list, current: next, skipping: s.id).replacingOccurrences(of: "Poi: ", with: ""))
+                         body: TASessionData.bare(TASessionData.nextText(list, current: next, skipping: s.id, named: true)))
     }
 
     /// Tutte le serie da fare, con un recupero solo; se sono già fatte, tornano da fare.
     private func tickAll(_ e: TAExercise) {
         let open = e.sets.filter { !$0.done }
-        for s in open.isEmpty ? e.sets : open where !mark(s, e, on: !open.isEmpty, retry: { tickAll(e) }) { return }
-        if let last = open.last { after(last, e) }
+        markAll(Set((open.isEmpty ? e.sets : open).map(\.id)), e, on: !open.isEmpty)
+    }
+
+    /// Ogni volta si rilegge: con «Riprova» quelle già segnate tengono la loro ora.
+    private func markAll(_ ids: Set<Int>, _ e: TAExercise, on: Bool) {
+        let left = TASessionData.exercises(core.get("training.workout.active"), widen: false).flatMap(\.sets).filter { ids.contains($0.id) && $0.done != on }
+        if left.isEmpty { tickError = nil }
+        for s in left where !mark(s, e, on: on, retry: { markAll(ids, e, on: on) }) { return }
+        if on, let last = left.last { after(last, e) }
     }
 
     /// «2», oppure «2, 1» quando ogni serie ha il suo RIR.
@@ -385,7 +439,7 @@ struct MacWorkoutView: View {
                     Button("Nota per l'esercizio…") { noteText = ex["note"].str; panel = WorkoutPanel(at: at, kind: .note) }
                     Button("Sostituisci…") { panel = WorkoutPanel(at: at, kind: .replace) }
                     if all.count > 1 {
-                        Button("Togli dalla seduta", role: .destructive) { panel = nil; UndoCenter.shared.remove(core, "training.workout.remove_exercise", ["workout_id": wid, "exercise_id": eid], name: L10n.s(ex["name"].str)) }
+                        Button("Togli dalla seduta", role: .destructive) { panel = nil; if all.filter({ $0["exercise_id"].int == eid }).count > 1 { doubled = ex } else { takeOff(wid, ex) } }
                     }
                 }
                     .deskOpener(panel?.at == at)
@@ -401,7 +455,7 @@ struct MacWorkoutView: View {
             if let guess = e.estimate, let first = e.work.first(where: { !$0.done }) {
                 HStack(alignment: .firstTextBaseline, spacing: 10) {
                     Text(guess.text).deskType(.note).fixedSize(horizontal: false, vertical: true)
-                    Button("Usa") { core.perform("training.set.update", ["id": first.id, "load_kg": guess.kg, "propagate": true]) }
+                    Button("Usa") { write(first, ["load_kg": guess.kg, "propagate": true]) }
                 }
             }
             Grid(horizontalSpacing: TAMeasure.gap, verticalSpacing: TAMeasure.pitch - TAMeasure.tap) {
@@ -422,9 +476,9 @@ struct MacWorkoutView: View {
                                 .frame(width: TAMeasure.circle, height: TAMeasure.circle).background(Circle().fill(warm ? t.accent(.training).opacity(0.14) : t.background)).contentShape(Circle())
                         }.buttonStyle(CraftPressStyle()).accessibilityLabel(String(localized: "Serie \(s.label)")).help(L10n.s("Tipo di serie")).deskOpener(typing?.id == s.id)
                         goal(s, e, t).frame(maxWidth: .infinity)
-                        TextField("", value: Binding<Double?>(get: { s.kg }, set: { if let v = $0, v != s.kg, positive(v) { core.perform("training.set.update", ["id": s.id, "load_kg": v, "propagate": true]); if s.rir != nil { propose(s) } } }), format: .number).accessibilityLabel("Carico (kg)")
+                        TextField("", value: Binding<Double?>(get: { unsaved[s.id]?.args["load_kg"] as? Double ?? s.kg }, set: { if let v = $0, positive(v) { if v == s.kg { forget(s, "load_kg") } else { write(s, ["load_kg": v, "propagate": true]) } } }), format: .number).accessibilityLabel(Text(verbatim: "\(String(localized: "Serie \(s.label)")), \(L10n.s("Carico (kg)"))"))
                             .textFieldStyle(DeskFieldStyle()).multilineTextAlignment(.center).frame(width: TAMeasure.field.width).frame(minHeight: TAMeasure.tap)
-                        TextField("", value: Binding<Int?>(get: { s.reps }, set: { if let v = $0, v != s.reps, positive(Double(v)) { core.perform("training.set.update", ["id": s.id, "reps": v]); if s.rir != nil { propose(s) } } }), format: .number).accessibilityLabel("Ripetizioni")
+                        TextField("", value: Binding<Int?>(get: { unsaved[s.id]?.args["reps"] as? Int ?? s.reps }, set: { if let v = $0, positive(Double(v)) { if v == s.reps { forget(s, "reps") } else { write(s, ["reps": v]) } } }), format: .number).accessibilityLabel(Text(verbatim: "\(String(localized: "Serie \(s.label)")), \(L10n.s("Ripetizioni"))"))
                             .textFieldStyle(DeskFieldStyle()).multilineTextAlignment(.center).frame(width: TAMeasure.field.width).frame(minHeight: TAMeasure.tap)
                             .overlay(alignment: .bottomTrailing) { if !warm { rirMenu(s, rir) } }
                         Toggle("", isOn: Binding(get: { s.done }, set: { tick(s, e, on: $0) })).labelsHidden().toggleStyle(DeskCheck()).frame(width: 46)
@@ -458,7 +512,7 @@ struct MacWorkoutView: View {
                 HStack {
                     VStack(alignment: .leading, spacing: 2) {
                         Text(L10n.s(ex["name"].str)).deskType(.head, .semibold)
-                        if !ex["muscle"].str.isEmpty { Text(L10n.s(ex["muscle"].str)).deskType(.note).foregroundStyle(DeskSub()) }
+                        if !ex["muscle"].str.isEmpty { Text(L10n.kind(ex["muscle"].str)).deskType(.note).foregroundStyle(DeskSub()) }
                     }.accessibilityElement(children: .combine)
                     Spacer()
                     Button("Chiudi") { panel = nil }.deskCancel()
@@ -481,11 +535,7 @@ struct MacWorkoutView: View {
     }
 
     private func warmup(_ at: Int, _ wid: Int, _ eid: Int) {
-        // Senza un carico da cui partire si aggiunge una serie vuota, come sul telefono.
-        guard case .success(let r) = core.taTry("training.workout.warmup", ["workout_id": wid, "exercise_id": eid, "preview": true]) else {
-            core.perform("training.set.add", ["workout_id": wid, "exercise_id": eid, "set_type": "warmup"])
-            return
-        }
+        guard let r = core.taWarmup(wid, eid) else { return }
         panel = WorkoutPanel(at: at, kind: .warmup, text: TASessionData.warmupText(r))
     }
 
@@ -561,18 +611,14 @@ struct MacWorkoutView: View {
     }
 
     /// Dopo una serie fatta, o appena se ne scrive la riserva: il carico delle prossime, da accettare.
-    private func propose(_ s: TASetRow) {
-        adaptApplied = nil
-        if s.type == "working", let a = core.perform("training.progression.adapt", ["set_id": s.id, "preview": true]),
-           ["increase", "decrease"].contains(a["action"].str), !a["changes"].array.isEmpty {
-            adaptProposal = (s.id, TAAdaptBanner.message(a), a["changes"].array.map(\.dict))
-        } else { adaptProposal = nil }
-    }
+    private func propose(_ s: TASetRow) { adapts.propose(core, s) }
+
+    private func setRir(_ v: Int, _ s: TASetRow) { rirUnknown.remove(s.id); core.perform("training.set.update", ["id": s.id, "rir": v]); propose(s) }
 
     /// Pallino della riserva sull'angolo del campo delle ripetizioni: si tocca per cambiarlo.
     private func rirMenu(_ s: TASetRow, _ rir: Int?) -> some View {
         Menu {
-            ForEach(0...TARir.top, id: \.self) { v in Button("RIR \(TARir.label(v))") { rirUnknown.remove(s.id); core.perform("training.set.update", ["id": s.id, "rir": v]); propose(s) } }
+            ForEach(0...TARir.top, id: \.self) { v in Button("RIR \(TARir.label(v))") { setRir(v, s) } }
             Button("Non indicata") { rirUnknown.insert(s.id); core.perform("training.set.update", ["id": s.id, "rir": NSNull()]) }
         } label: { TARirDot(rir: rir).contentShape(Circle()) }
             .menuStyle(.button).buttonStyle(.plain).menuIndicator(.hidden).fixedSize().offset(x: 6, y: 1)
@@ -597,7 +643,7 @@ struct MacWorkoutSummary: View {
             if !w["load_changes"].array.isEmpty {
                 Text("Carichi della scheda").deskType(.note, .semibold)
                 ForEach(w["load_changes"].array) { c in
-                    Text("\(MacFmt.number(c["from_kg"].double)) → \(MacFmt.number(c["to_kg"].double)) kg · \(c["reason"].str)").deskType(.note).monospacedDigit()
+                    Text("\(MacFmt.number(c["from_kg"].double)) → \(MacFmt.number(c["to_kg"].double)) kg · \(L10n.reason(c["reason"].str))").deskType(.note).monospacedDigit()
                 }
             }
             if let note { Text(note).deskType(.body).fixedSize(horizontal: false, vertical: true) }

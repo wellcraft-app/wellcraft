@@ -174,6 +174,7 @@ private struct CraftRootContent: View {
     private func launch() {
         guard !CraftLaunch.capture, !CraftLaunch.args.contains("--demo") else { return }
         MoreReminders.resync(core)
+        Task { await NutFastReminders.renew(core) }
     }
     /// Aree mostrate nella barra: Aspetto › Aree visibili («areas.<area>» = "false» la nasconde). Oggi e Impostazioni restano sempre.
     private var visibleAreas: [CraftArea] {
@@ -220,7 +221,7 @@ struct SectionTabs: View {
         let t = CraftTheme(dark: scheme == .dark)
         // Larghezze proporzionali ai nomi: «Impostazioni» è lungo quanto «Allenamento».
         // In inglese i nomi si somigliano di più: con le misure italiane «Today» e «Health» toccavano il bordo.
-        let all: [CGFloat] = Bundle.main.preferredLocalizations.first == "en" ? [0.95, 1.2, 1.25, 1.05, 1.1, 1.2] : [0.7, 1.5, 1.25, 0.85, 0.9, 1.55]
+        let all: [CGFloat] = !L10n.isItalian ? [0.95, 1.2, 1.25, 1.05, 1.1, 1.2] : [0.7, 1.5, 1.25, 0.85, 0.9, 1.55]
         let weights = shown.map { all[CraftArea.allCases.firstIndex(of: $0)!] }
         return GeometryReader { g in
             // Sezione sotto il dito; nessuna se il dito è uscito dalla barra.

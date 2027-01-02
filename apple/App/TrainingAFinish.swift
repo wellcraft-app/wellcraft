@@ -137,7 +137,9 @@ struct TAFinishDraft: Equatable {
     var feel = "", note = ""
     /// Risposta alla domanda sulla scheda. Senza risposta la scheda non cambia.
     var keep: Bool?
-    init(_ w: J) { feel = w["feel"].str; note = w["note"].str }
+    /// Com'erano all'apertura. Si salva solo ciò che si è cambiato qui: una nota scritta intanto altrove non si copre.
+    let firstFeel: String, firstNote: String
+    init(_ w: J) { firstFeel = w["feel"].str; firstNote = w["note"].str; feel = firstFeel; note = firstNote }
 }
 
 @MainActor enum TAFinish {
@@ -182,11 +184,11 @@ struct TAFinishDraft: Equatable {
         if let broken { return broken }
         #endif
         do {
-            if draft.feel != w["feel"].str {
+            if draft.feel != draft.firstFeel {
                 let feel: Any = draft.feel.isEmpty ? NSNull() as Any : draft.feel
                 try core.run("training.workout.feel", ["id": id, "feel": feel])
             }
-            if draft.note != w["note"].str { try core.run("training.workout.note", ["id": id, "note": draft.note]) }
+            if draft.note != draft.firstNote { try core.run("training.workout.note", ["id": id, "note": draft.note]) }
             runtime.finishedExtra = try core.run("training.workout.finish", ["id": id])
         } catch let e as CoreFailure { return L10n.s(e.message) } catch { return error.localizedDescription }
         runtime.finishedWorkoutId = id
@@ -398,22 +400,22 @@ struct ProgressionScreen: View {
     var body: some View {
         let p = core.get("training.progression.get", ["exercise_id": exerciseId])
         let fill = Binding(get: { core.taGet("progression.fill").isNull ? true : core.taGet("progression.fill").bool },
-                           set: { core.taSet("progression.fill", $0); core.refresh() })
-        let widen = Binding(get: { core.taGet("progression.widen").bool }, set: { core.taSet("progression.widen", $0); core.refresh() })
+                           set: { core.taSave("progression.fill", $0); core.refresh() })
+        let widen = Binding(get: { core.taGet("progression.widen").bool }, set: { core.taSave("progression.widen", $0); core.refresh() })
         let last = p["last_change"]
         let lo = p["reps_min"].int, hi = p["reps_max"].int
         let reps = (lo == nil || hi == nil) ? "" : (lo == hi ? "\(hi!)" : "\(lo!)–\(hi!)")
         let trend: String = {
-            guard let to = last["to_kg"].double else { return "invariato" }
+            guard let to = last["to_kg"].double else { return L10n.s("invariato") }
             guard let from = last["from_kg"].double else { return L10n.s("valore iniziale") }
-            return to > from ? L10n.s("in aumento") : to < from ? L10n.s("in calo") : "invariato"
+            return to > from ? L10n.s("in aumento") : to < from ? L10n.s("in calo") : L10n.s("invariato")
         }()
         return TAPage(nav: TANav(title: "Progressione", leading: TANavButton(icon: "left", label: "Indietro") { if let onClose { onClose() } else { router.back() } })) {
             TAThemed { t in
                 TACard(current: true, top: 4) {
                     VStack(alignment: .leading, spacing: 0) {
                         Text("\(L10n.s(p["name"].str)) · prossima seduta").taFont(13, .medium).foregroundStyle(t.taTrain)
-                        Text(L10n.s(p["in_program"].bool ? String(localized: "\(taNum(p["load_kg"].double)) kg × \(reps) rip.") : L10n.s("Non è nella scheda")))
+                        Text(L10n.s(p["in_program"].bool ? (lo == hi ? hi : nil).map { String(localized: "\(taNum(p["load_kg"].double)) kg × \($0) rip.") } ?? String(localized: "\(taNum(p["load_kg"].double)) kg × \(reps) rip.") : L10n.s("Non è nella scheda")))
                             .taFont(32, .semibold).tracking(taTr(32, -0.04)).padding(.top, 4).padding(.bottom, 2)
                         if p["in_program"].bool {
                             Text("RIR \(p["rir"].int ?? 2) · \(trend)").taFont(15).foregroundStyle(t.sub)
@@ -434,7 +436,7 @@ struct ProgressionScreen: View {
                         let to = c["to_kg"].double ?? 0, from = c["from_kg"].double
                         let sig = from == nil ? "•" : to > from! ? "↑" : to < from! ? "↓" : "="
                         let title = from == nil ? String(localized: "\(taNum(to)) kg, valore iniziale") : to == from! ? String(localized: "\(taNum(to)) kg, invariato") : "\(taNum(from)) → \(taNum(to)) kg"
-                        return TARow(lead: .sig(sig), title: title, small: c["reason"].str, value: Fmt.date(c["at"].str, .short))
+                        return TARow(lead: .sig(sig), title: title, small: L10n.reason(c["reason"].str), value: Fmt.date(c["at"].str, .short))
                     })
                 }
             }
@@ -531,7 +533,7 @@ struct SessionDoneScreen: View {
                         TARowList(rows: moved.map { c in
                             let name = exercises.first { $0["exercise_id"].int == c["exercise_id"].int }?["name"].str ?? ""
                             let up = (c["to_kg"].double ?? 0) > (c["from_kg"].double ?? 0)
-                            return TARow(lead: .sig(up ? "↑" : "↓"), title: name, small: c["reason"].str,
+                            return TARow(lead: .sig(up ? "↑" : "↓"), title: name, small: L10n.reason(c["reason"].str),
                                          value: "\(taNum(c["from_kg"].double)) → \(taNum(c["to_kg"].double)) kg")
                         })
                     }

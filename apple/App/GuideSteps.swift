@@ -476,6 +476,7 @@ private struct GuideReminders: View {
     @EnvironmentObject private var core: CoreStore
     @State private var denied = false
     @State private var allowed = false
+    @Environment(\.dynamicTypeSize) private var type
     var body: some View {
         VStack(alignment: .leading, spacing: 0) {
             if m.shows("reminders.enabled") {
@@ -486,16 +487,19 @@ private struct GuideReminders: View {
                     if m.on(.mind) { diary }
                 }.disabled(!core.prefs.bool("reminders.enabled", true))
                 #if os(macOS)
-                MoreNote(text: "Gli avvisi di allenamento e pasti arrivano sull’iPhone. Quelli del Diario arrivano dove li accendi.")
+                let computer = core.get("settings.reminders.on_computer")
+                MoreNote(text: computer["rings"].bool
+                         ? computer["others"].bool ? "Gli avvisi di allenamento e pasti arrivano su ogni computer collegato. Se colleghi un telefono, arrivano lì. Quelli del Diario arrivano dove li accendi." : "Gli avvisi di allenamento e pasti arrivano su questo Mac. Se colleghi un telefono, arrivano lì. Quelli del Diario arrivano dove li accendi."
+                         : "Gli avvisi di allenamento e pasti arrivano sul telefono collegato, non su questo Mac. Quelli del Diario arrivano dove li accendi.")
                 #endif
             } else if !allowed {
-                MoreCard { MoreRow(icon: "bell", title: "Consenti le notifiche", detail: "I promemoria già scelti arrivano anche qui.") { Task { if await ask() { allowed = true; MoreReminders.resync(core) } } } }
+                MoreCard { MoreRow(icon: "bell", title: "Consenti le notifiche", detail: "I promemoria già scelti arrivano anche qui.") { Task { if await ask() { allowed = true; m.touch(); MoreReminders.resync(core) } } } }
             } else { MoreNote(text: "Le notifiche sono consentite.") }
             if denied {
                 MoreNote(text: "Le notifiche di WellCraft sono bloccate. Consentile nelle impostazioni del sistema, poi riaccendi il promemoria.")
                 MoreButton(title: "Apri le impostazioni di sistema", style: .ghost) { MoreReminders.openSystemSettings() }.padding(.top, 8)
             }
-        }.task { if !JournalReminders.testing { allowed = await MoreReminders.access() == .allowed } }
+        }.task { if !JournalReminders.testing { allowed = await MoreReminders.access() == .allowed; if allowed, m.second { m.touch() } } }
     }
     private func ask() async -> Bool { let ok = await JournalReminders.allowed(); denied = !ok; return ok }
 
@@ -503,21 +507,35 @@ private struct GuideReminders: View {
     @ViewBuilder private func rows(_ kind: String, _ area: MoreArea, _ icon: String, _ title: String, _ time: String) -> some View {
         let all = core.get("settings.reminders.list").array.map { MoreReminder(raw: $0) }.filter { $0.kind == kind }
         if all.isEmpty {
-            MoreToggleRow(icon: icon, area: area, title: title, detail: String(localized: "Ogni giorno alle \(time)"), isOn: Binding(get: { false }, set: { _ in
-                Task { if await ask() { core.perform("settings.reminders.save", ["kind": kind, "title": L10n.s(title), "time": time, "enabled": true]); done() } }
+            let time = m.hour(kind, time)
+            row(icon, area, L10n.s(title), L10n.s("Ogni giorno"), time, { m.setHour(kind, nil, $0) }, Binding(get: { false }, set: { _ in
+                Task { if await ask() { m.accept(kind, L10n.s(title), time); done() } }
             }))
         }
         ForEach(all) { r in
-            MoreToggleRow(icon: icon, area: area, title: r.title, detail: r.subtitle(nextAppointment: nil), isOn: Binding(get: { r.enabled }, set: { on in
+            row(icon, area, r.title, kind == "training" && !r.body.isEmpty ? r.body : r.daysText, r.time, { m.setHour(kind, r.id, $0) }, Binding(get: { r.enabled }, set: { on in
                 Task { let ok = on ? await ask() : true; if ok { core.perform("settings.reminders.set_enabled", ["id": r.id, "enabled": on]); done() } }
             }))
         }
     }
     private var diary: some View {
-        let r = JournalReminders.row(core, .time), time = r?["time"].string ?? "21:00"
-        return MoreToggleRow(icon: "mind", area: .mind, title: "Un momento per te", detail: String(localized: "\(r.map { MoreReminder(raw: $0).daysText } ?? L10n.s("Ogni giorno")) alle \(time)"), isOn: Binding(get: { r?["enabled"].bool ?? false }, set: { on in
+        let r = JournalReminders.row(core, .time), kind = JournalPractice.time.kind, time = r?["time"].string ?? m.hour(kind, "21:00")
+        return row("mind", .mind, L10n.s("Un momento per te"), r.map { MoreReminder(raw: $0).daysText } ?? L10n.s("Ogni giorno"), time, { m.setHour(kind, r?["id"].int, $0) }, Binding(get: { r?["enabled"].bool ?? false }, set: { on in
             Task { let ok = on ? await ask() : true; if ok { JournalReminders.save(core, .time, time: time, on: on, device: r?["lead_days"].int ?? JournalReminders.here) } }
         }))
+    }
+    /// L'ora accanto all'interruttore; coi caratteri molto grandi va sotto.
+    private func row(_ icon: String, _ area: MoreArea, _ title: String, _ detail: String, _ time: String, _ set: @escaping (String) -> Void, _ on: Binding<Bool>) -> some View {
+        let clock = DatePicker(selection: Binding(get: { CoreStore.timeFormatter.date(from: time) ?? Date() }, set: { set(CoreStore.timeFormatter.string(from: $0)) }), displayedComponents: .hourAndMinute) { Text(verbatim: "\(L10n.s(title)), \(L10n.s("Ora"))") }
+            .labelsHidden().todayFont(15).fixedSize()
+        return VStack(alignment: .leading, spacing: 0) {
+            HStack(spacing: 10) {
+                MoreRowLabel(icon: icon, area: area, title: title, detail: detail)
+                if !type.isAccessibilitySize { clock }
+                MoreSwitch(isOn: on, label: title)
+            }
+            if type.isAccessibilitySize { clock.padding(.bottom, 10) }
+        }
     }
     private func done() { if !JournalReminders.testing { MoreReminders.resync(core) } }
 }

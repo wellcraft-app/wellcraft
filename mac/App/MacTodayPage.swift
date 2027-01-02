@@ -309,8 +309,9 @@ private struct MacKcalTile: View {
         VStack(spacing: 0) {
             ForEach(Array(day["meals"].array.enumerated()), id: \.offset) { i, m in
                 if i > 0 { DeskLine() }
-                let k = m["eaten_kcal"].double ?? 0, next = m["planned_kcal"].double ?? 0
-                HStack { Text(L10n.s(m["meal"].str)).deskType(.body, .medium); Spacer(); Text(k > 0 ? String(localized: "\(NutritionWords.kcal(k)) kcal") : next > 0 ? String(localized: "\(NutritionWords.kcal(next)) pianificate") : "—").deskType(.note).foregroundStyle(t.sub).monospacedDigit() }.deskHeight(36).accessibilityElement(children: .combine)
+                // Chi ha nascosto le calorie non le trova neanche qui: resta se il pasto è registrato o previsto.
+                let shown = NutVisibility(day["goal"]).kcal, k = m["eaten_kcal"].double ?? 0, next = m["planned_kcal"].double ?? 0
+                HStack { Text(L10n.s(m["meal"].str)).deskType(.body, .medium); Spacer(); Text(k > 0 ? (shown ? String(localized: "\(NutritionWords.kcal(k)) kcal") : L10n.s("Registrato")) : next > 0 ? (shown ? String(localized: "\(NutritionWords.kcal(next)) pianificate") : L10n.s("Nel tuo piano")) : "—").deskType(.note).foregroundStyle(t.sub).monospacedDigit() }.deskHeight(36).accessibilityElement(children: .combine)
             }
         }
     }
@@ -426,7 +427,7 @@ private struct MacDayTile: View {
     private func under(_ i: Item, _ day: J) -> String {
         let e = i.entry
         guard i.done else { return e.kind == "meal" && e.j["planned"].bool ? L10n.s("Nel tuo piano") : e.kind == "checkin" ? L10n.s("Cinque domande") : e.kind == "deadline" ? e.when : [e.when, e.kind == "meal" ? "" : e.detail].filter { !$0.isEmpty }.joined(separator: " · ") }
-        let kcal = e.kind == "meal" ? day["timeline"].array.first { $0["kind"].str == "meal" && $0["title"].str == e.j["title"].str }?["kcal"].double : nil
+        let kcal = e.kind == "meal" && NutVisibility(core.get("nutrition.diary.day", ["date": core.today])["goal"]).kcal ? day["timeline"].array.first { $0["kind"].str == "meal" && $0["title"].str == e.j["title"].str }?["kcal"].double : nil
         let s = [e.j["time"].string, kcal.map { "\(NutritionWords.kcal($0)) kcal" }].compactMap { $0 }.joined(separator: " · ")
         return s.isEmpty ? L10n.s("Fatto oggi") : s
     }

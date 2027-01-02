@@ -7,7 +7,7 @@ import { porta } from "../movimento.js";
 import { oggi, distanza, dataMedia, dataAnno, dataCorta, mese, formatta, maiuscola, n, ora } from "../formati.js";
 import { Tasto, MenuTasto, Comandi, Campo, useLarga } from "../componenti.js";
 import { Colonne } from "../colonne.js";
-import { Pannello, apertura } from "../apertura.js";
+import { Pannello } from "../apertura.js";
 
 // ── Giorni a parole (HealthDays, HealthFmt)
 const fa = (d) => distanza(oggi(), String(d).slice(0, 10));
@@ -41,7 +41,7 @@ export const TIPI = [
 export const tipo = (id) => TIPI.find((t) => t.id === id) ?? { id, nome: id, unita: "", da: "corpo" };
 /** 432 → «7 h 12 min». */
 export const notte = (m) => (m % 60 ? `${Math.floor(m / 60)} h ${m % 60} min` : `${m / 60} h`);
-const lettura = (x, t) => (t.da === "sonno" ? { id: +String(x.date).replace(/\D/g, ""), at: x.date, value: (x.minutes ?? 0) / 60, value2: null, unit: "h", source: x.source ?? "", note: "", notte: x.minutes ?? 0 }
+const lettura = (x, t) => (t.da === "sonno" ? { id: +String(x.date).replace(/\D/g, ""), at: x.date, value: (x.minutes ?? 0) / 60, value2: null, unit: "h", source: x.source ?? "", note: "", notte: x.minutes ?? 0, start_at: x.start_at ?? null, end_at: x.end_at ?? null }
   : { id: x.id, at: (t.da === "corpo" ? x.date : x.at) ?? "", value: x.value ?? 0, value2: x.value2 ?? null, unit: x.unit ?? "", source: x.source ?? "", note: x.note ?? "" });
 export const valore = (r) => (r.notte !== undefined ? notte(r.notte) : n(r.value, 2) + (r.value2 != null ? "/" + n(r.value2, 2) : ""));
 export const intero = (r) => (r.notte !== undefined ? valore(r) : `${valore(r)} ${r.unit}`);
@@ -136,7 +136,7 @@ export function useLasciati(fai, viva = true) {
 /** Titolo, comandi e contenuto di un elenco; dentro un riquadro aperto si chiude da qui. */
 export function Elenco({ titolo, comandi, classe = "", children }) {
   const p = useContext(Pannello);
-  return html`<section class=${"elenco-salute area-health " + classe}><header><h2>${s(titolo)}</h2>${comandi}${p && html`<${Tasto} onClick=${() => (apertura.mostra(p.gettone) ? apertura.indietro(p.gettone) : p.chiudi())}>Chiudi<//>`}</header>${children}</section>`;
+  return html`<section class=${"elenco-salute area-health " + classe}><header><h2>${s(titolo)}</h2>${comandi}${p && html`<${Tasto} onClick=${p.esci}>Chiudi<//>`}</header>${children}</section>`;
 }
 /** Riga di un elenco: quando o che cosa, titolo e dettaglio come li ha scritti la persona, i comandi. */
 export const Linea = ({ guida, larga, titolo, dettaglio: d, comandi, righe = 2, ...altro }) => html`<div class="linea-salute" ...${altro}><div class="guida" style=${{ width: larga + "px" }}>${guida}</div>
@@ -159,7 +159,7 @@ export function ModuloSalute({ titolo, pronto, salva, chiudi, children, sotto, s
 }
 /** Un campo con la sua chiave: aggiungendone un altro sopra, chi scrive non perde il cursore. */
 export const campo = (titolo, dentro, altro = {}) => html`<${Campo} key=${altro.chiave ?? titolo} titolo=${titolo} ...${altro}>${dentro}<//>`;
-export const Misurato = ({ valore: v, cambia, unita, nome }) => html`<span class="misurato"><input type="text" inputmode="decimal" value=${v} aria-label=${s(nome)} onInput=${(e) => cambia(e.currentTarget.value)} /><em>${unita}</em></span>`;
+export const Misurato = ({ valore: v, cambia, unita, nome, male }) => html`<span class="misurato"><input type="text" inputmode="decimal" value=${v} aria-label=${s(nome)} aria-invalid=${male ? "true" : null} onInput=${(e) => cambia(e.currentTarget.value)} /><em>${unita}</em></span>`;
 /** Un campo di testo che cresce con ciò che si scrive. */
 export const Lungo = ({ valore: v, cambia, da = 2, a = 4, segno, nome = "Nota", primo }) => html`<textarea class="lungo" autofocus=${primo} rows=${da} style=${{ "--da": da, "--a": a }} value=${v} aria-label=${s(nome)} placeholder=${segno && s(segno)} onInput=${(e) => cambia(e.currentTarget.value)} />`;
 export const NotaModulo = ({ children }) => html`<p class="nota-modulo">${typeof children === "string" ? s(children) : children}</p>`;

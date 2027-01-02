@@ -1,7 +1,7 @@
 // «Permessi e informativa», ciò che la tua IA ha eliminato, le note che propone e il profilo (apple/App/MorePrivacyAI.swift, ContextNotesView.swift, AthleteBrain.swift).
 // I testi dei consensi vengono dal nucleo, che ne registra versione e impronta: qui non si riscrivono.
 import { html, useEffect, useRef, useState } from "../terze/preact-htm.js";
-import { get, leggi, prova, scrivi, sistema, nellApp, mostraErrore } from "../nucleo.js";
+import { get, leggi, prova, scrivi, nellApp, mostraErrore } from "../nucleo.js";
 import { s, f, nucleo } from "../lingua.js";
 import { oggi } from "../formati.js";
 import { annuncia } from "../annuncio.js";
@@ -9,6 +9,7 @@ import { Icona, Tasto, useNonSalvato } from "../componenti.js";
 import { Presenza } from "../movimento.js";
 import { sincro, fai as faiSincro } from "../sincro.js";
 import { motore } from "../assistente-motore.js";
+import { custode } from "../custode.js";
 import { Avviso, Chiede, Corpo, Etichetta, Leva, Lista, NotaImp, Pulsante, Riga, quando, sito, usaLarga } from "./impostazioni-parti.js";
 import { Rimando } from "./impostazioni-ia.js";
 import { caselle, puo, accendi, spegni } from "./impostazioni-permessi.js";
@@ -29,7 +30,7 @@ async function metti(scopo, si) {
     return;
   }
   if ((await scrivi("privacy.set", { purpose: scopo, granted: si })) === null) return;
-  if (["server", "daily", "journal"].includes(scopo) && sincro.collegata) faiSincro("ora");   // la scelta vale subito
+  if (["server", "daily", "journal"].includes(scopo) && sincro.collegata) faiSincro("ora", { dopo: true });   // la scelta vale subito
 }
 
 function Voce({ titolo, stato, aperta, apri, coda, children }) {
@@ -73,7 +74,8 @@ export function Cestino() {
     const r = await scrivi("trash.empty"); if (r) motore.svuotato(); if (!r || !nellApp) return;
     // Solo adesso si tolgono i file di documenti e foto: finché si potevano ripristinare servivano.
     const file = [...(r.documents ?? []).map((x) => "Salute/Documenti/" + x), ...(r.area_docs ?? []).map((x) => "Documenti/" + x), ...(r.photos ?? []).map((x) => (x.startsWith("Foto/") ? x : "Foto/" + x))];
-    if (file.length) sistema("togli_file", { files: file });
+    // Si dicono per nome: uno eliminato prima che il nucleo li segnasse resterebbe. Se intanto lo usa un'altra voce, il controllo lo lascia.
+    if (file.length) custode.controlla(file);
   };
   if (!l.length) return html`<${Lista} piena classe="sotto-testa"><b class="imp-capo">${s("Niente da recuperare")}</b><${Corpo}>Quando la tua IA elimina qualcosa, lo trovi qui e puoi ripristinarlo.<//><//>`;
   const area = (a) => (a === "nutrition" ? ["food", "nutrition"] : a === "health" ? ["health", "health"] : a === "mind" ? ["mind", "mind"] : ["train", "training"]);

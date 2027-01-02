@@ -34,6 +34,10 @@ extension MacDeskCheck {
         check("zip che non si salva: niente entra a metà", waiting(.health).isEmpty)
         check("zip che non si salva: ogni file si dice", queue.refused.filter { $0.contains("a.pdf") || $0.contains("b.pdf") }.count == 2); print("   \(queue.refused)")
         queue.undo(.health, core)
+        // Il disco che non risponde non è uno ZIP rovinato: la volta dopo si riprova.
+        try? fm.setAttributes([.posixPermissions: 0o000], ofItemAtPath: zipped.path); let lost = queue.take([zipped], area: .health, core: core)
+        try? fm.setAttributes([.posixPermissions: 0o600], ofItemAtPath: zipped.path); check("zip che non si legge: resta da riprendere", lost == [zipped])
+        try? Data([1, 2, 3]).write(to: zipped); check("zip rovinato: non si riprova", queue.take([zipped], area: .health, core: core).isEmpty); queue.undo(.health, core)
     }
 
     static func bulk() async {
@@ -44,6 +48,10 @@ extension MacDeskCheck {
         func refused(_ d: Data) -> Bool { queue.take([file("prova.zip", d)], area: .health, core: core); return waiting(.health).isEmpty && !queue.refused.isEmpty }
         let page = { (s: String) in PDFPageMaker.one(s) }, folder = DocQueue.folder(.health, core)
         func kept() -> Int { ((try? FileManager.default.contentsOfDirectory(atPath: folder.path)) ?? []).count }
+        // I dati di prova fermano il controllo dei file: un'importazione degli stessi dati toglie quel blocco (come in `looseFiles`).
+        if let d = try? core.call("system.export_all") { _ = try? core.run("system.import_all", d.dict) }
+        LooseFiles.trialRoot = core.databaseURL.deletingLastPathComponent(); defer { LooseFiles.trialRoot = nil }
+        FileKeeper.shared.released(core)
         let files = kept()
 
         // Le date: una sola, o niente.
@@ -78,6 +86,11 @@ extension MacDeskCheck {
         defer { try? FileManager.default.removeItem(at: a); try? FileManager.default.removeItem(at: b); AssistantPrograms.fakes = [:] }
         AssistantPrograms.fakes = [.claude: fake]; allow(["training", "nutrition"]); ai.use(.claude); UserDefaults.standard.set(true, forKey: "assistant.checked.claude"); await ai.look()
         nav.show(.trainDocs); await wait(1); await press("Importa tanti documenti insieme"); await wait(1); snap("importa-vuoto"); check("importa: si apre nella pagina e dice che cosa fare", main?.attachedSheet == nil && has("Trascina qui i tuoi documenti"))
+        // Una data scritta a metà in quello aperto: gli altri entrano, lui resta da controllare.
+        queue.take([a, b], area: .training, core: core); await wait(1); let half = waiting(.training).last?["id"].int ?? 0; queue.halfway = half; await wait(0.6)
+        await press("Aggiungi 1 documento così com’è"); await wait(1)
+        check("importa: con la data a metà il documento aperto non entra con gli altri", waiting(.training).compactMap { $0["id"].int } == [half] && core.get("docs.list", ["area": "training"]).array.count == 1)
+        queue.halfway = nil; queue.undo(.training, core); await wait(1)
         queue.take([a, b], area: .training, core: core); await wait(1); snap("importa-in-attesa")
         let active = core.get("training.programs.list").array.first { $0["active"].bool }?.id
         setenv("IA_FINTA", "scheda", 1); await press("Riordina con la tua IA"); _ = await until { queue.reading == nil && waiting(.training).allSatisfy { $0["state"].str == "ready" } }; await wait(1); snap("importa-da-controllare"); await openOne()
@@ -115,6 +128,37 @@ extension MacDeskCheck {
         AssistantPrograms.fakes = [.claude: fake]
         await start(); queue.take([c], area: .training, core: core); _ = await until(20) { queue.reading == nil }; await wait(1)
         check("coda: un file aggiunto dopo l'avvio aspetta", sent() == 2 && waiting(.training).filter { $0["state"].str == "new" }.map { $0["title"].str } == ["scheda-tre"])
+        // Il numero di un documento tolto passa a quello aggiunto dopo: non è quello che la persona ha scelto di far leggere.
+        await start(); let gone = waiting(.training).first { $0["state"].str == "new" }?["id"].int ?? 0
+        queue.drop(gone, .training, core); queue.take([c], area: .training, core: core)
+        let reused = waiting(.training).contains { $0["id"].int == gone && $0["title"].str == "scheda-tre" }
+        _ = await until(20) { queue.reading == nil }; await wait(1)
+        check("coda: un documento nuovo con il numero di uno tolto non parte da solo", reused && sent() == 1 && waiting(.training).contains { $0["title"].str == "scheda-tre" && $0["state"].str == "new" })
+
+        // Rileggere un documento già letto e fermarsi: la lettura di prima resta da controllare, non diventa «così com'è».
+        queue.undo(.training, core); queue.take([a], area: .training, core: core); setenv("IA_FINTA", "scheda", 1); queue.read(.training, ai: ai, core: core); _ = await until { queue.reading == nil }
+        func one() -> J { waiting(.training).first ?? J(nil) }
+        let text = one()["text"].str, id = one()["id"].int ?? 0
+        setenv("IA_FINTA", "lenta", 1); queue.read(.training, ai: ai, core: core, only: id); _ = await until { queue.reading != nil }; queue.stop(); _ = await until { queue.reading == nil }
+        check("coda: fermata una rilettura, quella di prima resta da controllare", !text.isEmpty && one()["state"].str == "ready" && one()["text"].str == text)
+        setenv("IA_FINTA", "limite", 1); queue.read(.training, ai: ai, core: core, only: id); await wait(0.5); _ = await until { queue.reading == nil }
+        check("coda: non riuscita una rilettura, quella di prima resta da controllare", one()["state"].str == "ready" && one()["text"].str == text)
+        // Una correzione che non si salva: «Ho controllato» non deve far entrare ciò che c'era prima.
+        core.perform("labs.queue.set", ["id": id, "state": "ready", "text": text, "read_by": "Claude", "trouble": NSNull()]); core.refresh(); await wait(1); await openOne()
+        fault("CREATE TRIGGER guasto BEFORE UPDATE OF title ON doc_queue BEGIN SELECT RAISE(ABORT, 'guasto inventato'); END;")
+        await press(DocNotice.confirm); await wait(1)
+        check("importa: se la correzione non si salva il documento non entra", core.get("docs.list", ["area": "training"]).array.isEmpty && waiting(.training).count == 1)
+        fault("DROP TRIGGER guasto;"); core.failure = nil; await wait(0.6)
+
+        // La cartella guardata: un file che non si è riusciti a copiare torna al giro dopo.
+        queue.undo(.training, core); let fm = FileManager.default, watched = fm.temporaryDirectory.appendingPathComponent("guardata-inventata", isDirectory: true), dir = DocQueue.folder(.training, core)
+        try? fm.createDirectory(at: watched, withIntermediateDirectories: true); try? fm.createDirectory(at: dir, withIntermediateDirectories: true); defer { try? fm.removeItem(at: watched); DocFolder.set(nil, .training) }
+        try? Data("Trazioni;3".utf8).write(to: watched.appendingPathComponent("in-cartella.csv")); DocFolder.set(watched, .training)
+        func reopen() async { await press("Chiudi"); await wait(1); await press("Importa tanti documenti insieme"); await wait(1) }
+        try? fm.setAttributes([.posixPermissions: 0o500], ofItemAtPath: dir.path); await reopen(); let none = waiting(.training).isEmpty
+        try? fm.setAttributes([.posixPermissions: 0o700], ofItemAtPath: dir.path); await reopen()
+        check("cartella guardata: ciò che non era entrato torna al giro dopo", none && waiting(.training).map { $0["title"].str } == ["in-cartella"])
+        queue.undo(.training, core); await reopen(); check("cartella guardata: ciò che è già entrato non torna", waiting(.training).isEmpty)
         queue.undo(.training, core); allow(["training", "nutrition"]); ai.use(.claude); await ai.look()
     }
     /// Nella finestra stretta prima si vede l'elenco: il documento si apre dalla sua riga, come farebbe la persona.

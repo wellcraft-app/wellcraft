@@ -223,6 +223,8 @@ struct JournalQuestions: View {
     @Binding var draft: PsycheDraft
     /// Il sonno mostrato viene da Salute: qui si legge, e correggerlo scrive una riga del Diario.
     var sleepFromHealth = false
+    /// La notte com'è salvata: se la durata nuova ne fa perdere gli orari, si dice.
+    var slept = J(nil)
     /// Il posto della proposta del mattino, sull'iPhone; senza, non si vede nulla.
     var proposal: AnyView?
     @Environment(\.colorScheme) private var scheme
@@ -274,6 +276,7 @@ struct JournalQuestions: View {
                     HStack(spacing: 8) { number($draft.minutes, 1, t).accessibilityLabel("Ore di sonno, minuti"); Text("min").todayFont(15).foregroundStyle(t.sub).accessibilityHidden(true) }
                 }
                 if draft.sleepWrong { Text("Scrivi le ore da 0 a 24 e i minuti da 0 a 59.").todayFont(13).fixedSize(horizontal: false, vertical: true) }
+                else if let gone = SleepTimes.gone(slept, draft) { Text(verbatim: gone).todayFont(13).foregroundStyle(t.sub).fixedSize(horizontal: false, vertical: true) }
                 else if sleepFromHealth && !CraftStore.noHealth { Text("Viene da Salute. Se lo cambi, nel Diario vale quello che scrivi.").todayFont(13).foregroundStyle(t.sub).fixedSize(horizontal: false, vertical: true) }
             }.frame(maxWidth: .infinity, alignment: .leading)
         }
@@ -317,10 +320,22 @@ struct JournalDraft {
     }
     static func sleep(_ core: CoreStore, _ day: String) -> J { core.get("sleep.list", ["from": day, "to": day, "limit": 1])[0] }
     /// Salva solo ciò che è cambiato. Vero se è andato tutto a buon fine: altrimenti il motivo è già a schermo e la bozza resta.
-    static func save(_ core: CoreStore, _ day: String, _ draft: PsycheDraft, was base: PsycheDraft) -> Bool {
+    static func save(_ core: CoreStore, _ day: String, _ written: PsycheDraft, was seen: PsycheDraft) -> Bool {
+        // Si rilegge adesso. Se aprendo il modulo la lettura non era riuscita, i campi erano vuoti: le risposte che la persona non ha
+        // visto restano, e se non si legge neanche ora non si salva niente.
+        let row: J, slept: J
+        do { row = try core.call("mind.checkin.get", ["date": day])["checkin"]; slept = try core.call("sleep.list", ["from": day, "to": day, "limit": 1])[0] }
+        catch { core.failure = error as? CoreFailure; return false }
+        let base = PsycheDraft(row, sleep: slept), draft = written.merged(from: seen, to: base)
+        // Una notte che viene da Salute sta fra le misure: qui non si toglie, e si dice prima di scrivere il resto.
+        #if os(macOS) || !WC_STORE
+        if draft.sleepBlank, !base.sleepBlank, SleepTimes.stays(slept) { core.failure = CoreFailure(code: "not_allowed", message: SleepTimes.fixed); return false }
+        #endif
+        var tookOff = false
         if draft.isEmpty, !base.isEmpty {
             // Tolta ogni risposta, il check-in non c'è più: si elimina, con «Annulla».
-            JournalItem.checkin(core.get("mind.checkin.get", ["date": day])["checkin"], day).remove(core, day: day)
+            guard JournalItem.checkin(row, day).remove(core, day: day) else { return false }
+            tookOff = true
         } else if draft.answers != base.answers || draft.note != base.note {
             var a: [String: Any] = ["date": day, "note": draft.note]
             // Una risposta tolta si svuota: senza nominarla resterebbe quella di prima.
@@ -328,11 +343,80 @@ struct JournalDraft {
             guard core.perform("mind.checkin.save", a) != nil else { return false }
         }
         if draft.hours != base.hours || draft.minutes != base.minutes {
-            if let m = draft.sleepMinutes { return core.perform("sleep.save", ["date": day, "minutes": m]) != nil }
-            if draft.sleepBlank { return core.perform("sleep.delete", ["date": day]) != nil }
+            if let m = draft.sleepMinutes { return core.perform("sleep.save", SleepTimes.args(day, m, old: slept)) != nil }
+            if draft.sleepBlank {
+                // Con «Annulla», come dalle altre pagine: la notte si riscrive uguale, e con lei il check-in se si è tolto insieme.
+                let undo = UndoCenter.shared, before = tookOff ? undo.item : nil
+                if before == nil { undo.close(core) }
+                guard core.perform("sleep.delete", ["date": day]) != nil else { return false }
+                undo.offer(core, name: [before?.name, L10n.s("Ore di sonno")].compactMap { $0 }.joined(separator: ", ")) { before?.restore(); SleepTimes.back(core, day, slept) }
+                return true
+            }
             return false
         }
         return true
+    }
+}
+
+/// Gli orari di una notte quando se ne corregge la durata: restano se tornano ancora, con lo scarto che accetta il nucleo.
+enum SleepTimes {
+    private static let stamp: DateFormatter = {
+        let f = DateFormatter(); f.locale = Locale(identifier: "en_US_POSIX"); f.timeZone = TimeZone(identifier: "GMT"); f.dateFormat = "yyyy-MM-dd'T'HH:mm:ss"; return f
+    }()
+    private static func fit(_ old: J, _ minutes: Int) -> Bool {
+        guard let a = stamp.date(from: old["start_at"].str), let b = stamp.date(from: old["end_at"].str) else { return false }
+        return abs(minutes - Int(b.timeIntervalSince(a) / 60)) <= 61
+    }
+    /// La durata scritta a mano è della persona: da dove viene la notte resta solo se non è cambiata.
+    static func args(_ day: String, _ minutes: Int, old: J) -> [String: Any] {
+        var a: [String: Any] = ["date": day, "minutes": minutes]
+        guard fit(old, minutes) else { return a }
+        a["start_at"] = old["start_at"].str; a["end_at"] = old["end_at"].str
+        if old["minutes"].int == minutes, old["source"].str == "phone" { a["source"] = "phone" }
+        return a
+    }
+    /// La notte che c'è già, riletta adesso: se aprendo il modulo non si era letta, i suoi orari andrebbero persi senza dirlo.
+    /// Nulla se il modulo non la mostrava: si ridisegna con l'avviso, e si salva al tocco dopo. Lancia se non si legge neanche ora.
+    @MainActor static func now(_ core: CoreStore, _ day: String, seen: J) throws -> J? {
+        let now = try core.call("sleep.list", ["from": day, "to": day, "limit": 1])[0]
+        if seen.isNull, !now.isNull { core.refresh(); return nil }
+        return now
+    }
+    /// Vero se salvando questa durata gli orari si perdono: va detto prima.
+    static func lost(_ old: J, _ minutes: Int?) -> Bool {
+        guard let minutes, !old["start_at"].str.isEmpty, !old["end_at"].str.isEmpty else { return false }
+        return !fit(old, minutes)
+    }
+    static var note: String { L10n.s("Gli orari di questa notte non tornano con la durata nuova: se salvi, restano solo le ore.") }
+    #if os(macOS) || !WC_STORE
+    static var fixed: String { L10n.s("Le ore di sonno di questa notte vengono da Salute: qui puoi cambiarle, non toglierle.") }
+    /// La notte sta fra le misure di Salute: qui si cambia, non si toglie.
+    static func stays(_ old: J) -> Bool { old["source"].str == "health" }
+    #endif
+    /// Toglie una notte, con «Annulla». Se prima non si legge non si toglie, e si dice: non la si potrebbe rimettere.
+    @MainActor static func remove(_ core: CoreStore, _ day: String, name: String) -> Bool {
+        let old: J
+        do { old = try core.call("sleep.list", ["from": day, "to": day, "limit": 1])[0] } catch { core.failure = error as? CoreFailure; return false }
+        let undo = UndoCenter.shared
+        undo.close(core)
+        guard core.perform("sleep.delete", ["date": day]) != nil else { return false }
+        if !old.isNull { undo.offer(core, name: name) { back(core, day, old) } }
+        return true
+    }
+    /// Rimette una notte tolta, se intanto non se n'è scritta un'altra, a mano o dal telefono. Una che viene dalle misure di Salute
+    /// c'era anche prima, sotto quella tolta: non conta.
+    @MainActor static func back(_ core: CoreStore, _ day: String, _ old: J) {
+        guard let now = try? core.call("sleep.list", ["from": day, "to": day, "limit": 1])[0], now.isNull || now["source"].str == "health" else { return }
+        core.perform("sleep.save", old.dict.filter { ["date", "minutes", "start_at", "end_at", "source"].contains($0.key) && !($0.value is NSNull) })
+    }
+    /// Che cosa si perde salvando questa bozza: gli orari, o la notte intera se le ore sono vuote.
+    static func gone(_ old: J, _ draft: PsycheDraft) -> String? {
+        if lost(old, draft.sleepMinutes) { return note }
+        guard draft.sleepBlank, !old["minutes"].isNull else { return nil }
+        #if os(macOS) || !WC_STORE
+        if stays(old) { return fixed }
+        #endif
+        return L10n.s("Se salvi così, le ore di sonno di questa notte si tolgono, orari compresi.")
     }
 }
 
@@ -375,24 +459,27 @@ struct JournalItem: Identifiable {
     var removable: Bool { !(kind == .sleep && row["source"].str == "health") }
 
     /// Elimina, con «Annulla» per qualche secondo. Check-in e sonno non passano dal cestino: si riscrivono uguali.
-    @MainActor func remove(_ core: CoreStore, day: String) {
+    @MainActor @discardableResult func remove(_ core: CoreStore, day: String) -> Bool {
         let undo = UndoCenter.shared, r = row
         switch kind {
-        case .entry: undo.remove(core, "mind.entries.delete", ["id": r["id"].int ?? 0], name: JournalWords.title(r))
-        case .reflection: undo.remove(core, "reflections.delete", ["id": r["id"].int ?? 0], name: name)
+        case .entry: return undo.remove(core, "mind.entries.delete", ["id": r["id"].int ?? 0], name: JournalWords.title(r))
+        case .reflection: return undo.remove(core, "reflections.delete", ["id": r["id"].int ?? 0], name: name)
         case .checkin:
             undo.close(core)
-            guard core.perform("mind.checkin.delete", ["date": day]) != nil else { return }
+            guard core.perform("mind.checkin.delete", ["date": day]) != nil else { return false }
             undo.offer(core, name: L10n.s("Check-in")) {
+                // Intanto se n'è scritto un altro: resta quello nuovo.
+                guard let now = try? core.read("mind.checkin.get", ["date": day]), now["checkin"].isNull else { return }
                 var a: [String: Any] = ["date": day, "note": r["note"].str, "at": r["created_at"].str, "tags": r["tags"].str]
                 for s in JournalScale.allCases { if let v = r[s.rawValue].int { a[s.rawValue] = v } }
                 core.perform("mind.checkin.save", a)
             }
         case .sleep:
             undo.close(core)
-            guard core.perform("sleep.delete", ["date": day]) != nil else { return }
-            undo.offer(core, name: L10n.s("Ore di sonno")) { core.perform("sleep.save", r.dict.filter { ["date", "minutes", "start_at", "end_at", "source"].contains($0.key) && !($0.value is NSNull) }) }
+            guard core.perform("sleep.delete", ["date": day]) != nil else { return false }
+            undo.offer(core, name: L10n.s("Ore di sonno")) { SleepTimes.back(core, day, r) }
         }
+        return true
     }
 }
 
@@ -558,15 +645,19 @@ struct JournalSearch: View {
     #endif
     static func isJournal(_ kind: String) -> Bool { kind.hasPrefix("mind_") }
     static func row(_ core: CoreStore, _ p: JournalPractice) -> J? { core.get("settings.reminders.list").array.first { $0["kind"].str == p.kind } }
+    /// Ogni giorno: nessun giorno scelto, o tutti e sette.
+    static func daily(_ r: J?) -> Bool { [0, 7].contains(Set((r?["weekdays"].str ?? "").split(separator: ",")).count) }
+    /// La domanda dell'interruttore, scritta e letta ad alta voce: «ogni giorno» solo dove i giorni non si scelgono.
+    static func ask(_ p: JournalPractice, _ r: J?) -> String { L10n.s(p == .time || !daily(r) ? "Ricordamelo" : "Ricordamelo ogni giorno") }
+    /// L'aiuto della campanella.
+    static func hint(_ p: JournalPractice, _ r: J?) -> String {
+        guard r?["enabled"].bool == true else { return ask(p, r) }
+        return daily(r) ? L10n.s("Promemoria di ogni giorno") : String(localized: "Promemoria, \(p.title)")
+    }
 
-    /// Se questo dispositivo deve programmare l'avviso. Sul Mac solo quelli del Diario: gli altri li dà il telefono.
-    static func fires(_ r: MoreReminder, _ core: CoreStore) -> Bool {
-        if isJournal(r.kind) { return r.raw["lead_days"].int == here && core.prefs.bool("areas.mind", true) }
-        #if os(macOS)
-        return false
-        #else
-        return true
-        #endif
+    /// Se questo dispositivo deve programmare l'avviso. Quelli del Diario dove sono stati accesi, gli altri secondo `MoreReminders.rings`.
+    static func fires(_ r: MoreReminder, _ core: CoreStore, rings: Bool) -> Bool {
+        isJournal(r.kind) ? r.raw["lead_days"].int == here && core.prefs.bool("areas.mind", true) : rings
     }
     @discardableResult static func save(_ core: CoreStore, _ p: JournalPractice, time: String, on: Bool, device: Int = here, weekdays: String? = nil) -> Bool {
         var a: [String: Any] = ["kind": p.kind, "title": "WellCraft", "time": time, "enabled": on, "lead_days": device]
@@ -608,8 +699,8 @@ struct JournalBell: View {
                 if on { Text(verbatim: time).todayFont(13, .semibold).monospacedDigit() }
             }.foregroundStyle(on ? t.accent(.mind) : t.edge).fixedSize().padding(.horizontal, 6).frame(minWidth: DictationButton.side, minHeight: DictationButton.side).contentShape(Rectangle())
         }
-        .buttonStyle(CraftPressStyle()).help(on ? L10n.s("Promemoria di ogni giorno") : L10n.s("Ricordamelo ogni giorno"))
-        .accessibilityLabel("Promemoria, \(practice.title)").accessibilityValue(on ? row?["weekdays"].str.isEmpty == false ? time : String(localized: "Ogni giorno alle \(time)") : L10n.s("Spento"))
+        .buttonStyle(CraftPressStyle()).help(JournalReminders.hint(practice, row))
+        .accessibilityLabel("Promemoria, \(practice.title)").accessibilityValue(on ? !JournalReminders.daily(row) ? time : String(localized: "Ogni giorno alle \(time)") : L10n.s("Spento"))
         .popover(isPresented: $open) { JournalReminderForm(practice: practice).environmentObject(core) }
     }
 }
@@ -646,6 +737,11 @@ struct JournalReminderForm: View {
     @State private var blocked = false
     @Environment(\.dynamicTypeSize) private var size
     private var time: String { CoreStore.timeFormatter.string(from: at) }
+    /// L'ora mostrata all'apertura o salvata per ultima: se non è cambiata da qui, non si riscrive.
+    @State private var shown = ""
+    /// L'ora da salvare insieme al resto: quella toccata qui, altrimenti quella che c'è adesso.
+    private var hour: String { time == shown ? JournalReminders.row(core, practice)?["time"].string ?? time : time }
+    private func show(_ s: String) { at = CoreStore.timeFormatter.date(from: s) ?? at; shown = time }
 
     var body: some View {
         #if os(iOS)
@@ -661,11 +757,11 @@ struct JournalReminderForm: View {
         return VStack(alignment: .leading, spacing: 10) {
             Text(practice.title).todayFont(17, .semibold).accessibilityAddTraits(.isHeader)
             HStack(spacing: 12) {
-                Text(L10n.s(practice == .time ? "Ricordamelo" : "Ricordamelo ogni giorno")).todayFont(15).fixedSize(horizontal: false, vertical: true).accessibilityHidden(true)
+                Text(verbatim: JournalReminders.ask(practice, row)).todayFont(15).fixedSize(horizontal: false, vertical: true).accessibilityHidden(true)
                 Spacer(minLength: 8)
-                MoreSwitch(isOn: Binding(get: { on }, set: { turn($0) }), label: L10n.s("Ricordamelo ogni giorno"))
+                MoreSwitch(isOn: Binding(get: { on }, set: { turn($0) }), label: JournalReminders.ask(practice, row))
             }
-            if practice == .time { JournalDays(chosen: row?["weekdays"].str ?? "") { JournalReminders.save(core, practice, time: time, on: on, device: row?["lead_days"].int ?? JournalReminders.here, weekdays: $0) } }
+            if practice == .time { JournalDays(chosen: row?["weekdays"].str ?? "") { put(on: on, device: row?["lead_days"].int ?? JournalReminders.here, weekdays: $0) } }
             DatePicker("Ora", selection: $at, displayedComponents: .hourAndMinute).todayFont(15).datePickerStyle(.compact)
             if blocked {
                 note("Le notifiche di WellCraft sono bloccate. Consentile nelle impostazioni del sistema, poi riaccendi il promemoria.", t)
@@ -684,21 +780,27 @@ struct JournalReminderForm: View {
         .padding(18).foregroundStyle(t.ink)
         .onAppear {
             guard !loaded else { return }
-            at = CoreStore.timeFormatter.date(from: row?["time"].string ?? practice.hour) ?? Date(); loaded = true
+            show(row?["time"].string ?? practice.hour); loaded = true
         }
+        // Cambiata altrove mentre il modulo è aperto: si mostra quella nuova, se qui non si è toccata.
+        .onChange(of: row?["time"].string) { _, n in if let n, loaded, time == shown { show(n) } }
         // L'ora si salva quando si smette di cambiarla: ogni tasto riscriverebbe la riga e gli avvisi.
         .task(id: time) { try? await Task.sleep(nanoseconds: 500_000_000); if !Task.isCancelled { keep() } }
         .onDisappear(perform: keep)
     }
     private func note(_ s: String, _ t: CraftTheme) -> some View { Text(L10n.s(s)).todayFont(13).foregroundStyle(t.sub).fixedSize(horizontal: false, vertical: true) }
     private func keep() {
-        guard loaded, let r = JournalReminders.row(core, practice), r["enabled"].bool, r["time"].str != time else { return }
-        JournalReminders.save(core, practice, time: time, on: true, device: r["lead_days"].int ?? JournalReminders.here)
+        guard loaded, time != shown, let r = JournalReminders.row(core, practice), r["enabled"].bool, r["time"].str != time else { return }
+        if JournalReminders.save(core, practice, time: time, on: true, device: r["lead_days"].int ?? JournalReminders.here) { shown = time }
+    }
+    /// Con l'interruttore o i giorni si salva anche l'ora toccata: da lì è quella mostrata, e un cambio fatto altrove si vede.
+    private func put(on: Bool, device: Int = JournalReminders.here, weekdays: String? = nil) {
+        if JournalReminders.save(core, practice, time: hour, on: on, device: device, weekdays: weekdays) { shown = time }
     }
     private func turn(_ on: Bool) {
         blocked = false
-        guard on else { JournalReminders.save(core, practice, time: time, on: false); return }
-        Task { if await JournalReminders.allowed() { JournalReminders.save(core, practice, time: time, on: true) } else { blocked = true } }
+        guard on else { put(on: false); return }
+        Task { if await JournalReminders.allowed() { put(on: true) } else { blocked = true } }
     }
 }
 
@@ -902,20 +1004,27 @@ struct JournalKept: View {
     }
     private func removeField(_ key: String, _ name: String) {
         UndoCenter.shared.close(core)
-        let old = core.get("mind.plan.get")["plan"][key].str
-        guard write(key, "") else { return }
-        UndoCenter.shared.offer(core, name: name) { _ = write(key, old) }
-    }
-    /// Un campo solo: gli altri si rileggono adesso, perché `mind.plan.save` li riscrive tutti.
-    private func write(_ key: String, _ text: String) -> Bool {
-        let now = core.get("mind.plan.get")["plan"]
-        var a = Dictionary(uniqueKeysWithValues: Self.fields.map { ($0.0, now[$0.0].str) }); a[key] = text
-        return core.perform("mind.plan.save", a) != nil
+        guard let old = JournalPlan.now(core)?[key], JournalPlan.write(core, [key: ""]) else { return }
+        UndoCenter.shared.offer(core, name: name) { _ = JournalPlan.write(core, [key: old]) }
     }
     private func removePerson(_ c: J) {
         UndoCenter.shared.close(core)
         guard core.perform("mind.contacts.delete", ["id": c["id"].int ?? 0]) != nil else { return }
         UndoCenter.shared.offer(core, name: c["name"].str) { core.perform("mind.contacts.save", c.dict.filter { ["name", "role", "phone", "note", "sort"].contains($0.key) && !($0.value is NSNull) }) }
+    }
+}
+
+/// Il piano personale. Si scrive solo ciò che è cambiato: gli altri campi si rileggono adesso, perché `mind.plan.save` li riscrive tutti.
+/// Se non si leggono non si salva niente: li svuoterebbe.
+@MainActor enum JournalPlan {
+    static let keys = ["early_signals", "what_helps", "what_to_avoid", "first_steps", "evening_routine"]
+    static func now(_ core: CoreStore) -> [String: String]? {
+        do { let p = try core.call("mind.plan.get")["plan"]; return Dictionary(uniqueKeysWithValues: keys.map { ($0, p[$0].str) }) }
+        catch { core.failure = error as? CoreFailure; return nil }
+    }
+    static func write(_ core: CoreStore, _ changes: [String: String]) -> Bool {
+        guard let now = now(core) else { return false }
+        return core.perform("mind.plan.save", now.merging(changes) { $1 }) != nil
     }
 }
 

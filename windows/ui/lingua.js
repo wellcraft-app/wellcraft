@@ -10,10 +10,11 @@ export const linguaScelta = () => { const v = new URLSearchParams(window.__TAURI
 export const lingua = linguaScelta() !== "system" ? linguaScelta() : (navigator.language || "it").toLowerCase().startsWith("it") ? "it" : "en";
 export const italiano = lingua === "it";
 export const locale = italiano ? "it-IT" : "en-GB";
-/** Vale dalla riapertura della pagina, come sul Mac. */
+/** Vale dalla riapertura della pagina, come sul Mac. Dove si può star scrivendo si passa da `chiusura.cambiaLingua`. */
 export function scegliLingua(v) { if (v === "system") localStorage.removeItem("lingua"); else localStorage.setItem("lingua", v); location.reload(); }
 
-let voci = {}, nomi = {}, modelli = [];
+// «Annulla» che rimette com'era ha due voci sue (in inglese «Undo», non «Cancel»): il testo di partenza c'è anche senza catalogo.
+let voci = { "undo.action": "Annulla", "undo.done": "Annullato" }, nomi = {}, modelli = [];
 export async function caricaLingua() {
   document.documentElement.lang = lingua;
   voci = { ...(await import(`./lingue/${lingua}.js`)).default, ...(await import("./lingue/windows.js")).default[lingua] };
@@ -29,23 +30,30 @@ export function s(x) {
   if (ha(voci, x)) { const v = voci[x]; return typeof v === "string" ? v : v.other; }
   return italiano ? x : nome(x) ?? x;
 }
-/** Elenco separato da virgole: si traduce voce per voce. */
-export const elenco = (x) => (x ?? "").split(", ").map(s).join(", ");
+/** Un muscolo, un tipo, un reparto: qui «Altro» è una voce, non il menu «Altro», che in inglese è «More» (L10n.kind). */
+export const specie = (x) => (x === "Altro" && !italiano ? "Other" : s(x));
+/** Elenco di muscoli separato da virgole: si traduce voce per voce. */
+export const elenco = (x) => (x ?? "").split(", ").map(specie).join(", ");
 
 const plurali = new Intl.PluralRules(locale);
-const SEGNO = /%(?:(\d+)\$)?(?:lld|ld|d|@|(?:\.(\d+))?l?f)|%%/g;
+const SEGNO = /\[([^[\]|]*)\|([^[\]|]*)\]|%(?:(\d+)\$)?(?:lld|ld|d|@|(?:\.(\d+))?l?f)|%%/g;
+/** Il numero che decide fra plurale e singolare: anche già scritto come testo («1»); un intervallo («8–10») è plurale. */
+const conto = (x) => (typeof x === "number" ? x : /^\s*1\s*$/.test(x ?? "") ? 1 : 2);
+/** «[alimenti|alimento]» segue il numero che lo precede; in testa alla frase, il primo che viene. I segni li mette strumenti/lingue.py (SINGOLARI). */
 export function f(chiave, ...valori) {
   let v = ha(voci, chiave) ? voci[chiave] : chiave;
-  if (typeof v !== "string") { const q = valori.find((x) => typeof x === "number") ?? 0; v = v[plurali.select(q)] ?? v.other; }
-  let i = 0;
-  return v.replace(SEGNO, (m, posto, cifre) => {
+  const primo = valori.find((x) => typeof x === "number") ?? conto(valori[0]);
+  if (typeof v !== "string") v = v[plurali.select(primo)] ?? v.other;
+  let i = 0, ultimo = primo;
+  return v.replace(SEGNO, (m, tanti, uno, posto, cifre) => {
+    if (uno !== undefined) return plurali.select(ultimo) === "one" ? uno : tanti;
     if (m === "%%") return "%";
-    const x = valori[posto ? posto - 1 : i++];
+    const x = valori[posto ? posto - 1 : i++]; ultimo = conto(x);
     return typeof x === "number" ? new Intl.NumberFormat(locale, { maximumFractionDigits: cifre ? +cifre : 6, useGrouping: m.endsWith("ld") && "auto" }).format(x) : x ?? "";
   });
 }
 /** Il nucleo scrive minuscoli muscoli e obiettivi, che nel catalogo hanno l'iniziale maiuscola. */
-const parola = (a) => { const d = s(a); if (d !== a) return d; const g = a.slice(0, 1).toUpperCase() + a.slice(1), t = s(g); return t === g ? a : t.slice(0, 1).toLowerCase() + t.slice(1); };
+const parola = (a) => { const d = specie(a); if (d !== a) return d; const g = a.slice(0, 1).toUpperCase() + a.slice(1), t = specie(g); return t === g ? a : t.slice(0, 1).toLowerCase() + t.slice(1); };
 export function nucleo(x) {
   if (italiano || !x || ha(voci, x)) return s(x);
   for (const [re, k] of modelli) { const m = re.exec(x); if (m) return f(k, ...m.slice(1).map((p) => p.split(", ").map(parola).join(", "))); }

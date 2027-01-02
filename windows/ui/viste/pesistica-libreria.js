@@ -1,7 +1,7 @@
 // La libreria degli esercizi (MacLibraryView, MacExercisePanel e MacExerciseForm in mac/App/MacTraining.swift).
 import { html, useEffect, useState } from "../terze/preact-htm.js";
 import { get, leggi, scrivi } from "../nucleo.js";
-import { s, f, elenco, italiano, motivo } from "../lingua.js";
+import { s, f, elenco, italiano, motivo, specie } from "../lingua.js";
 import { kg, n } from "../formati.js";
 import { ritorno, useRichiesta } from "../nav.js";
 import { elimina } from "../annulla.js";
@@ -20,13 +20,13 @@ export function Libreria() {
   const [q, setQ] = useState(""), [fil, setFil] = useState(VUOTI), [scelto, setScelto] = useState(null), [modulo, setModulo] = useState(null), [ordine, setOrdine] = useState(["name", true]), cerca = usePausa(q, 120);
   useRichiesta({ libreria: setScelto });
   const cambia = (k) => (v) => setFil({ ...fil, [k]: v }), facce = get("training.exercises.facets"), dati = get("training.exercises.list", { q: cerca, ...Object.fromEntries(Object.entries(fil).filter(([, v]) => v)) });
-  const righe = (dati ?? []).map((e) => ({ id: e.id, custom: e.custom, name: nomeDi(e), muscle: s(e.muscle ?? ""), equipment: gear(e.equipment), kind: tipo(e.kind), last: (e.last_used ?? "").slice(0, 10) }));
+  const righe = (dati ?? []).map((e) => ({ id: e.id, custom: e.custom, name: nomeDi(e), muscle: specie(e.muscle ?? ""), equipment: gear(e.equipment), kind: tipo(e.kind), last: (e.last_used ?? "").slice(0, 10) }));
   // L'ordine del Mac: per codice del carattere, a parità resta quello del nucleo.
   const k = ordine[0]; righe.sort((a, b) => (a[k] < b[k] ? -1 : a[k] > b[k] ? 1 : 0) * (ordine[1] ? 1 : -1));
   const filtrato = Object.values(fil).some(Boolean);
   return html`<${PaginaDivisa} titolo="Libreria esercizi" indietro=${ritorno("trainLibrary")} classe="pagina-libreria" coda=${html`<${CercaTestata} valore=${q} cambia=${setQ} segno="Cerca per nome, muscolo o sinonimo" /><${TastoTestata} icona="plus" title=${s("Crea un esercizio tuo")} onClick=${() => setModulo({ id: 0 })}>Nuovo esercizio<//>`}>
     <div class="elenco-libreria"><div class="filtri">
-        <${Menu} aria-label=${s("Muscolo")} valore=${fil.muscle} cambia=${cambia("muscle")} voci=${[["", "Tutti i muscoli"], ...(facce?.muscles ?? []).map((m) => [m.name, `${s(m.name)} (${m.count ?? 0})`])]} />
+        <${Menu} aria-label=${s("Muscolo")} valore=${fil.muscle} cambia=${cambia("muscle")} voci=${[["", "Tutti i muscoli"], ...(facce?.muscles ?? []).map((m) => [m.name, `${specie(m.name)} (${m.count ?? 0})`])]} />
         <${Menu} aria-label=${s("Attrezzatura")} valore=${fil.equipment} cambia=${cambia("equipment")} voci=${[["", "Tutta l'attrezzatura"], ...(facce?.equipment ?? []).map((x) => [x, x])]} />
         <${Menu} aria-label=${s("Tipo")} valore=${fil.kind} cambia=${cambia("kind")} voci=${[["", "Tutti i tipi"], ...(facce?.kinds ?? []).map((x) => [x, TIPI[x] ?? x])]} />
         <${MenuTasto} testo="Altri filtri" classe="tasto normale" voci=${[{ testo: "Solo la mia palestra", scelto: fil.only_gym, fai: () => cambia("only_gym")(!fil.only_gym) }, { testo: "Solo i miei esercizi", scelto: fil.custom, fai: () => cambia("custom")(!fil.custom) }]} />
@@ -60,7 +60,7 @@ function Pannello({ id, modifica }) {
   if (!id) return html`<${Cerchio} icona="train" titolo="Scegli un esercizio">Indicazioni, il tuo migliore e l'andamento dei carichi compaiono qui.<//>`;
   if (!e) return null;
   const p = punti(sed, { data: (x) => x.date || x.started_at, valore: "load_kg" }), cambi = prog?.changes ?? [];
-  return html`<div class="pannello-esercizio" key=${id}><header><h2 class="grande">${nomeDi(e)}</h2><small>${[s(e.muscle ?? ""), elenco(e.secondary ?? ""), gear(e.equipment), tipo(e.kind)].filter(Boolean).join(" · ")}</small></header>
+  return html`<div class="pannello-esercizio" key=${id}><header><h2 class="grande">${nomeDi(e)}</h2><small>${[specie(e.muscle ?? ""), elenco(e.secondary ?? ""), gear(e.equipment), tipo(e.kind)].filter(Boolean).join(" · ")}</small></header>
     <div class="scheda-figura"><${Angoli} e=${e} largo=${320} /></div>${e.instructions && html`<small class="indicazioni">${s(e.instructions)}</small>`}
     ${h?.best && html`<${Scheda} titolo="Il tuo migliore" icona="trophy" area="training"><p class="grande cifre">${n(h.best.load_kg, 1)} kg × ${h.best.reps ?? 0}</p><small class="cifre">${f("Massimale stimato %@ kg · %@", n(h.estimated_1rm, 1), data(h.best.started_at))}</small><//>`}
     ${h?.declared_max?.kg != null && html`<${Scheda} titolo="Carico più alto importato" icona="trophy" area="training"><p class="grande cifre">${kg(h.declared_max.kg)}</p><small class="cifre">${data(h.declared_max.date)} · ${fonte(h.declared_max.source)}</small><//>`}
@@ -78,7 +78,7 @@ export function ModuloEsercizio({ id, fatto }) {
   const salva = async (e) => { e.preventDefault(); if (!ok) return; const a = { ...v, ...(id ? { id } : {}) }; if (!a.secondary) delete a.secondary; if (!a.instructions) delete a.instructions; const r = await scrivi("training.exercises.save", a); if (r) fatto(r.id); };
   return html`<form class="modulo-esercizio" onSubmit=${salva}><h2 class="grande">${s(id ? "Modifica esercizio" : "Nuovo esercizio")}</h2><${Modulo}>
       <${Campo} titolo="Nome"><${Testo} valore=${v.name} cambia=${c("name")} autofocus /><//>
-      <${Campo} titolo="Muscolo"><${Menu} valore=${v.muscle} cambia=${c("muscle")} voci=${(facce?.muscles ?? []).map((m) => [m.name, m.name])} /><//>
+      <${Campo} titolo="Muscolo"><${Menu} valore=${v.muscle} cambia=${c("muscle")} voci=${(facce?.muscles ?? []).map((m) => [m.name, specie(m.name)])} /><//>
       <${Campo} titolo="Muscoli secondari"><${Testo} valore=${v.secondary} cambia=${c("secondary")} /><//>
       <${Campo} titolo="Attrezzatura"><${Menu} valore=${v.equipment} cambia=${c("equipment")} voci=${(facce?.equipment ?? []).map((x) => [x, x])} /><//>
       <${Campo} titolo="Tipo"><${Menu} valore=${v.kind} cambia=${c("kind")} voci=${Object.entries(TIPI)} /><//>

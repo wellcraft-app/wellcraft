@@ -32,7 +32,7 @@ fn qty(c: &Connection, name: &str) -> f64 {
 #[test]
 fn text_is_read_line_by_line_with_units_places_and_expiry() {
     let t = "500 g riso\n6 uova\n2 zucchine\nlatte 1,5 l scade 20/12\n1 kg di pasta\nFreezer:\npiselli surgelati 450g\n- pane\nbiscotti 300";
-    let p = parse_text(t, None, day()).unwrap();
+    let p = parse_text(t, None, day(), None).unwrap();
     let g = |i: usize, k: &str| p[i][k].clone();
     assert_eq!((g(0, "name"), g(0, "qty"), g(0, "unit")), (json!("Riso"), json!(500.0), json!("g")));
     assert_eq!((g(1, "name"), g(1, "qty"), g(1, "unit"), g(1, "place")), (json!("Uova"), json!(6.0), json!("pz"), json!("Frigo")));
@@ -44,13 +44,40 @@ fn text_is_read_line_by_line_with_units_places_and_expiry() {
     assert!(!g(6, "issues").as_array().unwrap().is_empty(), "senza quantità lo dice");
     assert_eq!((g(7, "qty"), g(7, "unit")), (json!(300.0), json!("g")));
     // scadenza già passata quest'anno → l'anno dopo
-    assert_eq!(parse_text("yogurt 2 scade 5/1", None, day()).unwrap()[0]["expires"], "2027-01-05");
+    assert_eq!(parse_text("yogurt 2 scade 5/1", None, day(), None).unwrap()[0]["expires"], "2027-01-05");
+    // il 29 febbraio che quest'anno non c'è: vale se c'è il prossimo
+    let on = |y: i32| chrono::NaiveDate::from_ymd_opt(y, 1, 1).unwrap();
+    for (year, want) in [(2027, json!("2028-02-29")), (2028, json!("2028-02-29")), (2029, json!(null))] {
+        assert_eq!(parse_text("yogurt 2 scade 29/02", None, on(year), None).unwrap()[0]["expires"], want, "{year}");
+    }
+}
+
+#[test]
+fn thousands_in_text_and_shopping_follow_the_language() {
+    let c = dev();
+    for (t, it, en, none) in [("1.500 g farro", 1500.0, 1.5, 1.5), ("farro 1,500 g", 1.5, 1500.0, 1.5), ("1,5 kg farro", 1500.0, 1500.0, 1500.0), ("1.500g farro scade 20/12", 1500.0, 1.5, 1.5)] {
+        let read = |lang: Value| {
+            let x = run(&c, "pantry.parse", json!({ "text": t, "date": "2026-12-10", "lang": lang }))["items"][0].clone();
+            assert_eq!(x["raw"], t, "il testo resta com'è scritto");
+            x["qty"].as_f64().unwrap()
+        };
+        assert_eq!((read(json!("it")), read(json!("en")), read(Value::Null)), (it, en, none), "{t}");
+    }
+    run(&c, "pantry.add_text", json!({ "text": "1.500 g farro", "date": "2026-12-10", "preview": false, "lang": "it" }));
+    assert_eq!(qty(&c, "Farro"), 1500.0);
+    run(&c, "nutrition.shopping.add", json!({ "name": "Orzo inventato", "quantity": "1.500 g" }));
+    run(&c, "nutrition.shopping.check", json!({ "name": "orzo inventato", "checked": true }));
+    for (lang, want) in [(json!("it"), 1500.0), (json!("en"), 1.5), (Value::Null, 1.5)] {
+        let r = run(&c, "pantry.from_shopping", json!({ "date": "2026-12-10", "to": "2026-12-16", "preview": true, "lang": lang }));
+        let x = r["items"].as_array().unwrap().iter().find(|x| x["name"] == "Orzo inventato").unwrap();
+        assert_eq!(x["qty"], want, "{lang}");
+    }
 }
 
 #[test]
 fn text_is_read_in_english_too() {
     // Le stesse parole dell'esempio mostrato con l'app in inglese.
-    let p = parse_text("500 g rice\n6 eggs\nFridge:\nmilk 1.5 l\nyogurt 4 expires 18/12\nCupboard: 2 cans of beans", None, day()).unwrap();
+    let p = parse_text("500 g rice\n6 eggs\nFridge:\nmilk 1.5 l\nyogurt 4 expires 18/12\nCupboard: 2 cans of beans", None, day(), None).unwrap();
     let g = |i: usize, k: &str| p[i][k].clone();
     assert_eq!((g(0, "name"), g(0, "qty"), g(0, "unit")), (json!("Rice"), json!(500.0), json!("g")));
     assert_eq!((g(1, "name"), g(1, "qty"), g(1, "unit")), (json!("Eggs"), json!(6.0), json!("pz")));
@@ -725,4 +752,69 @@ fn removing_an_item_removes_every_joined_row_and_undo_brings_them_back() {
     assert!(item(&a, "Riso").is_null(), "non ne resta metà: {}", item(&a, "Riso"));
     run(&a, "trash.restore", json!({ "id": gone["trash_id"] }));
     assert_eq!(qty(&a, "Riso"), 600.0, "«Annulla» rimette tutta la quantità");
+}
+
+/// Due righe uguali, come le lasciano due dispositivi.
+fn twins(c: &Connection, each: f64) -> i64 {
+    for n in ["Farro", "Farro gemello"] {
+        run(c, "pantry.add", json!({ "place": "Dispensa", "name": n, "qty": each, "unit": "g" }));
+    }
+    c.execute("UPDATE pantry_items SET name = 'Farro' WHERE name = 'Farro gemello'", []).unwrap();
+    item(c, "Farro")["id"].as_i64().unwrap()
+}
+fn lowest(c: &Connection) -> f64 {
+    c.query_row("SELECT MIN(q) FROM (SELECT SUM(delta) AS q FROM pantry_moves GROUP BY item_id)", [], |r| r.get(0)).unwrap()
+}
+
+#[test]
+fn a_correction_never_sends_one_of_the_equal_rows_below_zero() {
+    let c = dev();
+    let id = twins(&c, 300.0);
+    let r = run(&c, "pantry.adjust", json!({ "id": id, "set": 100 }));
+    assert_eq!((r["before"].as_f64(), r["after"].as_f64(), qty(&c, "Farro")), (Some(600.0), Some(100.0), 100.0));
+    assert_eq!(lowest(&c), 0.0);
+    run(&c, "pantry.adjust", json!({ "id": id, "delta": 50 }));
+    assert_eq!(qty(&c, "Farro"), 150.0);
+}
+
+#[test]
+fn moving_an_item_moves_all_of_it_or_nothing() {
+    let c = dev();
+    let id = twins(&c, 300.0);
+    assert!(fails(&c, "pantry.set", json!({ "id": id, "place": "Frigo", "expires": "2027-02-30" })) != "");
+    assert_eq!(item(&c, "Farro")["place"], "Dispensa", "un errore non lascia metà della modifica");
+    let r = run(&c, "pantry.set", json!({ "id": id, "place": "Freezer", "expires": "2027-02-20", "name": "Farro perlato" }));
+    assert_eq!((r["qty"].as_f64(), r["place"].as_str()), (Some(600.0), Some("Freezer")));
+    let all = rows(&c, "SELECT DISTINCT place, name, expires FROM pantry_items", []).unwrap();
+    assert_eq!(json!(all), json!([{ "place": "Freezer", "name": "Farro perlato", "expires": "2027-02-20" }]));
+}
+
+/// Due programmi insieme: il secondo conta ciò che ha tolto il primo.
+#[test]
+fn two_programs_never_use_more_than_there_is() {
+    let dir = std::env::temp_dir().join(format!("wc-credenza-{}", std::process::id()));
+    std::fs::create_dir_all(&dir).unwrap();
+    let db = dir.join("a.sqlite").to_str().unwrap().to_string();
+    let a = store::open(&db).unwrap();
+    foods(&a);
+    for (cmd, args) in [
+        ("pantry.consume", json!({ "items": [{ "name": "Riso", "amount": 80, "unit": "g" }], "preview": false })),
+        ("pantry.log_meal", json!({ "date": "2026-12-10", "meal": "Pranzo", "items": [{ "name": "Riso", "grams": 80 }], "preview": false })),
+    ] {
+        a.execute_batch("DELETE FROM pantry_moves; DELETE FROM pantry_items;").unwrap();
+        run(&a, "pantry.add", json!({ "place": "Dispensa", "name": "Riso", "qty": 100, "unit": "g" }));
+        let id = item(&a, "Riso")["id"].as_i64().unwrap();
+        let b = store::open(&db).unwrap();
+        a.execute_batch("BEGIN IMMEDIATE").unwrap();
+        move_row(&a, id, -80.0, "pasto", "2026-12-10", None, "available").unwrap();
+        let other = std::thread::spawn(move || {
+            dispatch(&b, cmd, &args).map(|_| ()).map_err(|e| e.message)
+        });
+        std::thread::sleep(std::time::Duration::from_millis(600));
+        a.execute_batch("COMMIT").unwrap();
+        other.join().unwrap().unwrap();
+        assert!(lowest(&a) >= 0.0, "{cmd}: {}", lowest(&a));
+    }
+    drop(a);
+    let _ = std::fs::remove_dir_all(&dir);
 }

@@ -99,7 +99,8 @@ pub fn call(cmd: &str, a: &Value) -> Res {
         "sincro.avvia" => start(),
         "sincro.crea" => return create(a),
         "sincro.codice" => return code(a["per"].as_str().unwrap_or(PHONE), None),
-        "sincro.ora" => now(),
+        // `dopo`: ciò che si è appena scritto deve partire adesso, non bastano gli scambi già cominciati.
+        "sincro.ora" => now(a["dopo"] == true),
         "sincro.riprendi" => resume()?,
         "sincro.scollega" => unlink()?,
         "sincro.spegni_casella" => {
@@ -121,7 +122,7 @@ pub fn call(cmd: &str, a: &Value) -> Res {
         "sincro.prove" => proofs(),
         "sincro.scollega_ia" => {
             set_setting(REMOVE_SERVER, "true");
-            now();
+            now(true);
             finish_disconnect();
         }
         _ => return Err(err("unknown_command", "Comando sconosciuto")),
@@ -352,6 +353,11 @@ pub(crate) fn hold() -> Held {
     TURN.fetch_add(1, Ordering::SeqCst);
     Held(Turn::wait())
 }
+/// Uno scambio in corso, per le prove: finché vive nessun altro parte.
+#[cfg(test)]
+pub(crate) fn exchanging() -> impl Sized {
+    Turn::wait()
+}
 impl Held {
     /// Non si è cancellato nulla: si torna a scambiare.
     pub(crate) fn release(self) {
@@ -381,11 +387,20 @@ fn forget_link(off: bool) -> bool {
     done
 }
 
-fn exchange(_turn: &Turn, key: &str, token: &str) -> Res {
+/// I blocchi ricevuti dagli altri dispositivi: il nucleo li conta uno per uno, anche se poi il giro non riesce.
+fn blocks_in() -> i64 {
+    link()["peers"].as_array().into_iter().flatten().filter_map(|p| p["blocks"].as_i64()).sum()
+}
+
+fn exchange(turn: &Turn, key: &str, token: &str) -> Res {
+    exchange_by(turn, || core("sync.run", json!({ "key": key, "token": token })))
+}
+fn exchange_by(_turn: &Turn, run: impl FnOnce() -> Res) -> Res {
     if HELD.load(Ordering::SeqCst) {
         return Err(err("held", "La sincronizzazione è ferma: questo dispositivo è da scollegare."));
     }
-    let r = core("sync.run", json!({ "key": key, "token": token }));
+    let before = blocks_in();
+    let r = run();
     match &r {
         Ok(v) => {
             {
@@ -411,10 +426,15 @@ fn exchange(_turn: &Turn, key: &str, token: &str) -> Res {
             finish_disconnect();
         }
         Err(e) => {
+            // La rete può cadere dopo che qualcosa è già arrivato: il giro dopo non lo ridice, quindi si guarda adesso.
+            let came = blocks_in() > before;
             {
                 let mut s = st();
                 s.failed = true;
                 s.stop = Some(e.clone());
+                if came {
+                    s.arrived += 1;
+                }
             }
             slower();
             // All'avvio la rete poteva non esserci ancora: la casella di questo computer si riaccende appena si può.
@@ -433,30 +453,41 @@ fn slower() {
     s.retry_at = Some(Instant::now() + Duration::from_secs((5u64 << (s.failures.min(6) - 1)).min(120)));
 }
 
-/// «Sincronizza ora»: con il suo esito a schermo.
-fn now() {
-    if st().busy {
+/// «Sincronizza ora»: con il suo esito a schermo. Con `after` si aspetta la fine di quello in corso e se ne fa uno nuovo: solo così l'esito parla di
+/// ciò che è stato scritto prima di chiederlo.
+fn now(after: bool) {
+    if !claim(after) {
         return;
     }
     let Some((key, token)) = keys() else {
         let mut s = st();
+        s.busy = false;
         s.failed = true;
         s.message = Some(say("Mancano le credenziali di questo dispositivo: collegalo di nuovo.", &[]));
+        cell().1.notify_all();
         return;
     };
-    {
-        let mut s = st();
-        s.busy = true;
-        s.message = None;
-    }
     told();
     let r = exchange(&Turn::wait(), &key, &token);
     let mut s = st();
     s.busy = false;
+    s.failed = r.is_err();   // anche quando gli scambi sono fermi e non è partito niente
     s.message = Some(match r {
         Ok(v) => json!({ "ricevute": v["applied"], "inviate": v["sent_rows"], "diverse": v["conflicts"], "ancora": v["more"] }),
         Err(e) => say(&e.1, &[]),
     });
+    cell().1.notify_all();
+}
+/// Prende il posto di «Sincronizza ora». Falso se un altro lo sta già facendo e non serve aspettarlo.
+fn claim(after: bool) -> bool {
+    let mut s = st();
+    while s.busy {
+        if !after { return false }
+        s = cell().1.wait(s).unwrap_or_else(|e| e.into_inner());
+    }
+    s.busy = true;
+    s.message = None;
+    true
 }
 
 fn quietly() {
@@ -520,6 +551,7 @@ fn follow(restart: bool) {
                 }
                 continue;
             }
+            // Qui si aspetta soltanto: il nucleo non riceve e non scrive niente, quindi un errore non perde nulla. Scambia `quietly`.
             match core("sync.run", json!({ "key": key, "token": token, "wait_s": 25 })) {
                 _ if !current() => break,
                 Ok(r) => {
@@ -553,7 +585,7 @@ fn start() {
 fn resume() -> Result<(), (String, String)> {
     let key = secret::get("key").ok_or_else(|| err("no_key", "Manca la chiave di questo dispositivo: collegalo di nuovo."))?;
     core("sync.resume", json!({ "key": key }))?;
-    now();
+    now(true);
     follow(true);
     Ok(())
 }
@@ -630,10 +662,70 @@ pub(crate) mod tests {
         assert_eq!(relay_for("iphone", "http://a:1", false), "http://a:1");
     }
 
+    /// Chiamata dall'unico test che apre l'archivio, con un collegamento acceso.
+    fn an_exchange_asked_after_a_change_waits_and_starts_anew() {
+        assert!(claim(false));   // uno scambio con l'esito a schermo è in corso
+        let before = st().exchanged;
+        now(false);
+        assert_eq!(st().exchanged, before, "un secondo clic non ne chiede un altro");
+        std::thread::scope(|t| {
+            let asked = t.spawn(|| call("sincro.ora", &json!({ "dopo": true })).unwrap());
+            std::thread::sleep(Duration::from_millis(200));
+            assert!(!asked.is_finished(), "non risponde con l'esito di quello di prima");
+            st().busy = false;
+            cell().1.notify_all();
+            let s = asked.join().unwrap();
+            assert!(s["exchanged"].as_u64().unwrap() > before && s["failed"] == false && s["busy"] == false, "{s}");
+        });
+    }
+
     #[test]
     fn a_code_becomes_a_square() {
         let q = qr("WCSYNC1.prova").unwrap();
         assert!(q["lato"].as_i64().unwrap() >= 21 && q["d"].as_str().unwrap().starts_with("M0 0h1v1h-1z"));
+    }
+
+    /// La rete cade dopo che è arrivata la richiesta di cancellare tutto: la pagina rilegge, la domanda compare, e il sì toglie gli avvisi. I file, che con i dati di prova non si toccano, li guardano le due prove di interrotta.rs.
+    fn a_failed_exchange_still_tells_what_has_arrived(key: &str) {
+        use wellcraft_core::{dispatch, privacy, store};
+        let turn = Turn::wait();   // nessun altro scambio intanto
+        let down = || -> Res { Err(err("network", "Casella non raggiungibile")) };
+        let seen = || { let s = st(); (s.arrived, s.erased, s.failed, s.stop.as_ref().map(|e| e.0.clone())) };
+
+        // Niente di ricevuto: si vede l'errore e non si rilegge nulla.
+        let (arrived, erased, ..) = seen();
+        assert_eq!(exchange_by(&turn, down).unwrap_err().0, "network");
+        assert_eq!(seen(), (arrived, erased, true, Some("network".into())));
+
+        let phone = store::open(":memory:").unwrap();
+        let on = |cmd: &str, a: Value| dispatch(&phone, cmd, &a).unwrap_or_else(|e| panic!("{cmd}: {} {}", e.code, e.message));
+        phone.execute("INSERT INTO privacy_choices (purpose, granted, at, version, text_hash, gid, edition) VALUES ('daily', 1, '2026-12-01T00:00:00', ?1, '', 'prova-daily', ?2)", (privacy::VERSION, privacy::EDITION)).unwrap();
+        on("sync.link", json!({ "key": key, "group": link()["group_id"], "relay": "http://127.0.0.1:9", "slot": PHONE }));
+        on("system.erase_everywhere", json!({}));
+        let r = exchange_by(&turn, || {
+            let mut sent = 0;
+            loop {
+                let o = on("sync.net.outgoing", json!({ "key": key }));
+                if o.is_null() { break }
+                core("sync.net.incoming", json!({ "key": key, "blob": o["blob"] }))?;
+                on("sync.net.sent", json!({ "n": o["n"], "cursor": o["cursor"], "since": o["since"], "hello": o["hello"], "ret": o["ret"] }));
+                sent += 1;
+            }
+            assert!(sent > 0, "il telefono non ha mandato niente");
+            down()
+        });
+        assert_eq!(r.unwrap_err().0, "network", "l'errore si vede come prima");
+        assert_eq!(seen(), (arrived + 1, erased, true, Some("network".into())), "una volta sola, anche con più blocchi");
+
+        // Non si è ancora cancellato niente: aspetta la persona. Il suo sì non passa dalla rete, e da lì partono file e avvisi.
+        assert_eq!(core("sync.erase.asked", json!({})).unwrap()["asked"], true);
+        let root = crate::root().unwrap();
+        std::fs::write(root.join("avvisi.json"), r#"{"codici":{"prova":{}},"lingua":"it"}"#).unwrap();
+        crate::interrotta::tests::a_request_still_waiting_removes_nothing();
+        let yes = crate::call("sync.erase.confirm", json!({}));
+        crate::interrotta::tests::a_request_already_answered_is_finished();
+        assert_eq!((&yes["ok"], &yes["data"]["erased"]), (&json!(true), &json!(true)), "{yes}");
+        assert_eq!(std::fs::read_to_string(root.join("avvisi.json")).unwrap(), "{}", "un avviso segnerebbe ancora una dose");
     }
 
     /// Chiamata dalla prova dell'archivio, dopo la cancellazione.
@@ -643,6 +735,8 @@ pub(crate) mod tests {
         let h = hold();
         assert_eq!(exchange(&h.0, &key, &token).unwrap_err().0, "held");
         h.release();
+        assert!(exchange(&Turn::wait(), &key, &token).is_ok());
+        a_failed_exchange_still_tells_what_has_arrived(&key);
         assert!(exchange(&Turn::wait(), &key, &token).is_ok());
         // Il nucleo non si scollega: la chiave va via lo stesso e gli scambi restano fermi.
         drop(hold());
@@ -661,6 +755,7 @@ pub(crate) mod tests {
         let s = call("sincro.ora", &json!({})).unwrap();
         assert_eq!((s["link"]["state"].as_str(), s["failed"].as_bool(), s["busy"].as_bool()), (Some("linked"), Some(false), Some(false)), "{s}");
         assert!(s["exchanged"].as_u64().unwrap() > 0 && s["message"]["inviate"].is_number());
+        an_exchange_asked_after_a_change_waits_and_starts_anew();
         let shown = s.to_string();
         assert!(!shown.contains(&secret::get("key").unwrap()) && !shown.contains(&secret::get("token").unwrap()));
         let s = call("sincro.scollega", &json!({})).unwrap();

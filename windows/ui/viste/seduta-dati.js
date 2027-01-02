@@ -1,6 +1,7 @@
 // Che cosa si legge di una seduta (apple/App/TrainingASession.swift · TASessionData, TAOrder; TrainingARir.swift; TrainingAFinish.swift · TAFinish).
 // Nessun calcolo di carichi: quelli arrivano dal nucleo. Qui ci sono solo i testi e l'ordine.
 import { leggi, prova } from "../nucleo.js";
+import { primaDiChiudere, chiediPrimaDiChiudere } from "../chiusura.js";
 import { s, f, italiano } from "../lingua.js";
 import { n } from "../formati.js";
 
@@ -24,7 +25,7 @@ export const eserciziDi = (w, rirBase = 2) => (w?.exercises ?? []).map((e) => {
   const serie = (e.sets ?? []).map((x) => {
     const tipo = NOMI[x.set_type] ?? (x.set_type || "working"), calda = tipo === "warmup"; if (!calda) k++;
     const era = calda ? null : prima[k - 1];
-    return { id: x.id, tipo, calda, nome: calda ? "R" : `${k}${SEGNI[tipo] ?? ""}`, prima: era ? `${num(era.load_kg)} × ${era.reps ?? 0}` : null, kg: x.load_kg, rip: x.reps, rir: x.rir, fatta: !!x.done,
+    return { id: x.id, tipo, calda, nome: calda ? s("R") : `${k}${SEGNI[tipo] ?? ""}`, prima: era ? `${num(era.load_kg)} × ${era.reps ?? 0}` : null, kg: x.load_kg, rip: x.reps, rir: x.rir, fatta: !!x.done,
       miraRip: x.target_reps, miraRir: x.target_rir, miraFascia: !calda && una[k - 1] ? fasciaDi(una[k - 1]) : null };
   });
   const capo = (e.sets ?? []).find((x) => x.set_type !== "warmup") ?? e.sets?.[0], rir = g?.rir ?? capo?.target_rir ?? rirBase, lato = !!e.unilateral, rirs = una.map((x) => x.rir ?? 0);
@@ -40,6 +41,8 @@ function stima(e) {
 }
 /** «62,5 kg × 8», senza peso «8 rip.». */
 export const quantita = (x) => (x.kg != null ? `${num(x.kg)} kg × ` : "") + (x.rip ?? 0) + (x.kg == null ? s(" rip.") : "");
+/** «62,5 kg × 8 rip. · 2 in riserva»; senza carico, solo le ripetizioni. */
+export const comeAndata = (x) => (x.kg > 0 ? `${num(x.kg)} kg × ` : "") + f("%lld rip.", x.rip ?? 0) + (x.rir == null || x.calda ? "" : ` · ${f("%@ in riserva", nomeRir(x.rir))}`);
 /** «serie 3 · 62,5 kg × 8 rip.» */
 const descrivi = (x, e) => { const peso = x.kg != null ? `${num(x.kg)} kg × ` : ""; return x.calda ? s("riscaldamento · ") + peso + f("%lld rip.", x.rip ?? 0) : f("serie %@ · %@%lld rip.%@", x.nome, peso, x.rip ?? 0, e.lato ? s(" per lato") : ""); };
 /** Peso proposto, ripetizioni e riserva voluta. Fatta la serie, il peso resta quello proposto. */
@@ -63,16 +66,21 @@ export function testoAdatta(a) {
 
 // ── Riserva (RIR): il numero è sempre scritto, il colore è un aiuto in più. 0–1 rosso, 2–3 ambra, 4–5 verde, 6 o più blu.
 export const RIR_MAX = 6;
+/** Nella vista concentrata i pulsanti della riserva sono cinque, e l'ultimo vale «4 o più». */
+export const RIR_TASTI = 4;
 export const nomeRir = (r) => (r == null ? "?" : r >= RIR_MAX ? "6+" : `${r}`);
 export const classeRir = (r) => "pallino-rir" + (r == null ? "" : ` rir-${r <= 1 ? 0 : r <= 3 ? 1 : r <= 5 ? 2 : 3}`);
 export const dettoRir = (r) => (r == null ? s("riserva non indicata") : r >= RIR_MAX ? s("6 o più ripetizioni in riserva") : r === 1 ? s("1 ripetizione in riserva") : f("%lld ripetizioni in riserva", r));
 
 // ── Ordine a blocchi: una superserie si muove intera e nessuno le finisce in mezzo.
 function blocchi(l) { const o = []; let u = null; for (const e of l) { if (e.insieme && e.insieme === u) o.at(-1).push(e.id); else o.push([e.id]); u = e.insieme; } return o; }
+/** Il nucleo riconosce gli esercizi dal solo numero: con uno inserito due volte rifiuta l'ordine nuovo, e una superserie unirebbe i due. Allora non si sposta niente. */
+export const ripetuti = (l) => new Set(l.map((e) => e.id)).size < l.length;
 /** Un posto prima o dopo: si scavalca il blocco vicino intero. Nullo se è già in fondo. */
-export function unPosto(l, id, di) { const b = blocchi(l), i = b.findIndex((x) => x.includes(id)); if (i < 0 || !b[i + di]) return null; [b[i], b[i + di]] = [b[i + di], b[i]]; return b.flat(); }
+export function unPosto(l, id, di) { if (ripetuti(l)) return null; const b = blocchi(l), i = b.findIndex((x) => x.includes(id)); if (i < 0 || !b[i + di]) return null; [b[i], b[i + di]] = [b[i + di], b[i]]; return b.flat(); }
 /** Rilascio sull'esercizio `su`: se è in un'altra superserie si va al suo bordo. */
 export function rilascia(l, da, su) {
+  if (ripetuti(l)) return null;
   const x = l.findIndex((e) => e.id === da), y = l.findIndex((e) => e.id === su); if (x < 0 || y < 0) return null;
   const posto = y > x ? y + 1 : y, b = blocchi(l), i = b.findIndex((e) => e.includes(da)); let righe = 0, k = b.length;
   for (const [j, e] of b.entries()) { if (posto <= righe) { k = j; break; } if (posto < righe + e.length) { k = j > i ? j + 1 : j; break; } righe += e.length; }
@@ -99,11 +107,31 @@ export function rigaCambio(c) {
     default: { const g = (c.groups ?? []).map((x) => x.map(s).join(" + ")); return g.length ? f("Superserie: %@", g.join("; ")) : s("Nessuna superserie"); }
   }
 }
-/** Salva e chiude: { ok, seduta, nota, items } oppure { ok: false, perche }, e la seduta resta aperta. Ciò che non si tocca non si salva. */
+/** I numeri scritti in un campo della seduta e non ancora salvati. Chi chiude la seduta o segna una serie passa prima da qui: vale ciò che si vede.
+ *  Restano anche se si esce dalla pagina: tornando, il campo li riprende (`riprendi`). Se ne vanno salvandoli, con Esc, o con la loro serie. */
+const scritti = new Map();
+export const NON_SALVATO = "Un numero scritto in una serie non è salvato: lo trovi segnato nel suo campo.";
+export const campi = {
+  tieni: (chi, c) => scritti.set(chi, c), lascia: (chi) => scritti.delete(chi),
+  /** Il testo rimasto dall'ultima volta che si è vista questa serie, o null. */
+  rimasto: (serie, campo) => [...scritti.values()].find((c) => c.serie === serie && c.campo === campo)?.testo() ?? null,
+  /** Il campo nuovo prende il posto di quello di prima, che non c'è più. */
+  prendi(serie, campo) { for (const [chi, c] of scritti) if (c.serie === serie && c.campo === campo) scritti.delete(chi); },
+  /** Salvato: lo lascia anche il campo riaperto mentre si salvava, se non si è scritto altro. */
+  salvato(serie, campo, testo) { for (const c of [...scritti.values()]) if (c.serie === serie && c.campo === campo && c.testo() === testo) c.butta(); },
+  /** Le serie che ci sono ancora: ciò che era scritto nelle altre non vale più. */
+  restano(serie) { for (const [chi, c] of scritti) if (!serie.includes(c.serie)) scritti.delete(chi); },
+  /** Riprova a salvarli, tutti o quelli di una serie. Falso al primo che non si salva. */
+  async salva(serie) { for (const c of [...scritti.values()]) if ((serie == null || c.serie === serie) && !(await c.salva())) return false; return true; },
+  /** Ciò che era rimasto scritto nel campo non vale più. */
+  butta(serie, campo) { for (const c of [...scritti.values()]) if (c.serie === serie && c.campo === campo) c.butta(); },
+};
+primaDiChiudere(async () => { await campi.salva(); }); chiediPrimaDiChiudere(() => scritti.size > 0 && NON_SALVATO);
+/** Salva e chiude: { ok, seduta, nota, items } oppure { ok: false, perche }, e la seduta resta aperta. `come` e `nota` sono `null` se non si sono toccate: allora non si salvano, e resta ciò che un’altra finestra può aver scritto. */
 export async function chiudiSeduta(w, { come, nota, tieni }, piano) {
   const id = w.id;
-  if (come !== (w.feel ?? "")) { const r = await prova("training.workout.feel", { id, feel: come || null }); if (!r.ok) return { ok: false, perche: r.error.message }; }
-  if (nota !== (w.note ?? "")) { const r = await prova("training.workout.note", { id, note: nota }); if (!r.ok) return { ok: false, perche: r.error.message }; }
+  if (come !== null) { const r = await prova("training.workout.feel", { id, feel: come || null }); if (!r.ok) return { ok: false, perche: r.error.message }; }
+  if (nota !== null) { const r = await prova("training.workout.note", { id, note: nota }); if (!r.ok) return { ok: false, perche: r.error.message }; }
   const r = await prova("training.workout.finish", { id }); if (!r.ok) return { ok: false, perche: r.error.message };
   if (tieni !== true || piano == null) return { ok: true, seduta: r.data };
   // Dopo la chiusura: se la scheda intanto è cambiata, la seduta è salva lo stesso e si dice che cosa non è riuscito.

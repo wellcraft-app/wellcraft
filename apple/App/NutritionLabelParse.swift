@@ -28,7 +28,7 @@ struct NutLabelValues: Equatable {
         if let k = kcal, k > 900 { w.append("L’energia supera 900 kcal per 100 g.") }
         if let k = kcal, let p = protein, let c = carbs, let f = fat {
             let est = 4 * p + 4 * c + 9 * f + 2 * (fiber ?? 0)
-            if est > 20, abs(est - k) > max(40, 0.25 * est) { w.append(String(localized: "Le calorie non tornano con i macro (circa \(Int(est.rounded())) kcal): controlla.")) }
+            if est > 20, abs(est - k) > max(40, 0.25 * min(est, k)) { w.append(String(localized: "Le calorie non tornano con i macro (circa \(Int(est.rounded())) kcal): controlla.")) }
         }
         return w
     }
@@ -58,12 +58,13 @@ enum NutLabelParser {
                 continue
             }
             let isSub = l.hasPrefix("di cui") || l.hasPrefix("- ") || l.contains("di cui")
-            if l.contains("zuccher") {
+            // Prima dei saturi: «monoinsaturi» e «polinsaturi» contengono «saturi».
+            if l.contains("insaturi") || l.contains("polioli") || l.contains("amido") {
+                continue
+            } else if l.contains("zuccher") {
                 if v.sugar == nil { v.sugar = grams(l, column: column) }
             } else if l.contains("saturi") || (lastWasFat && l.contains("acidi grassi")) {
                 if v.saturated == nil { v.saturated = grams(l, column: column) }
-            } else if l.contains("monoinsaturi") || l.contains("polinsaturi") || l.contains("polioli") || l.contains("amido") {
-                continue
             } else if l.contains("grassi") && !isSub {
                 if v.fat == nil { v.fat = grams(l, column: column) }
                 lastWasFat = true
@@ -113,14 +114,15 @@ enum NutLabelParser {
 
     static func numbers(in l: String) -> [Double] { quantities(in: l).map(\.value) }
 
-    /// Energia: preferisce i kcal; altrimenti i kJ divisi 4,184. La colonna scelta è quella «per 100 g».
+    /// Energia: preferisce i kcal; altrimenti i kJ divisi 4,184. La colonna scelta è quella «per 100 g»: se non si legge resta vuoto,
+    /// perché l'unico valore letto è quello della porzione.
     static func energy(_ l: String, column: Int) -> Double? {
         let q = quantities(in: l)
         let kcal = q.filter { $0.unit == "kcal" }
-        if !kcal.isEmpty { let v = kcal[min(column, kcal.count - 1)].value; return v <= 900 ? v : nil }
+        if kcal.count > column { let v = kcal[column].value; return v <= 900 ? v : nil }
         // «440 kcal» scritto con il testo staccato: «(440)» dopo i kJ → secondo numero.
         let kj = q.filter { $0.unit == "kj" }
-        if !kj.isEmpty { let v = kj[min(column, kj.count - 1)].value / 4.184; return v <= 900 ? (v * 10).rounded() / 10 : nil }
+        if kj.count > column { let v = kj[column].value / 4.184; return v <= 900 ? (v * 10).rounded() / 10 : nil }
         return nil
     }
 
@@ -131,7 +133,8 @@ enum NutLabelParser {
         // Le percentuali di assunzione di riferimento («%») non hanno unità di peso: si scartano i numeri dopo i valori in g.
         let withUnit = q.filter { ["g", "mg", "µg", "mcg"].contains($0.unit) }
         let pick = withUnit.isEmpty ? q : withUnit
-        let x = pick[min(column, pick.count - 1)]
+        guard pick.count > column else { return nil }
+        let x = pick[column]
         let g = x.unit == "mg" ? x.value / 1000 : x.value
         return g <= 100 ? g : nil
     }

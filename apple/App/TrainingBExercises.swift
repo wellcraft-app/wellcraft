@@ -162,7 +162,7 @@ struct LibSearchSheet: View {
                 .overlay { RoundedRectangle(cornerRadius: 15).strokeBorder(t.edge, lineWidth: 1) }
                 .padding(.top, 8)
                 LibFlow(spacing: 6) {
-                    LibMenuChip(title: "Muscolo", options: facets["muscles"].array.map { ($0["name"].str, $0["name"].str) }, selection: $muscle)
+                    LibMenuChip(title: "Muscolo", options: facets["muscles"].array.map { ($0["name"].str, L10n.kind($0["name"].str)) }, selection: $muscle)
                     LibChip(text: onlyGym ? L10n.s("La mia palestra ×") : L10n.s("La mia palestra"), on: onlyGym) { onlyGym.toggle() }
                     LibMenuChip(title: "Attrezzo", options: facets["equipment"].array.map { ($0.str, gearName($0.str)) }, selection: $equipment)
                     LibMenuChip(title: "Tipo", options: facets["kinds"].array.map { ($0.str, kindName($0.str)) }, selection: $kind)
@@ -233,7 +233,7 @@ struct LibExRow: Identifiable, Equatable {
         equipment = e["equipment"].str
         lastUsed = e["last_used"].string
         isCommon = !e["rank"].isNull
-        sub = [L10n.s(muscle), gearName(e["equipment"].str), e["unilateral"].bool ? L10n.s("un lato") : nil].compactMap { $0 }.joined(separator: " · ")
+        sub = [L10n.kind(muscle), gearName(e["equipment"].str), e["unilateral"].bool ? L10n.s("un lato") : nil].compactMap { $0 }.joined(separator: " · ")
     }
 }
 
@@ -305,7 +305,7 @@ struct LibExerciseCard: View {
                                sub: ex["secondary"].isNull ? nil : String(localized: "Secondari: \(L10n.list(ex["secondary"].str))"),
                                value: gearName(ex["equipment"].str) + (ex["unilateral"].bool ? L10n.s(" · un lato") : "")),
                     LibRowItem(id: "prog", lead: AnyView(LibGlyph(icon: "train")), title: "Progressione del carico",
-                               sub: changes.first?["reason"].str ?? L10n.s("Nessuna variazione"), chev: true, action: { TrainingRuntime.shared.progressionExercise = id; router.open("progressione") }),
+                               sub: (changes.first?["reason"].str).map(L10n.reason) ?? L10n.s("Nessuna variazione"), chev: true, action: { TrainingRuntime.shared.progressionExercise = id; router.open("progressione") }),
                 ].compactMap { $0 })
             }.padding(.top, 12)
             if !ex["instructions"].isNull, !ex["instructions"].str.isEmpty {
@@ -378,7 +378,7 @@ struct LibExerciseEditor: View {
             LibCard {
                 LibField(label: "Nome", text: $name, prompt: "Per esempio Push press", align: .trailing)
                 Rectangle().fill(t.rule).frame(height: 1)
-                Picker("Muscolo", selection: $muscle) { ForEach(muscles, id: \.self) { Text(L10n.s($0)).tag($0) } }.frame(minHeight: 52)
+                Picker("Muscolo", selection: $muscle) { ForEach(muscles, id: \.self) { Text(L10n.kind($0)).tag($0) } }.frame(minHeight: 52)
                 Rectangle().fill(t.rule).frame(height: 1)
                 LibField(label: "Secondari", text: $secondary, prompt: "Facoltativo")
                 Rectangle().fill(t.rule).frame(height: 1)

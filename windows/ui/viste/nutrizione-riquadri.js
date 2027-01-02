@@ -30,7 +30,7 @@ export function RiquadroGiorno({ giorno: g, titolo, eOggi, c, obiettivi }) {
   const largo = c.dentro > 560, posto = largo || !kcal || !macro, cambiati = altri && !posto, piccolo = c.dentro < 310, vai = ob ? "Obiettivi" : "Imposta un obiettivo", mira = ob?.kcal ?? 0, lato = piccolo ? 104 : largo ? 150 : 124;
   const cambio = useRef(); useCambio(cambio, !!cambiati);
   const riga = (nome, v) => html`<div class="valore"><span>${s(nome)}</span><b>${v}</b></div>`;
-  const elenco = html`<div class="valori">${valori.map((x) => riga(x.label, x.grams === null || x.grams === undefined ? "—" : `${n(x.grams, 1)} g`))}</div>`;
+  const elenco = html`<div class="valori">${valori.map((x) => riga(x.label, x.grams === null || x.grams === undefined ? "—" : `${n(x.grams, x.key === "salt" ? 2 : 1)} g`))}</div>`;
   const uno = ([nome, k]) => { const v = t[k], rif = ob?.[k] > 0 ? ob[k] : null; return v !== null && v !== undefined && rif && mostra(ob, "bars") ? html`<${Macro} key=${k} nome=${nome} valore=${v} traguardo=${rif} />` : riga(nome, `${v === null || v === undefined ? "—" : num(v)}${rif ? ` / ${num(rif)}` : ""} g`); };
   const scritta = html`<b class="grande">${kc(t.kcal)}</b><small>${mira > 0 ? f("di %@ kcal", kc(mira)) : eOggi ? s("kcal oggi") : "kcal"}</small>`;
   const prev = g?.planned_kcal ?? 0, nota = kcal && prev > 0 && !cambiati ? f("%@ kcal pianificate, escluse dal totale", kc(prev)) : null, comando = !posto && valori.length > 0;

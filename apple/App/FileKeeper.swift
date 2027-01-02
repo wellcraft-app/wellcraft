@@ -39,7 +39,14 @@ final class FileKeeper: ObservableObject {
         return true
     }
 
-    /// Toglie il file di una voce che la persona ha eliminato. Se non riesce lo dice, e il nucleo lo ricorda per il prossimo avvio.
+    /// La persona ha appena tolto una voce o il suo file: il nucleo l'ha segnato, e si toglie solo se nessun'altra voce lo usa.
+    /// Durante uno scambio non si può guardare: si riprova fra poco.
+    func released(_ core: CoreStore) {
+        if !check(core, root: LooseFiles.trialRoot) { last = .distantPast; start(core) }
+    }
+
+    /// Toglie subito un file che non serve a nessuno: una copia mai salvata, o uno che il nucleo ha già detto libero (cestino).
+    /// Se non riesce lo dice, e il nucleo lo ricorda per il prossimo avvio.
     nonisolated static func remove(_ url: URL) {
         if !DataFiles.remove(url) { Task { @MainActor in tell(.shared) } }
     }

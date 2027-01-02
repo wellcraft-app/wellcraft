@@ -314,10 +314,10 @@ enum HealthReminders {
     #endif
 
     private static func reschedule(_ core: CoreStore) async {
-        let center = UNUserNotificationCenter.current(), now = Date(), cal = Calendar.current
+        let center = UNUserNotificationCenter.current(), now = Date()
         // I tocchi su «Preso» che aspettavano l'archivio; poi via dallo schermo gli avvisi già segnati, qui o sull'altro dispositivo.
         DoseAction.settle(core)
-        let marked = DoseAction.marked(core, now)
+        guard let marked = try? DoseAction.marked(core, now) else { return }
         let done = await center.deliveredNotifications().filter { n in
             guard n.request.identifier.hasPrefix(prefix + "med.") else { return false }
             let doses = MedicineAlert.doses(n.request.content.userInfo, delivered: n.date)
@@ -328,57 +328,55 @@ enum HealthReminders {
         await MoreReminders.settled(core)
         let allowed = [.authorized, .provisional].contains(await status())
         let pending = await center.pendingNotificationRequests().map(\.identifier)
+        // Si legge tutto prima di togliere gli avvisi di prima: una lettura non riuscita non vuol dire «niente da ricordare».
+        guard let requests = try? allowed ? plan({ try core.read($0, $1) }, now: now, marked: marked, pending: pending) : [] else { return }
         center.removePendingNotificationRequests(withIdentifiers: pending.filter { $0.hasPrefix(prefix) })
-        guard allowed, core.prefs.bool("reminders.enabled", true) else { return }
-        let from = core.prefs.str("reminders.quiet_from", "22:00"), to = core.prefs.str("reminders.quiet_to", "08:00")
-        let general = core.get("settings.reminders.list").array.map(MoreReminder.init).filter { $0.kind == "appointment" && $0.enabled }
-        var requests: [(String, String, Date)] = []
-        for (i, ap) in core.get("health.appointments.list", ["when": "future", "now": HealthFmt.iso(now)]).array.enumerated() {
-            guard let start = HealthFmt.date(ap["starts_at"].string), let wanted = HealthFmt.date(ap["reminder_at"].string), wanted > now else { continue }
-            let at = outOfQuiet(wanted, limit: start, now: now, from: from, to: to), id = ap["id"].int ?? 0
+        await MoreReminders.deliver(requests) { try await center.add($0) }
+    }
+
+    /// Ciò che deve suonare da adesso in poi. Lancia se l'archivio non risponde.
+    static func plan(_ read: (String, [String: Any]) throws -> J, now: Date, marked: Set<MedicineDose>, pending: [String]) throws -> [UNNotificationRequest] {
+        let cal = Calendar.current, prefs = MorePrefs(raw: try read("settings.all", [:]))
+        guard prefs.bool("reminders.enabled", true) else { return [] }
+        let from = prefs.str("reminders.quiet_from", "22:00"), to = prefs.str("reminders.quiet_to", "08:00")
+        let general = try read("settings.reminders.list", [:]).array.map(MoreReminder.init).filter { $0.kind == "appointment" && $0.enabled }
+        var requests: [(id: String, text: (title: String, body: String), at: Date)] = [], out: [UNNotificationRequest] = []
+        for (i, ap) in try read("health.appointments.list", ["when": "future", "now": HealthFmt.iso(now)]).array.enumerated() {
+            guard let start = HealthFmt.date(ap["starts_at"].string), let wanted = HealthFmt.date(ap["reminder_at"].string) else { continue }
+            // Conta quando suona: l'ora chiesta può essere già passata mentre il silenzio tiene ancora l'avviso in attesa.
+            let at = MoreReminders.outOfQuiet(wanted, limit: start, now: now, from: from, to: to), id = ap["id"].int ?? 0
             guard at > now, !covered(id, i, start, on: at, by: general, pending, now: now, from: from, to: to) else { continue }
-            let body = "\(ap["title"].str) · \(HealthFmt.weekdayTime(ap["starts_at"].string))" + (ap["place"].str.isEmpty ? "" : " · \(ap["place"].str)")
-            requests.append(("\(prefix)appt.\(id)", body, at))
+            requests.append(("\(prefix)appt.\(id)", NoticeText.visit(ap["title"].str, place: ap["place"].str, start: start, time: HealthFmt.time(ap["starts_at"].string), fires: at), at))
         }
-        if core.get("settings.get", ["key": "reminders.deadlines"])["value"].string != "false" {
-            for d in core.get("health.deadlines.list").array where d["done_at"].isNull && !d["due"].str.isEmpty {
+        if try read("settings.get", ["key": "reminders.deadlines"])["value"].string != "false" {
+            for d in try read("health.deadlines.list", [:]).array where d["done_at"].isNull && !d["due"].str.isEmpty {
                 guard let due = HealthFmt.date(d["due"].string), let days = d["remind_days"].int, days > 0,
-                      let nine = cal.date(bySettingHour: 9, minute: 0, second: 0, of: cal.date(byAdding: .day, value: -days, to: due) ?? due), nine > now else { continue }
-                let at = outOfQuiet(nine, limit: due, now: now, from: from, to: to)
+                      let nine = cal.date(bySettingHour: 9, minute: 0, second: 0, of: cal.date(byAdding: .day, value: -days, to: due) ?? due) else { continue }
+                let at = MoreReminders.outOfQuiet(nine, limit: due, now: now, from: from, to: to)
                 guard at > now else { continue }
-                requests.append(("\(prefix)dl.\(d["id"].int ?? 0)", String(localized: "\(d["title"].str) · scade \(HealthText.deadlineWhen(d, article: true))"), at))
+                requests.append(("\(prefix)dl.\(d["id"].int ?? 0)", (String(localized: "Scade \(HealthText.deadlineWhen(d, article: true))"), d["title"].str), at))
             }
         }
         #if os(macOS) || !WC_STORE
-        // Farmaci e integratori: titolo e testo generici, il nome solo se la persona l'ha acceso.
-        let list = core.get("health.medicines.reminders", ["today": HealthFmt.day(now), "device": MedicineAlert.device]).array
+        // Farmaci e integratori: solo l'ora, il nome se la persona l'ha acceso.
+        // Anche le voci finite ieri: l'ultima dose può suonare stamattina, se il silenzio l'ha spostata. I giorni li conta `plan`.
+        let list = try read("health.medicines.reminders", ["today": HealthFmt.day(MedicineAlert.civil.date(byAdding: .day, value: -1, to: now) ?? now), "device": MedicineAlert.device]).array
         for a in MedicineAlert.plan(list, now: now, from: from, to: to, marked: marked) {
             let c = UNMutableNotificationContent()
-            c.title = L10n.s("Promemoria"); c.body = a.body; c.sound = .default; c.userInfo = a.info
+            c.title = a.title; c.body = a.body; c.sound = .default; c.userInfo = a.info
             // Un avviso per due orari insieme non sa quale segnare: si apre WellCraft e si sceglie.
             if a.slots.count == 1 { c.categoryIdentifier = DoseAction.category }
-            try? await center.add(UNNotificationRequest(identifier: prefix + a.id, content: c, trigger: UNCalendarNotificationTrigger(dateMatching: a.when, repeats: a.repeats)))
+            var when = a.when; when.calendar = MedicineAlert.civil
+            out.append(UNNotificationRequest(identifier: prefix + a.id, content: c, trigger: UNCalendarNotificationTrigger(dateMatching: when, repeats: a.repeats)))
         }
         #endif
-        for (id, body, at) in requests {
+        for (id, text, at) in requests {
             let c = UNMutableNotificationContent()
-            c.title = L10n.s("Promemoria · Salute"); c.body = body; c.sound = .default
+            c.title = text.title; c.body = text.body; c.sound = .default
             let comps = cal.dateComponents([.year, .month, .day, .hour, .minute], from: at)
-            try? await center.add(UNNotificationRequest(identifier: id, content: c, trigger: UNCalendarNotificationTrigger(dateMatching: comps, repeats: false)))
+            out.append(UNNotificationRequest(identifier: id, content: c, trigger: UNCalendarNotificationTrigger(dateMatching: comps, repeats: false)))
         }
-    }
-
-    /// Un avviso che cade nelle ore di silenzio arriva quando finiscono. Se a quel punto mancasse meno di mezz'ora, arriva un minuto
-    /// prima che comincino; se quel momento è già passato, meglio tardi che mai.
-    static func outOfQuiet(_ at: Date, limit: Date, now: Date, from: String, to: String) -> Date {
-        let cal = Calendar.current, c = cal.dateComponents([.hour, .minute], from: at)
-        let (h, m) = MoreReminders.shiftOutOfQuiet(String(format: "%02d:%02d", c.hour ?? 0, c.minute ?? 0), from: from, to: to)
-        guard h != c.hour || m != c.minute, let end = cal.nextDate(after: at, matching: DateComponents(hour: h, minute: m), matchingPolicy: .nextTime) else { return at }
-        if end <= limit.addingTimeInterval(-1800) { return end }
-        let p = from.split(separator: ":").compactMap { Int($0) }
-        guard p.count == 2, let begin = cal.nextDate(after: at.addingTimeInterval(1), matching: DateComponents(hour: p[0], minute: p[1]), matchingPolicy: .nextTime, direction: .backward) else { return end }
-        let early = begin.addingTimeInterval(-60)
-        return early > now || end >= limit ? early : end
+        return out
     }
 
     /// Vero se il promemoria «visita» di Impostazioni (`MoreReminders`) avvisa già di questa visita nello stesso giorno: ne basta uno.
@@ -387,10 +385,7 @@ enum HealthReminders {
         let cal = Calendar.current
         guard index < 20, !cal.isDate(at, inSameDayAs: start) else { return false }   // `MoreReminders` guarda le prime venti
         return general.contains { r in
-            guard let fire = cal.date(byAdding: .day, value: -r.leadDays, to: start), fire > now else { return false }
-            let c = cal.dateComponents([.hour, .minute], from: fire)
-            let (h, m) = MoreReminders.shiftOutOfQuiet(r.time.isEmpty ? String(format: "%02d:%02d", c.hour ?? 0, c.minute ?? 0) : r.time, from: from, to: to)
-            guard let h, let m, let real = cal.date(bySettingHour: h, minute: m, second: 0, of: fire), real > now, cal.isDate(real, inSameDayAs: at) else { return false }
+            guard let real = MoreReminders.visitDate(r, start: start, now: now, from: from, to: to), cal.isDate(real, inSameDayAs: at) else { return false }
             // Conta solo ciò che è davvero in attesa.
             return pending.contains("\(MoreReminders.prefix)appt.\(id).\(r.id)")
         }

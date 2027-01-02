@@ -38,6 +38,12 @@ fn removing_the_sample_data_keeps_the_copy_and_the_files() {
 
     // E con quella copia si torna indietro.
     files::choose(&left);
-    ok("archivio.importa", json!({ "percorso": left[0].to_string_lossy() }));
+    let path = left[0].to_string_lossy();
+    let seen = ok("archivio.leggi", json!({ "percorso": path }));
+    ok("archivio.importa", json!({ "percorso": path, "impronta": seen["impronta"] }));
+    assert_eq!(water(), Some(777.0));
+
+    // Una conferma rimasta aperta da prima: i dati adesso sono quelli veri, e non si cancellano.
+    assert_eq!(call("archivio.togli_prova", json!({}))["error"]["code"], "no_demo");
     assert_eq!(water(), Some(777.0));
 }

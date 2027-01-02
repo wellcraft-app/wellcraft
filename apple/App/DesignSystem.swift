@@ -103,7 +103,7 @@ struct CraftPressStyle: ButtonStyle {
 
 /// Pagine pubbliche di WellCraft citate nell'app (linea guida 5.1.1(i): l'informativa deve essere raggiungibile dall'app).
 enum CraftLinks {
-    static let privacy = URL(string: "https://wellcraft.eu/\(L10n.isItalian ? "informativa-app" : "privacy-en").html")!
+    static var privacy: URL { URL(string: "https://wellcraft.eu/\(L10n.isItalian ? "informativa-app" : "privacy-en").html")! }
     static let contact = "contatti@wellcraft.eu"
 }
 

@@ -342,9 +342,96 @@ pub fn adapt_next_session(sets: &[AdaptInput], load_kg: f64, step_kg: f64) -> Ad
     out
 }
 
+// ---------- Migliaia nel testo scritto a mano e nei CSV ----------
+
+/// Il segno delle migliaia nella lingua dell'app (`lang`, facoltativo): il punto in italiano, la virgola in inglese.
+/// Senza `lang` nessuno: punto e virgola sono tutti e due decimali.
+pub(crate) fn thousands_mark(a: &serde_json::Value) -> Option<char> {
+    match a["lang"].as_str() {
+        Some("it") => Some('.'),
+        Some("en") => Some(','),
+        _ => None,
+    }
+}
+
+/// Ogni numero del testo senza il segno delle migliaia: con il punto «1.500 g» → «1500 g», «1.234,5» → «1234.5».
+/// La regola è quella dei campi (`Fmt.plain`): solo gruppi di tre cifre e mai dopo uno zero, perciò «1.85» e «0.125» restano com'erano.
+pub(crate) fn join_thousands(text: &str, mark: Option<char>) -> String {
+    let Some(mark) = mark else { return text.to_string() };
+    let mut out = String::new();
+    let mut rest = text;
+    while let Some(from) = rest.find(|c: char| c.is_ascii_digit()) {
+        out.push_str(&rest[..from]);
+        rest = &rest[from..];
+        let run = &rest[..rest.find(|c: char| !(c.is_ascii_digit() || c == '.' || c == ',')).unwrap_or(rest.len())];
+        // Il segno in fondo è punteggiatura: «1.500, poi».
+        let number = run.trim_end_matches(['.', ',']);
+        let (whole, decimals) = number.split_once(if mark == '.' { ',' } else { '.' }).map_or((number, None), |(w, d)| (w, Some(d)));
+        let groups: Vec<&str> = whole.split(mark).collect();
+        if groups.len() > 1 && (1..=3).contains(&groups[0].len()) && !groups[0].starts_with('0') && groups[1..].iter().all(|g| g.len() == 3) {
+            out.push_str(&groups.concat());
+            if let Some(d) = decimals {
+                out.push('.');
+                out.push_str(d);
+            }
+        } else {
+            out.push_str(number);
+        }
+        rest = &rest[number.len()..];
+    }
+    out + rest
+}
+
+/// In un CSV decide il file, non la lingua: il punto è delle migliaia solo se c'è almeno un decimale sicuro con la virgola («62,5»)
+/// e nessuno con il punto («62.5»). Contano solo le colonne `cols`, quelle in cui il segno poi si usa: una durata «1,5» non dice niente dei carichi. Il «;» fra le colonne non basta: «56.699» resta 56,699 finché il file non dice il contrario.
+pub(crate) fn csv_thousands(rows: &[Vec<String>], cols: &[usize]) -> Option<char> {
+    let sure = |mark: char| rows.iter().skip(1).flat_map(|r| cols.iter().filter_map(move |c| r.get(*c))).any(|cell| sure_decimal(cell, mark));
+    (sure(',') && !sure('.')).then_some('.')
+}
+
+/// Un numero in cui `mark` può essere solo il segno dei decimali. «1,500» no: può essere millecinquecento.
+fn sure_decimal(cell: &str, mark: char) -> bool {
+    let other = if mark == ',' { '.' } else { ',' };
+    let digits = |t: &str| !t.is_empty() && t.chars().all(|c| c.is_ascii_digit());
+    cell.trim().trim_end_matches("kg").trim().split_once(mark).is_some_and(|(a, b)| {
+        a.split(other).all(digits) && digits(b) && (b.len() != 3 || a.starts_with('0') || a.contains(other) || a.len() > 3)
+    })
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
+    #[test]
+    fn thousands_follow_the_language() {
+        let j = |t: &str, lang: &str| join_thousands(t, thousands_mark(&serde_json::json!({ "lang": lang })));
+        for (t, it, en) in [
+            ("1.500 g", "1500 g", "1.500 g"), ("1,500 g", "1,500 g", "1500 g"), ("1,5", "1,5", "1,5"), ("1.5", "1.5", "1.5"),
+            ("1.234,5", "1234.5", "1.234,5"), ("1,234.5", "1,234.5", "1234.5"), ("1.234.567", "1234567", "1.234.567"),
+            ("0.125 kg e 1.85", "0.125 kg e 1.85", "0.125 kg e 1.85"), ("1234.500", "1234.500", "1234.500"),
+            ("riso 1.500, poi 2.", "riso 1500, poi 2.", "riso 1.500, poi 2."), ("caffè", "caffè", "caffè"), ("", "", ""),
+        ] {
+            assert_eq!((j(t, "it").as_str(), j(t, "en").as_str(), j(t, "").as_str()), (it, en, t), "{t}");
+        }
+    }
+
+    #[test]
+    fn csv_thousands_follow_the_file() {
+        let table = |cells: &[&str]| [vec!["carico".to_string()], cells.iter().map(|c| c.to_string()).collect()];
+        let mark = |cells: &[&str]| csv_thousands(&table(cells), &[0, 1, 2]);
+        for sure in ["62,5", "62,5 kg", "0,125", "1.234,500", "1234,500"] {
+            assert_eq!(mark(&["1.500", sure]), Some('.'), "{sure}");
+        }
+        for doubtful in ["1,500", "62.5", "8", "panca, 30", "a,5", "5,", "1.500"] {
+            assert_eq!(mark(&["1.500", doubtful]), None, "{doubtful}");
+        }
+        // Basta un decimale sicuro con il punto perché il punto resti decimale.
+        for dot in ["62.5", "0.125", "1,234.5"] {
+            assert_eq!(mark(&["1.500", "62,5", dot]), None, "{dot}");
+        }
+        // Le altre colonne non contano, in nessuno dei due versi.
+        assert_eq!(csv_thousands(&table(&["1.500", "62,5"]), &[0]), None);
+        assert_eq!(csv_thousands(&table(&["1.500", "62,5", "1.5"]), &[0, 1]), Some('.'));
+    }
 
     #[test]
     fn volume_and_1rm() {

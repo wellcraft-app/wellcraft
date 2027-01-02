@@ -140,7 +140,7 @@ private struct JournalPhoneCheckin: View {
         VStack(alignment: .leading, spacing: 12) {
             JournalHead(title: title) { trail(form) }
             if form {
-                JournalQuestions(draft: $state.draft, sleepFromHealth: sleep["source"].str == "health", proposal: today ? AnyView(proposal(invites: true)) : nil)
+                JournalQuestions(draft: $state.draft, sleepFromHealth: sleep["source"].str == "health", slept: sleep, proposal: today ? AnyView(proposal(invites: true)) : nil)
                 if state.changed || editing && !(saved.isNull && today) { JournalLink(title: L10n.s("Annulla"), spoken: L10n.s("Check-in")) { state.reset(); drafts[date] = nil; editing = false } }
             } else {
                 summary(sleep, t)

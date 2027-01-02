@@ -17,8 +17,8 @@
 //! - `import.commit {name, goal?, days, create_missing?, activate?}` → { id, created_exercises }
 //! - `export.program {id, format: csv|json}` → { filename, mime, text }
 //! - `export.history {format: csv|json}` → { filename, mime, text }
-//! - `run.plan.get` → { sessions: [{id,name,target_m,target_s,note,done_count,last_done}], next_id }
-//! - `run.plan.save {sessions: [{id?, name, target_m?, target_s?, note?}]}` → come `run.plan.get`; sostituisce il piano
+//! - `run.plan.get` → { sessions: [{id,name,target_m,target_s,note,done_count,last_done}], next_id, revision }
+//! - `run.plan.save {sessions: [{id?, name, target_m?, target_s?, note?}], expected?}` (`expected` è la `revision` letta: se è cambiata, `changed`) → come `run.plan.get`; sostituisce il piano
 //! - `run.history` → { runs: [{..,pace_s_per_km}], count, total_m, total_s, best_pace_s_per_km }
 //! - `body.summary` → { weight: {latest, series, delta}, measures: [..] }
 
@@ -120,7 +120,8 @@ fn run_plan_get(conn: &Connection) -> CoreResult<Value> {
                 (SELECT MAX(w.started_at) FROM workouts w WHERE w.run_plan_id = p.id AND w.status = 'done') AS last_done
          FROM run_plan p ORDER BY p.position", [])?;
     let next = sessions.iter().find(|s| s["done_count"].as_i64() == Some(0)).map(|s| s["id"].clone()).unwrap_or(Value::Null);
-    Ok(json!({ "sessions": sessions, "next_id": next }))
+    let revision = crate::plans::revision(&Value::Null, &json!(sessions));
+    Ok(json!({ "sessions": sessions, "next_id": next, "revision": revision }))
 }
 
 fn run_plan_save(conn: &Connection, a: &Value) -> CoreResult<Value> {
@@ -150,7 +151,8 @@ fn run_plan_save(conn: &Connection, a: &Value) -> CoreResult<Value> {
         let runs: Vec<i64> = s["runs"].as_array().into_iter().flatten().filter_map(Value::as_i64).collect();
         clean.push((s["id"].as_i64(), name, target_m, target_s, note, runs));
     }
-    let tx = conn.unchecked_transaction()?;
+    let tx = crate::store::begin(conn)?;
+    crate::plans::unchanged(a, || Ok(run_plan_get(&tx)?["revision"].as_str().unwrap_or("").into()))?;
     let old: Vec<i64> = rows(&tx, "SELECT id FROM run_plan", [])?.iter().filter_map(|r| r["id"].as_i64()).collect();
     let mut kept = Vec::new();
     for (position, (id, name, target_m, target_s, note, runs)) in clean.into_iter().enumerate() {
@@ -591,6 +593,11 @@ fn parse_num(t: &str) -> Option<f64> {
     if t.is_empty() { None } else { t.parse().ok() }
 }
 
+/// «4» e «4.0» sì, «3.9» no: una parte di serie non esiste.
+fn whole(t: &str) -> Option<i64> {
+    t.trim().parse::<f64>().ok().filter(|v| v.fract() == 0.0).map(|v| v as i64)
+}
+
 /// «8», «8-10», «8–10» → (min, max).
 fn parse_reps(t: &str) -> Option<(i64, i64)> {
     let t = t.trim().replace(['–', '—'], "-");
@@ -633,21 +640,34 @@ impl Catalog {
 #[allow(clippy::too_many_arguments)]
 fn raw_row(line: usize, day: &str, name: &str, sets: Option<i64>, reps: Option<(i64, i64)>, rir: Option<i64>, load: Option<f64>, rest: Option<i64>, mut errors: Vec<String>, cat: &Catalog) -> (String, Value) {
     let found = cat.find(name);
+    // Un numero che non si legge non diventa un altro: la riga si corregge o si salta. L'esercizio fuori catalogo invece si può creare.
+    let blocked = !errors.is_empty() || sets.is_none() || reps.is_none();
     if name.trim().is_empty() { errors.push("Esercizio mancante".into()); }
     else if found.is_none() { errors.push("Esercizio non in catalogo".into()); }
     if sets.is_none() { errors.push("Serie non valide".into()); }
     if reps.is_none() { errors.push("Ripetizioni non valide".into()); }
     let (rmin, rmax) = reps.unwrap_or((8, 8));
     let suggestions = if found.is_none() && !name.trim().is_empty() { cat.suggest(name) } else { vec![] };
-    (day.to_string(), json!({
+    let mut out = json!({
         "line": line, "exercise_name": name.trim(), "exercise_id": found.map(|e| e["id"].clone()), "suggestions": suggestions,
         "sets": sets.unwrap_or(3), "reps_min": rmin, "reps_max": rmax, "rir": rir.unwrap_or(2), "load_kg": load, "rest_s": rest.unwrap_or(120),
         "errors": errors, "ok": errors.is_empty(),
-    }))
+    });
+    if blocked { out["blocked"] = json!(true); }
+    (day.to_string(), out)
 }
 
 /// Andamento del programma: le chiavi che un'importazione porta con sé.
 const PLAN_KEYS: [&str; 6] = ["rep_scheme", "deload", "deload_at", "cycles", "rir_weeks", "rir_sets"];
+/// Durata e aspetto della scheda: stanno nel JSON. Un valore che la scheda non ammette si lascia fuori, non ferma l'importazione.
+const LOOK_KEYS: [&str; 3] = ["minutes", "color", "icon"];
+fn look(key: &str, v: &Value) -> bool {
+    if key == "minutes" {
+        return v.as_i64().is_some_and(|m| (10..=300).contains(&m));
+    }
+    let known: &[&str] = if key == "color" { &crate::program::COLORS[..] } else { &crate::program::ICONS[..] };
+    v.as_str().is_some_and(|x| known.contains(&x))
+}
 
 /// Esportazione di MacroFactor (foglio «Training Programs»), dalla descrizione del suo formato: intestazioni
 /// `Program`, `Cycles`, `Deload`; blocchi `Cycle N`; giorni `Workout X @ Palestra` o `Rest`; colonne `Set N Rep Range` e `Set N RIR`.
@@ -669,7 +689,6 @@ fn macrofactor(table: &[Vec<String>], cat: &Catalog) -> CoreResult<Value> {
         let (num, what) = n.strip_prefix("set ")?.split_once(' ')?;
         Some((num.parse().ok().filter(|n| (1..=20).contains(n))?, match what { "rep range" | "reps" => true, "rir" => false, _ => return None }))
     };
-    let whole = |t: &str| t.trim().parse::<f64>().ok().filter(|v| v.fract() == 0.0).map(|v| v as i64);
     let (mut name, mut cycles, mut deload) = (None, None, String::new());
     let mut blocks: Vec<(i64, Vec<Day>)> = Vec::new();
     let mut cols: Vec<(usize, usize, bool)> = Vec::new(); // (colonna, serie, è il range)
@@ -755,7 +774,6 @@ fn macrofactor(table: &[Vec<String>], cat: &Catalog) -> CoreResult<Value> {
                 }
             }
             for w in (1..=total).filter(|w| !at.iter().any(|x| x.0 == *w)) { errors.push(format!("Manca il ciclo {w}")); }
-            let bad = !errors.is_empty();
             let Some((_, Some(base))) = at.iter().find(|x| x.1.is_some()) else { continue };
             let rirs = |s: &Sets| s.iter().map(|x| x.1).collect::<Vec<_>>();
             let mut weeks = Vec::new();
@@ -775,8 +793,6 @@ fn macrofactor(table: &[Vec<String>], cat: &Catalog) -> CoreResult<Value> {
             let (_, mut e) = raw_row(base.line, "", &ename, Some(base.sets.len().max(1) as i64), Some(reps.unwrap_or((8, 10))), base.sets.first().and_then(|s| s.1), None, None, errors, cat);
             if !base.sets.is_empty() { e["set_list"] = json!(list(&base.sets)); }
             if !weeks.is_empty() { e["weeks"] = json!(weeks); }
-            // Valori che nel file non si leggono: non si salva finché la riga non è corretta o saltata.
-            if bad { e["blocked"] = json!(true); }
             exercises.push(e);
         }
         out.push(json!({ "name": dname, "exercises": exercises }));
@@ -792,7 +808,6 @@ fn import_parse(conn: &Connection, a: &Value) -> CoreResult<Value> {
     let cat = Catalog(dispatch(conn, "training.exercises.list", &json!({}))?.as_array().cloned().unwrap_or_default());
     let mut name = opt_s(a, "name").unwrap_or_else(|| "Scheda importata".into());
     let mut goal: Option<String> = None;
-    let mut rests: Vec<(usize, Value)> = Vec::new();
     let mut raw: Vec<(String, Value)> = Vec::new();
     let mut plan = json!({});
     let mut ready: Vec<Value> = Vec::new();
@@ -825,20 +840,26 @@ fn import_parse(conn: &Connection, a: &Value) -> CoreResult<Value> {
             let c_rir = column(header, &["rir"]);
             let c_load = column(header, &["carico", "kg", "peso", "load", "carico kg"]);
             let c_rest = column(header, &["recupero", "riposo", "rest", "recupero s"]);
+            // Le righe di un foglio Excel non sono testo: lì il punto è sempre decimale.
+            let mark = if format == "rows" { None } else { crate::calc::csv_thousands(&table, &[c_load, c_rest].into_iter().flatten().collect::<Vec<_>>()) };
             // Colonne dell'esportazione di WellCraft: i valori propri di ogni esercizio, in JSON.
             let c_note = column(header, &["nota"]);
             let c_list = column(header, &["serie per serie"]);
             let c_weeks = column(header, &["settimane"]);
             let c_plan = column(header, &["andamento"]);
             let cell = |r: &Vec<String>, c: Option<usize>| c.and_then(|c| r.get(c)).map(|x| x.trim().to_string()).unwrap_or_default();
+            // Con la virgola come separatore «62,5» senza virgolette diventa due valori e sposta i successivi: la riga si corregge o si salta.
+            // In un foglio Excel le celle sono già divise: lì una nota accanto alla tabella non sposta niente.
+            let width = if format == "rows" { usize::MAX } else { header.iter().rposition(|h| !h.trim().is_empty()).map_or(0, |i| i + 1) };
             for (n, r) in table.iter().enumerate().skip(1) {
-                let mut errors = Vec::new();
+                let mut errors: Vec<String> = Vec::new();
+                if r.iter().skip(width).any(|x| !x.trim().is_empty()) { errors.push("Più valori che colonne: un numero con la virgola va tra virgolette".into()); }
                 let day = { let d = cell(r, c_day); if d.is_empty() { "Seduta 1".to_string() } else { d } };
-                let sets = cell(r, c_sets).parse::<f64>().ok().map(|v| v as i64).filter(|v| (1..=20).contains(v));
+                let sets = whole(&cell(r, c_sets)).filter(|v| (1..=20).contains(v));
                 let reps = parse_reps(&cell(r, c_reps));
-                let rir = { let t = cell(r, c_rir); if t.is_empty() { None } else { let v = t.parse::<i64>().ok().filter(|v| (0..=10).contains(v)); if v.is_none() { errors.push("RIR non valido".into()); } v } };
-                let load = { let t = cell(r, c_load); if t.is_empty() { None } else { let v = parse_num(&t).filter(|v| *v >= 0.0); if v.is_none() { errors.push("Carico non valido".into()); } v } };
-                let rest = { let t = cell(r, c_rest); if t.is_empty() { None } else { let v = parse_rest(&t); if v.is_none() { errors.push("Recupero non valido".into()); } v } };
+                let rir = { let t = cell(r, c_rir); if t.is_empty() { None } else { let v = whole(&t).filter(|v| (0..=10).contains(v)); if v.is_none() { errors.push("RIR non valido".into()); } v } };
+                let load = { let t = cell(r, c_load); if t.is_empty() { None } else { let v = parse_num(&crate::calc::join_thousands(&t, mark)).filter(|v| *v >= 0.0); if v.is_none() { errors.push("Carico non valido".into()); } v } };
+                let rest = { let t = cell(r, c_rest); if t.is_empty() { None } else { let v = parse_rest(&crate::calc::join_thousands(&t, mark)); if v.is_none() { errors.push("Recupero non valido".into()); } v } };
                 let mut extra = |c: Option<usize>, what: &str| -> Value {
                     let t = cell(r, c);
                     if t.is_empty() { return Value::Null; }
@@ -867,9 +888,18 @@ fn import_parse(conn: &Connection, a: &Value) -> CoreResult<Value> {
             let mut line = 0;
             for (di, d) in days.iter().enumerate() {
                 let dname = d["name"].as_str().or_else(|| d["day"].as_str()).map(String::from).unwrap_or_else(|| format!("Seduta {}", di + 1));
+                // Le giornate restano separate e al loro posto, anche con lo stesso nome. Palestra e giorni della settimana viaggiano con loro.
+                let day_with = |exercises: Vec<Value>| {
+                    let mut o = json!({ "name": dname, "exercises": exercises });
+                    for k in ["gym", "weekdays"] { if !d[k].is_null() { o[k] = d[k].clone(); } }
+                    o
+                };
                 if d["kind"] == "rest" {
-                    rests.push((di, json!({ "name": dname, "kind": "rest", "exercises": [] })));
+                    let mut rest = day_with(vec![]);
+                    rest["kind"] = json!("rest");
+                    ready.push(rest);
                 }
+                let mut exercises = Vec::new();
                 for e in d["exercises"].as_array().cloned().unwrap_or_default() {
                     line += 1;
                     let ename = e["name"].as_str().or_else(|| e["exercise"].as_str()).or_else(|| e["esercizio"].as_str()).unwrap_or("");
@@ -885,11 +915,16 @@ fn import_parse(conn: &Connection, a: &Value) -> CoreResult<Value> {
                     // Se l'esercizio ha un id valido e nessun nome, lo risolve dal catalogo.
                     let by_id = e["exercise_id"].as_i64().and_then(|id| cat.0.iter().find(|c| c["id"].as_i64() == Some(id)));
                     let ename = if ename.is_empty() { by_id.and_then(|c| c["name"].as_str()).unwrap_or("") } else { ename };
-                    let (day, mut r) = raw_row(line, &dname, ename, sets, reps, e["rir"].as_i64(), load, e["rest_s"].as_i64(), vec![], &cat);
+                    let mut errors = Vec::new();
+                    for (bad, what) in [(!e["rir"].is_null() && e["rir"].as_i64().is_none(), "RIR non valido"), (load.is_none() && !(e["load_kg"].is_null() && e["kg"].is_null()), "Carico non valido"), (!e["rest_s"].is_null() && e["rest_s"].as_i64().is_none(), "Recupero non valido")] {
+                        if bad { errors.push(what.to_string()); }
+                    }
+                    let (_, mut r) = raw_row(line, "", ename, sets, reps, e["rir"].as_i64(), load, e["rest_s"].as_i64(), errors, &cat);
                     r["superset"] = e["superset"].clone();
                     for k in ["custom", "weeks", "set_list", "note"] { if !e[k].is_null() { r[k] = e[k].clone(); } }
-                    raw.push((day, r));
+                    exercises.push(r);
                 }
+                if !exercises.is_empty() { ready.push(day_with(exercises)); }
             }
         }
         other => return Err(CoreError::new("format", format!("Formato non supportato: {other}. Usa CSV, XLSX o JSON."))),
@@ -898,22 +933,44 @@ fn import_parse(conn: &Connection, a: &Value) -> CoreResult<Value> {
         return Err(CoreError::new("empty_file", "Il file non contiene esercizi."));
     }
     let mut days: Vec<Value> = ready;
-    for (day, r) in raw {
-        if let Some(d) = days.iter_mut().find(|d| d["name"] == day.as_str()) {
-            d["exercises"].as_array_mut().unwrap().push(r);
-        } else {
-            days.push(json!({ "name": day, "exercises": [r] }));
-        }
-    }
-    for (at, rest) in rests {
-        days.insert(at.min(days.len()), rest);
-    }
+    days.extend(in_days(raw, plan["layout"].as_array().map_or(&[], |l| l.as_slice())));
     let all: Vec<&Value> = days.iter().flat_map(|d| d["exercises"].as_array().unwrap().iter()).collect();
     let ok = all.iter().filter(|r| r["ok"] == true).count();
     let mut out = json!({ "name": name, "goal": goal, "format": format, "rows_total": all.len(), "rows_ok": ok, "rows_error": all.len() - ok });
     out["days"] = json!(days);
     for k in PLAN_KEYS { if !plan[k].is_null() { out[k] = plan[k].clone(); } }
+    for k in LOOK_KEYS { if look(k, &plan[k]) { out[k] = plan[k].clone(); } }
     Ok(out)
+}
+
+/// Le righe del CSV nei loro giorni. `layout` è l'elenco dei giorni che l'esportazione scrive quando il solo nome non basta:
+/// dice dove stanno i riposi e quante righe ha ciascuno dei giorni con lo stesso nome. Senza, stesso nome vuol dire stesso giorno.
+fn in_days(raw: Vec<(String, Value)>, layout: &[Value]) -> Vec<Value> {
+    let rest = |d: &Value| d["kind"] == "rest";
+    let mut left: Vec<i64> = layout.iter().map(|d| d["rows"].as_i64().unwrap_or(0)).collect();
+    let mut days: Vec<(Option<usize>, Value)> = Vec::new();
+    for (name, r) in raw {
+        let same: Vec<usize> = (0..layout.len()).filter(|k| !rest(&layout[*k]) && layout[*k]["name"].as_str().map(str::trim) == Some(name.as_str())).collect();
+        // Le righe aggiunte a mano vanno nell'ultimo dei giorni con quel nome.
+        let at = same.iter().copied().find(|k| left[*k] > 0).or(same.last().copied());
+        if let Some(k) = at { left[k] -= 1; }
+        match days.iter_mut().find(|(k, d)| *k == at && d["name"] == name.as_str()) {
+            Some((_, d)) => d["exercises"].as_array_mut().unwrap().push(r),
+            None => days.push((at, json!({ "name": name, "exercises": [r] }))),
+        }
+    }
+    // Ogni riposo torna dopo il giorno di allenamento che lo precedeva, fra quelli rimasti nel file.
+    let mut out = Vec::new();
+    let after = |k: usize| (0..k).rev().find(|j| days.iter().any(|d| d.0 == Some(*j)));
+    let mut rests: Vec<(Option<usize>, Value)> = (0..layout.len()).filter(|k| rest(&layout[*k]))
+        .map(|k| (after(k), json!({ "name": layout[k]["name"].as_str().unwrap_or("Riposo"), "kind": "rest", "exercises": [] }))).collect();
+    let mut take = |at: Option<usize>, out: &mut Vec<Value>| rests.retain(|(k, d)| { if *k == at { out.push(d.clone()); } *k != at });
+    take(None, &mut out);
+    for (at, d) in &days {
+        out.push(d.clone());
+        if at.is_some() { take(*at, &mut out); }
+    }
+    out
 }
 
 fn import_commit(conn: &Connection, a: &Value) -> CoreResult<Value> {
@@ -927,7 +984,8 @@ fn import_commit(conn: &Connection, a: &Value) -> CoreResult<Value> {
         for e in d["exercises"].as_array().cloned().unwrap_or_default() {
             if e["skip"].as_bool().unwrap_or(false) { continue; }
             if e["blocked"] == true {
-                return Err(CoreError::new("unresolved", format!("«{}» ha valori che nel file non si leggono: correggi il file o salta la riga.", e["exercise_name"].as_str().unwrap_or(""))));
+                let name = e["exercise_name"].as_str().filter(|n| !n.is_empty()).map(String::from).unwrap_or_else(|| format!("riga {}", e["line"]));
+                return Err(CoreError::new("unresolved", format!("«{name}» ha valori che nel file non si leggono: correggi il file o salta la riga.")));
             }
             let mut e = e;
             if e["exercise_id"].is_null() {
@@ -941,7 +999,11 @@ fn import_commit(conn: &Connection, a: &Value) -> CoreResult<Value> {
             }
             exs.push(e);
         }
-        if !exs.is_empty() || d["kind"] == "rest" { days.push(json!({ "name": d["name"], "kind": d["kind"], "exercises": exs })); }
+        if !exs.is_empty() || d["kind"] == "rest" {
+            let mut day = json!({ "name": d["name"], "kind": d["kind"], "exercises": exs });
+            for k in ["gym", "weekdays"] { if !d[k].is_null() { day[k] = d[k].clone(); } }
+            days.push(day);
+        }
     }
     if days.iter().all(|d| d["kind"] == "rest") {
         return Err(CoreError::new("empty_file", "Nessuna riga da importare."));
@@ -949,7 +1011,7 @@ fn import_commit(conn: &Connection, a: &Value) -> CoreResult<Value> {
     let mut doc = json!({
         "name": s(a, "name")?, "goal": a["goal"], "days_per_week": days.iter().filter(|d| d["kind"] != "rest").count(), "days": days, "activate": a["activate"].as_bool().unwrap_or(false),
     });
-    for k in PLAN_KEYS { if !a[k].is_null() { doc[k] = a[k].clone(); } }
+    for k in PLAN_KEYS.into_iter().chain(LOOK_KEYS) { if !a[k].is_null() { doc[k] = a[k].clone(); } }
     let r = crate::program::save_as(conn, &doc, a["written_by"].as_str())?;
     tx.commit()?;
     Ok(json!({ "id": r["id"], "created_exercises": created }))
@@ -959,9 +1021,9 @@ fn csv_field(t: &str) -> String {
     if t.contains([';', '"', '\n', '\r']) { format!("\"{}\"", t.replace('"', "\"\"")) } else { t.to_string() }
 }
 
+/// Con tutte le cifre: un file esportato deve rientrare uguale. Si arrotonda solo a schermo.
 fn num_it(v: f64) -> String {
-    let t = if (v - v.round()).abs() < 1e-9 { format!("{}", v.round() as i64) } else { format!("{}", (v * 100.0).round() / 100.0) };
-    t.replace('.', ",")
+    v.to_string().replace('.', ",")
 }
 
 fn slug(name: &str) -> String {
@@ -999,9 +1061,16 @@ fn export_program(conn: &Connection, a: &Value) -> CoreResult<Value> {
             "cycles": p["cycles"], "deload_at": p["deload_at"], "rir_weeks": p["rir_weeks"], "rir_sets": p["rir_sets"], "color": p["color"], "icon": p["icon"], "days": days });
         return Ok(json!({ "filename": format!("{}.json", slug(name)), "mime": "application/json", "text": serde_json::to_string_pretty(&doc).unwrap() }));
     }
-    // Le colonne in più compaiono solo se qualche esercizio le usa.
-    let wide = p["days"].as_array().into_iter().flatten().flat_map(|d| d["exercises"].as_array().into_iter().flatten()).any(|e| !own(e).is_empty());
-    let mut plan = wide.then(|| { let mut o = json!({}); for k in PLAN_KEYS { o[k] = p[k].clone(); } o["deload"] = json!(p["deload"] == 1); o.to_string() });
+    // Le colonne in più compaiono solo se qualche esercizio le usa, o se l'andamento non è quello di partenza.
+    let plain = p["deload"] != 1 && cycles == 4 && [("rep_scheme", "fixed"), ("deload_at", "last"), ("rir_weeks", "fixed"), ("rir_sets", "fixed")].iter().all(|(k, v)| p[*k] == *v);
+    // Con un riposo o due giorni con lo stesso nome le righe da sole non bastano: l'elenco dei giorni va accanto all'andamento, dove
+    // le versioni già uscite non lo guardano e leggono il resto.
+    let days = p["days"].as_array().cloned().unwrap_or_default();
+    let named = |d: &Value| d["name"].as_str().unwrap_or("").trim().to_string();
+    let layout = days.iter().enumerate().any(|(k, d)| d["kind"] == "rest" || days[..k].iter().any(|x| named(x) == named(d))).then(|| days.iter()
+        .map(|d| if d["kind"] == "rest" { json!({ "name": named(d), "kind": "rest" }) } else { json!({ "name": named(d), "rows": d["exercises"].as_array().map_or(0, |l| l.len()) }) }).collect::<Vec<_>>());
+    let wide = !plain || layout.is_some() || p["days"].as_array().into_iter().flatten().flat_map(|d| d["exercises"].as_array().into_iter().flatten()).any(|e| !own(e).is_empty());
+    let mut plan = wide.then(|| { let mut o = json!({}); for k in PLAN_KEYS { o[k] = p[k].clone(); } o["deload"] = json!(p["deload"] == 1); if let Some(l) = &layout { o["layout"] = json!(l); } o.to_string() });
     let mut out = format!("Giorno;Esercizio;Serie;Ripetizioni;RIR;Carico;Recupero{}\n", if wide { ";Nota;Serie per serie;Settimane;Andamento" } else { "" });
     for d in p["days"].as_array().cloned().unwrap_or_default() {
         for e in d["exercises"].as_array().cloned().unwrap_or_default() {
@@ -1036,7 +1105,7 @@ fn export_history(conn: &Connection, a: &Value) -> CoreResult<Value> {
     let mut out = String::from("Data;Seduta;Tipo;Esercizio;Serie;Tipo serie;Carico (kg);Ripetizioni;RIR;Per lato;Durata (min);Distanza (km)\n");
     for w in &workouts {
         let (date, wname, kind) = (w["started_at"].as_str().map_or("", |t| t.get(..10).unwrap_or(t)), w["name"].as_str().unwrap_or(""), w["kind"].as_str().unwrap_or(""));
-        let mins = w["duration_s"].as_i64().map(|d| num_it(d as f64 / 60.0)).unwrap_or_default();
+        let mins = w["duration_s"].as_i64().map(|d| num_it((d as f64 / 0.6).round() / 100.0)).unwrap_or_default();
         let km = w["distance_m"].as_f64().map(|d| num_it(d / 1000.0)).unwrap_or_default();
         let exs = w["exercises"].as_array().cloned().unwrap_or_default();
         if exs.is_empty() {
@@ -1080,8 +1149,13 @@ fn body_summary(conn: &Connection) -> CoreResult<Value> {
     let latest = weights.first().cloned().unwrap_or(Value::Null);
     weights.truncate(12);
     weights.reverse();
+    // La variazione è nell'unità dell'ultima pesata: una più vecchia in libbre (o in chili) si converte.
+    let value = |w: &Value, unit: &Value| {
+        let v = w["value"].as_f64().unwrap_or(0.0);
+        match (w["unit"] == "lb", unit == "lb") { (true, false) => v * 0.45359237, (false, true) => v / 0.45359237, _ => v }
+    };
     let delta = match (weights.first(), weights.last()) {
-        (Some(x), Some(y)) if weights.len() > 1 => Some(((y["value"].as_f64().unwrap_or(0.0) - x["value"].as_f64().unwrap_or(0.0)) * 100.0).round() / 100.0),
+        (Some(x), Some(y)) if weights.len() > 1 => Some(((value(y, &y["unit"]) - value(x, &y["unit"])) * 100.0).round() / 100.0),
         _ => None,
     };
     let measures = rows(conn,
@@ -1200,6 +1274,7 @@ mod tests {
     }
 
     use super::figures;
+    use crate::training_b::{LOOK_KEYS, PLAN_KEYS};
     use crate::{dispatch, store};
     use serde_json::{json, Value};
 
@@ -1518,6 +1593,30 @@ mod tests {
 
     const CSV: &str = "Giorno;Esercizio;Serie;Ripetizioni;RIR;Carico;Recupero\nPush;Panca piana;4;8;2;62,5;120\nPush;Panca inclinata manubri;3;8-10;2;24;90\nPull;Rematore bilanciere;3;10;;50;60\nPull;Lat machine;tre;10;2;55;90\n";
 
+    /// Nei CSV il punto è delle migliaia o dei decimali secondo il file, mai secondo la lingua.
+    #[test]
+    fn import_csv_reads_thousands_from_the_file() {
+        let c = demo();
+        let load = |format: &str, key: &str, doc: Value| call(&c, "import.parse", json!({ "format": format, key: doc, "name": "Test", "lang": "en" }))["days"][0]["exercises"][0]["load_kg"].as_f64();
+        let csv = |d: &str, one: &str, two: &str| load("csv", "text", json!(format!("Esercizio{d}Serie{d}Ripetizioni{d}Carico\nPanca piana{d}4{d}8{d}{one}\nPanca piana{d}4{d}8{d}{two}\n")));
+        assert_eq!(csv(";", "56.699", "60"), Some(56.699), "il «;» da solo non basta");
+        assert_eq!(csv(";", "56.699", "62.5"), Some(56.699));
+        assert_eq!(csv(";", "1.250", "62,5"), Some(1250.0));
+        assert_eq!(csv(";", "1.250,5", "60"), Some(1250.5));
+        // Nello stesso file tutti e due i segni: il punto resta decimale.
+        assert_eq!(csv(";", "56.699", "62,5\nPanca piana;4;8;62.5"), Some(56.699));
+        assert_eq!(csv("\t", "1.250", "62,5"), Some(1250.0));
+        assert_eq!(csv("\t", "1.250", "60"), Some(1.25));
+        assert_eq!(csv(",", "1.250", "\"62,5\""), Some(1250.0));
+        assert_eq!(csv(",", "1.250", "62.5"), Some(1.25));
+        // Contano solo carico e recupero: una nota con la virgola non dice niente dei carichi.
+        let text = "Esercizio;Serie;Ripetizioni;Carico;Nota\nPanca piana;4;8;56.699;1,5\n";
+        assert_eq!(load("csv", "text", json!(text)), Some(56.699));
+        // Un foglio Excel non è un CSV: il punto resta decimale anche accanto a una virgola.
+        let head = json!(["Esercizio", "Serie", "Ripetizioni", "Carico"]);
+        assert_eq!(load("rows", "rows", json!([head, ["Panca piana", "4", "8", "1.250"], ["Panca piana", "4", "8", "62,5"]])), Some(1.25));
+    }
+
     #[test]
     fn import_csv_preview_marks_rows() {
         let c = demo();
@@ -1536,6 +1635,82 @@ mod tests {
         assert!(bad["suggestions"].as_array().unwrap().iter().any(|s| s["name"] == "Rematore con bilanciere"));
         let bad_sets = &r["days"][1]["exercises"][1];
         assert_eq!(bad_sets["errors"][0], "Serie non valide");
+    }
+
+    /// Un numero che non si legge ferma la riga, in CSV e in JSON. L'esercizio fuori catalogo no: si può creare.
+    #[test]
+    fn unreadable_numbers_block_the_row() {
+        let c = demo();
+        let head = "Esercizio;Serie;Ripetizioni;RIR;Carico;Recupero";
+        for (row, blocked) in [("Panca piana;abc;8;2;60;120", true), ("Panca piana;3.9;8;2;60;120", true), ("Panca piana;3;?;2;60;120", true), ("Panca piana;3;8;x;60;120", true), ("Panca piana;3;8;1.5;60;120", true),
+            ("Panca piana;3;8;2;tanto;120", true), ("Panca piana;3;8;2;60;poco", true), (";3;8;2;60;boh", true), ("Panca piana;3.0;8;2;60;120", false), ("Panca piana;3;8;;;", false), ("Gesto inventato;3;8;2;60;120", false)] {
+            let mut r = call(&c, "import.parse", json!({ "format": "csv", "text": format!("{head}\n{row}\nSquat;5;5;2;80;120\n"), "name": "Test" }));
+            assert_eq!(r["days"][0]["exercises"][0]["blocked"] == true, blocked, "{row}");
+            r["create_missing"] = json!(true);
+            let done = dispatch(&c, "training.import.commit", &r);
+            if !blocked { assert!(done.is_ok(), "{row}"); continue; }
+            let e = done.unwrap_err();
+            assert_eq!(e.code, "unresolved");
+            assert!(e.message.contains(if row.starts_with(';') { "«riga 2»" } else { "«Panca piana»" }), "{}", e.message);
+            r["days"][0]["exercises"][0]["skip"] = json!(true);
+            assert!(dispatch(&c, "training.import.commit", &r).is_ok(), "saltata: {row}");
+        }
+        for (k, v, blocked) in [("sets", json!(3.9), true), ("rir", json!("x"), true), ("load_kg", json!("tanto"), true), ("rest_s", json!("x"), true), ("load_kg", Value::Null, false)] {
+            let mut e = json!({ "name": "Panca piana", "sets": 3, "reps": "8-10", "rir": 2, "load_kg": 60, "rest_s": 120 });
+            e[k] = v;
+            let r = call(&c, "import.parse", json!({ "format": "json", "text": json!({ "name": "Test", "days": [{ "name": "A", "exercises": [e] }] }).to_string() }));
+            assert_eq!(r["days"][0]["exercises"][0]["blocked"] == true, blocked, "{k}");
+        }
+    }
+
+    /// «62,5» senza virgolette non diventa 62 kg: la riga si segna, e non entra finché non si corregge o si salta.
+    #[test]
+    fn rows_wider_than_the_header_wait_for_a_fix() {
+        let c = demo();
+        let read = |row: &str| call(&c, "import.parse", json!({ "format": "csv", "text": format!("Esercizio,Serie,Ripetizioni,Carico\n{row}\nSquat,5,5,80\n"), "name": "Test" }));
+        let mut r = read("Panca piana,4,8,62,5");
+        let bad = &r["days"][0]["exercises"][0];
+        assert_eq!((bad["errors"].clone(), bad["blocked"].clone()), (json!(["Più valori che colonne: un numero con la virgola va tra virgolette"]), json!(true)));
+        assert_eq!((r["rows_ok"].clone(), r["rows_error"].clone()), (json!(1), json!(1)));
+        assert_eq!(dispatch(&c, "training.import.commit", &r).unwrap_err().code, "unresolved");
+        r["days"][0]["exercises"][0]["skip"] = json!(true);
+        let id = call(&c, "import.commit", r)["id"].clone();
+        assert_eq!(call(&c, "programs.get", json!({ "id": id }))["days"][0]["exercises"].as_array().unwrap().len(), 1, "saltata");
+        // Corretta nel file, torna com'era. Le virgole vuote in fondo non contano.
+        for row in ["Panca piana,4,8,\"62,5\"", "Panca piana,4,8,62.5,,"] {
+            let r = read(row);
+            assert_eq!(r["rows_error"], 0, "{row}");
+            let id = call(&c, "import.commit", r)["id"].clone();
+            assert_eq!(call(&c, "programs.get", json!({ "id": id }))["days"][0]["exercises"][0]["load_kg"], 62.5, "{row}");
+        }
+        let x = call(&c, "import.parse", json!({ "format": "rows", "rows": [["Esercizio", "Serie", "Ripetizioni"], ["Squat", "5", "5", "una nota accanto"]] }));
+        assert_eq!(x["rows_error"], 0, "in Excel le celle sono già divise");
+    }
+
+    /// Nel JSON due giornate con lo stesso nome restano due, con la loro palestra e i loro giorni; nel CSV il nome le unisce.
+    #[test]
+    fn import_json_keeps_days_gym_and_weekdays() {
+        let c = demo();
+        call(&c, "gyms.save", json!({ "name": "Casa inventata", "equipment": ["Manubri"] }));
+        let ex = |n: &str| json!([{ "name": n, "sets": 3, "reps_min": 8, "reps_max": 10 }]);
+        let doc = json!({ "name": "Prova", "goal": "Massa", "days": [
+            { "name": "A", "gym": "Casa inventata", "weekdays": [1, 4], "exercises": ex("Panca piana") }, { "name": "Riposo", "kind": "rest", "exercises": [] },
+            { "name": "A", "weekdays": "2,5", "exercises": ex("Squat") }] });
+        let save = |text: String| {
+            let r = call(&c, "import.parse", json!({ "format": "json", "text": text }));
+            let id = call(&c, "import.commit", r)["id"].clone();
+            call(&c, "programs.get", json!({ "id": id }))
+        };
+        let seen = |p: &Value| p["days"].as_array().unwrap().iter().map(|d| (d["name"].clone(), d["kind"].clone(), d["gym"].clone(), crate::plans::days_of(&d["weekdays"]), d["exercises"][0]["name"].clone())).collect::<Vec<_>>();
+        let p = save(doc.to_string());
+        let want = vec![(json!("A"), json!("training"), json!("Casa inventata"), vec![1, 4], json!("Panca piana")), (json!("Riposo"), json!("rest"), Value::Null, vec![], Value::Null), (json!("A"), json!("training"), Value::Null, vec![2, 5], json!("Squat"))];
+        assert_eq!(seen(&p), want);
+        // E di nuovo, passando dall'esportazione.
+        let out = call(&c, "export.program", json!({ "id": p["id"], "format": "json" }))["text"].as_str().unwrap().to_string();
+        assert_eq!(seen(&save(out)), want);
+        let csv = "Giorno;Esercizio;Serie;Ripetizioni\nA;Panca piana;3;8\nB;Squat;3;8\nA;Squat;3;8\n";
+        let r = call(&c, "import.parse", json!({ "format": "csv", "text": csv }));
+        assert_eq!(r["days"].as_array().unwrap().iter().map(|d| d["exercises"].as_array().unwrap().len()).collect::<Vec<_>>(), [2, 1]);
     }
 
     #[test]
@@ -1610,6 +1785,71 @@ mod tests {
         assert_eq!(p["days"][2]["exercises"].as_array().unwrap().len(), 5);
     }
 
+    /// Andamento, carichi con tutte le cifre, durata, colore e icona tornano com'erano.
+    #[test]
+    fn plan_loads_and_look_survive_export_and_import() {
+        let c = demo();
+        let doc = |plan: Value| {
+            let mut d = json!({ "name": "Andata inventata", "minutes": 75, "color": "ocra", "icon": "flag", "days": [{ "name": "A", "exercises": [{ "exercise_id": 1, "sets": 3, "reps_min": 8, "reps_max": 10, "rir": 2, "load_kg": 56.699, "rest_s": 90 }] }] });
+            for (k, v) in plan.as_object().unwrap() { d[k] = v.clone(); }
+            d
+        };
+        let back = |id: &Value, format: &str| {
+            let text = call(&c, "export.program", json!({ "id": id, "format": format }))["text"].clone();
+            let r = call(&c, "import.parse", json!({ "format": format, "text": text }));
+            assert_eq!(r["rows_error"], 0, "{text}");
+            let id = call(&c, "import.commit", r)["id"].clone();
+            (call(&c, "programs.get", json!({ "id": id })), text)
+        };
+        for (k, v) in [("cycles", json!(6)), ("deload", json!(true)), ("deload_at", json!("first")), ("rep_scheme", json!("linear")), ("rir_weeks", json!("variable")), ("rir_sets", json!("falling"))] {
+            let id = call(&c, "programs.save", doc(json!({ k: v })))["id"].clone();
+            let from = call(&c, "programs.get", json!({ "id": id }));
+            for format in ["csv", "json"] {
+                let (p, text) = back(&id, format);
+                for k in PLAN_KEYS { assert_eq!(p[k], from[k], "{k}: {text}"); }
+                assert_eq!(p["days"][0]["exercises"][0]["load_kg"], 56.699, "{text}");
+                if format == "json" { for k in LOOK_KEYS { assert_eq!(p[k], from[k], "{k}"); } }
+            }
+        }
+        // L'andamento di partenza non allarga il file.
+        let id = call(&c, "programs.save", doc(json!({})))["id"].clone();
+        assert!(!back(&id, "csv").1.as_str().unwrap().contains("Andamento"));
+        // Un colore o una durata che non si conoscono non fermano l'importazione.
+        let odd = doc(json!({ "color": "turchese", "icon": "razzo", "minutes": 5 }));
+        let r = call(&c, "import.parse", json!({ "format": "json", "text": odd.to_string() }));
+        let p = call(&c, "programs.get", json!({ "id": call(&c, "import.commit", r)["id"] }));
+        assert!(LOOK_KEYS.iter().all(|k| p[*k].is_null()), "{p}");
+    }
+
+    /// Nel CSV i giorni di riposo e due giorni con lo stesso nome tornano com'erano, al loro posto.
+    #[test]
+    fn rest_days_and_days_with_the_same_name_survive_the_csv() {
+        let c = demo();
+        let ex = |id: i64| json!({ "exercise_id": id, "sets": 3, "reps_min": 8, "reps_max": 10, "rir": 2, "load_kg": 40, "rest_s": 90 });
+        let day = |n: &str, ids: &[i64]| json!({ "name": n, "exercises": ids.iter().map(|i| ex(*i)).collect::<Vec<_>>() });
+        let rest = |n: &str| json!({ "name": n, "kind": "rest", "exercises": [] });
+        let id = call(&c, "programs.save", json!({ "name": "Scheda inventata", "days": [rest("Riposo"), day("Corpo intero", &[1, 2]), rest("Riposo"), day("Corpo intero", &[3]), rest("Camminata"), rest("Riposo")] }))["id"].clone();
+        let shape = |p: &Value| -> Vec<(String, bool, Vec<i64>)> { p["days"].as_array().unwrap().iter().map(|d| (d["name"].as_str().unwrap().into(), d["kind"] == "rest",
+            d["exercises"].as_array().unwrap().iter().filter_map(|e| e["exercise_id"].as_i64()).collect())).collect() };
+        let text = call(&c, "export.program", json!({ "id": id, "format": "csv" }))["text"].as_str().unwrap().to_string();
+        let load = |text: &str| {
+            let r = call(&c, "import.parse", json!({ "format": "csv", "text": text }));
+            assert_eq!(r["rows_error"], 0, "{text}");
+            shape(&call(&c, "programs.get", json!({ "id": call(&c, "import.commit", r)["id"] })))
+        };
+        let was = shape(&call(&c, "programs.get", json!({ "id": id })));
+        assert_eq!(was.len(), 6);
+        assert_eq!(load(&text), was, "{text}");
+        // Il file resta leggibile dalle versioni già uscite: una riga per esercizio, e nessuna riga vuota.
+        assert_eq!(text.lines().count(), 4, "{text}");
+        // Una riga aggiunta a mano in fondo è una seduta in più, e le altre restano al loro posto.
+        let more = load(&format!("{text}Braccia;Panca piana;3;8;2;40;90;;;;\n"));
+        assert_eq!((more.len(), &more[1], &more[3]), (7, &was[1], &was[3]));
+        assert!(more.iter().any(|d| d.0 == "Braccia"), "{more:?}");
+        // Un file senza questa indicazione si legge come prima: stesso nome, stesso giorno.
+        assert_eq!(load("Giorno;Esercizio;Serie;Ripetizioni\nA;Panca piana;3;8\nB;Panca piana;3;8\nA;Panca piana;3;8\n").len(), 2);
+    }
+
     #[test]
     fn export_history_csv_and_json() {
         let c = demo();
@@ -1641,6 +1881,17 @@ mod tests {
         call(&c, "body.delete", json!({ "id": id }));
         let b = call(&c, "body.summary", json!({}));
         assert!(b["measures"].as_array().unwrap().iter().any(|x| x["kind"] == "waist" && x["value"] == 84.0));
+    }
+
+    #[test]
+    fn weight_change_never_mixes_pounds_and_kilos() {
+        let c = demo();
+        // La prima della serie è 79,2 kg; 176,37 lb sono 80 kg.
+        let id = call(&c, "body.save", json!({ "date": "2026-12-06", "kind": "weight", "value": 176.37, "unit": "lb" }))["id"].clone();
+        assert_eq!(call(&c, "body.summary", json!({}))["weight"]["delta"], 1.76);
+        call(&c, "body.delete", json!({ "id": id }));
+        call(&c, "body.save", json!({ "date": "2026-11-01", "kind": "weight", "value": 176.37, "unit": "lb" }));
+        assert_eq!(call(&c, "body.summary", json!({}))["weight"]["delta"], -2.0);
     }
 
     #[test]

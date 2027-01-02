@@ -148,6 +148,22 @@ enum MacDeskCheck {
             Task { await wait(3); main?.alphaValue = 0; main?.ignoresMouseEvents = true; main?.setContentSize(NSSize(width: 1440, height: 1000)); await wait(1); await beforeReports(); print("FINE: \(good) riusciti, \(bad) no"); exit(bad == 0 ? 0 : 1) }
             return
         }
+        if CraftLaunch.args.contains("--desk-schermo") {
+            Task { await wait(3); main?.alphaValue = 0; main?.ignoresMouseEvents = true; main?.setContentSize(NSSize(width: 1440, height: 1000)); await wait(1); await wideSession(); print("FINE: \(good) riusciti, \(bad) no"); exit(bad == 0 ? 0 : 1) }
+            return
+        }
+        if CraftLaunch.args.contains("--desk-correzioni") {
+            Task { await wait(3); main?.alphaValue = 0; main?.ignoresMouseEvents = true; main?.setContentSize(NSSize(width: 1440, height: 1000)); await wait(1); await fixesOnScreen(); print("FINE: \(good) riusciti, \(bad) no"); exit(bad == 0 ? 0 : 1) }
+            return
+        }
+        if CraftLaunch.args.contains("--desk-avvisi") {
+            Task { await wait(3); main?.alphaValue = 0; main?.ignoresMouseEvents = true; main?.setContentSize(NSSize(width: 1440, height: 1000)); await wait(1); await mutedForms(); await reminderPlace(); print("FINE: \(good) riusciti, \(bad) no"); exit(bad == 0 ? 0 : 1) }
+            return
+        }
+        if CraftLaunch.args.contains("--desk-online") {
+            Task { await wait(3); main?.alphaValue = 0; main?.ignoresMouseEvents = true; main?.setContentSize(NSSize(width: 1440, height: 1000)); await wait(1); await foodsOnline(); print("FINE: \(good) riusciti, \(bad) no"); exit(bad == 0 ? 0 : 1) }
+            return
+        }
         if CraftLaunch.args.contains("--desk-importa") {
             Task { await wait(3); main?.alphaValue = 0; main?.ignoresMouseEvents = true; main?.setContentSize(NSSize(width: CraftLaunch.value("--mac-size")?.split(separator: "x").first.flatMap { Double($0) } ?? 1440, height: 1000)); await wait(1); await bulk(); print("FINE: \(good) riusciti, \(bad) no"); exit(bad == 0 ? 0 : 1) }
             return
@@ -171,7 +187,9 @@ enum MacDeskCheck {
     }
     private static var waiting = false
     static func wait(_ s: Double = 0.7) async { try? await Task.sleep(nanoseconds: UInt64(s * 1e9)) }
-    static var main: NSWindow? { NSApp.windows.first { $0.isVisible && $0.sheetParent == nil && !($0 is NSPanel) && $0.frame.width > 900 } }
+    /// La finestra su cui lavorano i passi; senza, la prima aperta.
+    static var chosen: NSWindow?
+    static var main: NSWindow? { chosen ?? NSApp.windows.first { $0.isVisible && $0.sheetParent == nil && !($0 is NSPanel) && $0.frame.width > 900 } }
     static var top: NSWindow? { var w = main; while let s = w?.attachedSheet { w = s }; return w }
 
     /// Campi di testo incontrati senza un nome per VoiceOver: a fine giro devono essere zero.

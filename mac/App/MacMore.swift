@@ -131,9 +131,10 @@ struct MacSettingsView: View {
     private func reminderCard(_ reminders: [J], _ t: CraftTheme) -> some View {
         MacCard(title: "Promemoria", icon: "bell", area: .today, fill: true) {
                 toggle("Promemoria attivi", "reminders.enabled", true)
+            MacReminderPlace(on: core.macBool("reminders.enabled", default: true))
             ForEach(reminders, id: \.id) { r in
                 HStack {
-                    Toggle("", isOn: Binding(get: { r["enabled"].bool }, set: { core.perform("settings.reminders.set_enabled", ["id": r["id"].int ?? 0, "enabled": $0]) })).toggleStyle(DeskSwitch(bare: true)).accessibilityLabel(L10n.s(r["title"].str))
+                    Toggle("", isOn: Binding(get: { r["enabled"].bool }, set: { if core.perform("settings.reminders.set_enabled", ["id": r["id"].int ?? 0, "enabled": $0]) != nil { MacReminderPlace.changed(core, on: $0) } })).toggleStyle(DeskSwitch(bare: true)).accessibilityLabel(L10n.s(r["title"].str))
                     Text(L10n.s(r["title"].str)).deskType(.body); Spacer()
                     Text(L10n.s(((r["time"].string ?? "") + (r["weekdays"].string.flatMap { $0.isEmpty ? nil : " · " + Self.dayNames($0) } ?? "")))).deskType(.note).foregroundStyle(t.sub).monospacedDigit()
                     Button { edit(r["id"].int ?? 0) } label: { Image(systemName: "pencil") }.buttonStyle(.deskIcon).help("Modifica il promemoria").deskOpener(editingReminder == r["id"].int)
@@ -175,9 +176,51 @@ struct MacSettingsView: View {
         }
     }
 }
-#endif
 
 struct MacReminderTarget: Identifiable { let id: Int }
+
+/// Dove suonano i promemoria che non sono del Diario, o perché qui non possono suonare. `one`: sotto il modulo di uno solo.
+struct MacReminderPlace: View {
+    let on: Bool
+    var one = false
+    @EnvironmentObject private var core: CoreStore
+    @State private var access = NotificationAccess.allowed
+    #if DEBUG
+    /// Per il collaudo, che non chiede niente al sistema.
+    static var pretend: NotificationAccess?
+    #endif
+    private static func here(_ core: CoreStore) -> Bool { core.get("settings.reminders.on_computer")["rings"].bool }
+    /// Dopo aver acceso, spento o cambiato un promemoria. Il permesso si chiede solo accendendone uno che suona qui.
+    static func changed(_ core: CoreStore, on: Bool) { MacHealthAlerts.changed(core, ask: on && here(core)) }
+
+    var body: some View {
+        let here = Self.here(core)
+        VStack(alignment: .leading, spacing: 4) {
+            Text(L10n.s(words(here))).deskType(.note).foregroundStyle(DeskSub()).fixedSize(horizontal: false, vertical: true)
+            if on, here, access == .undetermined { Button("Consenti le notifiche") { Task { _ = await MoreReminders.requestAccess(); await look(); MacHealthAlerts.changed(core) } }.buttonStyle(.deskLink) }
+            if on, here, access == .denied { Button("Apri le impostazioni") { HealthReminders.openSettings() }.buttonStyle(.deskLink) }
+        }
+        .task(id: core.revision) { await look() }
+        .onReceive(NotificationCenter.default.publisher(for: NSApplication.didBecomeActiveNotification)) { _ in Task { await look() } }
+    }
+    private func words(_ here: Bool) -> String {
+        if !on { return "Spento, non arriva nessun avviso." }
+        if !here { return one ? "Questo promemoria suona sul telefono collegato, non su questo Mac." : "Questi promemoria suonano sul telefono collegato, non su questo Mac." }
+        switch access {
+        case .denied: return "Le notifiche di WellCraft sono spente su questo Mac: l’avviso non può arrivare."
+        case .undetermined: return "Per sentire i promemoria su questo Mac, consenti le notifiche."
+        case .allowed where core.get("settings.reminders.on_computer")["others"].bool:
+            return one ? "Questo promemoria suona su ogni computer collegato. Se colleghi un telefono, suona lì." : "Questi promemoria suonano su ogni computer collegato. Se colleghi un telefono, suonano lì."
+        case .allowed: return one ? "Questo promemoria suona su questo Mac. Se colleghi un telefono, suona lì." : "Questi promemoria suonano su questo Mac. Se colleghi un telefono, suonano lì."
+        }
+    }
+    private func look() async {
+        #if DEBUG
+        if let p = Self.pretend { access = p; return }
+        #endif
+        access = JournalReminders.testing ? .allowed : await MoreReminders.access()
+    }
+}
 
 struct MacReminderForm: View {
     @EnvironmentObject private var core: CoreStore
@@ -197,7 +240,7 @@ struct MacReminderForm: View {
         VStack(alignment: .leading, spacing: 12) {
             Text(L10n.s(id == 0 ? L10n.s("Nuovo promemoria") : L10n.s("Modifica promemoria"))).deskType(.big, .semibold)
             DeskForm {
-                Picker("Tipo", selection: $kind) { ForEach(kinds, id: \.0) { Text(L10n.s($0.1)).tag($0.0) } }.deskRow("Tipo", menu: true)
+                Picker("Tipo", selection: $kind) { ForEach(kinds, id: \.0) { Text(L10n.kind($0.1)).tag($0.0) } }.deskRow("Tipo", menu: true)
                 TextField("Titolo", text: $title, prompt: Text("")).deskRow("Titolo")
                 DatePicker("Ora", selection: $time, displayedComponents: .hourAndMinute).deskRow("Ora")
                 HStack { ForEach(0..<7, id: \.self) { d in Toggle(L10n.s(names[d]), isOn: Binding(get: { days.contains(d + 1) }, set: { if $0 { days.insert(d + 1) } else { days.remove(d + 1) } })).toggleStyle(DeskChip()) } }
@@ -206,6 +249,7 @@ struct MacReminderForm: View {
                 if kind == "appointment" || kind == "backup" { DeskStep(String(localized: "Anticipo: \(lead) giorni"), value: $lead, in: 0...30) }
                 Toggle("Acceso", isOn: $enabled)
             }
+            if enabled { MacReminderPlace(on: core.macBool("reminders.enabled", default: true), one: true) }
             HStack { Spacer(); Button("Annulla", action: close); Button("Salva", action: save).buttonStyle(.deskPrimary).disabled(title.trimmingCharacters(in: .whitespaces).isEmpty) }
         }.deskDraft([kind, title, "\(time)", "\(days.sorted())", body_, "\(lead)", "\(enabled)"]).deskSheet(width: 520, pad: 24)
         .onAppear {
@@ -221,9 +265,10 @@ struct MacReminderForm: View {
         var a: [String: Any] = ["kind": kind, "title": title, "time": f.string(from: time), "enabled": enabled, "weekdays": days.sorted().map(String.init).joined(separator: ","), "body": body_]
         if kind == "appointment" || kind == "backup" { a["lead_days"] = lead }
         if id != 0 { a["id"] = id }
-        if core.perform("settings.reminders.save", a) != nil { close() }
+        if core.perform("settings.reminders.save", a) != nil { MacReminderPlace.changed(core, on: enabled); close() }
     }
 }
+#endif
 
 /// Campo di testo di un'impostazione: salva con Invio o quando si esce dal campo.
 struct MacSettingText: View {

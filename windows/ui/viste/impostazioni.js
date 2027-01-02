@@ -5,7 +5,7 @@ import { get } from "../nucleo.js";
 import { nav, useRichiesta } from "../nav.js";
 import { s, f } from "../lingua.js";
 import { quanti } from "../formati.js";
-import { Apribile, Glifo, Icona, Riquadro, Tasto, useChiudi } from "../componenti.js";
+import { Apribile, Glifo, Icona, Riquadro, Tasto, useEsci } from "../componenti.js";
 import { apertura } from "../apertura.js";
 import { riquadro } from "../griglia.js";
 import { Bacheca, Pagina } from "../bacheca.js";
@@ -81,7 +81,7 @@ function Contenuto({ id }) {
 }
 /** Un riquadro aperto: titolo, «Chiudi» e il contenuto. */
 function Pannello({ id }) {
-  const chiudi = useChiudi(), { titolo, icona } = VOCI[id];
+  const chiudi = useEsci(), { titolo, icona } = VOCI[id];
   return html`<div class="imp-pannello"><header><${Glifo} nome=${icona} area="today" lato=${32} /><h2>${s(titolo)}</h2><${Tasto} tipo="collega" etichetta=${f("Chiudi %@", s(titolo))} onClick=${chiudi}>Chiudi<//></header><${Contenuto} id=${id} /></div>`;
 }
 

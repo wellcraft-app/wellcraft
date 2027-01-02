@@ -30,7 +30,7 @@ struct NutShoppingScreen: View {
             NutCard {
                 HStack(spacing: 8) {
                     TextField("Aggiungi a mano", text: $newName).textFieldStyle(.plain).nutFont(15).onSubmit(add).frame(minHeight: 44)
-                    TextField("quanto", text: $newQuantity).textFieldStyle(.plain).nutFont(15).onSubmit(add).frame(width: 70).frame(minHeight: 44)
+                    TextField("quanto", text: $newQuantity).textFieldStyle(.plain).nutFont(15).onSubmit(add).frame(width: 84).frame(minHeight: 44)
                     stepButton("+", "Aggiungi alla lista", t, action: add)
                 }.frame(minHeight: 50)
             }
@@ -41,7 +41,7 @@ struct NutShoppingScreen: View {
             }
             ForEach(departments, id: \.self) { department in
                 let group = list.filter { $0["department"].str == department }
-                NutLabel(department)
+                NutLabel(L10n.kind(department))
                 NutCard {
                     VStack(spacing: 0) {
                         // Dentro il reparto le cose già prese vanno in fondo.

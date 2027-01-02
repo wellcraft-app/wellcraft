@@ -49,6 +49,8 @@ struct Meditation {
     let length: Double
     private var voice: AVAudioPlayer?
     private var began: Date?
+    /// Quando è cominciata questa seduta: il giorno della voce è quello.
+    private(set) var since: Date?
     private var base: Double = 0
     private var timer: Timer?
     private var spoken = -1
@@ -73,7 +75,8 @@ struct Meditation {
     func toggle() { playing ? pause() : play() }
     func play() {
         guard !playing else { return }
-        if finished { finished = false; seek(0) }
+        if finished { seek(0) }
+        if since == nil { since = Date() }
         #if os(iOS)
         try? AVAudioSession.sharedInstance().setCategory(.playback, mode: .spokenAudio)
         try? AVAudioSession.sharedInstance().setActive(true)
@@ -92,6 +95,7 @@ struct Meditation {
     /// All'inizio di una frase; se si stava ascoltando si continua da lì.
     func seek(_ i: Int) {
         guard starts.indices.contains(i) else { return }
+        if finished { since = nil }
         finished = false; voice?.stop(); voice = nil; spoken = -1; index = i; position = starts[i]; base = position
         if playing { began = Date(); speak() }
     }
@@ -188,6 +192,7 @@ struct MeditationSheet: View {
     @StateObject private var player: MeditationPlayer
     @State private var reading = false
     @State private var saved = false
+    @State private var day = ""
     init(session: Meditation.Session) { self.session = session; _player = StateObject(wrappedValue: MeditationPlayer(session)) }
 
     @ViewBuilder private var closing: some View {
@@ -229,7 +234,7 @@ struct MeditationSheet: View {
     }
     private func phrase(_ t: CraftTheme) -> some View {
         ScrollView {
-            Text(verbatim: player.finished ? L10n.s(saved ? "Finita. È fra le voci di oggi nel Diario." : "Finita.") : session.phrases[player.index].text)
+            Text(verbatim: player.finished ? L10n.s(!saved ? "Finita." : day == core.today ? "Finita. È fra le voci di oggi nel Diario." : "Finita. È nel Diario, nel giorno in cui l’hai cominciata.") : session.phrases[player.index].text)
                 .todayFont(26, .medium).tracking(-0.4).lineSpacing(5).fixedSize(horizontal: false, vertical: true)
                 .frame(maxWidth: .infinity, alignment: .leading).padding(.vertical, 36)
                 .id(player.index).transition(.opacity)
@@ -272,7 +277,8 @@ struct MeditationSheet: View {
     }
     static func clock(_ s: Double) -> String { String(format: "%d:%02d", Int(s) / 60, Int(s) % 60) }
     private func save() {
-        saved = core.perform("mind.entries.save", ["kind": "pause", "title": session.title, "prompt": session.mark, "minutes": session.minutes, "completed": true, "date": core.today, "at": "\(core.today)T\(core.nowTime):00"]) != nil
+        let began = CoreStore.stamp(player.since ?? Date()); day = began.date
+        saved = core.perform("mind.entries.save", ["kind": "pause", "title": session.title, "prompt": session.mark, "minutes": session.minutes, "completed": true, "date": began.date, "at": began.at]) != nil
         AccessibilityNotification.Announcement(L10n.s("Finita.")).post()
     }
 }

@@ -303,6 +303,25 @@ private struct DeskFieldName: ViewModifier {
     let name: String?
     @ViewBuilder func body(content: Content) -> some View { if let name { content.accessibilityLabel(L10n.s(name)) } else { content } }
 }
+/// Giorno e ora in una riga di `DeskForm`. Sul telefono sono due selettori affiancati: quello unico del sistema, in inglese, tronca il giorno («04/12/20…»).
+struct DeskMoment: View {
+    let title: String
+    @Binding var date: Date
+    var time = true
+    var until = Date.distantFuture
+    #if os(iOS)
+    @Environment(\.dynamicTypeSize) private var type
+    var body: some View {
+        let shape = type.isAccessibilitySize ? AnyLayout(VStackLayout(alignment: .leading, spacing: 8)) : AnyLayout(HStackLayout(spacing: 8))
+        shape {
+            DatePicker(L10n.s(title), selection: $date, in: ...until, displayedComponents: .date).labelsHidden().accessibilityLabel(L10n.s(title))
+            if time { DatePicker("Ora", selection: $date, in: ...until, displayedComponents: .hourAndMinute).labelsHidden().accessibilityLabel(L10n.s("Ora")) }
+        }.fixedSize(horizontal: !type.isAccessibilitySize, vertical: false).deskRow(title, named: false)
+    }
+    #else
+    var body: some View { DatePicker(L10n.s(title), selection: $date, in: ...until, displayedComponents: time ? [.date, .hourAndMinute] : .date).deskRow(title) }
+    #endif
+}
 /// Numero con meno e più.
 struct DeskStep: View {
     let title: String

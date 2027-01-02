@@ -181,9 +181,11 @@ final class CoreStore: ObservableObject {
         return v
     }
 
+    /// Comandi che leggono quantità scritte a mano: «1.500 g» vale come nei campi, secondo la lingua.
+    nonisolated private static let freeText: Set<String> = ["pantry.parse", "pantry.add_text", "pantry.from_shopping", "nutrition.diary.parse_text"]
     /// I testi dei permessi arrivano dal nucleo nella lingua dell'app, e l'impronta registrata è quella del testo mostrato.
     nonisolated static func withLanguage(_ cmd: String, _ args: [String: Any]) -> [String: Any] {
-        cmd.hasPrefix("privacy.") || cmd.hasPrefix("labs.") ? args.merging(["lang": L10n.code]) { own, _ in own } : args
+        cmd.hasPrefix("privacy.") || cmd.hasPrefix("labs.") || freeText.contains(cmd) && Fmt.groupsThousands ? args.merging(["lang": L10n.code]) { own, _ in own } : args
     }
 
     private func raw(_ cmd: String, _ args: [String: Any]) throws -> J {
@@ -221,6 +223,14 @@ final class CoreStore: ObservableObject {
         if let parent { return parent.get(cmd, args) }
         do { return try cached(cmd, args) } catch let e as CoreFailure { report(e); return J(nil) } catch { return J(nil) }
     }
+
+    /// La voce che un modulo sta per modificare; con `id` si cerca nell'elenco. Nulla se non si legge o non c'è: il modulo non deve salvare i suoi campi vuoti.
+    func opened(_ cmd: String, _ args: [String: Any] = [:], id: Int? = nil) -> J? {
+        guard let r = try? read(cmd, args) else { return nil }
+        let one = id.map { n in r.array.first { $0["id"].int == n } ?? J(nil) } ?? r
+        return one.isNull ? nil : one
+    }
+    static var unread: String { L10n.s("Non riesco a leggere questa voce, e salvarla ne cancellerebbe i dati. Chiudi e riaprila.") }
 
     /// Scrittura: esegue, poi fa ricaricare le viste. Lancia per gestire l'errore sul posto.
     @discardableResult
@@ -273,6 +283,11 @@ final class CoreStore: ObservableObject {
         DispatchQueue.main.async { if self.failure?.id != e.id { self.failure = e } }
     }
 
+    /// Giorno e ora di un momento, per ciò che comincia prima di mezzanotte e finisce dopo. `--date` e `--time` valgono anche qui.
+    static func stamp(_ d: Date, day: String? = CraftLaunch.value("--date"), time: String? = CraftLaunch.value("--time")) -> (date: String, at: String) {
+        let day = day ?? dayFormatter.string(from: d)
+        return (day, "\(day)T\(time ?? timeFormatter.string(from: d)):00")
+    }
     static let dayFormatter: DateFormatter = {
         let f = DateFormatter(); f.locale = Locale(identifier: "en_US_POSIX"); f.dateFormat = "yyyy-MM-dd"; return f
     }()
@@ -296,21 +311,44 @@ enum Fmt {
         }
         return f.string(from: NSNumber(value: v)) ?? "\(v)"
     }
-    /// Per un campo che si riscrive: nessun separatore delle migliaia, virgola per i decimali in ogni lingua (A-07).
+    /// Per un campo che si riscrive: nessun separatore delle migliaia (A-07), decimali come nei campi con `format: .number`: virgola in italiano; in inglese il separatore della regione, che è quello della tastiera.
     static func typed(_ v: Double, digits: Int) -> String {
         let f: NumberFormatter = ready("t\(digits)") {
             let f = NumberFormatter(); f.locale = Locale(identifier: "en_US_POSIX"); f.numberStyle = .decimal
-            f.usesGroupingSeparator = false; f.decimalSeparator = ","; f.minimumFractionDigits = 0; f.maximumFractionDigits = digits
+            f.usesGroupingSeparator = false; f.decimalSeparator = L10n.isItalian ? "," : Locale.current.decimalSeparator ?? "."; f.minimumFractionDigits = 0; f.maximumFractionDigits = digits
             return f
         }
         return f.string(from: NSNumber(value: v)) ?? "\(v)"
     }
     /// Ciò che è scritto in un campo riempito con `typed`. Se la persona non l'ha toccato torna `was`, il numero di partenza con tutte le sue cifre:
     /// salvare per aver cambiato solo il nome non arrotonda e non cambia nient'altro.
-    static func read(_ text: String, was: Double? = nil, digits: Int = 2) -> Double? {
+    static func read(_ text: String, was: Double? = nil, digits: Int = 2, thousands: Bool = true) -> Double? {
         let t = text.trimmingCharacters(in: .whitespaces)
         if let was, t == typed(was, digits: digits) { return was }
-        return t.isEmpty ? nil : Double(t.replacingOccurrences(of: ",", with: "."))
+        return plain(t, thousands: thousands)
+    }
+    /// Un numero scritto a mano: cifre e al più un separatore, virgola o punto. `Double` da solo accetta anche «nan», «inf» e «1e9».
+    /// Le migliaia si leggono come WellCraft le scrive: in italiano «1.850» è 1850, in inglese «1,850». Non per i chilometri (`thousands: false`):
+    /// lì tre cifre dopo il punto sono metri.
+    static func plain(_ text: String, thousands: Bool = true) -> Double? {
+        let t = whole(text.trimmingCharacters(in: .whitespaces), thousands ? grouping : nil).replacingOccurrences(of: ",", with: "."), digits = t.hasPrefix("-") ? t.dropFirst() : t[...]
+        guard digits.contains(where: { $0 != "." }), digits.allSatisfy({ $0 == "." || ("0"..."9").contains($0) }), digits.filter({ $0 == "." }).count < 2 else { return nil }
+        return Double(t).flatMap { $0.isFinite ? $0 : nil }
+    }
+    /// Il separatore delle migliaia. Nessuno se la regione scrive i decimali al contrario della lingua (WellCraft in inglese, regione Italia):
+    /// lì la tastiera e i campi usano proprio quel segno per i decimali.
+    private static var grouping: Character? {
+        let comma = Locale.current.decimalSeparator == ","
+        return comma == L10n.isItalian ? (comma ? "." : ",") : nil
+    }
+    static var groupsThousands: Bool { grouping != nil }
+    /// «12.500» → «12500», «1.234,5» → «1234,5». Solo gruppi di tre cifre, e mai dopo uno zero: «1.85» e «0.125» restano come sono.
+    private static func whole(_ t: String, _ mark: Character?) -> String {
+        guard let mark, t.contains(mark) else { return t }
+        let minus = t.hasPrefix("-"), parts = t.dropFirst(minus ? 1 : 0).split(separator: mark == "." ? "," : ".", maxSplits: 1, omittingEmptySubsequences: false)
+        let groups = parts[0].split(separator: mark, omittingEmptySubsequences: false)
+        guard groups.count > 1, (1...3).contains(groups[0].count), groups[0].first != "0", groups.dropFirst().allSatisfy({ $0.count == 3 }) else { return t }
+        return (minus ? "-" : "") + groups.joined() + (parts.count > 1 ? "." + parts[1] : "")
     }
     /// 1320 → «1.320»; 62.5 → «62,5».
     static func n(_ v: Double?, digits: Int = 1) -> String { v.map { number($0, digits) } ?? "—" }

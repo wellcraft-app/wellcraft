@@ -113,7 +113,7 @@ struct StretchScreen: View {
                     VStack(spacing: 0) {
                         ForEach(Array(g.1.enumerated()), id: \.element.id) { i, r in
                             let items = StretchItem.list(r["items"], catalog: cat)
-                            TTTapRow(lead: .glyph("body"), title: r["name"].str, subtitle: String(localized: "\(items.count) posizioni · \(r["summary"].str)"),
+                            TTTapRow(lead: .glyph("body"), title: r["name"].str, subtitle: String(localized: "\(items.count) posizioni · \(L10n.s(r["summary"].str))"),
                                      value: stretchMinutes(r["total_s"].int ?? 0), first: i == 0) {
                                 preview = StretchDraft(id: "lib-" + r["key"].str, name: r["name"].str, summary: r["summary"].str, items: items, ready: true)
                             }
@@ -166,9 +166,9 @@ struct StretchScreen: View {
         let total = s.reduce(0) { $0 + $1.seconds }
         var sw = TTStopwatch(st)
         func save(name: String, seconds: Int, then: @escaping () -> Void) {
-            switch ttSaveActivity(core, kind: "stretch", name: name, start: sw.start, seconds: seconds) {
+            switch ttSaveActivity(core, kind: "stretch", name: name, start: sw.started, seconds: seconds) {
             case .success(let id):
-                failure = nil; TrainingNotifier.cancel(Self.ids); core.taClear("stretch"); core.refresh()
+                failure = nil; TrainingNotifier.cancel(Self.ids); core.taSave("stretch", nil); core.refresh()
                 PlanAsk.shared.saved(core, id, area: "mobility", session: st["plan_session_id"].int); then()
             case .failure(let e): failure = TTSaveFailure(message: e.message) { save(name: name, seconds: seconds, then: then) }
             }
@@ -203,9 +203,9 @@ struct StretchScreen: View {
         .confirmationDialog("Fermare lo stretching?", isPresented: $confirmStop, titleVisibility: .visible) {
             Button("Ferma e salva") {
                 let el = sw.elapsed()
-                if el >= 10 { save(name: st["name"].str, seconds: el) {} } else { TrainingNotifier.cancel(Self.ids); core.taClear("stretch"); core.refresh() }
+                if el >= 10 { save(name: st["name"].str, seconds: el) {} } else { TrainingNotifier.cancel(Self.ids); core.taSave("stretch", nil); core.refresh() }
             }
-            Button("Ferma senza salvare", role: .destructive) { TrainingNotifier.cancel(Self.ids); core.taClear("stretch"); core.refresh() }
+            Button("Ferma senza salvare", role: .destructive) { TrainingNotifier.cancel(Self.ids); core.taSave("stretch", nil); core.refresh() }
             Button("Continua", role: .cancel) {}
         }
     }
@@ -214,18 +214,15 @@ struct StretchScreen: View {
     private func reschedule(_ items: [StretchItem], _ s: [(item: Int, side: Int, seconds: Int)], from elapsed: Int?) {
         TrainingNotifier.cancel(Self.ids)
         guard let elapsed else { return }
-        Task {
-            guard await TrainingNotifier.authorize() else { return }
-            var at = 0, n = 0
-            for (k, x) in s.enumerated() {
-                at += x.seconds
-                guard at > elapsed, n < Self.ids.count else { continue }
-                let last = k == s.count - 1
-                let next = last ? nil : items[s[k + 1].item].name
-                TrainingNotifier.schedule(id: Self.ids[n], title: last ? L10n.s("Stretching finito") : L10n.s("Prossima posizione"),
-                                          body: last ? String(localized: "\(items.count) posizioni fatte") : (next ?? ""), after: TimeInterval(at - elapsed)); n += 1
-            }
+        var at = 0, all: [TrainingNotifier.Notice] = []
+        for (k, x) in s.enumerated() {
+            at += x.seconds
+            guard at > elapsed else { continue }
+            let last = k == s.count - 1
+            let text = last ? NoticeText.stretchEnd : NoticeText.stretch(items[s[k + 1].item].name, side: s[k + 1].item == x.item)
+            all.append(.init(title: text.title, body: text.body, after: TimeInterval(at - elapsed), end: last))
         }
+        TrainingNotifier.follow(Self.ids, all)
     }
 }
 
@@ -396,7 +393,7 @@ struct StretchPreviewSheet: View {
 
     private func start() {
         guard !draft.items.isEmpty else { return }
-        core.taSet("stretch", ["name": draft.name, "items": draft.items.map(\.dict), "start": Date().timeIntervalSince1970, "paused_total": 0])
+        if let e = core.taSet("stretch", ["name": draft.name, "items": draft.items.map(\.dict), "start": Date().timeIntervalSince1970, "paused_total": 0]) { error = e.message; return }
         core.refresh(); close()
     }
     private func saveCopy() {

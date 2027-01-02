@@ -132,12 +132,37 @@ pub const AREA: Area = Area {
     // Programmi di cardio e mobilità, e i giorni delle schede: le versioni precedenti li scartavano; chiedi una volta di rimandare tutto.
     "UPDATE _sync_link SET want_full = 1 WHERE state = 'linked';",
     // Le cinque funzioni dei registri (`wc329.sql`): le versioni precedenti scartavano quelle tabelle; chiedi una volta di rimandare tutto.
-    "UPDATE _sync_link SET want_full = 1 WHERE state = 'linked';"],
+    "UPDATE _sync_link SET want_full = 1 WHERE state = 'linked';",
+    // Il posto sulla casella di ogni dispositivo sentito: serve a sapere se c'è un telefono (`phone_linked`). Di quelli già
+    // collegati non si sa: un computer chiede una volta di rimandare tutto, e la risposta lo dice.
+    "ALTER TABLE _sync_peers ADD COLUMN slot TEXT;
+     UPDATE _sync_link SET want_full = 1 WHERE state = 'linked' AND COALESCE(slot, '') <> 'iphone' AND COALESCE(slot, '') NOT LIKE 'iphone-%';"],
     tables: &[],
     handle,
     summary: |_, _| Ok(Value::Null),
     seed_demo: |_| Ok(()),
 };
+
+/// Vero se fra i dispositivi collegati c'è un telefono. Ogni telefono, anche Android, sta nel posto «iphone» (o «iphone-2»…), perché
+/// è il nome che ogni computer dà al posto che crea per lui; i computer stanno in «mac», l'IA in «server». Conta chi ha già
+/// mandato qualcosa: un codice non ancora usato non è un telefono. Di chi non si conosce il posto si pensa che lo sia.
+pub(crate) fn phone_linked(conn: &Connection) -> CoreResult<bool> {
+    Ok(conn.query_row(
+        "SELECT EXISTS (SELECT 1 FROM _sync_peers, _sync_link WHERE state <> 'unlinked'
+         AND (_sync_peers.slot IS NULL OR _sync_peers.slot = 'iphone' OR _sync_peers.slot LIKE 'iphone-%'))",
+        [],
+        |r| r.get(0),
+    )?)
+}
+
+/// Vero se fra i dispositivi collegati c'è un altro computer. Senza un telefono suonano tutti e due, e la schermata lo dice.
+pub(crate) fn computer_linked(conn: &Connection) -> CoreResult<bool> {
+    Ok(conn.query_row(
+        "SELECT EXISTS (SELECT 1 FROM _sync_peers, _sync_link WHERE state <> 'unlinked' AND (_sync_peers.slot = 'mac' OR _sync_peers.slot LIKE 'mac-%'))",
+        [],
+        |r| r.get(0),
+    )?)
+}
 
 // ---------- Che cosa si sincronizza ----------
 
@@ -336,7 +361,7 @@ fn withheld(conn: &Connection) -> CoreResult<Vec<&'static str>> {
     Ok(hide)
 }
 
-/// Che cosa della persona resta fermo qui perché manca un permesso: [{purpose, revoked, renew}]. Solo le voci che hanno davvero
+/// Che cosa della persona resta fermo qui perché manca un permesso: [{purpose, revoked, renew, elsewhere}]. Solo le voci che hanno davvero
 /// qualcosa da mandare; mai dal server, che non è un dispositivo della persona.
 fn held(conn: &Connection) -> CoreResult<Vec<Value>> {
     let mut out = Vec::new();
@@ -354,8 +379,8 @@ fn held(conn: &Connection) -> CoreResult<Vec<Value>> {
             "SELECT EXISTS(SELECT 1 FROM _sync_log g WHERE g.tbl IN (SELECT value FROM json_each(?1)) AND NOT EXISTS (SELECT 1 FROM _sync_local l WHERE l.tbl = g.tbl AND l.gid = g.gid))",
             [list], |r| r.get(0))?;
         if some {
-            let revoked = crate::privacy::revoked(conn, purpose)?;
-            out.push(json!({ "purpose": purpose, "revoked": revoked, "renew": !revoked && crate::privacy::said_yes(conn, purpose)? }));
+            let (renew, elsewhere) = crate::privacy::why_not(conn, purpose)?;
+            out.push(json!({ "purpose": purpose, "revoked": crate::privacy::revoked(conn, purpose)?, "renew": renew, "elsewhere": elsewhere }));
         }
     }
     Ok(out)
@@ -571,16 +596,6 @@ fn settle_erase(conn: &Connection) -> CoreResult<bool> {
         return Ok(false);
     }
     erase_before(conn, &cut)?;
-    // Anche ciò che resta solo sul dispositivo (lo spazio Pro). Il registro delle uscite e delle letture dell'IA resta:
-    // è il registro tecnico; lo svuota solo chi cancella, sul proprio dispositivo.
-    for t in crate::pro::LOCAL_ONLY {
-        conn.execute(&format!("DELETE FROM {t}"), [])?;
-    }
-    // Copie di giornate del diario: non si sincronizzano, ma sono dati della persona e vanno via con il diario.
-    conn.execute("DELETE FROM diary_rewrites", [])?;
-    conn.execute("DELETE FROM doc_queue", [])?;
-    // La corsa che si sta registrando, con il suo percorso, e il recupero in corso: non hanno un orologio, `erase_before` non li vede.
-    conn.execute("DELETE FROM training_state WHERE key IN ('run', 'rest')", [])?;
     conn.execute("UPDATE _sync_link SET erase_cut = ?1 WHERE id = 1", [&cut])?;
     Ok(true)
 }
@@ -634,6 +649,35 @@ pub(crate) fn forget_erase(conn: &Connection) -> CoreResult<()> {
     Ok(())
 }
 
+/// Ciò che resta solo sul dispositivo non ha un orologio: si guarda quando è stato scritto. Quello che non lo dice è come se fosse
+/// di prima, e va via. Il registro delle uscite e delle letture dell'IA resta: è il registro tecnico; lo svuota solo chi
+/// cancella, sul proprio dispositivo.
+fn erase_local_before(conn: &Connection, cut: &str) -> CoreResult<()> {
+    let ms = parse_hlc(cut).map_or(i64::MAX, |p| p.0);
+    let at = chrono::DateTime::from_timestamp_millis(ms).map_or("9999".into(), |t| t.with_timezone(&chrono::Local).format("%Y-%m-%dT%H:%M:%S").to_string());
+    for (t, col) in [("pro_exchange_log", "at"), ("pro_notes", "created_at"), ("pro_plan_reviews", "reviewed_at"), ("pro_plans", "written_at"), ("pro_clients", "created_at"), ("doc_queue", "created_at")] {
+        conn.execute(&format!("DELETE FROM {t} WHERE {col} <= ?1"), [&at])?;
+    }
+    conn.execute_batch(
+        "UPDATE pro_notes SET replaces = NULL WHERE replaces NOT IN (SELECT id FROM pro_notes);
+         DELETE FROM pro_agenda WHERE client_id IS NULL OR client_id NOT IN (SELECT id FROM pro_clients);
+         DELETE FROM pro_profile;
+         DELETE FROM diary_rewrites;
+         DELETE FROM doc_queue WHERE doc_id IS NOT NULL AND (doc_gid IS NULL OR doc_gid NOT IN (SELECT gid FROM documents WHERE gid IS NOT NULL UNION SELECT gid FROM area_docs WHERE gid IS NOT NULL));",
+    )?;
+    // Le bozze delle schede non dicono quando sono state scritte.
+    conn.execute("DELETE FROM training_state WHERE key GLOB 'program.draft*'", [])?;
+    // La corsa che si sta registrando, con il suo percorso, e il recupero in corso.
+    for r in rows(conn, "SELECT key, value FROM training_state WHERE key IN ('run', 'rest')", [])? {
+        let v: Value = serde_json::from_str(r["value"].as_str().unwrap_or("")).unwrap_or_default();
+        let start = v["start"].as_f64().or_else(|| Some(v["end"].as_f64()? - v["total_s"].as_f64()?));
+        if start.is_none_or(|s| s * 1000.0 <= ms as f64) {
+            conn.execute("DELETE FROM training_state WHERE key = ?1", [r["key"].as_str()])?;
+        }
+    }
+    Ok(())
+}
+
 fn erase_before(conn: &Connection, cut: &str) -> CoreResult<()> {
     conn.execute_batch("PRAGMA defer_foreign_keys = ON;")?;
     let all = specs(conn)?;
@@ -647,6 +691,7 @@ fn erase_before(conn: &Connection, cut: &str) -> CoreResult<()> {
             conn.execute(&format!("DELETE FROM {svc} WHERE tbl = ?1 AND gid NOT IN (SELECT gid FROM {t} WHERE gid IS NOT NULL)"), [t])?;
         }
     }
+    erase_local_before(conn, cut)?;
     // Una riga più recente che dipendeva da una cancellata non avrebbe più senso: va via anche lei.
     for _ in 0..8 {
         let bad = rows(conn, "SELECT \"table\" AS t, rowid AS r FROM pragma_foreign_key_check", [])?;
@@ -659,10 +704,13 @@ fn erase_before(conn: &Connection, cut: &str) -> CoreResult<()> {
             }
         }
     }
-    // Copie di righe nelle tabelle di servizio: lo storico dei conflitti, le modifiche in attesa, le restituzioni del server, le voci eliminate in blocco.
+    // Copie di righe nelle tabelle di servizio. Lo storico dei conflitti e le modifiche in attesa dicono di quando sono: restano
+    // quelle più recenti. Le restituzioni del server, le voci eliminate in blocco e il cestino no: via.
+    conn.execute("DELETE FROM _sync_conflicts WHERE loser_hlc IS NULL OR loser_hlc < ?1", [cut])?;
+    conn.execute("DELETE FROM _sync_pending WHERE NOT json_valid(change) OR COALESCE(json_extract(change, '$.hlc'), '') < ?1", [cut])?;
     conn.execute_batch(
-        "DELETE FROM _sync_conflicts; DELETE FROM _sync_log WHERE tbl = '_conflict'; DELETE FROM _sync_pending; DELETE FROM _sync_return;
-         DELETE FROM _sync_removed;",
+        "DELETE FROM _sync_log WHERE tbl = '_conflict' AND gid NOT IN (SELECT ckey FROM _sync_conflicts); DELETE FROM _sync_return;
+         DELETE FROM _sync_removed; DELETE FROM trash; DELETE FROM health_trash;",
     )?;
     Ok(())
 }
@@ -672,24 +720,58 @@ pub fn erase_everywhere(conn: &Connection) -> CoreResult<Value> {
     if link::load(conn)?.state != "linked" {
         return Err(CoreError::new("not_linked", "Questo dispositivo non è collegato agli altri: si può cancellare solo qui."));
     }
-    // La riga viaggia: la scrivono i trigger, con l'orologio che fa da limite.
-    conn.execute(
+    // Un passo solo: se l'app si chiude a metà resta tutto com'era, richiesta compresa. Divisi, la richiesta restava senza `erase`
+    // e i blocchi non andavano più via dalla casella.
+    let tx = crate::store::begin(conn)?;
+    // La riga viaggia: la scrivono i trigger, ancora accesi, con l'orologio che fa da limite.
+    tx.execute(
         "INSERT INTO privacy_choices (purpose, granted, at, version, text_hash) VALUES (?1, 1, ?2, ?3, '')",
         (ERASE_ALL, chrono::Local::now().format("%Y-%m-%dT%H:%M:%S").to_string(), crate::privacy::VERSION),
     )?;
-    switched_off(conn, || {
-        let tx = conn;
-        settle_erase(tx)?;
-        // Qui anche ciò che resta solo su questo dispositivo.
-        for t in EXCLUDED {
+    switched_off(&tx, || {
+        settle_erase(&tx)?;
+        // Qui anche ciò che resta solo su questo dispositivo, di qualunque data.
+        for t in EXCLUDED.iter().chain(crate::pro::LOCAL_ONLY) {
             tx.execute(&format!("DELETE FROM {t}"), [])?;
         }
-        // Al prossimo scambio: via i blocchi dalla casella, poi parte la richiesta di cancellare.
-        tx.execute("UPDATE _sync_link SET erase = 2, out_cursor = 0 WHERE id = 1", [])?;
-        Ok(())
+        tx.execute("DELETE FROM training_state WHERE key IN ('run', 'rest')", [])?;
+        empty_relay(&tx)
     })?;
+    tx.commit()?;
     crate::store::ensure_catalog(conn)?;
     Ok(json!({ "erased": true, "compacted": crate::store::compact(conn) }))
+}
+
+/// Al prossimo scambio: via i blocchi dalla casella, poi parte la richiesta di cancellare.
+fn empty_relay(conn: &Connection) -> CoreResult<()> {
+    conn.execute("UPDATE _sync_link SET erase = 2, out_cursor = 0 WHERE id = 1", [])?;
+    Ok(())
+}
+
+/// Una richiesta scritta qui e mai eseguita: le versioni fino alla 1.0.0 la scrivevano prima di cancellare, e l'app si è chiusa in
+/// mezzo. Si porta a termine. Ciò che è stato scritto dopo la richiesta resta; quella arrivata da fuori aspetta sempre la persona.
+fn finish_erase(conn: &Connection) -> CoreResult<Value> {
+    let cut = erase_cut(conn)?.unwrap_or_default();
+    let asked: Option<String> = conn.query_row(
+        "SELECT MAX(at) FROM privacy_choices WHERE purpose = ?1 AND hlc > ?2 AND origin = ?3 AND gid IN (SELECT gid FROM _sync_given)",
+        (ERASE_ALL, &cut, device_id(conn)?),
+        |r| r.get(0),
+    )?;
+    let Some(at) = asked else { return Ok(json!({ "erased": false })) };
+    let erased = switched_off(conn, || {
+        let erased = settle_erase(conn)?;
+        if erased {
+            // Le uscite verso l'IA venute dopo la richiesta restano nel registro; il resto lo guarda `settle_erase`.
+            conn.execute("DELETE FROM mcp_log WHERE at <= ?1", [&at])?;
+            empty_relay(conn)?;
+        }
+        Ok(erased)
+    })?;
+    if erased {
+        crate::store::ensure_catalog(conn)?;
+        let _ = crate::store::compact(conn);
+    }
+    Ok(json!({ "erased": erased }))
 }
 
 /// Tabelle in cui togliere vince su una modifica fatta intanto altrove senza saperlo, anche se più recente: un esercizio
@@ -783,8 +865,9 @@ const OVER: &[Over] = &[
         natural: false,
         refs: &[],
     },
-    // Stato dal vivo di un allenamento in corso: sta sul dispositivo che lo sta facendo.
-    Over { table: "training_state", filter: Some("{r}.key NOT IN ('rest', 'run', 'run_map')"), local_gid: None, natural: false, refs: &[] },
+    // Stato dal vivo di un allenamento in corso: sta sul dispositivo che lo sta facendo. Le bozze delle schede anche: nella
+    // chiave hanno l'id di questo dispositivo, e altrove sarebbero la bozza di un'altra scheda. Stesso elenco in `device_only`.
+    Over { table: "training_state", filter: Some("{r}.key NOT IN ('rest', 'run', 'run_map') AND {r}.key NOT GLOB 'program.draft*'"), local_gid: None, natural: false, refs: &[] },
     Over { table: "plan_meta", filter: None, local_gid: None, natural: true, refs: &[] },
     Over { table: "profile", filter: None, local_gid: None, natural: true, refs: &[] },
     Over { table: "mind_plan", filter: None, local_gid: None, natural: true, refs: &[] },
@@ -2162,8 +2245,8 @@ fn run_changes(conn: &Connection, all: &[Spec], ctx: &Ctx, changes: Vec<Value>, 
 fn device_only(ch: &Value) -> bool {
     let gid = ch["gid"].as_str().unwrap_or("");
     if ch["tbl"] == "training_state" {
-        // Allenamento in corso e mappa della corsa: il consenso al GPS si dà sul telefono che registra.
-        return [gid.trim_start_matches("training_state|"), ch["row"]["key"].as_str().unwrap_or("")].iter().any(|k| ["rest", "run", "run_map"].contains(k));
+        // Allenamento in corso, bozze delle schede e mappa della corsa: il consenso al GPS si dà sul telefono che registra.
+        return [gid.trim_start_matches("training_state|"), ch["row"]["key"].as_str().unwrap_or("")].iter().any(|k| ["rest", "run", "run_map"].contains(k) || k.starts_with("program.draft"));
     }
     let gid = gid.trim_start_matches("settings|");
     ch["tbl"] == "settings"

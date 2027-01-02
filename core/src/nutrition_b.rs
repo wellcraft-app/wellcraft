@@ -113,10 +113,10 @@ pub(crate) fn handle(conn: &Connection, cmd: &str, a: &Value) -> CoreResult<Valu
         }
 
         // ----- Testo libero -----
-        // { date, meal, text } → come l'anteprima di diary.log_text, più «parsed» (nome e quantità letti) in ogni riga. Non scrive.
+        // { date, meal, text, lang? } → come l'anteprima di diary.log_text, più «parsed» (nome e quantità letti) in ogni riga. Non scrive.
         "diary.parse_text" => {
             check_meal(s(a, "meal")?)?;
-            let items = crate::food_text::parse_foods(s(a, "text")?);
+            let items = crate::food_text::parse_foods(&crate::calc::join_thousands(s(a, "text")?, crate::calc::thousands_mark(a)));
             if items.is_empty() {
                 return Err(CoreError::new("invalid_argument", "Scrivi che cosa hai mangiato."));
             }
@@ -273,11 +273,9 @@ fn set_program(conn: &Connection, a: &Value) -> CoreResult<Value> {
     let given = a["days"].as_array().filter(|x| !x.is_empty()).ok_or_else(|| CoreError::arg("days"))?;
     // Si parte dai numeri in vigore, giorno per giorno; chi non ha ancora un obiettivo deve darli tutti e sette.
     let mut days: [Option<[f64; 4]>; 7] = [None; 7];
-    for (k, slot) in days.iter_mut().enumerate() {
-        let g = goal_for(conn, &(monday_of(d) + Duration::days(7 + k as i64)).to_string())?;
-        if !g.is_null() {
-            *slot = Some(MACROS.map(|m| g[m].as_f64().unwrap_or(0.0)));
-        }
+    let current = program(conn, d)?;
+    for (slot, g) in days.iter_mut().zip(current["days"].as_array().into_iter().flatten()) {
+        *slot = Some(MACROS.map(|m| g[m].as_f64().unwrap_or(0.0)));
     }
     for it in given {
         let w = i(it, "weekday")?;
@@ -340,14 +338,19 @@ fn program(conn: &Connection, date: NaiveDate) -> CoreResult<Value> {
 /// L'ultima pesata fino a quel giorno, da Allenamento (corpo) o da Salute (misure): vale la più recente. Nello stesso
 /// giorno vince Salute, che ha anche l'ora.
 fn weight_at(conn: &Connection, date: &str) -> CoreResult<Option<f64>> {
+    weight_between(conn, "", date)
+}
+
+/// L'ultima pesata fra due giorni compresi, in kg.
+fn weight_between(conn: &Connection, from: &str, date: &str) -> CoreResult<Option<f64>> {
     Ok(rows(
         conn,
         "SELECT kg FROM (
             SELECT CASE WHEN unit = 'lb' THEN value * 0.45359237 ELSE value END AS kg, date AS d, id FROM body_metrics WHERE kind = 'weight'
             UNION ALL
             SELECT CASE WHEN unit = 'lb' THEN value * 0.45359237 ELSE value END, at, id FROM measurements WHERE kind = 'weight'
-         ) WHERE substr(d, 1, 10) <= ?1 ORDER BY d DESC, id DESC LIMIT 1",
-        [date],
+         ) WHERE substr(d, 1, 10) BETWEEN ?1 AND ?2 ORDER BY d DESC, id DESC LIMIT 1",
+        [from, date],
     )?
     .first()
     .and_then(|r| r["kg"].as_f64()))
@@ -401,8 +404,9 @@ fn weight_goal_view(conn: &Connection, mut g: Value, date: &str) -> CoreResult<V
     g["kind"] = json!(kind);
     g["weekly_pct"] = json!(g["weekly_kg"].as_f64().filter(|_| start > 0.0).map(|w| (w / start * 10000.0).round() / 100.0));
     if g["ended_on"].is_null() {
-        // Una pesata di prima dell'obiettivo non conta come strada fatta.
-        let current = weight_at(conn, date)?.filter(|_| date >= g["start_date"].as_str().unwrap_or_default());
+        // Una pesata di prima dell'obiettivo non conta come strada fatta: senza pesate nuove si è ancora alla partenza.
+        let since = g["start_date"].as_str().unwrap_or_default();
+        let current = if date < since { None } else { Some(weight_between(conn, since, date)?.unwrap_or(start)) };
         g["current_kg"] = json!(current);
         if kind != "maintain" {
             g["progress"] = json!(current.map(|c| ((start - c) / (start - target)).clamp(0.0, 1.0)));
@@ -463,6 +467,34 @@ mod tests {
     }
     fn run(c: &rusqlite::Connection, cmd: &str, a: Value) -> Value {
         dispatch(c, cmd, &a).unwrap_or_else(|e| panic!("{cmd}: {}", e.message))
+    }
+
+    /// Chi cambia un giorno parte dal programma in vigore, non da uno già scritto per le settimane dopo.
+    #[test]
+    fn changing_a_day_does_not_bring_in_a_later_program() {
+        let c = store::open(":memory:").unwrap();
+        let week = |k: f64| (1..=7).map(|w| json!({ "weekday": w, "kcal": k, "protein": 100, "carbs": 200, "fat": 60 })).collect::<Vec<_>>();
+        run(&c, "nutrition.goals.set_program", json!({ "date_from": "2026-12-01", "days": week(2000.0) }));
+        run(&c, "nutrition.goals.set_program", json!({ "date_from": "2026-12-14", "days": week(3000.0) }));
+        run(&c, "nutrition.goals.set_program", json!({ "date_from": "2026-12-08", "days": [{ "weekday": 5, "kcal": 2500, "protein": 100, "carbs": 200, "fat": 60 }] }));
+        let kcal = |d: &str| super::goal_for(&c, d).unwrap()["kcal"].as_f64().unwrap();
+        assert_eq!((kcal("2026-12-08"), kcal("2026-12-11"), kcal("2026-12-13"), kcal("2026-12-15")), (2000.0, 2500.0, 2000.0, 3000.0));
+    }
+
+    /// Un peso in libbre vale quanto lo stesso peso in chili.
+    #[test]
+    fn a_weight_in_pounds_is_read_in_kilograms() {
+        let c = store::open(":memory:").unwrap();
+        run(&c, "nutrition.profile.set", json!({ "height_cm": 178, "birth_year": 1990, "sex": "M", "activity": 1.4 }));
+        c.execute("INSERT INTO body_metrics (kind, date, value, unit) VALUES ('weight', '2026-12-04', 176.37, 'lb')", []).unwrap();
+        c.execute("INSERT INTO weight_goals (start_date, start_kg, target_kg) VALUES ('2026-12-01', 81, 78)", []).unwrap();
+        let near = |v: &Value| (v.as_f64().unwrap() - 80.0).abs() < 0.01;
+        assert!(near(&run(&c, "nutrition.energy", json!({ "date": "2026-12-05" }))["weight_kg"]));
+        let p = crate::progress::facts(&c, "2026-12-05".parse().unwrap()).unwrap();
+        let w = p.iter().find(|x| x["key"] == "weight").expect("peso e obiettivo");
+        assert!(near(&w["done"]), "{w}");
+        let t = run(&c, "training.dashboard.get", json!({ "date": "2026-12-05" }));
+        assert!(near(&t["weight"][0]["value"]) && near(&t["weight"][0]["trend"]), "{}", t["weight"]);
     }
 
     #[test]
@@ -549,6 +581,22 @@ mod tests {
         assert_ne!(g["goal"]["reached"], true, "appena creato non può essere raggiunto");
     }
 
+    /// Una pesata di prima dell'inizio non fa risultare raggiunto l'obiettivo.
+    #[test]
+    fn only_weights_since_the_start_count_for_the_goal() {
+        let c = store::open(":memory:").unwrap();
+        c.execute("INSERT INTO body_metrics (date, kind, value, unit) VALUES ('2026-11-01', 'weight', 74, 'kg')", []).unwrap();
+        let id = run(&c, "nutrition.weight_goals.save", json!({ "date": "2026-12-01", "start_kg": 80, "target_kg": 75, "weekly_kg": 0.5 }))["id"].clone();
+        let at = |day: &str| run(&c, "nutrition.weight_goals.list", json!({ "date": day })).as_array().unwrap().iter().find(|g| g["id"] == id).unwrap().clone();
+        let g = at("2026-12-04");
+        assert_eq!((g["current_kg"].as_f64(), g["progress"].as_f64(), g["reached"].as_bool()), (Some(80.0), Some(0.0), Some(false)));
+        assert!(at("2026-11-30")["current_kg"].is_null(), "prima dell'inizio resta vuoto");
+        c.execute("INSERT INTO body_metrics (date, kind, value, unit) VALUES ('2026-12-01', 'weight', 79, 'kg')", []).unwrap();
+        assert_eq!(at("2026-12-04")["current_kg"].as_f64(), Some(79.0), "il giorno di inizio conta");
+        c.execute("INSERT INTO body_metrics (date, kind, value, unit) VALUES ('2026-12-03', 'weight', 75, 'kg')", []).unwrap();
+        assert_eq!(at("2026-12-04")["reached"], true);
+    }
+
     #[test]
     fn weekly_checkin_is_due_after_seven_days() {
         let c = demo();
@@ -580,6 +628,11 @@ mod tests {
         let r = run(&c, "nutrition.diary.parse_text", json!({ "date": "2026-12-04", "meal": "Cena", "text": "150 g di banana, qualcosa di inesistente xyz" }));
         assert_eq!((r["items"][0]["status"].as_str(), r["items"][0]["grams"].as_f64(), r["items"][1]["status"].as_str()), (Some("ok"), Some(150.0), Some("not_found")));
         assert_eq!(r["saved"], false);
+        // Le migliaia secondo la lingua dell'app; senza lingua punto e virgola sono decimali.
+        let grams = |t: &str, lang: Value| run(&c, "nutrition.diary.parse_text", json!({ "date": "2026-12-04", "meal": "Cena", "text": t, "lang": lang }))["items"][0]["parsed"]["grams"].as_f64().unwrap();
+        for (t, it, en, none) in [("1.500 g di banana", 1500.0, 1.5, 1.5), ("1,500 g di banana", 1.5, 1500.0, 1.5), ("1,5 hg di banana", 150.0, 150.0, 150.0), ("1.5 hg di banana", 150.0, 150.0, 150.0)] {
+            assert_eq!((grams(t, json!("it")), grams(t, json!("en")), grams(t, Value::Null)), (it, en, none), "{t}");
+        }
     }
 
     #[test]

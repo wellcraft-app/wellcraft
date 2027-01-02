@@ -135,6 +135,8 @@ final class MacNavigator: ObservableObject {
     @Published var weekOffset = 0
     /// Giorno del diario rispetto a oggi.
     @Published var dayOffset = 0
+    /// Le bozze delle schede come questa finestra le ha lette o scritte per ultima, per chiave.
+    var drafts: [String: String] = [:]
     /// Cresce a ogni richiesta «Nuova scheda» (menu, scorciatoia): l'editor dei programmi la ascolta.
     @Published var newProgramRequest = 0 {
         didSet {
@@ -152,8 +154,37 @@ final class MacNavigator: ObservableObject {
     /// Bozze di Psiche non ancora salvate: una per giorno, così una bozza non finisce mai su un altro giorno
     /// e resta se si cambia sezione. Non pubblicate: scrivere non ridisegna la finestra.
     var mindDrafts: [String: PsycheDraft] = [:]
+    /// Lo stesso per ricette e pasti salvati: una bozza per voce («r12», «m0» per un pasto nuovo), con com'era quando si è aperta.
+    var savedDrafts: [String: (now: MacSavedDraft, was: MacSavedDraft)] = [:]
     private var forget: AnyCancellable?
-    init() { forget = NotificationCenter.default.publisher(for: OpenDrafts.gone).sink { [weak self] _ in MainActor.assumeIsolated { self?.mindDrafts = [:] } } }
+    /// Le finestre, anche quelle chiuse con una bozza dentro: la prossima che si apre la riprende.
+    static let all = NSHashTable<MacNavigator>.weakObjects()
+    private static var closed: [MacNavigator] = []
+    /// Che cosa si perderebbe chiudendo l'app adesso.
+    static var unsaved: [String] {
+        let l = all.allObjects
+        return [l.contains { !$0.mindDrafts.isEmpty } ? L10n.s("Un check-in del Diario non è ancora salvato. Se esci, si perde.") : nil,
+                l.contains { !$0.savedDrafts.isEmpty } ? L10n.s("Una ricetta o un pasto non è ancora salvato. Se esci, si perde.") : nil].compactMap { $0 }
+    }
+    /// La finestra si chiude.
+    func close() { if !Self.closed.contains(where: { $0 === self }) { Self.closed.append(self) } }
+    /// Il navigatore di una finestra nuova, con le bozze di quelle chiuse.
+    static func opened() -> MacNavigator {
+        let n = MacNavigator(); n.adopt(); return n
+    }
+    /// Una finestra di una sola vista riprende le bozze della sua area.
+    static func opened(_ area: MacArea) -> MacNavigator {
+        let n = MacNavigator(); n.adopt(mind: area == .mind || area == .today, saved: area == .nutrition); return n
+    }
+    /// Prende le bozze delle finestre chiuse, senza coprire le proprie: quelle restano fra le chiuse, e uscendo si chiede.
+    private func adopt(mind: Bool = true, saved: Bool = true) {
+        for c in Self.closed.reversed() where c !== self {
+            if mind { for (k, v) in c.mindDrafts where mindDrafts[k] == nil { mindDrafts[k] = v; c.mindDrafts[k] = nil } }
+            if saved { for (k, v) in c.savedDrafts where savedDrafts[k] == nil { savedDrafts[k] = v; c.savedDrafts[k] = nil } }
+        }
+        Self.closed.removeAll { $0.mindDrafts.isEmpty && $0.savedDrafts.isEmpty }
+    }
+    init() { Self.all.add(self); forget = NotificationCenter.default.publisher(for: OpenDrafts.gone).sink { [weak self] _ in MainActor.assumeIsolated { self?.mindDrafts = [:]; self?.savedDrafts = [:] } } }
     /// ⌘K ed elenco delle scorciatoie: solo nella finestra principale.
     @Published var palette = false
     @Published var shortcuts = false
@@ -170,6 +201,8 @@ final class MacNavigator: ObservableObject {
         #if os(iOS)
         phone(v)
         #else
+        // Prima che la pagina si apra: una già aperta non vedrebbe la bozza e la coprirebbe.
+        if main, v != view { adopt() }
         view = v
         #endif
     }
@@ -264,7 +297,7 @@ extension FocusedValues {
 // MARK: - Radice
 
 struct MacRootView: View {
-    @StateObject private var nav = MacNavigator()
+    @StateObject private var nav = MacNavigator.opened()
     @StateObject private var router = CraftRouter()
     @ObservedObject private var core = CoreStore.shared
     @ObservedObject private var local = DeskLocal.shared
@@ -296,7 +329,7 @@ struct MacRootView: View {
         .ignoresSafeArea()
         .deskControls().foregroundStyle(t.ink)
         .modifier(MacWelcomeGate())
-        .onAppear { DeskTimer.shared.wake() }
+        .onAppear { DeskTimer.shared.wake() }.onDisappear { nav.close() }
         .sheet(isPresented: $nav.shortcuts) { DeskShortcutsSheet { nav.shortcuts = false } }
         .sheet(item: $router.sheet) { r in
             DeskPhone { DeskRoute(route: r) }.environmentObject(router).environmentObject(core).frame(width: 480, height: 720)
@@ -566,10 +599,12 @@ struct DeskRoute: View {
 
 struct MacStandaloneView: View {
     let initial: MacView
-    @StateObject private var nav = MacNavigator()
+    @StateObject private var nav: MacNavigator
     @StateObject private var router = CraftRouter()
     @ObservedObject private var core = CoreStore.shared
     @Environment(\.colorScheme) private var scheme
+
+    init(initial: MacView) { self.initial = initial; _nav = StateObject(wrappedValue: MacNavigator.opened(initial.area)) }
 
     var body: some View {
         let t = CraftTheme(dark: scheme == .dark)
@@ -584,6 +619,7 @@ struct MacStandaloneView: View {
             .preferredColorScheme(WellCraftMacApp.scheme(core))
             .frame(minWidth: 620, minHeight: 460)
             .alert(item: $core.failure) { f in Alert(title: Text("Non è riuscito"), message: Text(L10n.s(f.message))) }
+            .onDisappear { nav.close() }
             .onAppear { router.area = initial.area.craft; router.divert = { [weak router] r in router?.sheet = r; return true } }
     }
 }

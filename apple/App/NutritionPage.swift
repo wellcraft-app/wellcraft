@@ -103,7 +103,7 @@ struct NutritionSummary: View {
                         HStack {
                             Text(L10n.s(n["label"].str)).foregroundStyle(t.sub)
                             Spacer()
-                            Text(n["grams"].double.map { "\(Fmt.n($0, digits: 1)) g" } ?? "—").monospacedDigit()
+                            Text(n["grams"].double.map { "\(Fmt.n($0, digits: n["key"].str == "salt" ? 2 : 1)) g" } ?? "—").monospacedDigit()
                         }.todayFont(13).accessibilityElement(children: .combine)
                     }
                 }

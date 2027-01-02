@@ -84,7 +84,7 @@ struct MacNutritionDayTile: View {
         HStack { Text(L10n.s(name)).foregroundStyle(t.sub); Spacer(minLength: 6); Text(value).monospacedDigit() }.deskType(.note).accessibilityElement(children: .combine)
     }
     private func list(_ values: [J], _ t: CraftTheme) -> some View {
-        VStack(spacing: 9) { ForEach(values, id: \.["key"].str) { n in line(n["label"].str, n["grams"].double.map { "\(Fmt.n($0, digits: 1)) g" } ?? "—", t) } }.frame(maxWidth: .infinity)
+        VStack(spacing: 9) { ForEach(values, id: \.["key"].str) { n in line(n["label"].str, n["grams"].double.map { "\(Fmt.n($0, digits: n["key"].str == "salt" ? 2 : 1)) g" } ?? "—", t) } }.frame(maxWidth: .infinity)
     }
 
     /// Quanto è stato mangiato e l'obiettivo li dice l'anello; ciò che è pianificato si dice a parte, perché non è contato.
@@ -152,7 +152,7 @@ struct MacWaterTile: View {
                     }.frame(maxWidth: 44)
                     Text(d.day == core.today ? L10n.s("oggi") : NutritionWords.weekday(d.day, "EEE")).deskType(.note, d.day == date ? .semibold : .regular).foregroundStyle(d.day == date ? t.ink : t.sub)
                 }.lineLimit(1).frame(maxWidth: .infinity)
-                .accessibilityElement(children: .ignore).accessibilityLabel(NutritionWords.weekday(d.day)).accessibilityValue(String(localized: "\(NutritionWords.litres(d.ml, minDigits: 1)) litri"))
+                .accessibilityElement(children: .ignore).accessibilityLabel(NutritionWords.weekday(d.day)).accessibilityValue(d.ml == 1000 ? L10n.s("1 litro") : String(localized: "\(NutritionWords.litres(d.ml, minDigits: 1)) litri"))
             }
         }
     }

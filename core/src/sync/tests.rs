@@ -1622,7 +1622,7 @@ fn the_same_psyche_day_and_plan_on_two_devices_become_one() {
 fn the_server_archive_with_the_other_migration_order_opens() {
     let c = dev();
     run(&c, "system.load_demo", json!({}));
-    exec(&c, "ALTER TABLE _sync_link DROP COLUMN mind_on; ALTER TABLE _sync_link DROP COLUMN mind_seen; ALTER TABLE _sync_link DROP COLUMN daily_on; ALTER TABLE _sync_link DROP COLUMN daily_seen; ALTER TABLE _sync_link DROP COLUMN settled;
+    exec(&c, "ALTER TABLE _sync_peers DROP COLUMN slot; ALTER TABLE _sync_link DROP COLUMN mind_on; ALTER TABLE _sync_link DROP COLUMN mind_seen; ALTER TABLE _sync_link DROP COLUMN daily_on; ALTER TABLE _sync_link DROP COLUMN daily_seen; ALTER TABLE _sync_link DROP COLUMN settled;
         ALTER TABLE _sync_link DROP COLUMN given_ready; DROP TABLE _sync_return; DROP TABLE _sync_given; DROP TABLE _sync_refused; DELETE FROM migrations WHERE area = 'sync' AND version > 6; UPDATE _sync_link SET erase_cut = 'taglio-inventato';");
     let diary = one(&c, "SELECT COUNT(*) FROM diary");
     for _ in 0..2 {
@@ -2072,6 +2072,8 @@ fn the_five_functions_reach_a_device_that_did_not_know_them() {
 fn the_same_import_on_two_devices_is_one_row() {
     let (a, b) = (dev(), dev());
     for (c, kcal) in [(&a, 2000), (&b, 2100)] {
+        // Nello stesso millesimo vincerebbe un dispositivo a caso.
+        std::thread::sleep(std::time::Duration::from_millis(3));
         run(c, "nutrition.totals.save_many", json!({ "source": "Fonte inventata", "items": [{ "date": "2026-11-01", "kcal": kcal }] }));
         run(c, "training.totals.save_many", json!({ "source": "Fonte inventata", "items": [{ "date": "2026-11-01", "name": "Panca inventata", "sets": 3 }] }));
     }

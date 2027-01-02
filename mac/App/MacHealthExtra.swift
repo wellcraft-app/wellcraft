@@ -49,7 +49,7 @@ struct MacDocumentPanel: View {
                 VStack(alignment: .leading, spacing: 14) {
                     VStack(alignment: .leading, spacing: 3) {
                         Text(L10n.s(d["title"].str)).deskType(.big, .semibold)
-                        Text([L10n.s(d["kind"].str), MacFmt.date(d["date"].str), d["facility"].str].filter { !$0.isEmpty }.joined(separator: " · ")).deskType(.note).foregroundStyle(t.sub)
+                        Text([L10n.kind(d["kind"].str), MacFmt.date(d["date"].str), d["facility"].str].filter { !$0.isEmpty }.joined(separator: " · ")).deskType(.note).foregroundStyle(t.sub)
                         Text(L10n.s([d["tags"].str.isEmpty ? "" : L10n.s("Etichette: ") + d["tags"].str, (d["shared"].int ?? 0) > 0 ? L10n.s("Condiviso") : L10n.s("Solo tuo")].filter { !$0.isEmpty }.joined(separator: " · "))).deskType(.note).foregroundStyle(t.sub)
                     }
                     MacCard(title: "File allegato", icon: "paperclip", area: .health) {
@@ -71,7 +71,7 @@ struct MacDocumentPanel: View {
                         ForEach(shares) { s in
                             HStack {
                                 VStack(alignment: .leading, spacing: 1) {
-                                    Text("\(s["recipient"].str) · \(s["channel"].str)").deskType(.body)
+                                    Text("\(HealthConsentText.recipient(s["recipient"].str)) · \(s["channel"].str)").deskType(.body)
                                     Text(L10n.s(s["revoked_at"].isNull ? String(localized: "dal \(MacFmt.date(s["at"].str))") + (s["expires"].str.isEmpty ? "" : String(localized: " · fino al \(MacFmt.date(s["expires"].str))")) : String(localized: "revocata il \(MacFmt.date(s["revoked_at"].str))")))
                                         .deskType(.note).foregroundStyle(t.sub).monospacedDigit()
                                 }
@@ -83,7 +83,7 @@ struct MacDocumentPanel: View {
                         Divider()
                         DeskSide {
                             TextField("A chi", text: $recipient).accessibilityLabel("A chi").textFieldStyle(DeskFieldStyle())
-                            DeskPick { Picker("Mezzo", selection: $channel) { ForEach(["Email", "Messaggio", "Di persona", "Portale", "Altro"], id: \.self) { Text(L10n.s($0)) } } }
+                            DeskPick { Picker("Mezzo", selection: $channel) { ForEach(["Email", "Messaggio", "Di persona", "Portale", "Altro"], id: \.self) { Text(L10n.kind($0)) } } }
                             Button("Registra") { if core.perform("health.shares.add", ["document_id": id, "recipient": recipient, "channel": channel]) != nil { recipient = "" } }
                                 .disabled(recipient.trimmingCharacters(in: .whitespaces).isEmpty)
                         }

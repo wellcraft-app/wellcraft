@@ -2,11 +2,13 @@ import { html, render } from "./terze/preact-htm.js";
 import { caricaLingua, s } from "./lingua.js";
 import { sistema, nellApp, controllaCambi, controllaGiorno, leggi } from "./nucleo.js";
 import { applicaTema } from "./tema.js";
+import { avviaChiusura } from "./chiusura.js";
 
-await caricaLingua();
-const { Guscio } = await import("./guscio.js"), { nav, VISTE } = await import("./nav.js"), { avviaSincro, alloScambio } = await import("./sincro.js"), { avviaAvvisi } = await import("./avvisi.js"), { avviaDisco } = await import("./disco.js"), { avviaAggiornamenti } = await import("./aggiornamenti.js"), { custode } = await import("./custode.js"), { controllaResti } = await import("./resti.js");
+await caricaLingua(); avviaChiusura();
+const { Guscio } = await import("./guscio.js"), { nav, VISTE } = await import("./nav.js"), { avviaSincro, alloScambio, ripulisci } = await import("./sincro.js"), { avviaAvvisi } = await import("./avvisi.js"), { avviaDisco } = await import("./disco.js"), { avviaAggiornamenti } = await import("./aggiornamenti.js"), { custode } = await import("./custode.js"), { controllaResti } = await import("./resti.js");
 const radice = document.getElementById("app"), apertura = nellApp ? await sistema("apertura") : { ok: true, data: { prova: false } };
 if (apertura.ok) await controllaCambi();   // prima di ogni lettura: una modifica arrivata subito dopo si vede
+if (apertura.data?.ripresa) await ripulisci();   // «Cancella tutto» interrotto, finito adesso dal ponte
 applicaTema(apertura.ok ? (await leggi("settings.get", { key: "appearance.scheme" }))?.value : null);
 if (!apertura.ok) {
   // Archivio non aperto: si dice perché e non si lascia scrivere nulla.

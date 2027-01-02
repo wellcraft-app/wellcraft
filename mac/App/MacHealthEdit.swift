@@ -10,14 +10,17 @@ let healthDay: DateFormatter = { let f = DateFormatter(); f.locale = Locale(iden
 struct FormSheet<Content: View>: View {
     let title: String
     let canSave: Bool
+    /// La voce da modificare non si è letta: non si salva, e si dice.
+    var unread = false
     let save: () -> Void
     let cancel: () -> Void
     @ViewBuilder let content: Content
     var body: some View {
         VStack(alignment: .leading, spacing: 12) {
             Text(L10n.s(title)).deskType(.big, .semibold).accessibilityAddTraits(.isHeader)
+            if unread { Text(verbatim: CoreStore.unread).deskType(.body, .medium).fixedSize(horizontal: false, vertical: true) }
             DeskForm { content }
-            HStack { Spacer(); Button("Annulla", action: cancel); Button("Salva", action: save).buttonStyle(.deskPrimary).disabled(!canSave) }
+            HStack { Spacer(); Button("Annulla", action: cancel); Button("Salva", action: save).buttonStyle(.deskPrimary).disabled(!canSave || unread) }
         }.deskSheet(width: 480, pad: 24)
     }
 }
@@ -43,12 +46,13 @@ struct DocumentForm: View {
     @State private var file = HealthFilePick()
     @State private var saved: String?
     @State private var loaded = false
+    @State private var unread = false
     private let kinds = ["Referto", "Esame", "Prescrizione", "Certificato", "Vaccino", "Fattura", "Altro"]
     var body: some View {
-        FormSheet(title: id == 0 ? L10n.s("Nuovo documento") : L10n.s("Modifica documento"), canSave: !title.trimmingCharacters(in: .whitespaces).isEmpty, save: save, cancel: close) {
+        FormSheet(title: id == 0 ? L10n.s("Nuovo documento") : L10n.s("Modifica documento"), canSave: !title.trimmingCharacters(in: .whitespaces).isEmpty, unread: unread, save: save, cancel: close) {
             HealthFileField(pick: $file, saved: saved)
             TextField("Titolo", text: $title, prompt: Text("")).deskRow("Titolo")
-            Picker("Tipo", selection: $kind) { ForEach(kinds + (kinds.contains(kind) ? [] : [kind]), id: \.self) { Text(L10n.s($0)).tag($0) } }.deskRow("Tipo", menu: true)
+            Picker("Tipo", selection: $kind) { ForEach(kinds + (kinds.contains(kind) ? [] : [kind]), id: \.self) { Text(L10n.kind($0)).tag($0) } }.deskRow("Tipo", menu: true)
             DatePicker("Data", selection: $date, in: ...Date(), displayedComponents: .date).deskRow("Data")
             TextField("Struttura", text: $facility, prompt: Text("")).deskRow("Struttura")
             TextField("Etichette (separate da virgola)", text: $tags, prompt: Text("")).deskRow("Etichette (separate da virgola)")
@@ -60,7 +64,7 @@ struct DocumentForm: View {
                 if let dropped { file = dropped; if dropped.temporary == nil { title = dropped.chosen?.deletingPathExtension().lastPathComponent ?? "" } }
                 return
             }
-            let d = core.get("health.documents.get", ["id": id])
+            guard let d = core.opened("health.documents.get", ["id": id]) else { unread = true; return }
             title = d["title"].str; kind = d["kind"].str.isEmpty ? L10n.s("Referto") : d["kind"].str; date = healthDay.date(from: String(d["date"].str.prefix(10))) ?? Date()
             facility = d["facility"].str; tags = d["tags"].str; note = d["note"].str; saved = d["file_path"].string; loaded = true
         }
@@ -93,15 +97,18 @@ struct AppointmentForm: View {
     @State private var reminder = 0
     @State private var note = ""
     @State private var loaded = false
+    @State private var unread = false
+    /// Quando e avviso com'erano all'apertura.
+    @State private var was: (Date, Int)?
     var body: some View {
-        FormSheet(title: id == 0 ? L10n.s("Nuova visita") : L10n.s("Modifica visita"), canSave: !title.trimmingCharacters(in: .whitespaces).isEmpty, save: save, cancel: close) {
+        FormSheet(title: id == 0 ? L10n.s("Nuova visita") : L10n.s("Modifica visita"), canSave: !title.trimmingCharacters(in: .whitespaces).isEmpty, unread: unread, save: save, cancel: close) {
             TextField("Titolo", text: $title, prompt: Text("")).deskRow("Titolo")
             TextField("Con chi", text: $professional, prompt: Text("")).deskRow("Con chi")
             TextField("Dove", text: $place, prompt: Text("")).deskRow("Dove")
-            DatePicker("Quando", selection: $starts, displayedComponents: [.date, .hourAndMinute]).deskRow("Quando")
+            DeskMoment(title: "Quando", date: $starts)
             DeskStep(String(localized: "Durata: \(minutes) min"), value: $minutes, in: 5...480, step: 5)
             HealthReminderPick(minutes: $reminder).deskRow("Promemoria", menu: true)
-            if reminder != 0 { HealthReminderNote() }
+            if reminder != 0 { HealthReminderNote(mute: MoreReminders.mute(visit: starts, minutes: reminder, now: healthTime.date(from: "\(core.today)T\(core.nowTime):00") ?? Date(), prefs: core.prefs), fresh: id == 0 || was?.0 != starts || was?.1 != reminder) }
             TextField("Nota", text: $note, prompt: Text(""), axis: .vertical).lineLimit(2...4).deskRow("Nota", multiline: true)
         }.onAppear {
             guard !loaded else { return }
@@ -113,9 +120,9 @@ struct AppointmentForm: View {
                 if let day, day != core.today.prefix(10) { starts = healthTime.date(from: "\(day)T09:00:00") ?? starts }
                 return
             }
-            let a = core.appointment(id)
+            guard let a = core.opened("health.appointments.get", ["id": id]) else { unread = true; return }
             title = a["title"].str; professional = a["professional"].str; place = a["place"].str; starts = healthTime.date(from: String(a["starts_at"].str.prefix(19))) ?? Date()
-            minutes = a["minutes"].int ?? 30; reminder = a["reminder_min"].int ?? 0; note = a["note"].str; loaded = true
+            minutes = a["minutes"].int ?? 30; reminder = a["reminder_min"].int ?? 0; note = a["note"].str; was = (starts, reminder); loaded = true
         }.deskDraft([title, professional, place, healthTime.string(from: starts), "\(minutes)", "\(reminder)", note])
     }
     private func save() {

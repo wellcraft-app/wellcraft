@@ -1,7 +1,8 @@
 // La settimana unica di pesistica, cardio e mobilità (apple/App/WeekPlan.swift). La compone e la controlla il nucleo (`week.get`, `week.check`): qui si
 // mostra, si sposta una seduta quando lo chiede la persona e si scrivono le frasi nella lingua dell'app. L'app non sposta mai niente da sola.
+import { aTurno } from "../serratura.js";
 import { html, useRef, useState } from "../terze/preact-htm.js";
-import { get, leggi, prova, aggiorna, scrivi } from "../nucleo.js";
+import { get, leggi, calcola, prova, aggiorna, scrivi, mostraErrore } from "../nucleo.js";
 import { offri } from "../annulla.js";
 import { nav } from "../nav.js";
 import { s, f, nucleo, italiano } from "../lingua.js";
@@ -104,11 +105,17 @@ export function WeekPlan({ fuoco, chiudi }) {
   const sposta = async (x, a) => { if (x.id == null || (!x.day && !a)) return; const r = await scrittura("week.move", { area: x.area, id: x.id, ...(x.day ? { from: x.day } : {}), ...(a ? { to: a } : {}) }); if (r?.undo) offri(nomeSeduta(x.name), () => scrivi("week.move", { date: oggi(), ...r.undo }), spostata(x, a)); };
   const tieni = (c, si) => scrittura("week.keep", { key: c.key, on: si });
   /** La distanza di una seduta: si salva il programma intero, perché una seduta non nominata si toglierebbe. */
-  const lungo = async (p) => {
+  const lungo = (p) => aTurno("piani", async () => {
     const piano = await leggi("plans.get", { area: "cardio" }), era = piano?.sessions ?? [], i = era.findIndex((x) => x.id === p.id); if (i < 0 || p.target_m == null) return;
-    const testa = { id: piano.id, area: "cardio", name: piano.name }, nome = nomeSeduta(era[i].name);
-    if (await scrittura("plans.save", { ...testa, sessions: era.map((x, k) => (k === i ? { ...x, target_m: p.target_m } : x)) })) offri(nome, () => scrivi("plans.save", { ...testa, sessions: era }), f("«%@» è di %@", nome, lontano(p.target_m)));
-  };
+    const testa = { id: piano.id, area: "cardio", name: piano.name, expected: piano.revision }, nome = nomeSeduta(era[i].name);
+    if (await scrittura("plans.save", { ...testa, sessions: era.map((x, k) => (k === i ? { ...x, target_m: p.target_m } : x)) })) offri(nome, () => riporta(piano.id, p, era[i].target_m ?? null), f("«%@» è di %@", nome, lontano(p.target_m)));
+  });
+  /** «Annulla» rimette la sola distanza, nel programma com'è adesso: le sedute aggiunte o cambiate intanto restano. */
+  const riporta = (id, p, metri) => aTurno("piani", async () => {
+    const r = await calcola("plans.get", { id }); if (!r.ok) return mostraErrore(r.error); const ora = r.data, x = ora?.sessions?.find((q) => q.id === p.id);
+    if (x?.target_m !== p.target_m) return mostraErrore({ code: "changed", message: "Questa distanza è cambiata altrove: è rimasta com’è ora." });
+    await scrivi("plans.save", { id: ora.id, area: "cardio", name: ora.name, expected: ora.revision, sessions: ora.sessions.map((q) => (q.id === p.id ? { ...q, target_m: metri } : q)) });
+  });
   const fai = (c, p) => { if (p.kind === "move") { const x = voci(w).find((q) => stessa(q, p) && q.day === p.from); if (x) sposta(x, p.to); } else if (p.kind === "order") tieni(c, true); else if (p.kind === "target") lungo(p); else { chiudi(); nav.mostra(p.area === "mobility" ? "trainMobility" : "trainCardio"); } };
   return html`<div class="settimana-attiva"><header><h2 class="grande">${s("La tua settimana")}</h2><${Tasto} onClick=${chiudi}>Fine<//></header>${errore && html`<small class="errore" role="alert">${errore}</small>`}
     ${w === undefined ? null : w === null ? html`<p class="sub">${s("La settimana non si legge adesso.")}</p>` : !voci(w).length ? html`<p class="sub">${s("Qui compaiono le sedute dei programmi attivi.")}</p>` : html`<${WeekBoard} settimana=${w} fuoco=${fuoco} sposta=${sposta} /><${WeekIssues} settimana=${w} fai=${fai} tieni=${tieni} />`}</div>`;

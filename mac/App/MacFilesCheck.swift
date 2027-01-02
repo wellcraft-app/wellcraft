@@ -68,6 +68,24 @@ extension MacDeskCheck {
         check("importazione: il file di prima resta e si mostra", keeper.check(core, root: root) && on(e.file) && on(f.file) && keeper.held?.files.map(\.path) == ["Documenti/" + e.file])
         check("importazione: confermato, resta finché una copia lo nomina", keeper.check(core, root: root, asked: keeper.held?.files ?? []) && on(e.file) && keeper.held == nil)
         try? fm.removeItem(at: copy); check("importazione: tolta la copia va via, l'altro resta", keeper.check(core, root: root) && !on(e.file) && on(f.file))
+
+        // Due voci con lo stesso file: eliminandone una, togliendolo o sostituendolo, resta; va via con l'ultima.
+        LooseFiles.trialRoot = core.databaseURL.deletingLastPathComponent() // i documenti di Salute stanno accanto all'archivio
+        let shared = "insieme-inventato.pdf", at = MacHealthFiles.directory.appendingPathComponent(shared), new = fm.temporaryDirectory.appendingPathComponent("altro-inventato.pdf")
+        for u in [at, new] { try? Data("%PDF-1.4 inventato".utf8).write(to: u) }; defer { try? fm.removeItem(at: new) }
+        func there() -> Bool { fm.fileExists(atPath: at.path) }
+        func doc(_ i: Int) -> [String: Any] {
+            var d: [String: Any] = ["title": "Insieme inventato \(i)", "kind": "Referto", "date": core.today, "file_path": shared, "file_type": "pdf"]
+            d["id"] = core.perform("health.documents.save", d)?["id"].int; d["file_path"] = nil; d["file_type"] = nil
+            return d
+        }
+        func id(_ d: [String: Any]) -> Int { d["id"] as? Int ?? 0 }
+        let same = (1...4).map(doc)
+        check("file in comune: eliminata una voce resta", HealthDelete.document(id(same[0])).run(core) && there())
+        var off = HealthFilePick(); off.remove(); check("file in comune: «Togli il file» da una voce, resta", off.save(core, same[1], old: shared) && there())
+        var other = HealthFilePick(); other.choose(new); check("file in comune: sostituito in una voce, resta", other.save(core, same[2], old: shared) && there())
+        check("file in comune: eliminata l'ultima va via", HealthDelete.document(id(same[3])).run(core) && !there())
+        for d in same[1...2] { _ = HealthDelete.document(id(d)).run(core) }
         LooseFiles.trialRoot = nil
     }
     private static func answer(_ s: String) async {

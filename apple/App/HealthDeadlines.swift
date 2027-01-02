@@ -109,6 +109,7 @@ struct HealthDeadlineFormScreen: View {
     @EnvironmentObject private var router: CraftRouter
     @Environment(\.colorScheme) private var scheme
     @State private var loaded = false
+    @State private var unread = false
     @State private var title = ""
     @State private var kind = "Controllo"
     @State private var hasDate = true
@@ -118,6 +119,8 @@ struct HealthDeadlineFormScreen: View {
     @State private var lead: Int? = 14
     @State private var note = ""
     @State private var doneAt: String?
+    /// Data e avviso com'erano all'apertura.
+    @State private var was: (String, Int)?
     /// Chi ha scritto la scadenza, se è stata la tua IA (vedi AIMark.swift).
     @State private var writtenBy: String?
     @State private var error: String?
@@ -131,7 +134,7 @@ struct HealthDeadlineFormScreen: View {
                     HealthRows {
                         HealthField(label: "Titolo") { HealthTextValue(placeholder: "Controllo dentista", text: $title) }
                         HealthField(label: "Tipo") {
-                            Menu { ForEach(HealthKinds.deadlineKinds, id: \.self) { k in Button(L10n.s(k)) { kind = k } } } label: { Text(L10n.s(kind)).foregroundStyle(p.ink) }
+                            Menu { ForEach(HealthKinds.deadlineKinds, id: \.self) { k in Button(L10n.kind(k)) { kind = k } } } label: { Text(L10n.kind(kind)).foregroundStyle(p.ink) }
                                 .menuStyle(.button).buttonStyle(.plain).menuIndicator(.hidden)
                         }
                         HealthField(label: "Con una data") { HealthSwitch(isOn: $hasDate, label: "Con una data") }
@@ -147,7 +150,8 @@ struct HealthDeadlineFormScreen: View {
                     }
                 }
                 if let error { Text(L10n.s(error)).healthFont(13).foregroundStyle(p.danger).padding(.horizontal, 6) }
-                HealthCTA(title: "Salva scadenza", enabled: !title.trimmingCharacters(in: .whitespaces).isEmpty, top: 2) { save() }
+                if unread { Text(verbatim: CoreStore.unread).healthFont(13).foregroundStyle(HealthPalette(dark: scheme == .dark).danger).fixedSize(horizontal: false, vertical: true).padding(.horizontal, 6) }
+                HealthCTA(title: "Salva scadenza", enabled: !unread && !title.trimmingCharacters(in: .whitespaces).isEmpty, top: 2) { save() }
                 if let id = deadlineID {
                     if doneAt == nil {
                         HealthCTA(title: "Segna come fatta", icon: "check", kind: .alt, top: 0) { mark(id, done: true) }
@@ -161,9 +165,13 @@ struct HealthDeadlineFormScreen: View {
                     AIHealthMark(tbl: "deadlines", id: deadlineID)
                 } else { AIWrittenMark(by: writtenBy) }
                 if !hasDate { HealthFoot(text: "Senza data non c'è avviso: puoi aggiungerla dopo.") }
-                else if lead != nil { HealthAlertsOff(); HealthFoot(text: "Ti avvisiamo con una notifica sul telefono, alle 9:00.") }
+                else if let lead {
+                    let mute = MoreReminders.mute(deadline: date, days: lead, now: Date(), prefs: core.prefs), fresh = deadlineID == nil || was?.0 != HealthFmt.day(date) || was?.1 != lead
+                    HealthAlertsOff(mute: fresh ? mute : nil)
+                    if mute == nil { HealthFoot(text: "Ti avvisiamo con una notifica sul telefono, alle 9:00.") }
+                }
             }
-        }.onAppear { load() }
+        }.onAppear { load() }.leaveAsks([title, kind, note, "\(date)\(hasDate)\(monthOnly)", "\(repeatMonths ?? 0)|\(lead ?? 0)"])
     }
     private func remove(_ id: Int) {
         guard UndoCenter.shared.remove(core, "health.deadlines.delete", ["id": id], name: title) else { return }
@@ -184,11 +192,12 @@ struct HealthDeadlineFormScreen: View {
     private func load() {
         guard !loaded else { return }
         loaded = true
-        if let id = deadlineID, let d = core.get("health.deadlines.list").array.first(where: { $0["id"].int == id }) {
+        if let id = deadlineID {
+            guard let d = core.opened("health.deadlines.list", id: id) else { unread = true; return }
             title = d["title"].str; kind = d["kind"].str; note = d["note"].str; doneAt = d["done_at"].string; writtenBy = d["written_by"].string
             hasDate = !d["due"].str.isEmpty; monthOnly = d["precision"].str == "month"
             date = HealthFmt.date(d["due"].string) ?? (HealthFmt.date(core.today) ?? Date())
-            repeatMonths = d["repeat_months"].int; lead = d["remind_days"].int
+            repeatMonths = d["repeat_months"].int; lead = d["remind_days"].int; was = (HealthFmt.day(date), lead ?? 0)
         } else {
             date = Calendar.current.date(byAdding: .month, value: 1, to: HealthFmt.date(core.today) ?? Date()) ?? Date()
         }

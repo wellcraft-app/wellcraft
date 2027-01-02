@@ -14,6 +14,8 @@ file:MacRender
 file:Snapshot
 file:PhoneNoteCheck
 file:PhoneRowsCheck
+file:PhoneFixesCheck
+file:ReviewFixesCheck
 file:PhoneSettingsCheck
 file:TrainingASessionCheck
 file:JournalCurveCheck
@@ -117,3 +119,24 @@ re:^Mobilità $
 re:^ a settimana$
 file:PhoneTabsCheck
 file:MacTodayHealthCheck
+
+# La scelta della lingua al primissimo avvio: si legge nelle due lingue insieme, prima che ce ne sia una.
+key:Choose your language
+key:Scegli la lingua
+key:Continue
+# Nomi che stanno dentro un file .xlsx.
+key:Relationship
+key:Target
+
+# Titoli di partenza dei promemoria salvati dalla guida in inglese: si confrontano con l’archivio, non si mostrano
+key:Training
+key:Meals
+# L’ora in un promemoria, solo in italiano: «delle 09:00», «dell’1:00»
+key:delle {}
+key:dell’{}
+# Foto di prova: file con cui l'app chiede la foto dello schermo
+file:CaptureFilm
+# Nome di una cartella sul disco, non un testo
+key:Conversazioni IA
+# È già l'inglese di «Altro» come tipo di una voce (`L10n.kind`)
+key:Other

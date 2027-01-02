@@ -39,7 +39,7 @@ export const Niente = ({ icona, titolo, testo, children }) => html`<div class="n
 export const cifra = (v, cifre = 2) => ({ testo: scritto(v ?? 0, cifre), era: v ?? 0, cifre });
 /** Il numero, 0 se il campo è vuoto, null se non si capisce. */
 export const vale = (c) => (c.testo.trim() === "" ? 0 : numero(c.testo, c.era, c.cifre));
-export const Cifra = ({ c, cambia, nome, largo = 80, ...altro }) => html`<input type="text" inputmode="decimal" class="destra" style=${{ width: largo + "px" }} aria-label=${s(nome)} value=${c.testo} onFocus=${(e) => e.currentTarget.select()} onInput=${(e) => cambia({ ...c, testo: e.currentTarget.value })} ...${altro} />`;
+export const Cifra = ({ c, cambia, nome, largo = 80, male, ...altro }) => html`<input type="text" inputmode="decimal" class="destra" style=${{ width: largo + "px" }} aria-label=${s(nome)} aria-invalid=${male || vale({ ...c, testo: c.testo.replace("−", "-") }) === null ? "true" : null} value=${c.testo} onFocus=${(e) => e.currentTarget.select()} onInput=${(e) => cambia({ ...c, testo: e.currentTarget.value })} ...${altro} />`;
 
 /** Ciò che ha scritto la IA collegata si vede (apple/App/AIMark.swift). */
 export const Firma = ({ da }) => (da ? html`<small class="firma-ia" title=${f("Scritto da %@ tramite il collegamento.", da)} aria-label=${f("Scritto dalla tua IA, %@.", da)}>${s("Scritto dalla tua IA")}</small>` : null);

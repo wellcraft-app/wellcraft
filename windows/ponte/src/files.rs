@@ -51,6 +51,26 @@ pub(crate) fn chosen(path: &str) -> std::io::Result<PathBuf> {
     }
 }
 
+/// Quanto può pesare uno ZIP intero, e un suo pezzo: i limiti del Mac (`ZipReader.whole` e `each`), con un po' d'aria per ciò che non si comprime.
+pub const ZIP: u64 = 500_000_000;
+pub const PIECE: u64 = LIMIT + 1_000_000;
+/// Un pezzo di un file scelto. Uno ZIP si legge così: intero non starebbe nella memoria della pagina. Oltre la fine è un errore.
+pub fn read_piece(path: &str, from: u64, len: u64) -> std::io::Result<Vec<u8>> {
+    use std::io::{Read, Seek, SeekFrom};
+    let mut f = std::fs::File::open(chosen(path)?)?;
+    let size = f.metadata()?.len();
+    if size > ZIP || len > PIECE {
+        return Err(Error::new(ErrorKind::InvalidData, "Il file è troppo grande."));
+    }
+    if from.checked_add(len).is_none_or(|end| end > size) {
+        return Err(Error::new(ErrorKind::UnexpectedEof, "Il file finisce prima."));
+    }
+    f.seek(SeekFrom::Start(from))?;
+    let mut b = vec![0; len as usize];
+    f.read_exact(&mut b)?;
+    Ok(b)
+}
+
 /// Il contenuto di un file scelto.
 pub fn read_chosen(path: &str) -> std::io::Result<Vec<u8>> {
     let p = chosen(path)?;
@@ -131,14 +151,28 @@ fn put(root: &Path, folder: &str, ext: &str, bytes: Vec<u8>) -> std::io::Result<
     Ok(json!({ "file": name, "tipo": kind }))
 }
 
-/// Un nome che non si ripete: l'ora, il processo e un contatore.
+/// Un nome che non si ripete, nella forma di un UUID: così anche Mac e iPhone riconoscono un file nominato dall'app.
 pub(crate) fn unique() -> String {
     use std::hash::{BuildHasher, Hasher};
     let mut h = std::collections::hash_map::RandomState::new().build_hasher();
     h.write_u128(std::time::SystemTime::now().duration_since(std::time::UNIX_EPOCH).map(|d| d.as_nanos()).unwrap_or(0));
     let a = h.finish();
     let b = std::collections::hash_map::RandomState::new().build_hasher().finish();
-    format!("{a:016x}{b:016x}")
+    format!("{:08x}-{:04x}-{:04x}-{:04x}-{:012x}", a >> 32, a >> 16 & 0xffff, a & 0xffff, b >> 48, b & 0xffff_ffff_ffff)
+}
+/// Il nome l'ha dato l'app, quindi è di un file solo: un UUID, o le 32 cifre senza trattini che dava la 1.0.0 per Windows.
+pub(crate) fn given(file: &str) -> bool {
+    let stem = Path::new(file).file_stem().unwrap_or_default().to_string_lossy();
+    let dash = |i: usize| stem.len() == 36 && [8, 13, 18, 23].contains(&i);
+    [32, 36].contains(&stem.len()) && stem.bytes().enumerate().all(|(i, c)| if dash(i) { c == b'-' } else { c.is_ascii_hexdigit() })
+}
+
+/// Tolto, o non c'era già più. Con ogni altro errore, anche di accesso, può esserci ancora.
+pub(crate) fn gone(done: std::io::Result<()>) -> bool {
+    match done {
+        Ok(()) => true,
+        Err(e) => e.kind() == ErrorKind::NotFound,
+    }
 }
 
 /// Toglie i file indicati dal nucleo («Documenti/…», «Salute/Documenti/…», «Foto/…»). Uno che non c'è più va bene lo stesso.
@@ -147,7 +181,7 @@ pub fn remove(root: &Path, files: &[String]) -> Vec<String> {
         .iter()
         .filter(|f| {
             let Some((folder, name)) = f.rsplit_once('/') else { return false };
-            own(root, folder, name).is_some_and(|p| std::fs::remove_file(&p).is_ok() || !p.exists())
+            own(root, folder, name).is_some_and(|p| gone(std::fs::remove_file(p)))
         })
         .cloned()
         .collect()
@@ -190,10 +224,15 @@ pub fn look(root: &Path) -> (Vec<String>, Vec<(&'static str, Error)>) {
 /// Una copia che non si legge vale come se li nominasse tutti.
 fn uncopied(root: &Path, mut left: Vec<String>) -> Vec<String> {
     let dir = root.join("Copie");
-    if left.is_empty() || !dir.exists() {
+    if left.is_empty() {
         return left;
     }
-    let Ok(all) = std::fs::read_dir(&dir) else { return vec![] };
+    // Solo se la cartella non c'è davvero non ci sono copie: con ogni altro errore non si sa, e i file si tengono.
+    let all = match std::fs::read_dir(&dir) {
+        Ok(all) => all,
+        Err(e) if e.kind() == ErrorKind::NotFound => return left,
+        Err(_) => return vec![],
+    };
     for e in all {
         let Ok(e) = e else { return vec![] };
         if !e.path().extension().is_some_and(|x| x.eq_ignore_ascii_case("json")) { continue }
@@ -206,8 +245,11 @@ fn uncopied(root: &Path, mut left: Vec<String>) -> Vec<String> {
 
 /// Foto e documenti rimasti senza una voce (`FileKeeper.check`): decide il nucleo, qui si dice che cosa c'è e si toglie ciò che indica.
 /// `asked`: i file senza voce che la persona ha visto e confermato di togliere. Con i dati di prova non si chiama.
+/// Il file che un documento aveva prima che se ne mettesse un altro passa da qui: resta se lo usa un'altra voce, la coda, il cestino o una copia.
+/// Ha il turno di chi sostituisce l'archivio, dall'elenco all'ultimo file tolto: un'importazione può riusare proprio un file che qui si sta togliendo.
 /// Risponde `{held: {why, count, files: [{path, created, size}]} | null, stuck}`.
 pub fn keep(root: &Path, asked: &[String]) -> Result<Value, wellcraft_core::CoreError> {
+    let _one = crate::archivio::swapping();
     // Senza sapere che cosa c'è non si toglie niente.
     let here = present(root).map_err(|e| wellcraft_core::CoreError::new("files", format!("Le cartelle dei documenti non si leggono: {e}")))?;
     let r = wellcraft_core::call(if asked.is_empty() { "files.check" } else { "files.ask" }, &json!({ "present": here, "files": asked }))?;
@@ -295,8 +337,83 @@ fn png(b: &[u8]) -> Option<Vec<u8>> {
 }
 
 #[cfg(test)]
-mod tests {
+pub mod tests {
     use super::*;
+
+    #[test]
+    fn only_a_missing_file_counts_as_gone() {
+        assert!(gone(Ok(())) && gone(Err(ErrorKind::NotFound.into())));
+        assert!(!gone(Err(ErrorKind::PermissionDenied.into())), "può esserci ancora");
+    }
+
+    #[test]
+    fn a_file_named_by_a_copy_is_not_free() {
+        let d = tempfile::tempdir().unwrap();
+        let r = d.path();
+        for f in ["Salute/Documenti", "Copie"] { std::fs::create_dir_all(r.join(f)).unwrap(); }
+        let all: Vec<String> = ["a.pdf", "b.pdf"].iter().map(|n| format!("Salute/Documenti/{n}")).collect();
+        for f in &all { std::fs::write(r.join(f), "x").unwrap(); }
+        let copy = r.join("Copie").join("prima-dell-importazione-1.json");
+        std::fs::write(&copy, r#"{"tables":{"documents":[{"file_path":"a.pdf"}]}}"#).unwrap();
+        assert_eq!(uncopied(r, all.clone()), [all[1].clone()]);
+        std::fs::write(&copy, "{}").unwrap();
+        assert_eq!(uncopied(r, all.clone()), all);
+        // Un'eliminazione definitiva non guarda le copie.
+        std::fs::write(&copy, "a.pdf b.pdf").unwrap();
+        assert_eq!(remove(r, &all), all);
+        assert!(present(r).unwrap().is_empty());
+    }
+
+    /// Chiamato dall'unico test che apre l'archivio, dopo che i dati di prova sono stati cancellati: il file sostituito nel modulo aspetta le copie anche nei controlli
+    /// che vengono dopo, non solo al salvataggio. «Togli il file» no.
+    pub fn a_replaced_document_survives_every_check_while_a_copy_names_it() {
+        let root = crate::root().unwrap();
+        let dir = root.join("Salute").join("Documenti");
+        std::fs::create_dir_all(&dir).unwrap();
+        let [old, new] = ["sostituito-prova.pdf", "nuovo-prova.pdf"];
+        for f in [old, new] { std::fs::write(dir.join(f), "inventato").unwrap(); }
+        let save = |id: &Value, file: &str| {
+            let mut a = json!({ "title": "Referto inventato", "kind": "Referto", "date": "2026-12-04", "file_path": file, "file_type": "pdf" });
+            if !id.is_null() { a["id"] = id.clone(); }
+            wellcraft_core::call("health.documents.save", &a).unwrap()["id"].clone()
+        };
+        let id = save(&Value::Null, old);
+        let copy = crate::archivio::safety_copy("prima-dell-importazione").unwrap();
+        save(&id, new);
+        for _ in 0..2 {
+            keep(&root, &[]).unwrap();
+            assert!(dir.join(old).exists(), "una copia lo nomina");
+        }
+        std::fs::remove_file(copy).unwrap();
+        keep(&root, &[]).unwrap();
+        assert!(!dir.join(old).exists() && dir.join(new).exists(), "senza la copia va via, e solo lui");
+        // Un'altra voce usa lo stesso file: sostituirlo nella prima non lo toglie alla seconda.
+        let other = save(&Value::Null, new);
+        std::fs::write(dir.join(old), "inventato").unwrap();
+        save(&id, old);
+        keep(&root, &[]).unwrap();
+        assert!(dir.join(new).exists(), "lo usa un'altra voce");
+        // Nemmeno «Togli il file», né eliminare una voce, lo tolgono a chi lo usa ancora: un'altra voce, poi un documento in coda.
+        save(&id, new);
+        save(&id, "");
+        keep(&root, &[]).unwrap();
+        assert!(dir.join(new).exists(), "tolto da una voce, lo usa l'altra");
+        let waiting = wellcraft_core::call("labs.queue.add", &json!({ "area": "health", "batch": "prova-file", "original": "a.pdf", "title": "In coda", "file_path": new, "file_type": "pdf", "digest": "prova-file", "device": "Windows" })).unwrap()["id"].clone();
+        wellcraft_core::call("health.documents.delete", &json!({ "id": other })).unwrap();
+        keep(&root, &[]).unwrap();
+        assert!(dir.join(new).exists(), "lo usa un documento in coda");
+        save(&id, new);
+        wellcraft_core::call("labs.queue.drop", &json!({ "id": waiting })).unwrap();
+        keep(&root, &[]).unwrap();
+        assert!(dir.join(new).exists(), "tolto dalla coda, lo usa una voce");
+        // «Togli il file»: definitivo, anche se una copia lo nomina.
+        let copy = crate::archivio::safety_copy("prima-dell-importazione").unwrap();
+        save(&id, "");
+        keep(&root, &[]).unwrap();
+        assert!(!dir.join(new).exists(), "tolto dalla persona");
+        std::fs::remove_file(copy).unwrap();
+        wellcraft_core::call("health.documents.delete", &json!({ "id": id })).unwrap();
+    }
 
     #[test]
     fn only_chosen_files_are_read_and_only_own_folders_are_touched() {
@@ -309,6 +426,11 @@ mod tests {
         assert!(read_chosen(&p).is_err());
         assert_eq!(choose(&[src.clone(), d.path().to_path_buf()]).as_array().unwrap().len(), 1);
         assert_eq!(text(&read_chosen(&p).unwrap()), "ciao è");
+        // A pezzi: solo un file scelto, mai oltre la fine né oltre la misura di un pezzo.
+        assert_eq!(read_piece(&p, 1, 3).unwrap(), b"iao");
+        assert_eq!(read_piece(&p, 7, 0).unwrap(), b"");
+        for (from, len) in [(5, 3), (8, 0), (u64::MAX, 1), (0, PIECE + 1)] { assert!(read_piece(&p, from, len).is_err(), "{from} {len}"); }
+        assert!(read_piece(&d.path().join("altro.zip").to_string_lossy(), 0, 1).is_err());
 
         let r = add(&root, "Salute/Documenti", &p).unwrap();
         let f = format!("Salute/Documenti/{}", r["file"].as_str().unwrap());

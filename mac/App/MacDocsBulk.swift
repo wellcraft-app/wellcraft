@@ -46,7 +46,7 @@ struct MacDocsBulk: View {
         .onDrop(of: HealthDrop.types + [.zip], isTargeted: $over) { items in HealthDrop.read(items) { u, temporary in queue.take([u], area: area, core: core, temporary: temporary) } }
         .onAppear {
             queue.resume(area, core); watched = DocFolder.url(area)
-            let new = DocFolder.fresh(area); if !new.isEmpty { queue.take(new, area: area, core: core) }
+            DocFolder.bring(area, core)
         }
         .alert("Annullare l’importazione?", isPresented: Binding(get: { undoing != nil }, set: { if !$0 { undoing = nil } }), presenting: undoing) { _ in
             Button("Annulla importazione", role: .destructive) { queue.undo(area, core); chosen = nil }
@@ -66,7 +66,7 @@ struct MacDocsBulk: View {
     // MARK: In cima
 
     private func head(_ list: [J], _ left: [J], _ t: CraftTheme) -> some View {
-        let waiting = left.filter { ["new", "failed"].contains($0["state"].str) }, plain = left.filter { $0["state"].str == "new" && (area != .health || !$0["date"].str.isEmpty) }
+        let waiting = left.filter { ["new", "failed"].contains($0["state"].str) }, plain = left.filter { $0["state"].str == "new" && $0["id"].int != queue.halfway && (area != .health || !$0["date"].str.isEmpty) }
         let busy = queue.reading != nil && queue.area == area
         return VStack(alignment: .leading, spacing: 10) {
             HStack(spacing: 10) {
@@ -180,7 +180,7 @@ struct MacDocsBulk: View {
         AccessibilityNotification.Announcement(String(localized: "«\(d["title"].str)» è fra i documenti")).post()
     }
     /// Senza IA non c'è niente di copiato da controllare: entrano i file com'erano, con il nome e la data che si vedono.
-    private func keepPlain(_ all: [J]) { for d in all { _ = queue.check(d["id"].int ?? 0, core) }; chosen = nil }
+    private func keepPlain(_ all: [J]) { for d in all { _ = queue.check(d["id"].int ?? 0, core) }; chosen = queue.halfway }
     private func browse() {
         let p = NSOpenPanel(); p.allowedContentTypes = (area == .health ? [.pdf, .image] : AreaDocs.types) + [.zip]; p.allowsMultipleSelection = true
         if p.runModal() == .OK { queue.take(p.urls, area: area, core: core) }
@@ -188,7 +188,7 @@ struct MacDocsBulk: View {
     private func watch() {
         let p = NSOpenPanel(); p.canChooseDirectories = true; p.canChooseFiles = false; p.prompt = L10n.s("Guarda questa cartella")
         guard p.runModal() == .OK, let u = p.url else { return }
-        DocFolder.set(u, area); watched = u; queue.take(DocFolder.fresh(area), area: area, core: core)
+        DocFolder.set(u, area); watched = u; DocFolder.bring(area, core)
     }
     private func askUndo() {
         var docs = 0, values = 0, kept = 0
@@ -267,7 +267,7 @@ private struct DocCheck: View {
                 if wide || !original { form(t, busy).frame(width: wide ? 460 : nil).frame(maxWidth: wide ? nil : .infinity, maxHeight: .infinity).deskPanel() }
             }
         }
-        .onAppear(perform: load)
+        .onAppear(perform: load).onDisappear { if queue.halfway == id { queue.halfway = nil } }
         .onChange(of: [title, kind, date, author, text] + values.map { "\($0.name)|\($0.value)|\($0.unit)|\($0.date)|\($0.choice)" }) { _, _ in store() }
     }
 
@@ -275,7 +275,7 @@ private struct DocCheck: View {
         VStack(spacing: 0) {
             ScrollView {
                 VStack(alignment: .leading, spacing: 14) {
-                    if doc["state"].str == "failed" { Text(verbatim: L10n.s(doc["trouble"].str)).deskType(.body, .medium).fixedSize(horizontal: false, vertical: true) }
+                    if doc["state"].str == "failed" || copied && !doc["trouble"].str.isEmpty { Text(verbatim: L10n.s(doc["trouble"].str)).deskType(.body, .medium).fixedSize(horizontal: false, vertical: true) }
                     // I dati del documento in due righe: ciò che si controlla, i valori, si vede senza scorrere.
                     HStack(alignment: .top, spacing: 12) {
                         field("Nome", $title)
@@ -287,7 +287,7 @@ private struct DocCheck: View {
                         if area == .health {
                             VStack(alignment: .leading, spacing: 5) {
                                 Text("Tipo").deskType(.note).foregroundStyle(t.sub)
-                                DeskPick { Picker("Tipo", selection: $kind) { Text("Da scegliere").tag(""); ForEach(kinds, id: \.self) { Text(L10n.s($0)).tag($0) } } }.fixedSize()
+                                DeskPick { Picker("Tipo", selection: $kind) { Text("Da scegliere").tag(""); ForEach(kinds, id: \.self) { Text(L10n.kind($0)).tag($0) } } }.fixedSize()
                             }
                         }
                         field(area == .health ? "Struttura" : "Chi l'ha scritto", $author, prompt: "Facoltativo")
@@ -301,7 +301,7 @@ private struct DocCheck: View {
                 if let read, !busy { Button(L10n.s(copied ? "Rileggi" : "Riordina")) { read() }.buttonStyle(.desk).disabled(queue.reading != nil) }
                 Spacer(minLength: 8)
                 if busy { ProgressView().controlSize(.small); Text("Sta leggendo…").deskType(.note) }
-                else { Button(copied ? DocNotice.confirm : L10n.s("Aggiungi")) { store(); if let r = queue.check(id, core) { done(r) } }.buttonStyle(.deskPrimary).disabled(!ready) }
+                else { Button(copied ? DocNotice.confirm : L10n.s("Aggiungi")) { if store(), let r = queue.check(id, core) { done(r) } }.buttonStyle(.deskPrimary).disabled(!ready) }
             }.padding(14)
         }
     }
@@ -334,7 +334,7 @@ private struct DocCheck: View {
             }
             if empty > 0 { Text(empty == 1 ? L10n.s("1 riga non si legge per intero: scrivila guardando l’originale. Se resta vuota, non entra.") : String(localized: "\(empty) righe non si leggono per intero: scrivile guardando l’originale. Se restano vuote, non entrano.")).deskType(.note).fixedSize(horizontal: false, vertical: true) }
             LabAsk.note(values.contains { !$0.empty && LabAsk.doubtful($0.value) && $0.choice.isEmpty })
-            Button("Aggiungi una riga") { let v = DocValue(); values.append(v); focus = v.id }.buttonStyle(.deskLink)
+            Button("Aggiungi una riga") { let v = DocValue(); values.append(v); focus = v.id }.buttonStyle(.deskLink).disabled(values.count >= 300)
         }
     }
     private func cell(_ name: String, _ text: Binding<String>, _ v: DocValue, _ t: CraftTheme) -> some View {
@@ -370,12 +370,15 @@ private struct DocCheck: View {
         values = doc["items"].array.map(DocValue.init); original = !copied; loaded = true
     }
     /// Ogni correzione si tiene subito: chi esce a metà riprende da qui.
-    private func store() {
-        guard loaded, doc["state"].str != "reading", queue.reading != id else { return }
-        var a: [String: Any] = ["id": id, "kind": kind, "date": DocDate.iso(date) as Any? ?? NSNull(), "author": author]
+    /// Falso se non si è salvata: allora non si conferma.
+    @discardableResult private func store() -> Bool {
+        guard loaded, doc["state"].str != "reading", queue.reading != id else { return false }
+        var a: [String: Any] = ["id": id, "kind": kind, "author": author]
+        // Vuota si toglie; scritta a metà non è una data: resta quella di prima finché non è intera.
+        if let d = DocDate.written(date) { a["date"] = d; if queue.halfway == id { queue.halfway = nil } } else { queue.halfway = id }
         if !title.trimmingCharacters(in: .whitespaces).isEmpty { a["title"] = title }
         if copied { if area == .health { a["items"] = values.map(\.json) } else { a["text"] = text } }
-        core.perform("labs.queue.set", a)
+        return core.perform("labs.queue.set", a) != nil
     }
 }
 #endif

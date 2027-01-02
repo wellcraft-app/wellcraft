@@ -34,6 +34,8 @@ struct DocValue: Identifiable, Equatable {
 
 /// Le date dei documenti. Una data incerta resta vuota: non si indovina.
 enum DocDate {
+    /// Da un campo da scrivere all'archivio: una data intera, NSNull se è vuoto, niente se è scritta a metà.
+    static func written(_ s: String) -> Any? { iso(s) ?? (s.trimmingCharacters(in: .whitespaces).isEmpty ? NSNull() : nil) as Any? }
     static func iso(_ s: String) -> String? {
         let t = s.trimmingCharacters(in: .whitespacesAndNewlines), n = t.split(whereSeparator: { "/-. ".contains($0) }).map(String.init)
         guard n.count == 3, let a = Int(n[0]), let b = Int(n[1]), let c = Int(n[2]) else { return nil }
@@ -75,6 +77,8 @@ enum DocDate {
     @Published private(set) var batch: [String: String] = [:]
     /// I file che non sono entrati, con il motivo. Non fermano gli altri.
     @Published var refused: [String] = []
+    /// Il documento aperto con una data scritta a metà: nell'archivio c'è ancora quella di prima, quindi «così come sono» lo lascia da controllare.
+    @Published var halfway: Int?
     /// Il documento che l'IA sta leggendo.
     @Published private(set) var reading: Int?
     @Published private(set) var area: CraftArea?
@@ -92,8 +96,10 @@ enum DocDate {
     func open(_ area: CraftArea, _ core: CoreStore) -> Bool { !list(area, core).isEmpty }
     /// Chi ha chiuso il programma a metà lettura riparte da lì: quei documenti tornano da leggere.
     func resume(_ area: CraftArea, _ core: CoreStore) {
-        for d in list(area, core) where d["state"].str == "reading" && d["id"].int != reading { core.perform("labs.queue.set", ["id": d["id"].int ?? 0, "state": "new"]) }
+        for d in list(area, core) where d["state"].str == "reading" && d["id"].int != reading { core.perform("labs.queue.set", ["id": d["id"].int ?? 0, "state": Self.before(d)]) }
     }
+    /// Dove torna un documento se la lettura non finisce: quella di prima, se c'era, resta da controllare.
+    private static func before(_ d: J) -> String { d["read_by"].str.isEmpty ? "new" : "ready" }
     static func folder(_ area: CraftArea, _ core: CoreStore) -> URL { area == .health ? MacHealthFiles.directory : AreaDocs.folder(core) }
     static func file(_ d: J, _ area: CraftArea, _ core: CoreStore) -> URL? { area == .health ? MacHealthFiles.url(d["file_path"].string) : AreaDocs.url(d, core) }
 
@@ -111,35 +117,43 @@ enum DocDate {
 
     // MARK: Aggiungere
 
-    /// PDF, foto e ZIP. `temporary`: copie nostre, da togliere dopo.
-    func take(_ urls: [URL], area: CraftArea, core: CoreStore, temporary: Bool = false) {
+    /// PDF, foto e ZIP. `temporary`: copie nostre, da togliere dopo. Restituisce quelli che non si sono potuti leggere o salvare: un altro tentativo può riuscire.
+    @discardableResult func take(_ urls: [URL], area: CraftArea, core: CoreStore, temporary: Bool = false) -> Set<URL> {
         said = nil
-        var bad: [String] = []
+        var bad: [String] = [], lost: Set<URL> = []
         for u in urls {
             let open = u.startAccessingSecurityScopedResource(); defer { if open { u.stopAccessingSecurityScopedResource() } }
             if (try? u.resourceValues(forKeys: [.isDirectoryKey]))?.isDirectory == true {
                 bad.append(String(localized: "«\(u.lastPathComponent)» è una cartella: scegli i file che contiene.")); continue
             }
-            if u.pathExtension.lowercased() == "zip" { bad += unzip(u, area, core); if temporary { try? FileManager.default.removeItem(at: u) }; continue }
+            if u.pathExtension.lowercased() == "zip" { let (w, all) = unzip(u, area, core); bad += w; if !all { lost.insert(u) }; if temporary { try? FileManager.default.removeItem(at: u) }; continue }
             do { if let w = try add(try Data(contentsOf: u, options: .mappedIfSafe), u.lastPathComponent, area, core) { bad.append(w) } }
-            catch { bad.append(String(localized: "«\(u.lastPathComponent)» non si apre.")) }
+            catch is NotSaved { lost.insert(u); bad.append(String(localized: "Non riesco a salvare «\(u.lastPathComponent)».")) }
+            catch { lost.insert(u); bad.append(String(localized: "«\(u.lastPathComponent)» non si apre.")) }
             if temporary { try? FileManager.default.removeItem(at: u) }
         }
         refused = bad
+        return lost
     }
-    private func unzip(_ u: URL, _ area: CraftArea, _ core: CoreStore) -> [String] {
-        var bad: [String] = [], n = 0
+    private struct NotSaved: Error {}
+    /// `all`: falso se qualche file buono non si è salvato.
+    private func unzip(_ u: URL, _ area: CraftArea, _ core: CoreStore) -> (bad: [String], all: Bool) {
+        var bad: [String] = [], n = 0, all = true
         do {
             try ZipReader.read(u, wants: { Self.sort($0, area) != nil }, take: { name, d in
                 n += 1
-                do { if let w = try add(d, name, area, core) { bad.append(w) } } catch { bad.append(String(localized: "Non riesco a salvare «\(name)».")) }
+                do { if let w = try add(d, name, area, core) { bad.append(w) } } catch { all = false; bad.append(String(localized: "Non riesco a salvare «\(name)».")) }
             }, broken: { bad.append(String(localized: "«\($0)», dentro lo ZIP, è rovinato.")) })
             if n == 0, bad.isEmpty { bad.append(String(localized: "In «\(u.lastPathComponent)» non ci sono PDF o foto.")) }
         } catch ZipReader.Trouble.tooMany { bad.append(String(localized: "«\(u.lastPathComponent)» contiene troppi file: al massimo \(ZipReader.most).")) }
         catch ZipReader.Trouble.tooBig { bad.append(String(localized: "«\(u.lastPathComponent)» è troppo grande.")) }
         catch ZipReader.Trouble.locked { bad.append(String(localized: "«\(u.lastPathComponent)» è protetto da una password: aprilo tu e trascina i file.")) }
-        catch { bad.append(String(localized: "«\(u.lastPathComponent)» non si apre: forse è rovinato.")) }
-        return bad
+        catch {
+            // Rovinato è rovinato; se invece è il disco a non rispondere, la volta dopo si riprova.
+            if !(error is ZipReader.Trouble) { all = false }
+            bad.append(String(localized: "«\(u.lastPathComponent)» non si apre: forse è rovinato."))
+        }
+        return (bad, all)
     }
     /// Che cos'è un file, dal nome. In Salute niente testi: come per un documento solo.
     static func sort(_ name: String, _ area: CraftArea) -> String? {
@@ -164,7 +178,7 @@ enum DocDate {
         var a: [String: Any] = ["area": area.rawValue, "batch": current(area), "original": name, "title": Self.title(name), "file_path": to.lastPathComponent, "file_type": sort, "digest": digest, "device": Host.current().localizedName ?? "Mac"]
         if let d = DocDate.find(String(text.prefix(20_000))) { a["date"] = d }
         if area == .health, let k = Self.kind(name + " " + text.prefix(3000)) { a["kind"] = k }
-        guard core.perform("labs.queue.add", a) != nil else { try? FileManager.default.removeItem(at: to); return String(localized: "Non riesco a salvare «\(name)».") }
+        guard core.perform("labs.queue.add", a) != nil else { try? FileManager.default.removeItem(at: to); throw NotSaved() }
         return nil
     }
     private func current(_ area: CraftArea) -> String {
@@ -194,7 +208,7 @@ enum DocDate {
         let pick = AssistantModels.remembered(kind)
         for d in list(area, core) where only == nil && d["state"].str == "failed" { core.perform("labs.queue.set", ["id": d["id"].int ?? 0, "state": "new", "trouble": NSNull()]) }
         // I documenti sono quelli che la persona vede quando tocca il pulsante: ciò che arriva dopo aspetta.
-        let ids = only.map { [$0] } ?? list(area, core).filter { $0["state"].str == "new" }.compactMap { $0["id"].int }
+        let ids = list(area, core).filter { d in only.map { d["id"].int == $0 } ?? (d["state"].str == "new") }.compactMap(Ticket.init)
         watch = CoreStore.shared.$revision.dropFirst().receive(on: DispatchQueue.main).sink { [weak self] _ in
             guard let self, self.reading != nil, !Self.may(area, pick, ai, core) else { return }
             self.stop()
@@ -203,29 +217,39 @@ enum DocDate {
     }
     /// Si chiede prima di ogni invio: lo stesso programma è ancora in uso, e può ancora leggere quest'area.
     private static func may(_ area: CraftArea, _ pick: AssistantPick, _ ai: Assistant, _ core: CoreStore) -> Bool { ai.kind == pick.kind && reads(area, ai, core) }
-    private func next(_ area: CraftArea, _ pick: AssistantPick, _ ids: ArraySlice<Int>, _ ai: Assistant, _ core: CoreStore) {
-        guard !halted, let id = ids.first, Self.may(area, pick, ai, core) else { return ended(area, core) }
+    /// Un documento in fila. Il numero da solo non basta: tolto quello, può passare al prossimo che entra.
+    private struct Ticket {
+        let id: Int, file: String, batch: String
+        init?(_ d: J) { guard let id = d["id"].int else { return nil }; self.id = id; file = d["file_path"].str; batch = d["batch"].str }
+        func same(_ d: J) -> Bool { d["id"].int == id && d["file_path"].str == file && d["batch"].str == batch }
+    }
+    private func next(_ area: CraftArea, _ pick: AssistantPick, _ ids: ArraySlice<Ticket>, _ ai: Assistant, _ core: CoreStore) {
+        guard !halted, let one = ids.first, Self.may(area, pick, ai, core) else { return ended(area, core) }
         let left = ids.dropFirst()
-        guard let d = list(area, core).first(where: { $0["id"].int == id }) else { return next(area, pick, left, ai, core) }
-        guard let file = Self.file(d, area, core) else { fail(id, L10n.s("Il file non è su questo Mac."), core); return next(area, pick, left, ai, core) }
+        guard let d = list(area, core).first(where: one.same) else { return next(area, pick, left, ai, core) }
+        let id = one.id, was = Self.before(d)
+        guard let file = Self.file(d, area, core) else { fail(id, L10n.s("Il file non è su questo Mac."), was, core); return next(area, pick, left, ai, core) }
         reading = id; core.perform("labs.queue.set", ["id": id, "state": "reading"])
-        let one = AITurn(pick) { [weak self] w in
+        let turn = AITurn(pick) { [weak self] w in
             guard let self else { return }
             let text = self.turn?.text ?? ""; self.turn = nil; self.reading = nil
-            if w == .stopped { core.perform("labs.queue.set", ["id": id, "state": "new"]); self.halted = true }
-            else if let w { self.fail(id, AssistantTroubleView.words(w, pick).title, core); if Self.stops(w) { self.halted = true } }
-            else { self.keep(id, text, area, pick, core) }
+            // Annullata l'importazione, quel documento non c'è più: la risposta non va a chi ne ha preso il numero.
+            let here = self.list(area, core).contains(where: one.same)
+            if w == .stopped { if here { core.perform("labs.queue.set", ["id": id, "state": was]) }; self.halted = true }
+            else if let w { if here { self.fail(id, AssistantTroubleView.words(w, pick).title, was, core) }; if Self.stops(w) { self.halted = true } }
+            else if here { self.keep(id, text, was, area, pick, core) }
             self.next(area, pick, left, ai, core)
         }
-        turn = one
+        self.turn = turn
         let ask = Self.question(area)
-        one.send(ask.0, system: ask.1, tool: ask.2, file: file, named: d["title"].str + "." + file.pathExtension, ai: ai, core: core)
+        turn.send(ask.0, system: ask.1, tool: ask.2, file: file, named: d["title"].str + "." + file.pathExtension, ai: ai, core: core)
     }
     /// Senza rete, senza accesso o a limite raggiunto fallirebbero tutti: ci si ferma, e il resto aspetta.
     private static func stops(_ w: AssistantTrouble) -> Bool {
         switch w { case .missing, .loggedOut, .offline, .limit, .foreign, .model: return true; default: return false }
     }
-    private func fail(_ id: Int, _ why: String, _ core: CoreStore) { core.perform("labs.queue.set", ["id": id, "state": "failed", "trouble": why]) }
+    /// `was`: una rilettura non riuscita lascia da controllare la lettura di prima, e dice il motivo.
+    private func fail(_ id: Int, _ why: String, _ was: String, _ core: CoreStore) { core.perform("labs.queue.set", ["id": id, "state": was == "ready" ? was : "failed", "trouble": why]) }
     private func ended(_ area: CraftArea, _ core: CoreStore) {
         reading = nil; self.area = nil; watch = nil
         let n = list(area, core).filter { $0["state"].str == "ready" }.count
@@ -251,7 +275,7 @@ enum DocDate {
         }
         return (out, lines.joined(separator: "\n").trimmingCharacters(in: .whitespacesAndNewlines))
     }
-    private func keep(_ id: Int, _ text: String, _ area: CraftArea, _ pick: AssistantPick, _ core: CoreStore) {
+    private func keep(_ id: Int, _ text: String, _ was: String, _ area: CraftArea, _ pick: AssistantPick, _ core: CoreStore) {
         let (h, rest) = Self.heading(text)
         var a: [String: Any] = ["id": id, "state": "ready", "read_by": pick.label, "trouble": NSNull()]
         func put(_ k: String, _ v: String?) { if let v, !v.isEmpty, !v.contains("…"), !v.contains(DocTidy.unread) { a[k] = v } }
@@ -262,7 +286,7 @@ enum DocDate {
             a["items"] = LabRead.rows(rest).prefix(300).map(\.json)
             #endif
         } else { a["text"] = rest }
-        if core.perform("labs.queue.set", a) == nil { fail(id, L10n.s("La risposta non si legge."), core) }
+        if core.perform("labs.queue.set", a) == nil { fail(id, L10n.s("La risposta non si legge."), was, core) }
     }
 
     // MARK: Controllare, togliere, annullare
@@ -270,19 +294,17 @@ enum DocDate {
     /// «Ho controllato»: vale per questo documento e basta.
     func check(_ id: Int, _ core: CoreStore) -> J? { core.perform("labs.queue.check", ["id": id]) }
     func drop(_ id: Int, _ area: CraftArea, _ core: CoreStore) {
-        guard reading != id, let r = core.perform("labs.queue.drop", ["id": id]) else { return }
-        remove([r["file_path"]], area, core)
+        guard reading != id, core.perform("labs.queue.drop", ["id": id]) != nil else { return }
+        FileKeeper.shared.released(core)
     }
     func undo(_ area: CraftArea, _ core: CoreStore) {
         stop()
         let all = Set(list(area, core).map { $0["batch"].str })
-        for b in all { if let r = core.perform("labs.queue.undo", ["batch": b]) { remove(r["files"].array, area, core) } }
+        for b in all { core.perform("labs.queue.undo", ["batch": b]) }
+        FileKeeper.shared.released(core)
         batch[area.rawValue] = nil; refused = []; said = nil
     }
     func finish(_ area: CraftArea) { batch[area.rawValue] = nil; refused = []; said = nil }
-    private func remove(_ files: [J], _ area: CraftArea, _ core: CoreStore) {
-        for f in files { if let n = DataFiles.safeName(f.string) { FileKeeper.remove(Self.folder(area, core).appendingPathComponent(n)) } }
-    }
 }
 
 /// Una cartella da guardare, solo se la persona la sceglie. Si guarda all'apertura di «Importa documenti»; i file restano dov'erano.
@@ -296,17 +318,22 @@ enum DocDate {
     static func set(_ u: URL?, _ a: CraftArea) {
         UserDefaults.standard.set(u.flatMap { try? $0.bookmarkData() }, forKey: key(a)); UserDefaults.standard.removeObject(forKey: key(a) + ".seen")
     }
-    /// I file nuovi dall'ultima volta. Quelli già visti non tornano, nemmeno se la persona li ha tolti dall'elenco.
-    static func fresh(_ a: CraftArea) -> [URL] {
-        guard let dir = url(a), let all = try? FileManager.default.contentsOfDirectory(at: dir, includingPropertiesForKeys: [.isRegularFileKey, .isSymbolicLinkKey, .contentModificationDateKey], options: [.skipsHiddenFiles, .skipsSubdirectoryDescendants]) else { return [] }
+    /// Porta nella coda i file nuovi dall'ultima volta. Quelli già visti non tornano, nemmeno se la persona li ha tolti dall'elenco; quelli che non si
+    /// sono potuti leggere o salvare sì.
+    static func bring(_ a: CraftArea, _ core: CoreStore) {
+        guard let dir = url(a), let all = try? FileManager.default.contentsOfDirectory(at: dir, includingPropertiesForKeys: [.isRegularFileKey, .isSymbolicLinkKey, .contentModificationDateKey], options: [.skipsHiddenFiles, .skipsSubdirectoryDescendants]) else { return }
         var seen = Set(UserDefaults.standard.stringArray(forKey: key(a) + ".seen") ?? [])
-        let new = all.filter { u in
+        var new: [(url: URL, mark: String)] = []
+        for u in all.sorted(by: { $0.lastPathComponent < $1.lastPathComponent }) {
             guard let v = try? u.resourceValues(forKeys: [.isRegularFileKey, .isSymbolicLinkKey, .contentModificationDateKey]), v.isRegularFile == true, v.isSymbolicLink != true,
-                  u.pathExtension.lowercased() == "zip" || DocQueue.sort(u.lastPathComponent, a) != nil else { return false }
-            return seen.insert("\(u.lastPathComponent)|\(v.contentModificationDate?.timeIntervalSince1970 ?? 0)").inserted
+                  u.pathExtension.lowercased() == "zip" || DocQueue.sort(u.lastPathComponent, a) != nil else { continue }
+            let mark = "\(u.lastPathComponent)|\(v.contentModificationDate?.timeIntervalSince1970 ?? 0)"
+            if !seen.contains(mark) { new.append((u, mark)) }
         }
+        guard !new.isEmpty else { return }
+        let lost = DocQueue.shared.take(new.map(\.url), area: a, core: core)
+        seen.formUnion(new.filter { !lost.contains($0.url) }.map(\.mark))
         UserDefaults.standard.set(Array(seen), forKey: key(a) + ".seen")
-        return new.sorted { $0.lastPathComponent < $1.lastPathComponent }
     }
 }
 #endif

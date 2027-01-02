@@ -2,7 +2,7 @@
 // e «Chiedi alla tua IA» (mac/App/MacDocs.swift, `ask`). È sempre una bozza: l'originale non cambia e niente entra prima che la persona confermi.
 // Il programma riceve solo quel file e uno strumento che legge; non può scrivere. In Salute la tua IA non legge documenti.
 import { html, useState } from "../terze/preact-htm.js";
-import { alCambio, calcola, notifica, prova, scrivi, sistema } from "../nucleo.js";
+import { alCambio, calcola, mostraErrore, notifica, prova, scrivi, sistema } from "../nucleo.js";
 import { italiano, s, f } from "../lingua.js";
 import { annuncia } from "../annuncio.js";
 import { Icona, Tasto, useLarga } from "../componenti.js";
@@ -11,9 +11,9 @@ import { NOMI, consentita, permessi, permessiAdesso } from "../assistente-pagine
 import { parole } from "../assistente-guasti.js";
 import { Gira } from "../assistente-filo.js";
 import { senzaSegni } from "../assistente-testo.js";
-import { ia, etichetta } from "./impostazioni-ia-modelli.js";
+import { ia, alCambioIA, etichetta } from "./impostazioni-ia-modelli.js";
 import { estensione, pieno } from "./salute-comune.js";
-import { byte, cartella, coda, dataScritta } from "./documenti-coda.js";
+import { byte, cartella, coda, daSolo, dataScritta, firma } from "./documenti-coda.js";
 import { FileVisto, ILLEGGIBILE, Riordinato, blocchi } from "./documenti-vista.js";
 
 // ── Gli avvisi (mac/App/DocNotice.swift): stanno qui nelle due lingue, uno accanto all'altro, come sul Mac.
@@ -61,10 +61,10 @@ function domandaSu(chi, { area, file, titolo, sistema: regole, cresce, finita })
 // ── «Riordina» di un documento solo: la bozza sta accanto all'originale, la persona la corregge e la salva.
 export const riordino = {
   /** Il documento su cui sta lavorando, o di cui c'è una bozza da controllare. */
-  doc: null, corre: false, guasto: null, bozza: "", chi: null, viva: null,
+  doc: null, area: null, corre: false, guasto: null, bozza: "", chi: null, viva: null,
   comincia(d, area) {
     if (this.corre || !puoLeggere(area)) return;
-    const chi = ia.ricordata(ia.scelta); Object.assign(this, { bozza: "", doc: d.id, guasto: null, chi, corre: true });
+    const chi = ia.ricordata(ia.scelta); Object.assign(this, { bozza: "", doc: d.id, area, guasto: null, chi, corre: true });
     this.viva = domandaSu(chi, { area, file: d.file_path, titolo: d.title, sistema: istruzioni(area), cresce: (t) => { this.bozza = t; notifica(); }, finita: (g, t) => {
       // Una bozza a metà non si tiene: sembrerebbe intera.
       Object.assign(this, { corre: false, viva: null, bozza: g ? "" : t }); if (g?.tipo === "stopped") this.doc = null; else this.guasto = g;
@@ -72,6 +72,8 @@ export const riordino = {
     } }); notifica();
   },
   ferma() { this.viva?.ferma(); },
+  /** L'IA spenta, o l'area chiusa: ci si ferma. */
+  guarda(p = permessi()) { if (this.corre && (ia.scelta !== this.chi.kind || !consentita(this.area, p))) this.ferma(); },
   lascia() { if (this.corre) return; Object.assign(this, { doc: null, bozza: "", guasto: null }); notifica(); },
 };
 /** Mentre scrive, poi la bozza da correggere; se è larga, accanto all'originale (DocTidyPanel). */
@@ -91,44 +93,55 @@ const FERMANO = ["missing", "loggedOut", "offline", "limit", "foreign", "model"]
 export const lettura = {
   /** Il documento che la tua IA sta leggendo, e l'area. */
   id: null, area: null, viva: null, fermata: false, puo: null,
-  /** `solo`: un documento scelto; senza, tutti quelli che la persona vede quando tocca il pulsante. Ciò che arriva dopo aspetta. */
-  async leggi(area, solo = null) {
+  /** `scelti`: i documenti che la persona vede quando tocca il pulsante, com'erano in quel momento. Ciò che arriva dopo aspetta. `uno`: ne ha scelto uno solo. */
+  async leggi(area, scelti, uno = false) {
     if (this.area || !puoLeggere(area)) return;
-    const chi = ia.ricordata(ia.scelta), segna = (id, x) => scrivi("labs.queue.set", { id, ...x });
+    // Ogni scrittura guarda prima che a quel numero ci sia ancora quel documento.
+    const chi = ia.ricordata(ia.scelta), segna = async (d, x) => ((await this.ancora(area, d)) ? scrivi("labs.queue.set", { id: d.id, ...x }) : null);
     Object.assign(this, { area, fermata: false, puo: () => ia.scelta === chi.kind && puoLeggere(area) }); notifica();
     // Un permesso tolto, anche da un altro dispositivo, la ferma subito.
     const guardia = setInterval(() => this.guarda(), 500);
     try {
-      if (solo === null) for (const d of await coda.adesso(area)) if (d.state === "failed") await segna(d.id, { state: "new", trouble: null });
-      const ids = solo !== null ? [solo] : (await coda.adesso(area)).filter((d) => d.state === "new").map((d) => d.id);
-      for (const id of ids) {
+      if (!uno) for (const d of scelti) if ((await this.ancora(area, d))?.state === "failed") await segna(d, { state: "new", trouble: null });
+      for (const d of scelti) {
         // Si chiede prima di ogni invio: lo stesso programma è ancora in uso, e può ancora leggere quest'area.
         await permessiAdesso(); if (this.fermata || !this.puo()) break;
-        const d = (await coda.adesso(area)).find((x) => x.id === id); if (!d) continue;
-        if (!d.file_path) { await segna(id, { state: "failed", trouble: "Il file non è su questo Mac." }); continue; }
-        this.id = coda.legge = id; notifica(); await segna(id, { state: "reading" });
-        const [g, testo] = this.fermata ? [{ tipo: "stopped" }] : await new Promise((si) => { this.viva = domandaSu(chi, { area, file: d.file_path, titolo: d.title, sistema: INTESTAZIONE + istruzioni(area), finita: (...r) => si(r) }); });
-        this.viva = null; this.id = coda.legge = null;
-        // Fermata annullando tutto, il documento non c'è più: non è un errore da mostrare.
-        if (g?.tipo === "stopped") { await prova("labs.queue.set", { id, state: "new" }); break; }
-        if (g) { await segna(id, { state: "failed", trouble: parole(g, chi).titolo }); if (FERMANO.includes(g.tipo)) break; }
-        else await this.tieni(id, testo, chi, segna);
+        if ((await daSolo(d.id, () => this.uno(d, area, uno, chi, segna))) === false) break;
       }
     } finally {
       clearInterval(guardia); Object.assign(this, { id: null, area: null, viva: null, puo: null }); coda.legge = null; notifica();
     }
     const n = (await coda.adesso(area)).filter((d) => d.state === "ready").length; annuncia(n === 1 ? s("1 documento da controllare") : f("%lld documenti da controllare", n));
   },
+  /** Quel documento com'è adesso, se è ancora in arrivo. */
+  ancora: async (area, d) => (await coda.adesso(area)).find((x) => x.id === d.id && firma(x) === firma(d)),
+  /** Un documento, mentre nessun'altra finestra lo legge. `false`: ci si ferma qui. */
+  async uno(voluto, area, scelto, chi, segna) {
+    // Un'altra finestra può averlo appena letto, o tolto.
+    const d = await this.ancora(area, voluto), id = d?.id; if (!d || (scelto ? d.state === "done" : d.state !== "new")) return;
+    if (!d.file_path) { await segna(d, { state: "failed", trouble: "Il file non è su questo Mac." }); return; }
+    this.id = coda.legge = id; notifica(); if ((await segna(d, { state: "reading" })) === null) { this.id = coda.legge = null; return; }
+    const [g, testo] = this.fermata ? [{ tipo: "stopped" }] : await new Promise((si) => { this.viva = domandaSu(chi, { area, file: d.file_path, titolo: d.title, sistema: INTESTAZIONE + istruzioni(area), finita: (...r) => si(r) }); });
+    this.viva = null; this.id = coda.legge = null;
+    // Rileggendo, il testo di prima è ancora lì e nessuno l'ha controllato: se la lettura nuova non arriva il documento torna da controllare, con quello.
+    const riletto = d.state === "ready", male = async (perche) => { if (!riletto) return segna(d, { state: "failed", trouble: perche }); if ((await segna(d, { state: "ready" })) !== null) mostraErrore({ code: "lettura", message: perche }); };
+    // Fermata annullando tutto, il documento non c'è più: non è un errore da mostrare.
+    if (g?.tipo === "stopped") { if (await this.ancora(area, d)) await prova("labs.queue.set", { id, state: riletto ? "ready" : "new" }); return false; }
+    if (g) { await male(parole(g, chi).titolo); if (FERMANO.includes(g.tipo)) return false; }
+    else await this.tieni(d, area, testo, chi, male);
+  },
   guarda() { if (this.id !== null && !this.puo()) this.ferma(); },
   ferma() { this.fermata = true; this.viva?.ferma(); },
-  async tieni(id, testo, chi, segna) {
+  async tieni(d, area, testo, chi, male) {
     const { trovate: h, resto } = intestazione(testo), a = { state: "ready", read_by: etichetta(chi), trouble: null, text: resto }, metti = (k, v) => { if (v && !v.includes("…") && !v.includes(ILLEGGIBILE)) a[k] = v; };
     metti("title", h.titolo); metti("date", h.data && dataScritta(h.data)); metti("author", h.struttura ?? h.autore);
-    if (!(await prova("labs.queue.set", { id, ...a })).ok) await segna(id, { state: "failed", trouble: "La risposta non si legge." });
+    if (!(await this.ancora(area, d))) return;   // tolto mentre si leggeva: il suo numero può essere già di un altro
+    if (!(await prova("labs.queue.set", { id: d.id, ...a })).ok) await male("La risposta non si legge.");
   },
 };
 coda.ferma = () => lettura.ferma();
-alCambio(() => { if (lettura.id !== null) permessiAdesso().then(() => lettura.guarda()); });
+alCambio(() => { if (lettura.id !== null || riordino.corre) permessiAdesso().then((p) => { lettura.guarda(); riordino.guarda(p); }); });
+alCambioIA(() => { lettura.guarda(); riordino.guarda(); });
 /** Le righe «Titolo: …» in cima; il resto è il testo. */
 export function intestazione(testo) {
   const trovate = {}, righe = testo.split("\n");

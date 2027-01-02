@@ -76,7 +76,7 @@ struct NutGoalsGuideScreen: View {
                 }
             }
         }
-        .onAppear(perform: load)
+        .onAppear(perform: load).leaveAsks([visible, "\(kcal)|\(protein)|\(carbs)|\(fat)"])
         .alert("Scrivi il valore", isPresented: Binding(get: { editing != nil }, set: { if !$0 { editing = nil } })) {
             TextField("valore", text: $text)
                 #if os(iOS)
@@ -153,17 +153,25 @@ struct NutGoalsGuideScreen: View {
 
     private func load() {
         guard !loaded else { return }
+        // Se l'obiettivo non si legge la guida resta sui numeri di partenza: salvarli lo coprirebbe.
+        guard let g = try? core.read("nutrition.goals.get", ["date": core.today]) else { message = CoreStore.unread; return }
         loaded = true
-        let g = core.nutGet("nutrition.goals.get", ["date": core.today])
         if !g.isNull {
             kcal = g["kcal"].double ?? kcal; protein = g["protein"].double ?? protein; carbs = g["carbs"].double ?? carbs; fat = g["fat"].double ?? fat
             if !g["visible"].str.isEmpty { visible = g["visible"].str }
+            base = draft
         }
     }
 
+    /// L'obiettivo com'era all'apertura, se c'era: si scrive solo ciò che la persona ha cambiato, perché intanto l'archivio può essere andato avanti.
+    @State private var base: NutGoalDraft?
+    private var draft: NutGoalDraft { NutGoalDraft(kcal: kcal, protein: protein, carbs: carbs, fat: fat, vis: NutVisibility(J(["visible": visible]))) }
+
     private func save() {
+        guard loaded else { return load() }
         do {
-            try core.run("nutrition.goals.set", ["date_from": core.today, "kcal": kcal, "protein": protein, "carbs": carbs, "fat": fat, "visible": visible])
+            if let base { _ = try draft.write(core, from: base) }
+            else { try core.run("nutrition.goals.set", ["date_from": core.today, "kcal": kcal, "protein": protein, "carbs": carbs, "fat": fat, "visible": visible]) }
             router.nutBack()
         } catch let e as CoreFailure { message = e.message } catch { message = "Non riesco a salvare." }
     }
@@ -186,7 +194,7 @@ struct NutPlanChooserScreen: View {
                 Text("Un piano è l'elenco di cosa mangiare nei prossimi giorni. Compare nei pasti come «previsto» e riempie la lista della spesa. Scegli da dove arriva.")
                     .nutFont(15).foregroundStyle(t.sub).padding(.top, 6)
             }
-            option(t, glyph: "pencil", title: "Lo faccio io", text: "Scegli tu gli alimenti dei prossimi giorni, pasto per pasto. Resta sul tuo telefono.", button: "Pianifica i pasti") { router.nutOpen("pianifica") }
+            option(t, glyph: "pencil", title: "Lo faccio io", text: "Scegli tu gli alimenti dei prossimi giorni, pasto per pasto.", button: "Pianifica i pasti") { router.nutOpen("pianifica") }
             option(t, glyph: "doc", title: "Ho già un piano", text: "Importi il file che hai. WellCraft lo mostra e lo usa per registrare, senza cambiarlo. Il file è un JSON con «author» e «items»: per ogni alimento data, pasto, nome e grammi.", button: plan["has_plan"].bool ? L10n.s("Apri il piano") : L10n.s("Importa il piano da un file")) { router.nutOpen("piano") }
             option(t, glyph: "link", title: "Lo creo con la mia IA", text: L10n.s("WellCraft non prepara piani: importa quello che crei con la tua IA. ") + (mcpOn
                    ? L10n.s("Il collegamento è acceso. Quando il piano ti va bene, scrivi nella chat: «importa il mio piano in WellCraft». WellCraft le chiede di mostrarti prima l'anteprima e di aspettare la tua conferma; il piano arriva qui con il segno «Scritto dalla tua IA».")
@@ -234,7 +242,7 @@ struct NutPlannerScreen: View {
                                     Spacer()
                                     Button { add(date: date, meal: meal) } label: {
                                         CraftIcon(name: "plus", size: 18).foregroundStyle(t.ink).frame(width: 44, height: 44).contentShape(Rectangle())
-                                    }.buttonStyle(CraftPressStyle(scale: 1)).accessibilityLabel("Aggiungi un alimento a \(meal.lowercased()) di \(offset == 0 ? "oggi" : Fmt.date(date, .weekday))")
+                                    }.buttonStyle(CraftPressStyle(scale: 1)).accessibilityLabel("Aggiungi un alimento a \(L10n.s(meal).lowercased()) di \(offset == 0 ? L10n.s("oggi") : Fmt.date(date, .weekday))")
                                 }
                                 ForEach(items, id: \.id) { it in
                                     HStack(spacing: 4) {

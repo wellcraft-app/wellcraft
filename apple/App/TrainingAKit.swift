@@ -461,8 +461,8 @@ func taClock(_ s: Int) -> String { String(format: "%d:%02d", max(0, s) / 60, max
 func taNum(_ v: Double?, digits: Int = 2) -> String { Fmt.n(v, digits: digits) }
 
 /// Legge un numero scritto a mano (accetta virgola e punto).
-func taParse(_ text: String) -> Double? {
-    Double(text.trimmingCharacters(in: .whitespaces).replacingOccurrences(of: ",", with: "."))
+func taParse(_ text: String, thousands: Bool = true) -> Double? {
+    Fmt.plain(text, thousands: thousands)
 }
 
 func taDismissKeyboard() {
@@ -519,6 +519,13 @@ struct TAInlineError: View {
 }
 
 extension CoreStore {
+    /// L'anteprima del riscaldamento. Se non riesce si dice perché, e la seduta resta com'è.
+    func taWarmup(_ workout: Int, _ exercise: Int) -> J? {
+        switch taTry("training.workout.warmup", ["workout_id": workout, "exercise_id": exercise, "preview": true]) {
+        case .success(let r): return r
+        case .failure(let f): failure = f; return nil
+        }
+    }
     /// Come `perform`, ma l'errore torna a chi chiama invece di finire nell'alert globale.
     func taTry(_ cmd: String, _ args: [String: Any] = [:]) -> Result<J, CoreFailure> {
         do { return .success(try run(cmd, args)) }

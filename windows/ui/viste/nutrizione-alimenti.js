@@ -2,7 +2,7 @@
 import { html, useEffect, useState } from "../terze/preact-htm.js";
 import { get, scrivi } from "../nucleo.js";
 import { s, f } from "../lingua.js";
-import { quanti } from "../formati.js";
+import { quanti, fuori } from "../formati.js";
 import { Scheda, Tasto, Segmenti, Menu, Modulo, Campo, Testo, Apribile, useBozza, usePausa } from "../componenti.js";
 import { TastoTestata, MenuTestata, CercaTestata } from "../bacheca.js";
 import { elimina } from "../annulla.js";
@@ -31,23 +31,25 @@ export function Alimenti() {
 function SchedaAlimento({ id, voce, via }) {
   // Una voce del catalogo diventa un alimento proprio solo quando si usa: fino ad allora si legge dalla riga dell'elenco.
   const mio = /^\d+$/.test(id), letto = get("nutrition.foods.get", { id: mio ? +id : 0 }), a = useUltimo(mio ? letto : voce) ?? {}, [pasto, setPasto] = useState("Pranzo"), [grammi, setGrammi] = useState(null), g = grammi ?? cifra(a.portion_g ?? 100);
-  const idSuo = async () => (mio ? +id : (await proprio(voce))?.id), riga = (nome, valore) => html`<div class="valore"><span>${s(nome)}</span><b>${valore}</b></div>`, gr = (v) => (v == null ? "—" : `${num(v, 1)} g`), q = vale(g);
+  const idSuo = async () => (mio ? +id : (await proprio(voce))?.id), riga = (nome, valore) => html`<div class="valore"><span>${s(nome)}</span><b>${valore}</b></div>`, gr = (v, cifre = 1) => (v == null ? "—" : `${num(v, cifre)} g`), q = vale(g);
   const aggiungi = async () => { const x = q > 0 && (await idSuo()); if (x) await scrivi("nutrition.diary.add", { date: giornoNut(), meal: pasto, items: [{ food_id: x, grams: q }] }); };
   if (!a.name) return null;
   return html`<div class="pila-lato"><header><h2 class="grande">${nomeDi(a)}</h2><small>${[a.brand, a.source && s(a.source)].filter(Boolean).join(" · ")}</small></header>
-    <${Scheda} titolo="Per 100 g" icona="scale" area="nutrition">${riga("Energia", `${num(a.kcal ?? 0)} kcal`)}${[["Proteine", "protein"], ["Carboidrati", "carbs"], ["Grassi", "fat"], ["Fibre", "fiber"], ["Zuccheri", "sugar"], ["Grassi saturi", "saturated"], ["Sale", "salt"]].map(([t, k]) => riga(t, gr(a[k])))}
+    <${Scheda} titolo="Per 100 g" icona="scale" area="nutrition">${riga("Energia", `${num(a.kcal ?? 0)} kcal`)}${[["Proteine", "protein"], ["Carboidrati", "carbs"], ["Grassi", "fat"], ["Fibre", "fiber"], ["Zuccheri", "sugar"], ["Grassi saturi", "saturated"], ["Sale", "salt"]].map(([t, k]) => riga(t, gr(a[k], k === "salt" ? 2 : 1)))}
       ${a.portion_g != null && html`<hr />${riga("Porzione", `${num(a.portion_g)} g${a.portion_name ? ` (${s(a.portion_name)})` : ""}`)}`}<//>
     <${Scheda} titolo=${aiPasti()} icona="piu-tondo" area="nutrition"><div class="fila"><span>${s("Pasto")}</span><${Menu} aria-label=${s("Pasto")} valore=${pasto} cambia=${setPasto} voci=${PASTI_MENU} /></div>
       <div class="fila" onKeyDown=${conInvio(aggiungi)}><${Cifra} nome="Quantità" c=${g} cambia=${setGrammi} /><span class="sub">g</span><span class="spazio" /><${Tasto} disabled=${!(q > 0)} onClick=${aggiungi}>${aggiungiAl()}<//></div><//>
     <div class="fila"><${Tasto} onClick=${async () => { const x = await idSuo(); if (x) await scrivi("nutrition.foods.favorite", { id: x, favorite: !a.favorite }); }}>${a.favorite ? "Togli dai preferiti" : "Aggiungi ai preferiti"}<//>${!!a.custom && html`<${Tasto} pericolo onClick=${async () => { if (await elimina("nutrition.foods.delete", { id: +id }, a.name)) via(); }}>Elimina<//>`}</div></div>`;
 }
+/** I limiti del nucleo, per 100 g. */
+const tetto = (k) => (k === "kcal" ? 900 : 1000);
 /** `bozza`: un prodotto di Open Food Facts a cui mancano dei valori, o il solo codice a barre. Un valore che manca resta vuoto, non zero. */
 export function NuovoAlimento({ fatto, bozza }) {
   const [nome, setNome] = useState(bozza?.name ?? ""), [marca, setMarca] = useState(bozza?.brand ?? ""), da = (k) => (bozza && bozza[k] == null ? { ...cifra(0), testo: "" } : cifra(bozza?.[k] ?? 0)), [x, setX] = useState(() => ({ kcal: da("kcal"), protein: da("protein"), carbs: da("carbs"), fat: da("fat"), portion_g: cifra(0) }));
   useBozza([nome, marca, ...Object.values(x).map((c) => c.testo)]);
-  const v = Object.fromEntries(Object.entries(x).map(([k, c]) => [k, vale(c)])), puo = nome.trim() && Object.values(v).every((y) => y !== null && y >= 0) && (!bozza || Object.values(x).every((c) => c.testo.trim() !== ""));
+  const v = Object.fromEntries(Object.entries(x).map(([k, c]) => [k, vale(c)])), puo = nome.trim() && Object.entries(v).every(([k, y]) => y !== null && y >= 0 && y <= tetto(k)) && (!bozza || Object.values(x).every((c) => c.testo.trim() !== ""));
   const salva = async () => { if (!puo) return; const a = { name: nome, kcal: v.kcal, protein: v.protein, carbs: v.carbs, fat: v.fat }; if (marca) a.brand = marca; if (v.portion_g > 0) a.portion_g = v.portion_g; for (const k of ["barcode", "fiber", "sugar", "saturated", "salt"]) if (bozza?.[k] != null) a[k] = bozza[k]; const r = await scrivi("nutrition.foods.save", a); if (r) fatto(r.id); };
   return html`<div class="modulo-lato" onKeyDown=${conInvio(salva)}><h2 class="grande">${s(bozza?.name ? "Completa i valori" : "Nuovo alimento")}</h2>${bozza?.name && html`<p class="sub">${s("Trovato su Open Food Facts, ma mancano dei valori. Completali dall’etichetta prima di salvare.")}</p><p class="sub">${s(FONTE)}</p>`}${bozza?.barcode && html`<p class="sub">${s("Codice a barre")} ${bozza.barcode}</p>`}<${Modulo}><${Campo} titolo="Nome"><${Testo} valore=${nome} cambia=${setNome} /><//><${Campo} titolo="Marca"><${Testo} valore=${marca} cambia=${setMarca} /><//>
-    ${[["kcal per 100 g", "kcal"], ["Proteine (g)", "protein"], ["Carboidrati (g)", "carbs"], ["Grassi (g)", "fat"], ["Porzione (g)", "portion_g"]].map(([t, k]) => html`<${Campo} key=${k} titolo=${t}><input type="text" inputmode="decimal" value=${x[k].testo} onFocus=${(e) => e.currentTarget.select()} onInput=${(e) => setX({ ...x, [k]: { ...x[k], testo: e.currentTarget.value } })} /><//>`)}<//>
+    ${[["kcal per 100 g", "kcal"], ["Proteine (g)", "protein"], ["Carboidrati (g)", "carbs"], ["Grassi (g)", "fat"], ["Porzione (g)", "portion_g"]].map(([t, k]) => html`<${Campo} key=${k} titolo=${t}><input type="text" inputmode="decimal" aria-invalid=${fuori(x[k].testo, tetto(k))} value=${x[k].testo} onFocus=${(e) => e.currentTarget.select()} onInput=${(e) => setX({ ...x, [k]: { ...x[k], testo: e.currentTarget.value } })} /><//>`)}<//>
     <footer class="comandi senza-margine"><span class="spazio" /><${Tasto} onClick=${() => fatto(null)}>Annulla<//><${Tasto} tipo="primario" disabled=${!puo} onClick=${salva}>Salva<//></footer></div>`;
 }

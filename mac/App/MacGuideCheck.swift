@@ -74,7 +74,13 @@ extension MacDeskCheck {
         for p in core.get("training.programs.list").array { _ = core.perform("training.programs.delete", ["id": p["id"].int ?? 0]) }
         nav.show(.trainHome); await wait(1); snap("allenamento-senza-scheda"); await press("Crea una scheda"); await wait(0.6); snap("guida-senza-schede"); check("senza schede: «Crea una scheda» apre la guida", on("mode")); await esc()
         plates()
-        nav.show(.trainStrength); nav.gym = true; await wait(1.5); snap("palestra"); check("dischi: con la virgola italiana e interi nel campo", elements().contains { $0.value == "25; 20; 15; 10; 5; 2,5; 1,25" }); await esc()
+        nav.show(.trainStrength); nav.gym = true; await wait(1.5); snap("palestra"); check("dischi: con la virgola italiana e interi nel campo", elements().contains { $0.value == "25; 20; 15; 10; 5; 2,5; 1,25" })
+        for (typed, want) in [("2,5", "2.5"), ("25,20", "25,20"), ("20; 2,5", "20,2.5")] {
+            guard let now = elements().first(where: { e in e.value.contains(";") || ["2,5", "25; 20"].contains(e.value) })?.value else { check("dischi: trovo il campo", false); break }
+            await rewrite(now, typed); main?.makeFirstResponder(nil); await wait(0.5)
+            check("dischi: scritto «\(typed)» si salva \(want)", core.setting("training.plates") == want)
+        }
+        core.perform("settings.delete", ["key": "training.plates"]); await esc()
     }
     private static func narrowGuide() async {
         main?.setContentSize(NSSize(width: 1000, height: 760)); await wait(1); await ask(); await type("\r", 36); await wait(0.6); snap("guida-stretta-obiettivo")

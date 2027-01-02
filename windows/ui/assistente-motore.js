@@ -6,8 +6,9 @@ import { aggiorna, calcola, leggi, controllaCambi, notifica, ricordo, nellApp } 
 import { s, f, nucleo } from "./lingua.js";
 import { oggi, adesso } from "./formati.js";
 import { annuncia } from "./annuncio.js";
-import { ia, PROGRAMMI, programma, modelli, etichetta, uguale, impara } from "./viste/impostazioni-ia-modelli.js";
-import { NOMI, PAGINE, PROPONI, confronta, consentita, impronta, istruzioni, letture, permessi, permessiAdesso, strumenti } from "./assistente-pagine.js";
+import { primaDiChiudere, chiediPrimaDiChiudere } from "./chiusura.js";
+import { ia, PROGRAMMI, alCambioIA, programma, modelli, etichetta, uguale, impara } from "./viste/impostazioni-ia-modelli.js";
+import { AREE, NOMI, PAGINE, PROPONI, confronta, consentita, impronta, istruzioni, letture, permessi, permessiAdesso, strumenti } from "./assistente-pagine.js";
 import { CONFRONTO, PARERI, areeDi, areeToccate, bastano, buona, cerca, chiusa, inCorso, limiti, perIlConfronto, perLaFinale, racconto } from "./assistente-ricerca.js";
 import { elimina as eliminaDavvero, righe as righeDi, scheda as schedaDi } from "./assistente-modifiche.js";
 import { Flusso, senzaSegni } from "./assistente-testo.js";
@@ -66,15 +67,22 @@ export class Domanda {
 // ── Una conversazione viva.
 class Chat {
   constructor(chat) {
-    Object.assign(this, { chat, id: chat.id, bozza: "", file: [], rifiuto: null, fila: [], corre: false, strumento: null, riprova: false, guasto: null, leggeva: null, inFondo: true, domande: [], poi: [], fermata: false, intera: false,
+    Object.assign(this, { chat, id: chat.id, bozza: "", correzione: null, file: [], prepara: 0, rifiuto: null, fila: [], corre: false, strumento: null, riprova: false, guasto: null, leggeva: null, inFondo: true, domande: [], poi: [], fermata: false, intera: false,
       turno: null, richiesta: null, viva: null, lavoro: null, da: 0, chi: null, ritentato: false, rifiuta: false, fatti: [], regole: null, via: false, scelta: false, invece: null, aperte: new Set() });
     this.flusso = new Flusso();
     // L'ultimo messaggio senza risposta: WellCraft si è chiusa a metà.
     if (chat.messages.at(-1)?.author === "person") this.guasto = intoppo("interrupted");
   }
   get vuota() { return !this.chat.messages.length; }
-  /** Niente da perdere chiudendola: non risponde, non ha messaggi in fila e, se ha una storia, nemmeno una bozza o allegati. */
-  get quieta() { return !this.corre && !this.fila.length && (this.vuota || (!this.bozza && !this.file.length)); }
+  /** C'è un testo, una correzione o un allegato non inviato, anche ancora in preparazione: sta solo in memoria. */
+  get aMeta() { return !!this.bozza.trim() || this.file.length > 0 || this.prepara > 0 || !!this.corretto; }
+  /** La correzione aperta, se dice qualcosa di diverso dal messaggio. */
+  get corretto() { const t = this.corregge; return t?.trim() && t !== this.chat.messages[this.ultimaDomanda].text ? t : ""; }
+  /** Il testo con cui si sta correggendo l'ultimo messaggio, o null. Resta qui cambiando sezione; se l'ultimo messaggio è un altro non vale più. */
+  get corregge() { const x = this.correzione; return x && this.chat.messages[this.ultimaDomanda]?.id === x.id ? x.testo : null; }
+  correggi(testo) { this.correzione = testo === null ? null : { id: this.chat.messages[this.ultimaDomanda]?.id, testo }; notifica(); }
+  /** Niente da perdere chiudendola: non risponde e non ha messaggi in fila, una bozza o allegati. */
+  get quieta() { return !this.corre && !this.fila.length && !this.aMeta; }
   /** La scheda che aspetta la persona. */
   get aspetta() { return this.chat.messages.findLast((m) => m.card?.state === "waiting")?.id ?? null; }
   /** Sta scrivendo la risposta, o un pezzo di risposta: il blocco del lavoro si ripiega. */
@@ -89,31 +97,51 @@ class Chat {
 
   // Allegati. `x`: {nome, byte, dati() → Blob}.
   async allega(l) {
-    this.rifiuto = null;
-    for (const x of l) {
-      if (this.file.length >= ALLEGATI) { this.rifiuto = f("Puoi allegare fino a %lld file per messaggio.", ALLEGATI); break; }
-      const r = await prendi(this.id, x); if (this.via) return;
-      if (r.ok) this.file.push(r.data); else this.rifiuto = r.perche;
-      notifica();
-    }
-    notifica();
+    this.rifiuto = null; this.prepara++;
+    try {
+      for (const x of l) {
+        if (this.file.length >= ALLEGATI) { this.troppi(); break; }
+        const r = await prendi(this.id, x); if (this.via) return;
+        if (r.ok) this.file.push(r.data); else this.rifiuto = r.perche;
+        notifica();
+      }
+    } finally { this.prepara--; notifica(); }
   }
+  troppi() { this.rifiuto = f("Puoi allegare fino a %lld file per messaggio.", ALLEGATI); }
   stacca(x) { this.file = this.file.filter((y) => y.id !== x.id); calcola("assistente.togli_allegato", { id: this.id, stored: x.stored }); notifica(); }
 
   // Un turno. Mentre risponde, il messaggio si mette in fila e si può togliere.
   manda(testo) {
     testo = testo.trim(); if ((!testo && !this.file.length) || this.via) return;
-    this.fila.push({ id: uuid(), testo, file: this.file, punto: motore.punto, pareri: motore.chiedePareri, intera: this.intera });
+    if (this.prepara > 0) return;   // un allegato non è ancora pronto: partendo adesso finirebbe nel messaggio dopo
+    // Togliendo messaggi dalla fila gli allegati si sommano: oltre il limite sceglie la persona quali tenere, o i primi non partirebbero senza dirlo.
+    if (this.file.length > ALLEGATI) { this.troppi(); return notifica(); }
+    // Chi dà un parere si fissa adesso: quando tocca a questo messaggio può essere aperta un'altra chat, con altri modelli.
+    this.fila.push({ id: uuid(), testo, file: this.file, punto: motore.punto, pareri: motore.chiedePareri ? motore.coppia.map((x) => ({ ...x })) : null, intera: this.intera });
     Object.assign(this, { bozza: "", file: [], rifiuto: null, intera: false }); notifica(); this.pompa();
   }
-  togli(q) { if (!this.fila.includes(q)) return; this.fila = this.fila.filter((x) => x !== q); if (!this.bozza) this.bozza = q.testo; this.file = [...this.file, ...q.file]; notifica(); }
+  togli(q) { if (!this.fila.includes(q)) return; this.fila = this.fila.filter((x) => x !== q); this.bozza = [q.testo, this.bozza].filter(Boolean).join("\n"); this.file = [...this.file, ...q.file]; notifica(); }
   /** Fa partire il primo in fila, se tocca a lui: una risposta per conversazione, e poche in tutto. */
-  pompa() { if (!this.corre && this.fila.length && motore.posto) this.vai(this.fila.shift()); }
+  pompa() {
+    if (this.corre || !this.fila.length || !motore.posto) return;
+    // Mentre aspettava la persona può aver spento la sua IA, o quel programma: il messaggio torna nel campo, non parte.
+    const no = (this.fila[0].pareri ?? [this.chat.pick]).find((x) => !ia.ammesso(x.kind)); if (no) return this.trattieni(no);
+    this.vai(this.fila.shift());
+  }
+  trattieni(chi) { this.tieni(); if (ia.scelta) this.rifiuto = f("Il messaggio non è partito: %@ non è attivo in WellCraft. Scegli un altro modello qui sotto.", programma(chi.kind).nome); notifica(); }
+  /** L'ultimo messaggio, messo nella conversazione e non partito, torna nel campo con i suoi allegati. */
+  ritira() {
+    const m = this.chat.messages, i = this.ultimaDomanda;
+    if (i >= 0 && i === m.length - 1) { const [q] = m.splice(i, 1); this.bozza = [q.text, this.bozza].filter(Boolean).join("\n"); this.file = [...(q.files ?? []), ...this.file]; if (m.at(-1)?.author === "line" && m.at(-1).text === f("Da qui risponde %@", etichetta(this.chat.pick))) m.pop(); }
+    this.corre = false; this.chi = null; this.tieni(); this.salva(); if (this.vuota) motore.passate = motore.passate.filter((x) => x.id !== this.id); notifica(); motore.prossimi();
+  }
   vai(q) {
+    // Una correzione lasciata aperta non vale più per l'ultimo messaggio: il suo testo torna nel campo.
+    if (this.corretto) this.bozza = [this.corretto, this.bozza].filter(Boolean).join("\n"); this.correzione = null;
     const prima = this.chat.messages.findLast((m) => m.by)?.by;
     if (!q.pareri && prima && !uguale(prima, this.chat.pick)) this.riga(f("Da qui risponde %@", etichetta(this.chat.pick)));
     this.chat.messages.push({ id: uuid(), author: "person", text: q.testo, at: ora(), files: q.file.length ? q.file : null, point: q.punto });
-    this.ritentato = false; this.inFondo = true; this.salva(); if (q.pareri) this.pareri(q.intera); else this.comincia();
+    this.ritentato = false; this.inFondo = true; this.salva(); if (q.pareri) this.pareri(q.intera, q.pareri); else this.comincia();
   }
   riga(x, dove = this.chat.messages.length) { this.chat.messages.splice(dove, 0, { id: uuid(), author: "line", text: x, at: ora() }); }
   get ultimaDomanda() { return this.chat.messages.findLastIndex((m) => m.author === "person"); }
@@ -130,11 +158,11 @@ class Chat {
   }
   /** Corregge l'ultimo messaggio e lo rimanda. */
   rimanda(testo) {
-    testo = testo.trim(); if (!this.siRifa || !testo) return;
+    testo = testo.trim(); if (!this.siRifa || !testo) return; this.correzione = null;
     const i = this.ultimaDomanda, era = this.chat.messages[i]; this.taglia(i);
     this.fatti.push("La persona ha corretto il suo ultimo messaggio: vale questo, non quello di prima.");
     this.chat.messages.push({ id: uuid(), author: "person", text: testo, at: ora(), files: era.files, point: motore.punto });
-    this.ritentato = false; this.salva(); const tutta = this.intera; this.intera = false; if (motore.chiedePareri) this.pareri(tutta); else this.comincia();
+    this.ritentato = false; this.salva(); const tutta = this.intera; this.intera = false; if (motore.chiedePareri) this.pareri(tutta, motore.coppia.map((x) => ({ ...x }))); else this.comincia();
   }
   taglia(da) {
     // Con lo scambio se ne va anche la prova di che cosa si era letto. Le sessioni che l'hanno visto si lasciano qui, prima di perderla:
@@ -148,11 +176,13 @@ class Chat {
     this.chat.messages = m.slice(0, da);
   }
   /** Si guarda che cosa c'è adesso: il programma, il server e i permessi. null: non si parte, e il perché è già detto. */
-  async controlla(k) {
+  async controlla(k, chi = [this.chat.pick]) {
     const [t, p] = await Promise.all([calcola("assistente.trova"), permessiAdesso(), pronta]);
     if (this.via) return null;
     if (t.ok) motore.trovati = t.data;
     if (this.fermata) { this.corre = false; this.chi = null; this.tieni(); notifica(); motore.prossimi(); return null; }
+    // Spenta, o l'area chiusa, mentre si guardava o mentre il messaggio era in fila.
+    if (!chi.every((x) => ia.ammesso(x.kind)) || !consentita(this.chat.page, p)) { this.ritira(); return null; }
     const no = !t.ok ? "server" : k && !t.data[k] ? "missing" : !t.data.server ? "server" : null;
     if (no) { this.blocca(intoppo(no)); return null; }
     return p;
@@ -171,13 +201,13 @@ class Chat {
     const sistema = istruzioni(this.chat.page, p), segno = impronta(sistema), serrata = chiusa(this.chat, p), vecchia = this.chat.known[k];
     if (vecchia && vecchia.rules !== segno && (k === "chatgpt" || serrata)) { delete this.chat.known[k]; calcola("assistente.dimentica", { programma: k, sessione: vecchia.session, id: this.id }); }
     this.regole = segno;
-    const nota = this.chat.known[k], da = nota ? m.findIndex((x) => x.id === nota.seen) + 1 : 0, fino = Math.min(i, serrata?.da ?? i), persi = da < fino ? m.slice(da, fino) : [], { testo: storia, restano } = racconto(persi);
+    const nota = this.chat.known[k], da = nota ? m.findIndex((x) => x.id === nota.seen) + 1 : 0, fino = Math.min(i, serrata?.da ?? i), persi = da < fino ? m.slice(da, fino) : [], { testo: storia, restano, file: vecchi } = racconto(persi);
     // Si dice quando il programma non sa davvero qualcosa che c'è sopra.
     const tenute = m.slice(Math.min(i, Math.max(da, fino)), i).some((x) => x.author !== "line") ? serrata?.aree ?? [] : [];
     if (restano > 0) this.riga(f("%@ riceve gli ultimi messaggi: i primi %lld restano fuori.", etichetta(chi), restano), i++);
     if (tenute.length) this.riga(f("%@ non riceve ciò che riguarda %@: adesso è chiuso.", etichetta(chi), tenute.map(s).join(", ")), i++);
     const q = m[i], timbro = `[WellCraft: oggi è ${oggi()}, ore ${adesso()}.${q.point ? ` La persona è in: ${q.point}.` : ""}${this.fatti.length ? " " + this.fatti.join(" ") : ""}]\n\n`;
-    const file = [...persi.flatMap((x) => x.files ?? []), ...(q.files ?? [])].slice(-ALLEGATI);
+    const file = [...vecchi, ...(q.files ?? [])].slice(-ALLEGATI);
     // I pareri già raccolti su questa domanda: chi risponde li legge senza nomi e decide.
     let pareri = ""; const n = m.findLastIndex((x) => x.pair);
     if (n > i && bastano(m[n].pair) && !this.sigillata(n, p)) { pareri = perLaFinale(m[n].pair.sides); m[n].pair.decided = false; }
@@ -192,31 +222,40 @@ class Chat {
   /** La conversazione ha toccato Salute o il Diario: a chi dà un parere va solo la domanda, salvo che la persona dica altro per quella volta. */
   get delicata() { const a = areeToccate(this.chat); return !this.vuota && (a.has("health") || a.has("mind")); }
   /** Il turno conta come uno solo. Le risposte stanno in un messaggio; le sessioni si tolgono subito, e chi continua riceve il racconto. */
-  async pareri(tutta) {
-    Object.assign(this, { guasto: null, strumento: null, fermata: false, corre: true }); const chi = motore.coppia.map((x) => ({ ...x })), turno = (this.turno = uuid()); notifica();
-    const p = await this.controlla(null); if (!p || this.turno !== turno) return;
+  async pareri(tutta, chi) {
+    Object.assign(this, { guasto: null, strumento: null, fermata: false, corre: true }); const turno = (this.turno = uuid()); notifica();
+    const p = await this.controlla(null, chi); if (!p || this.turno !== turno) return;
     const m = this.chat.messages, i = this.ultimaDomanda, q = m[i], prima = m.slice(0, i), delicata = prima.length > 0 && this.delicata;
     // Prima di passare qualcosa si guardano i permessi di adesso: ciò che riguarda un'area chiusa non parte, per nessuno.
-    const passato = prima.slice(0, Math.min(i, chiusa(this.chat, p)?.da ?? i)), { testo: storia, restano } = racconto(passato), sola = delicata && !tutta && chi.length > 1;
+    const passato = prima.slice(0, Math.min(i, chiusa(this.chat, p)?.da ?? i)), { testo: storia, restano, file: vecchi } = racconto(passato), sola = delicata && !tutta && chi.length > 1;
     const timbro = `[WellCraft: oggi è ${oggi()}, ore ${adesso()}.${q.point ? ` La persona è in: ${q.point}.` : ""}]\n\n`, lettere = "ABCD".slice(0, chi.length).split("");
     for (let a = lettere.length - 1; a > 0; a--) { const b = crypto.getRandomValues(new Uint32Array(1))[0] % (a + 1); [lettere[a], lettere[b]] = [lettere[b], lettere[a]]; }
     const due = { id: uuid(), author: "ai", text: "", at: ora(), open: p.aperte, pair: { sides: chi.map((x, k) => ({ by: x, letter: lettere[k], text: "", read: [], running: true })), alone: sola || null } }, lati = due.pair.sides;
     if (restano > 0) this.riga(f("Ricevono gli ultimi messaggi: i primi %lld restano fuori.", restano));
     m.push(due); this.salva();
-    const sistema = istruzioni(this.chat.page, p), dati = letture(this.chat.page, p), vecchi = passato.flatMap((x) => x.files ?? []);
+    const sistema = istruzioni(this.chat.page, p), dati = letture(this.chat.page, p);
     this.domande = chi.map((x, k) => new Domanda(x, { cresce: (t) => { lati[k].text = t; notifica(); }, finita: (g) => this.finitoUno(due, k, g) }));
-    this.poi = this.domande.map((d, k) => () => {
+    this.poi = this.domande.map((d, k) => async () => {
       const cieca = sola && k > 0; lati[k].queued = null;   // chi risponde in questa chat la conversazione la conosce già
+      // Mentre aspettava il suo posto la persona può aver fermato tutto, spento quel programma o chiuso un'area: la richiesta era pronta con i permessi di prima.
+      const ora = await permessiAdesso(), no = this.fermata || this.via ? { tipo: "stopped" } : this.revocata(chi[k], cieca ? [] : passato, dati, p, ora); if (no) return this.finitoUno(due, k, no);
       d.chiedi({ conversazione: this.id, testo: (cieca ? "" : storia) + timbro + (q.text || "Guarda gli allegati."), sistema: sistema + limiti(cieca), strumenti: dati, file: [...(cieca ? [] : vecchi), ...(q.files ?? [])].slice(-ALLEGATI) });
     });
     const subito = Math.max(1, PER_VOLTA - [...motore.vive.values()].filter((x) => x !== this && x.corre).length);
     lati.forEach((x, k) => { if (k >= subito) x.queued = true; });
     for (let k = 0; k < Math.min(subito, chi.length); k++) this.poi.shift()(); notifica();
   }
+  /** Perché una richiesta preparata con i permessi `p` adesso non può più partire; null se può. Conta ciò che porta con sé: la pagina, i messaggi e gli strumenti. */
+  revocata(chi, messaggi, dati, p, ora) {
+    if (!ia.ammesso(chi.kind)) return { tipo: "closed", detto: f("Non partita: %@ non è attivo in WellCraft", programma(chi.kind).nome) };
+    const chiuse = AREE.filter(([a]) => p.ha(a, "read") && !ora.ha(a, "read")); if (!chiuse.length) return null;
+    const toccate = areeToccate({ page: this.chat.page, carried: messaggi.length ? this.chat.carried : [], messages: messaggi }), restano = letture(this.chat.page, ora);
+    return consentita(this.chat.page, ora) && !chiuse.some(([a]) => toccate.has(a)) && dati.every((t) => restano.includes(t)) ? null : { tipo: "closed", detto: f("Non partita: adesso è chiuso %@", chiuse.map((x) => s(x[1])).join(", ")) };
+  }
   finitoUno(due, k, g) {
     const x = due.pair.sides[k], d = this.domande[k]; x.running = false;
     if (d) { x.read = d.letti; if (!g) x.text = d.testo; }
-    if (g) x.failed = g.tipo === "stopped" ? s("Fermata") : paroleGuasto(g, x.by).titolo;
+    if (g) x.failed = g.detto ?? (g.tipo === "stopped" ? s("Fermata") : paroleGuasto(g, x.by).titolo);
     if (!this.fermata) this.poi.shift()?.(); notifica();
     if (inCorso(due.pair)) return;
     if (!this.fermata && !this.via && bastano(due.pair) && ia.finaleSempre && !this.sigillata(this.chat.messages.indexOf(due), permessi())) { this.domande = []; this.salva(); return this.comincia(); }
@@ -335,7 +374,8 @@ class Chat {
   /** Dopo uno stop o un intoppo la fila non parte da sola: torna nel campo, da rileggere. */
   tieni() { if (!this.fila.length) return; this.bozza = [...this.fila.map((q) => q.testo), this.bozza].filter(Boolean).join("\n"); this.file = [...this.file, ...this.fila.flatMap((q) => q.file)]; this.fila = []; }
   ferma() {
-    if (!this.corre) return;
+    this.tieni();   // anche se non sta rispondendo: «Non usarla più qui» vale pure per chi aspetta il suo turno
+    if (!this.corre) return notifica();
     if (this.richiesta) this.rispondi("no");
     this.fermata = true; if (this.turno) ferma(this.turno);
     // Chi è ancora in fila non è mai partito: si chiude qui.
@@ -393,17 +433,18 @@ class Chat {
     calcola("assistente.rispondi", { turno: r.turno, richiesta: r.id, decisione: d });
   }
   /** Com'è finita: le righe vere, per annullare proprio quelle. */
-  async scritta(id, v, r) {
+  async scritta(id, v, r) { try { await this.esito(id, v, r); } finally { motore.scritto(this); } }   // comunque vada, chi aspetta di scrivere non resta fermo
+  async esito(id, v, r) {
     if (this.richiesta === r) this.richiesta = null;
-    const c = this.scheda(id), e = v.esito, x = {}; if (!c) return motore.scritto(this);
+    const c = this.scheda(id), e = v.esito, x = {}; if (!c) return;
     if (!e) {
       // Senza una risposta partita non può aver scritto niente.
       if (c.state === "writing" && v.risposta) Object.assign(x, { state: "failed", error: s(INCERTA) }); else if (["waiting", "writing"].includes(c.state)) x.state = "expired";
     } else {
       const l = e.changes ?? [], bene = e.ok === true || e.ok === 1; Object.assign(x, { flip: l.length ? e.flip ?? null : null, state: bene ? "done" : "failed", program: schedaDi(l) });
-      if (!bene) { x.error = e.error ? nucleo(e.error) : null; if (l.length) x.rows = await righeDi(l); }
+      if (!bene) { x.error = e.error ? nucleo(e.error) : null; if (l.length) try { x.rows = await righeDi(l); } catch (errore) { console.error(errore); } }   // senza, restano le righe della conferma
     }
-    this.cambiaScheda(id, x); controllaCambi(); motore.scritto(this);
+    this.cambiaScheda(id, x); controllaCambi();
   }
   annulla(id) { const c = this.scheda(id); if (c?.flip && ["done", "failed"].includes(c.state)) this.gira(id, true); }
   /** Rimette le stesse modifiche, senza chiederle di nuovo alla tua IA. */
@@ -417,7 +458,7 @@ class Chat {
     // Una riga tolta e rimessa ha un numero nuovo: la scheda si ritrova dal nome.
     if (!indietro && c.program) { const l = (await leggi("training.programs.list")) ?? []; if (!l.some((p) => p.id === c.program)) x.program = l.find((p) => p.name === c.rows[0]?.title)?.id ?? null; }
     this.cambiaScheda(id, { error: null, ...x }); this.fatti.push(indietro ? ANNULLATE : "La persona ha ripristinato le modifiche che aveva annullato: ora ci sono di nuovo.");
-    aggiorna(); annuncia(s(indietro ? "Annullato" : "Ripristinato"));
+    aggiorna(); annuncia(s(indietro ? "undo.done" : "Ripristinato"));
   }
   salva(tocca = true) { if (tocca) this.chat.updated = ora(); motore.conserva(this.chat); }
 }
@@ -482,7 +523,8 @@ export const motore = {
     const [t, c] = await Promise.all([calcola("assistente.trova"), calcola("assistente.conversazioni"), leggi("privacy.get")]); this.preparando = false;
     if (t.ok) this.trovati = t.data;
     if (!c.ok) return void setTimeout(() => this.prepara(), 2000);
-    this.passate = c.data.map(assestata); this.caricate = true; notifica();
+    this.passate = c.data.filter((x) => x.messages?.length).map(assestata);   // vuota: il suo solo messaggio non era partito
+     this.caricate = true; notifica();
   },
   async guarda() { const t = await calcola("assistente.trova"); if (t.ok) this.trovati = t.data; await ia.guarda(); this.assesta(); },
   /** Dopo un cambio fatto nelle Impostazioni: un altro programma ferma le risposte di quello di prima, e le chat vuote seguono il predefinito. */
@@ -526,6 +568,8 @@ export const motore = {
   pagina: "today", chat: {}, vive: new Map(), passate: [],
   /** Tutte, com'è ciascuna adesso, senza quelle eliminate. */
   get tutte() { return this.passate.map((c) => this.vive.get(c.id)?.chat ?? c); },
+  /** Le conversazioni mai cominciate in cui è rimasto qualcosa da inviare: non sono fra le passate, ma si devono ritrovare. */
+  get sospese() { return [...this.vive.values()].filter((t) => t.vuota && (t.aMeta || t.fila.length > 0) && this.chat[t.chat.page] !== t).map((t) => t.chat); },
   get corrente() { return this.parla(this.pagina); },
   parla(p) {
     if (this.chat[p]) return this.chat[p];
@@ -551,8 +595,8 @@ export const motore = {
   },
   fresca() {
     const p = this.pagina, c = this.chat[p];
-    // Già vuota: si riparte dal predefinito, come in una nuova.
-    if (c?.vuota && c.quieta) { const [x, invece] = this.iniziale(p); c.scelta = false; c.scegli(x); c.invece = invece || null; } else this.metti(this.nuova(p), p);
+    // Già vuota: si riparte dal predefinito, come in una nuova. Ciò che è scritto nel campo resta.
+    if (c?.vuota && !c.corre && !c.fila.length) { const [x, invece] = this.iniziale(p); c.scelta = false; c.scegli(x); c.invece = invece || null; } else this.metti(this.nuova(p), p);
     this.chiamaFuoco();
   },
   apri(c) { this.metti(this.ravviva(c), c.page); this.pagina = c.page; this.elenco = false; notifica(); },
@@ -565,22 +609,34 @@ export const motore = {
   /** Una scrittura per volta per ogni conversazione, e per ultima sempre la più recente. */
   sulDisco(c) {
     const x = salvando.get(c.id); if (x) { x.ancora = true; return; }
-    const io = { ancora: true }; salvando.set(c.id, io);
+    const io = { ancora: true, guasto: false, sveglia: null }; salvando.set(c.id, io);
     io.fatto = (async () => {
+      let pausa = 2000;
       while (io.ancora && !io.via) {
         io.ancora = false; const copia = J(c); for (const m of copia.messages) for (const y of m.work?.steps ?? []) delete y.call;
-        await calcola("assistente.salva", { conversazione: copia });
+        const r = await calcola("assistente.salva", { conversazione: copia }); io.guasto = !r.ok;
+        if (r.ok || io.via) { pausa = 2000; continue; }
+        // Sul disco c'è ancora quella di prima: si dice una volta, e si riprova finché non riesce.
+        io.ancora = true; if (!this.detto) { this.detto = true; this.avanzo = s("Non riesco a salvare la conversazione su questo PC: forse il disco è pieno. Riprovo da sola. Se chiudi WellCraft adesso, gli ultimi messaggi si perdono."); notifica(); }
+        await new Promise((f) => { const t = setTimeout(f, pausa); io.sveglia = () => { clearTimeout(t); f(); }; }); io.sveglia = null; pausa = Math.min(pausa * 2, 60000);
       }
-      salvando.delete(c.id);
+      salvando.delete(c.id); if (!salvando.size) this.detto = false;
     })();
   },
+  /** Prima di chiudere: ogni conversazione si prova a scrivere ancora una volta. Falso se una non ci riesce. */
+  async alSicuro() {
+    for (const io of salvando.values()) { io.guasto = false; io.sveglia?.(); }
+    while ([...salvando.values()].some((io) => !io.guasto)) await new Promise((f) => setTimeout(f, 20));
+    return !salvando.size;
+  },
   async rimuovi(c) {
-    c = this.vive.get(c.id)?.chat ?? c; this.vive.get(c.id)?.fine(); this.vive.delete(c.id);
-    const io = salvando.get(c.id); if (io) { io.via = true; await io.fatto; }
+    const t = this.vive.get(c.id), resta = t && { correzione: t.correzione, bozza: [...t.fila.map((q) => q.testo), t.bozza].filter(Boolean).join("\n"), file: [...t.file, ...t.fila.flatMap((q) => q.file)] };
+    c = t?.chat ?? c; t?.fine(); this.vive.delete(c.id);
+    const io = salvando.get(c.id); if (io) { io.via = true; io.sveglia?.(); await io.fatto; }
     const sessioni = Object.fromEntries(Object.entries(c.known ?? {}).map(([k, v]) => [k, v.session]));
     this.passate = this.passate.filter((x) => x.id !== c.id); if (this.chat[c.page]?.id === c.id) this.metti(this.nuova(c.page), c.page); notifica();
     const r = await calcola("assistente.elimina", { id: c.id, sessioni });
-    if (!r.ok) { this.passate = [c, ...this.passate].sort((a, b) => b.updated - a.updated); this.avanzo = s("Non riesco a eliminare questa conversazione. Riprova."); }
+    if (!r.ok) { this.passate = [c, ...this.passate].sort((a, b) => b.updated - a.updated); this.avanzo = s("Non riesco a eliminare questa conversazione. Riprova."); this.sulDisco(c); if (resta?.correzione || resta?.bozza || resta?.file.length) Object.assign(this.ravviva(c), resta); }   // com'era: ciò che mancava sul disco si riprova a scrivere
     // Anche ogni programma ne tiene una copia: si chiede a lui di toglierla.
     else if (r.data?.resta?.length) this.avanzo = f("Da WellCraft è eliminata. %@ ne tiene una copia sua, che da qui non sono riuscita a togliere: puoi eliminarla da lì.", programma(r.data.resta[0]).programma);
     notifica(); this.prossimi();
@@ -589,7 +645,7 @@ export const motore = {
   svuotato() { for (const c of this.tutte) if (conEliminati(c)) { senzaEliminati(c); this.sulDisco(c); } notifica(); },
   /** Dopo «Cancella tutto»: i file li ha già tolti il nucleo, qui si dimentica il resto. */
   azzera() {
-    for (const c of this.vive.values()) c.fine(); salvando.forEach((x) => (x.via = true));
+    for (const c of this.vive.values()) c.fine(); salvando.forEach((x) => { x.via = true; x.sveglia?.(); });
     Object.assign(this, { vive: new Map(), chat: {}, passate: [], scrittore: null, codaScrive: [], pagina: "today", elenco: false, sopra: false, scelto: null });
     ricordo.scrivi("assistant.kind", null); PROGRAMMI.forEach((p) => ricordo.scrivi("assistant.checked." + p.id, null)); Object.keys(PAGINE).forEach((p) => ricordo.scrivi("assistant.current." + p, null)); notifica();
   },
@@ -607,4 +663,7 @@ export const motore = {
   scritto(c) { if (this.scrittore === c.id) { this.scrittore = null; this.tocca(); } },
   tocca() { while (this.scrittore === null && this.codaScrive.length) { const [c, vai] = this.codaScrive.shift(); this.scrittore = c.id; if (!vai()) this.scrittore = null; } },
 };
-
+alCambioIA(() => motore.segui()); primaDiChiudere(() => motore.alSicuro());
+// I messaggi in fila stanno solo in memoria: entrano nella conversazione quando tocca a loro.
+chiediPrimaDiChiudere(() => [...motore.vive.values(), ...Object.values(motore.chat)].some((t) => t.fila.length) && "Nella chat ci sono messaggi in fila, non ancora partiti.");
+chiediPrimaDiChiudere(() => [...new Set([...motore.vive.values(), ...Object.values(motore.chat)])].some((t) => t.aMeta) && "Nella chat c’è un testo o un allegato non inviato.");

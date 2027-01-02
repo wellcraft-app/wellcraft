@@ -314,7 +314,7 @@ struct HealthListSheet: View {
                     // La barra della finestra resta sotto il foglio: ciò che si elimina qui si rimette da qui.
                     if let i = undo.item {
                         Text(verbatim: i.said).deskType(.body).lineLimit(1)
-                        Button("Annulla") { undo.undo(core) }.buttonStyle(.deskLink)
+                        Button("undo.action") { undo.undo(core) }.buttonStyle(.deskLink)
                     }
                     Spacer(minLength: 12)
                     if token == nil { Button("Chiudi", action: close).deskCancel() }
@@ -667,10 +667,7 @@ struct HealthValues: View {
         case .body: UndoCenter.shared.remove(core, "training.body.delete", ["id": r.id], name: name)
         case .sleep:
             // Il cestino non comprende il sonno: «Annulla» riscrive la notte com'era, orari compresi.
-            let old = core.get("sleep.list", ["from": r.at, "to": r.at]).array.first?.dict ?? [:]
-            UndoCenter.shared.close(core)
-            guard core.perform("sleep.delete", ["date": r.at]) != nil else { return }
-            UndoCenter.shared.offer(core, name: name) { core.perform("sleep.save", old.filter { !($0.value is NSNull) }) }
+            _ = SleepTimes.remove(core, r.at, name: name)
         }
     }
 }
@@ -865,6 +862,8 @@ struct HealthVisitDetail: View {
     let ask: (HealthSheet) -> Void
     @EnvironmentObject private var core: CoreStore
     @Environment(\.colorScheme) private var scheme
+    /// La visita di cui si è appena scelto l'avviso.
+    @State private var picked: Int?
     @State private var kind = "question"
     @State private var text = ""
     @State private var editing: Int?
@@ -912,6 +911,7 @@ struct HealthVisitDetail: View {
     @ViewBuilder private func reminder(_ a: J) -> some View {
         let minutes = Binding(get: { a["reminder_min"].int ?? 0 }, set: { m in
             var x: [String: Any] = ["id": id]; if m != 0 { x["reminder_min"] = m }
+            picked = id
             if core.perform("health.appointments.reminder", x) != nil, m != 0 { MacHealthAlerts.changed(core, ask: true) }
         })
         VStack(alignment: .leading, spacing: 6) {
@@ -919,7 +919,9 @@ struct HealthVisitDetail: View {
                 Text("Promemoria").deskType(.body, .semibold).accessibilityHidden(true)
                 DeskPick { HealthReminderPick(minutes: minutes) }
             }
-            if minutes.wrappedValue != 0 { HealthReminderNote() }
+            if minutes.wrappedValue != 0 {
+                HealthReminderNote(mute: healthTime.date(from: String(a["starts_at"].str.prefix(19))).flatMap { MoreReminders.mute(visit: $0, minutes: minutes.wrappedValue, now: healthTime.date(from: "\(core.today)T\(core.nowTime):00") ?? Date(), prefs: core.prefs) }, fresh: picked == id)
+            }
         }
     }
 
@@ -1114,7 +1116,7 @@ struct HealthDocumentsCard: View {
         if let l = links.first {
             out.append(String(localized: "Per: \(l.visit.title), \(HealthDays.inText(l.visit.when, today: core.today))"))
             if links.count > 1 { out.append(links.count == 2 ? L10n.s("e un’altra visita") : String(localized: "e altre \(links.count - 1) visite")) }
-        } else { out += [L10n.s(d["kind"].str), d["facility"].str] }
+        } else { out += [L10n.kind(d["kind"].str), d["facility"].str] }
         if !here { out.append(L10n.s(d["file_path"].str.isEmpty ? "Senza file" : "Il file è su un altro dispositivo")) }
         if (d["shared"].int ?? 0) > 0 { out.append(L10n.s("Condiviso")) }
         return out.filter { !$0.isEmpty }.joined(separator: " · ")

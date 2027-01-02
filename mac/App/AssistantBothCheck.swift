@@ -86,6 +86,16 @@ extension MacDeskCheck {
         check("tre pareri: quattro risposte e quella finale", pair?.sides.filter(\.good).count == 4 && pair?.decided == true && turns.count == 5 && Set(pair?.sides.map(\.id) ?? []) == ["A", "B", "C", "D"])
         how("lenta"); ai.send("Fermatevi"); _ = await until { pair?.sides.contains { !$0.text.isEmpty } == true }; ai.stop(); await idle()
         check("tre pareri: «Ferma» ferma anche chi è in fila, e niente risposta finale", pair?.sides.allSatisfy { !$0.running && $0.failed != nil } == true && pair?.decided == nil && turns.count == 3 && !ai.running)
+        // Mentre il quarto aspetta si chiude un'area: la sua richiesta, già scritta, non parte.
+        Assistant.finalAlways = false; how("lenta"); ai.send("Chi è in fila?"); _ = await until { pair?.sides.contains { !$0.text.isEmpty } == true }
+        allow(["training", "nutrition", "health"]); await idle()
+        check("tre pareri: chiusa un'area, chi è in fila non parte e si dice", turns.count == 3 && pair?.sides.filter { $0.failed?.isEmpty == false && $0.text.isEmpty && $0.queued == nil }.count == 1 && pair?.sides.filter(\.good).count == 3 && !ai.running)
+        allow(["training", "nutrition", "health", "mind"]); Assistant.finalAlways = true; await ai.look(); await wait()
+        // Lo stesso con la risposta finale: chi si chiude da sé la fa partire, e ne parte una sola.
+        how("lenta"); ai.send("Chi è in fila, e poi?"); _ = await until { pair?.sides.contains { !$0.text.isEmpty } == true }
+        allow(["training", "nutrition", "health"]); await idle()
+        check("tre pareri: chiuso da sé chi è in fila, la risposta finale parte una volta sola (\(turns.count))", turns.count == 4 && pair?.decided == true && pair?.sides.filter(\.good).count == 3 && !ai.running)
+        allow(["training", "nutrition", "health", "mind"]); await ai.look(); await wait()
 
         // Dalla pagina generale: una risposta nata dal Diario e l'allegato di allora non arrivano all'altro programma.
         nav.show(.todayDay); await wait(1); ai.fresh(); ai.choose(AssistantModels.remembered(.claude)); Assistant.finalAlways = false; ai.asksBoth = false; await wait()

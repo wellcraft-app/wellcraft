@@ -17,6 +17,9 @@ fn run(c: &Connection, cmd: &str, args: Value) -> Value {
 fn one(c: &Connection, sql: &str) -> i64 {
     c.query_row(sql, [], |r| r.get(0)).unwrap()
 }
+fn text(c: &Connection, sql: &str) -> String {
+    c.query_row(sql, [], |r| r.get(0)).unwrap()
+}
 fn clock(ahead_ms: i64) -> String {
     format!("{:015}.{:010}.{OTHER}", now_ms() + ahead_ms, 0)
 }
@@ -142,6 +145,35 @@ fn what_stays_on_the_device_does_not_arrive_from_a_packet() {
     let before = one(&a, "SELECT COUNT(*) FROM exercises");
     let _ = apply(&a, &packet(vec![put("exercises", "es-1", &clock(0), json!({ "name": "Esercizio di prova", "custom": 0 }))], json!({})));
     assert_eq!(one(&a, "SELECT COUNT(*) FROM exercises"), before);
+}
+
+/// La bozza di una scheda ha nella chiave l'id di questo dispositivo: altrove sarebbe la bozza di un'altra scheda.
+#[test]
+fn a_program_draft_stays_on_its_device() {
+    let a = dev();
+    let has = |c: &Connection, k: &str| one(c, &format!("SELECT COUNT(*) FROM training_state WHERE key = '{k}'"));
+    let keys = ["program.draft", "program.draft.7", "program.draft.mac.7", "program.draft.mac.elenco"];
+    for k in keys {
+        run(&a, "training.state.set", json!({ "key": k, "value": { "name": "Bozza inventata" } }));
+    }
+    run(&a, "training.state.set", json!({ "key": "progression.fill", "value": false }));
+    // Una bozza registrata da una versione che la mandava ancora: non esce nemmeno lei, e toglierla non avvisa nessuno.
+    let gid = "training_state|program.draft.7";
+    assert_eq!(text(&a, "SELECT gid FROM training_state WHERE key = 'progression.fill'"), "training_state|progression.fill", "il gid dice la chiave");
+    a.execute("UPDATE training_state SET gid = ?3, hlc = ?1, origin = ?2 WHERE key = 'program.draft.7'", (clock(0), device_id(&a).unwrap(), gid)).unwrap();
+    a.execute("INSERT INTO _sync_log (tbl, gid, op, hlc, origin) VALUES ('training_state', ?1, 'put', ?2, ?3)", (gid, clock(0), device_id(&a).unwrap())).unwrap();
+    let sent = run(&a, "sync.export_since", json!({ "since": 0 })).to_string();
+    assert!(sent.contains("progression.fill"), "il resto parte");
+    assert!(!sent.contains("program.draft"), "le bozze no");
+    // In arrivo: né una bozza nuova, né la cancellazione di quella che c'è.
+    let _ = apply(&a, &packet(vec![
+        put("training_state", "training_state|program.draft.9", &clock(1000), json!({ "key": "program.draft.9", "value": "{}" })),
+        json!({ "tbl": "training_state", "gid": gid, "op": "del", "hlc": clock(2000), "origin": OTHER }),
+    ], json!({})));
+    assert_eq!(has(&a, "program.draft.9"), 0);
+    for k in keys {
+        assert_eq!(has(&a, k), 1, "{k} resta");
+    }
 }
 
 #[test]

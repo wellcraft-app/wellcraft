@@ -435,7 +435,7 @@ fn an_archive_of_the_previous_version_opens_and_keeps_everything() {
     run(&c, "system.load_demo", json!({}));
     old_plan(&c);
     let dump = store::export_all(&c).unwrap();
-    c.execute_batch("ALTER TABLE workouts DROP COLUMN plan_session_id; ALTER TABLE program_days DROP COLUMN weekdays; DROP TABLE activity_plan_sessions; DROP TABLE activity_plans;
+    c.execute_batch("ALTER TABLE _sync_peers DROP COLUMN slot; ALTER TABLE workouts DROP COLUMN plan_session_id; ALTER TABLE program_days DROP COLUMN weekdays; DROP TABLE activity_plan_sessions; DROP TABLE activity_plans;
         DELETE FROM migrations WHERE area = 'plans'; DELETE FROM migrations WHERE area = 'sync' AND version = (SELECT MAX(version) FROM migrations WHERE area = 'sync');
         UPDATE _sync_link SET state = 'linked', want_full = 0;").unwrap();
     for _ in 0..2 {
@@ -613,5 +613,100 @@ fn the_texts_never_speak_of_pain_or_diagnosis() {
         for w in ["dolor", "diagnos", "infortun", "anabolic", "aerobic", "in ritardo", "terapi", "prevenzion"] {
             assert!(!t.contains(w), "{w}");
         }
+    }
+}
+
+/// Un modulo aperto salva l'elenco intero: con `expected` non copre ciò che intanto ha scritto un altro.
+#[test]
+fn a_form_opened_before_does_not_cover_what_the_ai_wrote_meanwhile() {
+    let c = db();
+    let id = run(&c, "plans.save", three([json!([1]), json!([]), json!([])]))["id"].clone();
+    let get = || run(&c, "plans.get", json!({ "id": id }));
+    let opened = get();
+    assert_eq!(opened["revision"], get()["revision"]);
+    let form = |p: &Value, name: &str| json!({ "id": id, "area": "cardio", "name": name, "sessions": p["sessions"], "expected": p["revision"] });
+    // L'IA aggiunge una seduta mentre il modulo è aperto.
+    let mut more = opened["sessions"].as_array().unwrap().clone();
+    more.push(json!({ "name": "Aggiunta dall'IA", "sport": "run", "target_s": 1200 }));
+    run(&c, "plans.apply", json!({ "plan": { "id": id, "area": "cardio", "name": opened["name"], "sessions": more }, "preview": false, "expected": opened["revision"] }));
+    let now = get();
+    assert_ne!(now["revision"], opened["revision"]);
+    assert_eq!(code(&c, "plans.save", form(&opened, "Nome del modulo")), "changed");
+    assert_eq!(get(), now, "non ha scritto niente");
+    // Riaperto, si salva; la risposta porta la revisione nuova, e «Annulla» la usa.
+    let saved = run(&c, "plans.save", form(&now, "Nome del modulo"));
+    assert_eq!(saved["revision"], get()["revision"]);
+    // Attivarlo non cambia ciò che il modulo riscrive.
+    run(&c, "plans.activate", json!({ "id": id }));
+    assert_eq!(saved["revision"], get()["revision"]);
+    // Senza `expected`, come le app già uscite.
+    run(&c, "plans.save", json!({ "id": id, "area": "cardio", "name": "Senza controllo", "sessions": opened["sessions"] }));
+    assert_eq!(get()["sessions"].as_array().unwrap().len(), 3);
+    assert_eq!(code(&c, "plans.save", json!({ "id": id, "area": "cardio", "name": "x", "sessions": opened["sessions"], "expected": 7 })), "invalid_argument");
+}
+
+#[test]
+fn the_running_plan_has_the_same_guard() {
+    let c = db();
+    let get = || run(&c, "training.run.plan.get", json!({}));
+    let empty = get();
+    run(&c, "training.run.plan.save", json!({ "sessions": [{ "name": "Facile", "target_m": 5000 }], "expected": empty["revision"] }));
+    let opened = get();
+    assert_eq!(run(&c, "plans.get", json!({ "id": 0 }))["revision"], opened["revision"], "l'editor lo legge come programma");
+    let mut l = opened["sessions"].as_array().unwrap().clone();
+    l.push(json!({ "name": "Lungo", "target_s": 3600 }));
+    run(&c, "training.run.plan.save", json!({ "sessions": l }));
+    let now = get();
+    assert_eq!(code(&c, "training.run.plan.save", json!({ "sessions": opened["sessions"], "expected": opened["revision"] })), "changed");
+    assert_eq!(get(), now);
+    // Una corsa registrata non è una modifica del piano.
+    run(&c, "training.activity.save", json!({ "kind": "run", "name": "Corsa", "started_at": "2026-12-28T07:00:00", "duration_s": 1500, "distance_m": 5000.0, "run_plan_id": now["sessions"][0]["id"] }));
+    assert_eq!(get()["revision"], now["revision"]);
+    run(&c, "training.run.plan.save", json!({ "sessions": [], "expected": now["revision"] }));
+}
+
+/// L'IA conferma ciò che ha mostrato: se dopo l'anteprima qualcuno ha cambiato il programma, non si tocca niente.
+#[test]
+fn apply_writes_only_over_the_version_it_showed() {
+    let c = db();
+    let id = run(&c, "plans.save", three([json!([1]), json!([]), json!([])]))["id"].clone();
+    let get = || run(&c, "plans.get", json!({ "id": id }));
+    let opened = get();
+    let plan = json!({ "id": id, "name": "Nome dell'IA", "sessions": opened["sessions"] });
+    let shown = run(&c, "plans.apply", json!({ "plan": plan }));
+    assert_eq!(shown["revision"], opened["revision"]);
+    assert!(run(&c, "plans.apply", json!({ "plan": three([json!([]), json!([]), json!([])]) }))["revision"].is_null(), "un programma nuovo non ne ha");
+    // Senza dire da quale versione si parte non si riscrive un programma che c'è.
+    assert_eq!(code(&c, "plans.apply", json!({ "plan": plan, "preview": false })), "invalid_argument");
+    // Intanto la persona aggiunge una seduta.
+    let mut more = opened["sessions"].as_array().unwrap().clone();
+    more.push(json!({ "name": "Aggiunta a mano", "sport": "run", "target_s": 1200 }));
+    run(&c, "plans.save", json!({ "id": id, "area": "cardio", "name": opened["name"], "sessions": more }));
+    let now = get();
+    assert_eq!(code(&c, "plans.apply", json!({ "plan": plan, "preview": false, "expected": shown["revision"] })), "changed");
+    assert_eq!(get(), now, "non ha scritto niente");
+    // Una nuova anteprima dice che la seduta andrebbe via, e con quella revisione si salva.
+    let again = run(&c, "plans.apply", json!({ "plan": plan }));
+    assert!(again["changes"].as_array().unwrap().contains(&json!("Toglie la seduta «Aggiunta a mano».")), "{again}");
+    let done = run(&c, "plans.apply", json!({ "plan": plan, "preview": false, "expected": again["revision"] }));
+    assert_eq!((done["saved"].as_bool(), &done["revision"]), (Some(true), &get()["revision"]));
+}
+
+/// «Annulla» dopo «Ricomincia» toglie la copia solo se è ancora com'era.
+#[test]
+fn undoing_a_restart_keeps_a_copy_someone_has_changed() {
+    for touched in [false, true] {
+        let c = db();
+        old_plan(&c);
+        let r = run(&c, "plans.restart_run", json!({}));
+        let id = r["active"].clone();
+        if touched {
+            let p = run(&c, "plans.get", json!({ "id": id }));
+            run(&c, "plans.save", json!({ "id": id, "area": "cardio", "name": "Cambiata a mano", "sessions": p["sessions"] }));
+        }
+        run(&c, "plans.undo_activate", r["undo"].clone());
+        let left = n(&c, "SELECT COUNT(*) FROM activity_plans");
+        assert_eq!(left, i64::from(touched), "modificata: {touched}");
+        assert_eq!(n(&c, "SELECT COUNT(activated_at) FROM activity_plans"), 0, "l'attivazione si annulla comunque");
     }
 }

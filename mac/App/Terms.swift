@@ -115,6 +115,8 @@ struct DeskTermsGate: View {
     /// Il benvenuto, prima delle condizioni. Chi l'ha già passato e ha chiuso l'app riparte dalle condizioni.
     @State private var welcome = !UserDefaults.standard.bool(forKey: Self.seen) || !CraftLaunch.remembers
     static let seen = "desk.benvenuto.visto"
+    /// Prima del benvenuto, la lingua: solo a chi comincia e non ne ha già scelta una per l'app.
+    @State private var language = !CraftLaunch.remembers || (L10n.chosen == "system" && !UserDefaults.standard.bool(forKey: Self.seen))
     /// Solo a chi comincia: con dei dati, o con condizioni già accettate una volta, si vedono solo le condizioni.
     private var fresh: Bool {
         #if DEBUG
@@ -126,7 +128,9 @@ struct DeskTermsGate: View {
     var body: some View {
         let t = CraftTheme(dark: scheme == .dark)
         Group {
-            if fresh, welcome {
+            if fresh, welcome, language {
+                LanguageFirst { L10n.start(in: $0); core.refresh(); withAnimation(DeskMotion.swap(true)) { language = false } }.transition(.opacity)
+            } else if fresh, welcome {
                 DeskWelcomePage { if CraftLaunch.remembers { UserDefaults.standard.set(true, forKey: Self.seen) }; withAnimation(DeskMotion.swap(true)) { welcome = false } }.transition(.opacity)
             } else { conditions(t).transition(.opacity) }
         }

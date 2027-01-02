@@ -85,7 +85,8 @@ struct PlanAnswers: Equatable {
         return l
     }
 
-    static func number(_ s: String) -> Double? { Double(s.trimmingCharacters(in: .whitespaces).replacingOccurrences(of: ",", with: ".")) }
+    /// Solo la distanza, in chilometri o miglia.
+    static func number(_ s: String) -> Double? { Fmt.plain(s, thousands: false) }
 
     /// Gli argomenti di `plans.generate`.
     func request(_ area: String, _ k: PlanKnown, miles: Bool) -> [String: Any] {

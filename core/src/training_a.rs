@@ -1096,6 +1096,104 @@ mod tests {
         assert_eq!(warm(&c), vec![(20.0, 8), (60.0, 4)]);
     }
 
+    /// Una conferma di scarto rimasta aperta non toglie dallo storico una seduta che intanto è stata chiusa altrove.
+    #[test]
+    fn a_finished_session_is_not_discarded() {
+        let c = demo();
+        let id = start_next(&c)["id"].clone();
+        let n = || c.query_row("SELECT COUNT(*) FROM workouts WHERE id = ?1", [id.as_i64()], |r| r.get::<_, i64>(0)).unwrap();
+        dispatch(&c, "training.workout.finish", &json!({ "id": id })).unwrap();
+        assert_eq!(dispatch(&c, "training.workout.discard", &json!({ "id": id })).unwrap_err().code, "not_active");
+        assert_eq!(n(), 1);
+        dispatch(&c, "training.workout.delete", &json!({ "id": id })).unwrap();
+        assert_eq!(n(), 0, "eliminarla dallo storico si può ancora");
+    }
+
+    /// La nota dell'esercizio sta nella prima serie: se quella si salta, passa alla prima fatta. La nota che la scheda dà a una serie no.
+    #[test]
+    fn the_exercise_note_survives_a_skipped_first_set() {
+        let c = demo();
+        let set_notes = json!([{ "reps_min": 6, "reps_max": 8, "rir": 2, "note": "Scheda uno" }, { "reps_min": 6, "reps_max": 8, "rir": 2, "note": "Scheda due" }, { "reps_min": 6, "reps_max": 8, "rir": 2 }]);
+        let day = json!({ "name": "Giorno inventato", "exercises": [
+            { "exercise_id": 1, "sets": 3, "reps_min": 6, "reps_max": 8 }, { "exercise_id": 8, "sets": 3, "reps_min": 6, "reps_max": 8, "set_list": set_notes }] });
+        let p = dispatch(&c, "training.programs.save", &json!({ "name": "Scheda inventata", "days": [day] })).unwrap()["id"].clone();
+        let day = dispatch(&c, "training.programs.get", &json!({ "id": p })).unwrap()["days"][0]["id"].clone();
+        let finish = |note: &[(i64, &str)], skip: usize| {
+            let w = dispatch(&c, "training.workout.start", &json!({ "program_day_id": day })).unwrap();
+            for (e, n) in note {
+                dispatch(&c, "training.exercise.note", &json!({ "workout_id": w["id"], "exercise_id": e, "note": n })).unwrap();
+            }
+            for e in w["exercises"].as_array().unwrap() {
+                for s in e["sets"].as_array().unwrap().iter().skip(skip) {
+                    dispatch(&c, "training.set.update", &json!({ "id": s["id"], "load_kg": 20.0, "reps": 8, "done": true })).unwrap();
+                }
+            }
+            dispatch(&c, "training.workout.finish", &json!({ "id": w["id"] })).unwrap();
+            let x = dispatch(&c, "training.workout.get", &json!({ "id": w["id"] })).unwrap()["exercises"].clone();
+            [x[0]["note"].clone(), x[1]["note"].clone()]
+        };
+        assert_eq!(finish(&[(1, "Spalla inventata"), (8, "Presa inventata")], 1), [json!("Spalla inventata"), json!("Presa inventata\nScheda due")]);
+        assert_eq!(finish(&[], 1), [Value::Null, json!("Scheda due")], "la nota della scheda non passa a un'altra serie");
+        assert_eq!(finish(&[(1, "Spalla inventata")], 0), [json!("Spalla inventata"), json!("Scheda uno")]);
+    }
+
+    /// Un esercizio a un lato aggiunto in seduta conta tutti e due i lati, come quello della scheda.
+    #[test]
+    fn a_one_sided_exercise_added_in_the_session_counts_both_sides() {
+        let c = demo();
+        for cmd in ["training.workout.add_exercises", "training.set.add"] {
+            let id = dispatch(&c, "training.workout.start", &json!({ "name": "Seduta inventata" })).unwrap()["id"].clone();
+            dispatch(&c, cmd, &json!({ "workout_id": id, "exercise_id": 8, "exercise_ids": [8, 1], "sets": 1 })).unwrap();
+            let sides = |e: usize| dispatch(&c, "training.workout.get", &json!({ "id": id })).unwrap()["exercises"][e]["sets"][0].clone();
+            let s = sides(0);
+            assert_eq!(s["per_side"], 1, "{cmd}");
+            dispatch(&c, "training.set.update", &json!({ "id": s["id"], "load_kg": 20.0, "reps": 10, "done": true })).unwrap();
+            assert_eq!(dispatch(&c, "training.workout.get", &json!({ "id": id })).unwrap()["volume_kg"], 400.0, "{cmd}");
+            if cmd.ends_with("exercises") {
+                assert_eq!(sides(1)["per_side"], 0, "a due lati resta così");
+            }
+            dispatch(&c, "training.workout.discard", &json!({ "id": id })).unwrap();
+        }
+    }
+
+    /// La prima volta con un esercizio tutte le serie sono vuote: il peso del riscaldamento non diventa quello di lavoro.
+    #[test]
+    fn a_warmup_load_does_not_reach_the_working_sets() {
+        let c = demo();
+        let id = dispatch(&c, "training.workout.start", &json!({ "name": "Seduta inventata" })).unwrap()["id"].clone();
+        dispatch(&c, "training.workout.add_exercises", &json!({ "workout_id": id, "exercise_ids": [6], "sets": 2 })).unwrap();
+        dispatch(&c, "training.set.add", &json!({ "workout_id": id, "exercise_id": 6, "set_type": "warmup" })).unwrap();
+        let sets = || dispatch(&c, "training.workout.get", &json!({ "id": id })).unwrap()["exercises"][0]["sets"].clone();
+        let before = sets();
+        assert!(before.as_array().unwrap().iter().all(|s| s["load_kg"].is_null()), "tutte vuote: {before}");
+        dispatch(&c, "training.set.update", &json!({ "id": before[0]["id"], "load_kg": 20.0, "propagate": true })).unwrap();
+        let s = sets();
+        assert_eq!((&s[0]["set_type"], &s[0]["load_kg"]), (&json!("warmup"), &json!(20.0)));
+        assert!(s[1]["load_kg"].is_null() && s[2]["load_kg"].is_null(), "{s}");
+    }
+
+    /// Lo stesso esercizio due volte nella seduta: il carico cambiato in un blocco non passa all'altro.
+    #[test]
+    fn a_propagated_load_stays_in_its_own_block() {
+        let c = demo();
+        let id = start_next(&c)["id"].clone();
+        dispatch(&c, "training.workout.add_exercises", &json!({ "workout_id": id, "exercise_ids": [1], "sets": 3 })).unwrap();
+        let blocks = || -> Vec<Vec<Value>> {
+            dispatch(&c, "training.workout.get", &json!({ "id": id })).unwrap()["exercises"].as_array().unwrap().iter()
+                .filter(|e| e["sets"][0]["exercise_id"] == 1).map(|e| e["sets"].as_array().unwrap().clone()).collect()
+        };
+        let loads = |b: &[Value]| b.iter().map(|s| s["load_kg"].as_f64()).collect::<Vec<_>>();
+        let b = blocks();
+        assert_eq!(b.len(), 2, "due blocchi dello stesso esercizio");
+        for s in b.iter().flatten() {
+            dispatch(&c, "training.set.update", &json!({ "id": s["id"], "load_kg": 60.0 })).unwrap();
+        }
+        dispatch(&c, "training.set.update", &json!({ "id": b[0][0]["id"], "load_kg": 70.0, "propagate": true })).unwrap();
+        let b = blocks();
+        assert!(loads(&b[0]).iter().all(|l| *l == Some(70.0)), "{:?}", loads(&b[0]));
+        assert!(loads(&b[1]).iter().all(|l| *l == Some(60.0)), "{:?}", loads(&b[1]));
+    }
+
     #[test]
     fn the_load_is_learned_from_the_first_session() {
         let c = demo();

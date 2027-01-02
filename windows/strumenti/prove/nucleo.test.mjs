@@ -65,6 +65,10 @@ test("all'avvio la versione si legge prima di ogni altro dato", () => {
   const t = readFileSync(new URL("../../ui/avvio.js", import.meta.url), "utf8"), v = t.indexOf("await controllaCambi()");
   assert.ok(v > 0 && v < t.indexOf("leggi(\"") && v < t.indexOf("render("));
 });
+test("una cancellazione interrotta si finisce prima di leggere e di disegnare", () => {
+  const t = readFileSync(new URL("../../ui/avvio.js", import.meta.url), "utf8"), v = t.indexOf("await ripulisci()");
+  assert.ok(v > t.indexOf("sistema(\"apertura\")") && v < t.indexOf("leggi(\"") && v < t.indexOf("render("));
+});
 test("al cambio di minuto la finestra ferma si ridisegna da sola", async () => {
   mock.timers.setTime(new Date(2026, 11, 6, 9, 41, 0).getTime()); await N.controllaCambi(); await quieto(); assert.equal(giornata.ora, "09:41");
   mock.timers.setTime(new Date(2026, 11, 6, 9, 42, 0).getTime()); await N.controllaCambi(); await quieto(); assert.equal(giornata.ora, "09:42");
@@ -84,4 +88,11 @@ test("una rilettura più lenta di un quarto di secondo ridisegna quando arriva",
   ritarda = (c) => (c === "nutrition.water.day" ? 400 : 0);
   await piu(); await new Promise((f) => setTimeout(f, 500)); ritarda = () => 0;
   assert.equal(mostrato, prima + 250);
+});
+test("la lingua dell'app va al nucleo dove si leggono quantità scritte a mano, e solo lì", async () => {
+  const N = await import("../../ui/nucleo.js"), { lingua } = await import("../../ui/lingua.js"); finite.length = 0;
+  const con = ["pantry.parse", "pantry.add_text", "pantry.from_shopping", "nutrition.diary.parse_text", "privacy.get"], senza = ["pantry.list", "pantry.parse_altro", "nutrition.diary.add"];
+  for (const cmd of [...con, ...senza]) await N.calcola(cmd, { text: "1.500 g farro" });
+  const visti = (l) => l.map((cmd) => finite.find((x) => x.cmd === cmd).args.lang); assert.deepEqual(visti(con), con.map(() => lingua)); assert.deepEqual(visti(senza), senza.map(() => undefined));
+  await N.calcola("pantry.parse", { text: "x", lang: "en" }); assert.equal(finite.at(-1).args.lang, "en");
 });

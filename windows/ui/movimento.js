@@ -133,7 +133,7 @@ export class Scorritore {
   inizio = null; arrivo = null; giro = 0;
   /** Porta in vista da `alto` a `basso` (dentro `el`); se non ci sta tutto vale l'inizio. */
   mostra(sc, el, alto, basso) {
-    const zero = el.getBoundingClientRect().top - sc.getBoundingClientRect().top + sc.scrollTop, ora = sc.scrollTop, su = zero + alto - 14, giu = zero + basso + 14 - sc.clientHeight;
+    const zero = el.getBoundingClientRect().top - sc.getBoundingClientRect().top + sc.scrollTop, ora = sc.scrollTop, su = zero + alto - 14 - coperto(sc), giu = zero + basso + 14 - sc.clientHeight;
     const a = su < ora ? su : giu > ora ? Math.min(su, giu) : ora;
     this.inizio ??= ora; this.arrivo = a;
     if (Math.abs(a - ora) > 1) this.vai(sc, a);
@@ -211,11 +211,13 @@ export function scorri(sc, a, k = "content") {
   const passo = (t) => { if (Math.abs(sc.scrollTop - ultimo) > 2) return; const p = Math.max(0, Math.min(1, (t - inizio) / ms)); sc.scrollTop = da + (fine - da) * q(p); ultimo = sc.scrollTop; if (p < 1) corse.set(sc, requestAnimationFrame(passo)); };
   corse.set(sc, requestAnimationFrame(passo));
 }
+/** Quanto, in alto, resta coperto dalla striscia dei pulsanti della finestra. */
+const coperto = (sc) => parseFloat(getComputedStyle(sc).scrollPaddingTop) || 0;
 /** Porta un elemento in vista: `inizio`, `centro` o `vicino` (il meno possibile). */
 export function porta(e, dove = "centro", k = "content") {
   if (!e) return; let sc = e.parentElement; while (sc && !(/auto|scroll/.test(getComputedStyle(sc).overflowY) && sc.scrollHeight > sc.clientHeight)) sc = sc.parentElement; if (!sc) return;
-  const r = e.getBoundingClientRect(), y = sc.scrollTop + r.top - sc.getBoundingClientRect().top, h = sc.clientHeight;
-  scorri(sc, dove === "inizio" ? y : dove === "centro" ? y - (h - r.height) / 2 : y < sc.scrollTop ? y : y + r.height > sc.scrollTop + h ? Math.min(y, y + r.height - h) : sc.scrollTop, k);
+  const r = e.getBoundingClientRect(), y = sc.scrollTop + r.top - sc.getBoundingClientRect().top, h = sc.clientHeight, c = coperto(sc);
+  scorri(sc, dove === "inizio" ? y - c : dove === "centro" ? y - (h + c - r.height) / 2 : y - c < sc.scrollTop ? y - c : y + r.height > sc.scrollTop + h ? Math.min(y - c, y + r.height - h) : sc.scrollTop, k);
 }
 /** Quando `chiave` cambia, il contenuto di prima sfuma e al suo posto compare il nuovo; la prima volta no. */
 export function useCambio(d, chiave, ritmo = "content") {

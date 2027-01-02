@@ -416,9 +416,10 @@ struct WeekPlanView: View {
         guard let pid = plan["id"].int, let id = p["id"].int, let m = p["target_m"].double, let k = was.firstIndex(where: { J($0["id"]).int == id }) else { return }
         let head: [String: Any] = ["id": pid, "area": "cardio", "name": plan["name"].str]
         var now = was; now[k]["target_m"] = m
-        guard write("plans.save", head.merging(["sessions": now]) { _, new in new }) != nil else { return }
+        // Una riga sola cambia, ma si riscrive tutto: se intanto è cambiato altrove non si salva, e nemmeno si annulla sopra.
+        guard let done = write("plans.save", head.merging(["sessions": now, "expected": plan["revision"].str]) { _, new in new }) else { return }
         let name = WeekText.name(J(was[k]["name"]).str), store = core
-        UndoCenter.shared.offer(store, name: name, said: String(localized: "«\(name)» è di \(CardioText.mine(m))")) { store.perform("plans.save", head.merging(["sessions": was]) { _, new in new }) }
+        UndoCenter.shared.offer(store, name: name, said: String(localized: "«\(name)» è di \(CardioText.mine(m))")) { store.perform("plans.save", head.merging(["sessions": was, "expected": done["revision"].str]) { _, new in new }) }
     }
 }
 

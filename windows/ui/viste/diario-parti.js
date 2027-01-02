@@ -1,6 +1,6 @@
 // I pezzi del Diario (apple/App/JournalPage.swift, TimeForYou.swift): campanella, settimana, righe di «Rileggi», grafico delle risposte, ciò che resta del piano.
 import { html, useEffect, useRef, useState } from "../terze/preact-htm.js";
-import { get, scrivi, impostazione, accesa, imposta, ricordo } from "../nucleo.js";
+import { get, calcola, scrivi, aggiorna, mostraErrore, impostazione, accesa, imposta, ricordo } from "../nucleo.js";
 import { s, f } from "../lingua.js";
 import { oggi, sposta, distanza, dataLunga, dataCorta, formatta, lunedi } from "../formati.js";
 import { Icona, Tasto, Interruttore, MenuTasto } from "../componenti.js";
@@ -19,11 +19,16 @@ export const Collega = ({ testo, detto, fai }) => html`<button type="button" cla
 
 // ── Promemoria. Avvisa un dispositivo solo, quello su cui la persona li ha accesi: 1 il computer, 2 il telefono.
 const QUI = 1, GIORNI = ["Lunedì", "Martedì", "Mercoledì", "Giovedì", "Venerdì", "Sabato", "Domenica"];
-const rigaDi = (p) => (get("settings.reminders.list") ?? []).find((r) => r.kind === "mind_" + p) ?? null;
-function salvaPromemoria(p, { ora, su, dove = QUI, giorni }) {
-  const era = rigaDi(p), g = giorni ?? era?.weekdays;
-  return scrivi("settings.reminders.save", { kind: "mind_" + p, title: "WellCraft", time: ora, enabled: su, lead_days: dove, ...(era ? { id: era.id } : {}), ...(g ? { weekdays: g } : {}) });
-}
+const rigaDi = (p, righe = get("settings.reminders.list")) => (righe ?? []).find((r) => r.kind === "mind_" + p) ?? null;
+const giorniScelti = (r) => { const x = new Set(String(r?.weekdays ?? "").split(",").map(Number).filter(Boolean)); return x.size ? x : new Set([1, 2, 3, 4, 5, 6, 7]); };
+/** Un cambio per volta, ognuno sulla riga com'è adesso nell'archivio: con due tocchi rapidi il secondo non perde il primo. Se non si legge non si scrive.
+ *  `cambia(riga)` dà che cosa scrivere, o null se non serve. Risponde con ciò che è stato scritto, o null. */
+let turno = Promise.resolve();
+const salvaPromemoria = (p, cambia) => (turno = turno.then(async () => {
+  const l = await calcola("settings.reminders.list"); if (!l.ok) { mostraErrore(l.error); return null; }
+  const era = rigaDi(p, l.data), x = cambia(era); if (!x) return null; const g = x.giorni ?? era?.weekdays;
+  return (await scrivi("settings.reminders.save", { kind: "mind_" + p, title: "WellCraft", time: x.ora, enabled: x.su, lead_days: x.dove ?? QUI, ...(era ? { id: era.id } : {}), ...(g ? { weekdays: g } : {}) })) && x;
+}));
 /** L'ora in cui arriva davvero, se cade nelle ore di silenzio; altrimenti nulla. */
 function spostata(ora) {
   const m = (x) => { const p = String(x).split(":").map(Number); return p.length === 2 && p.every((v) => !Number.isNaN(v)) ? p[0] * 60 + p[1] : null; }, t = m(ora), a = m(impostazione("reminders.quiet_from", "22:00")), b = m(impostazione("reminders.quiet_to", "08:00"));
@@ -38,15 +43,21 @@ export function Campanella({ pratica }) {
     ${su && html`<${Nuvola} classe="nuvola promemoria area-mind" role="dialog" aria-label=${titolo} chiudi=${() => set(false)}><${ModuloPromemoria} pratica=${pratica} /><//>`}</span>`;
 }
 function ModuloPromemoria({ pratica }) {
-  const r = rigaDi(pratica), acceso = !!r?.enabled, [ora, setOra] = useState(() => r?.time ?? PRATICHE[pratica][2]), d = useRef(), ultima = useRef();
+  const r = rigaDi(pratica), acceso = !!r?.enabled, [ora, setOra] = useState(() => r?.time ?? PRATICHE[pratica][2]), d = useRef(), ultima = useRef(), mostrata = useRef(ora);
+  // `mostrata`: l'ora letta o salvata per ultima. Se nel campo c'è ancora quella, la persona non l'ha toccata: vale quella dell'archivio, che può essere cambiata altrove.
+  const salva = async (cambia) => {
+    const toccata = ora && ora !== mostrata.current, x = await salvaPromemoria(pratica, (era) => { const y = cambia(era); return y && { ora: toccata ? ora : era?.time ?? PRATICHE[pratica][2], ...y }; });
+    if (x) { mostrata.current = x.ora; setOra((o) => o === ora ? x.ora : o); }
+  };
+  useEffect(() => { if (r?.time && (ora === mostrata.current || ora === r.time)) { mostrata.current = r.time; setOra(r.time); } }, [r?.time, ora]);
   // L'ora si salva quando si smette di cambiarla, o chiudendo: ogni tasto riscriverebbe la riga e gli avvisi.
-  ultima.current = () => { const x = rigaDi(pratica); if (x?.enabled && ora && x.time !== ora) salvaPromemoria(pratica, { ora, su: true, dove: x.lead_days ?? QUI }); };
+  ultima.current = () => { if (ora && ora !== mostrata.current) salva((era) => era?.enabled && era.time !== ora ? { su: true, dove: era.lead_days } : null); };
   useEffect(() => { const t = setTimeout(() => ultima.current(), 500); return () => clearTimeout(t); }, [ora]);
   useEffect(() => { d.current.querySelector("input")?.focus(); return () => ultima.current(); }, []);
-  const gira = (su) => salvaPromemoria(pratica, { ora: ora || PRATICHE[pratica][2], su }), scelti = new Set(String(r?.weekdays ?? "").split(",").map(Number).filter(Boolean)), giorni = scelti.size ? scelti : new Set([1, 2, 3, 4, 5, 6, 7]), arriva = spostata(ora);
+  const gira = (su) => salva(() => ({ su })), giorni = giorniScelti(r), arriva = spostata(ora);
   const nota = (t) => html`<small>${s(t)}</small>`;
   return html`<div ref=${d}><h2>${s(PRATICHE[pratica][0])}</h2><${Interruttore} titolo=${pratica === "time" ? "Ricordamelo" : "Ricordamelo ogni giorno"} acceso=${acceso} cambia=${gira} />
-    ${pratica === "time" && html`<div class="giorni">${GIORNI.map((g, i) => { const k = i + 1, su = giorni.has(k); return html`<button type="button" class=${su ? "su" : ""} aria-pressed=${su} aria-label=${s(g)} onClick=${() => { const x = new Set(giorni); if (su) { if (x.size > 1) x.delete(k); } else x.add(k); salvaPromemoria(pratica, { ora: ora || r?.time || PRATICHE[pratica][2], su: acceso, dove: r?.lead_days ?? QUI, giorni: [...x].sort().join(",") }); }}>${s(g)[0]}</button>`; })}</div>`}
+    ${pratica === "time" && html`<div class="giorni">${GIORNI.map((g, i) => { const k = i + 1, su = giorni.has(k); return html`<button type="button" class=${su ? "su" : ""} aria-pressed=${su} aria-label=${s(g)} onClick=${() => salva((era) => { const x = giorniScelti(era); if (!x.has(k)) x.add(k); else if (x.size > 1) x.delete(k); return { su: !!era?.enabled, dove: era?.lead_days, giorni: [...x].sort().join(",") }; })}>${s(g)[0]}</button>`; })}</div>`}
     <label class="ora-promemoria"><span>${s("Ora")}</span><input type="time" value=${ora} onInput=${(e) => setOra(e.currentTarget.value)} /></label>
     ${acceso && !accesa("reminders.enabled") ? html`${nota("I promemoria di WellCraft sono spenti: questo non arriva finché non li riaccendi.")}<${Collega} testo="Riaccendi i promemoria" fai=${() => imposta("reminders.enabled", true)} />`
       : acceso && r.lead_days !== QUI ? html`${nota("L’avviso arriva sull’iPhone, dove l’hai acceso.")}<${Collega} testo="Avvisami qui" fai=${() => gira(true)} />`
@@ -163,11 +174,18 @@ export const gira = (l, k) => (l.includes(k) ? l.filter((x) => x !== k) : [...l,
 const CAMPI = [["early_signals", "Segnali precoci che riconosci"], ["what_helps", "Che cosa ti aiuta"], ["what_to_avoid", "Che cosa preferisci evitare"], ["first_steps", "Primi passi concreti"], ["evening_routine", "Routine serale"]];
 const pieni = (m) => CAMPI.filter(([k]) => (m?.plan?.[k] ?? "").trim());
 export const giaScritto = () => { const m = get("mind.plan.get"); return !!m && ((m.contacts ?? []).length > 0 || pieni(m).length > 0); };
+/** Un campo solo: gli altri si leggono dall'archivio subito prima, uno alla volta, perché `mind.plan.save` li riscrive tutti. Se non si leggono non si scrive.
+ *  `seVuoto`: solo se intanto non ci si è scritto altro. Risponde con ciò che c'era nel campo, o null se non si è scritto. */
+let turnoPiano = Promise.resolve();
+const scriviCampo = (k, testo, seVuoto) => (turnoPiano = turnoPiano.then(async () => {
+  const l = await calcola("mind.plan.get"); if (!l.ok) { mostraErrore(l.error); return null; }
+  const piano = Object.fromEntries(CAMPI.map(([q]) => [q, l.data?.plan?.[q] ?? ""]));
+  if (seVuoto && piano[k].trim()) { aggiorna(); mostraErrore({ code: "changed", message: s("Intanto qui è stato scritto altro: resta quello.") }); return null; }
+  return (await scrivi("mind.plan.save", { ...piano, [k]: testo })) && piano[k];
+}));
 export function GiaScritto({ solo }) {
   const [su, set] = useState(!!solo), m = get("mind.plan.get"), piano = pieni(m), persone = m?.contacts ?? [];
-  // Un campo solo: gli altri si rileggono adesso, perché `mind.plan.save` li riscrive tutti.
-  const scriviCampo = (k, testo) => scrivi("mind.plan.save", { ...Object.fromEntries(CAMPI.map(([q]) => [q, get("mind.plan.get")?.plan?.[q] ?? ""])), [k]: testo });
-  const togliCampo = async (k, nome) => { await chiudi(); const era = m.plan[k]; if (await scriviCampo(k, "")) offri(nome, () => scriviCampo(k, era)); };
+  const togliCampo = async (k, nome) => { await chiudi(); const era = await scriviCampo(k, ""); if (era !== null) offri(nome, () => scriviCampo(k, era, true)); };
   const togliPersona = async (c) => { await chiudi(); if (await scrivi("mind.contacts.delete", { id: c.id })) offri(c.name, () => scrivi("mind.contacts.save", Object.fromEntries(["name", "role", "phone", "note", "sort"].filter((k) => c[k] != null).map((k) => [k, c[k]])))); };
   const copia = async (testo) => { try { await navigator.clipboard.writeText(testo); annuncia(s("Copiato")); } catch { /* il computer non lo permette: niente da dire di falso */ } };
   const riga = (k, testo, che, persona, via) => html`<li key=${k}><p class="testo">${testo}</p>${che && html`<small class="testo">${che}</small>`}<span class="fila"><${Collega} testo="Copia" detto=${persona ? testo : che} fai=${() => copia(persona ? [testo, che].filter(Boolean).join("\n") : testo)} /><${Collega} testo="Elimina" detto=${persona ? testo : che} fai=${via} /></span></li>`;

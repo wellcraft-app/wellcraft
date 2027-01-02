@@ -52,6 +52,10 @@ struct GuideState {
     @Published private(set) var second: Bool
     /// Al primo avvio. `false`: riaperta da Impostazioni.
     let first: Bool
+    /// Si è premuto «Continua» senza aver scelto niente.
+    @Published private(set) var missing = false
+    /// Passi in cui si è fatto qualcosa che non lascia un'impostazione da leggere: una schermata aperta e usata, un permesso dato.
+    @Published private var touched: Set<GuideStep> = []
     /// Collegato, in qualunque momento: da qui valgono le aree dell'altro dispositivo.
     @Published private var joined: Bool
     private let core: CoreStore, state: GuideState, close: () -> Void
@@ -88,10 +92,58 @@ struct GuideState {
         }
     }
 
+    /// Le ore scelte per proposte ancora spente: restano mentre la guida è aperta e si scrivono solo accendendo.
+    @Published private var hours: [String: String] = [:]
+    func hour(_ kind: String, _ usual: String) -> String { hours[kind] ?? usual }
+    /// La proposta si accende: solo adesso si scrive, con l'ora scelta.
+    func accept(_ kind: String, _ title: String, _ usual: String) { core.perform("settings.reminders.save", ["kind": kind, "title": title, "time": hour(kind, usual), "enabled": true]) }
+    /// Cambia solo l'ora. Una proposta resta spenta; di un promemoria salvato non si tocca altro: giorni, testo, dispositivo, acceso o spento.
+    func setHour(_ kind: String, _ id: Int?, _ time: String) {
+        guard let id else { hours[kind] = time; return }
+        guard let r = core.get("settings.reminders.list").array.first(where: { $0["id"].int == id }), r["time"].str != time else { return }
+        var a: [String: Any] = ["id": id, "kind": r["kind"].str, "title": r["title"].str, "time": time, "enabled": r["enabled"].bool]
+        for k in ["weekdays", "body"] { if let v = r[k].string { a[k] = v } }
+        if let d = r["lead_days"].int { a["lead_days"] = d }
+        guard core.perform("settings.reminders.save", a) != nil else { return }
+        touch(); JournalReminders.schedule(core)
+    }
+    /// Il passo parte già con una scelta valida: niente da pretendere e niente da saltare.
+    var ready: Bool { step == .areas || step == .look || shows("training.area.*") }
+    func touch() { touched.insert(step) }
+    /// Nel passo c'è una scelta, fatta adesso o già da prima.
+    var chosen: Bool {
+        let p = core.prefs
+        func set(_ k: String...) -> Bool { k.contains { !p.raw[$0].isNull } }
+        func given(_ ids: String...) -> Bool { core.get("privacy.get")["choices"].array.contains { ids.contains($0["purpose"].str) && $0["granted"].bool } }
+        if ready || touched.contains(step) { return true }
+        switch step {
+        case .areas, .look: return true
+        case .training: return core.get("training.run.map.get")["enabled"].bool
+        case .nutrition:
+            return NutOnline.isOn(core) || !core.get("nutrition.goals.get", ["date": core.today])["kcal"].isNull || (core.get("nutrition.water.day", ["date": core.today])["goal_ml"].int ?? 0) > 0
+                || core.get("nutrition.fast.get", ["time": core.nowTime])["enabled"].bool
+        case .mind:
+            #if os(macOS)
+            return set(TimeGoal.key) || DocFolder.url(.health) != nil
+            #else
+            return set(TimeGoal.key) || SleepWatch.shared.on
+            #endif
+        case .ai:
+            #if os(macOS)
+            if Assistant.shared.kind != nil || !AIPermits(core: core).open.isEmpty { return true }
+            #endif
+            return given("ai_read", "ai_write", "mind_read", "mind_write", "ai_claude", "ai_chatgpt")
+        case .devices: return joined || given("daily", "server", "journal", "copy")
+        case .reminders:
+            return set("reminders.enabled", "reminders.quiet_from", "reminders.quiet_to", "reminders.encourage", "reminders.deadlines") || core.get("settings.reminders.list").array.contains { $0["enabled"].bool }
+        }
+    }
+    /// «Continua»: senza una scelta si resta qui, e lo si dice.
+    func proceed() { if chosen { next() } else { missing = true } }
     func next() { skipped.remove(step); go() }
     func skip() { skipped.insert(step); go() }
     func back() { let i = index; if i > 0 { open(steps[i - 1]) } }
-    func open(_ s: GuideStep) { step = s; save() }
+    func open(_ s: GuideStep) { step = s; missing = false; save() }
     /// «Finisco dopo»: si entra nell'app e il passo resta segnato.
     func later() { settle(); state.save(open: false, step: step, skipped: skipped, second: second); close() }
     /// Collegato dal primo passo: le scelte fatte sull'altro dispositivo arrivano da sole.
@@ -118,6 +170,11 @@ struct GuideFlow: View {
     @Environment(\.colorScheme) private var scheme
     @AccessibilityFocusState private var reading: Bool
     @State private var door: GuideDoor?
+    /// La versione dei dati quando si è aperta una schermata: se alla chiusura è un'altra, lì si è scelto qualcosa.
+    @State private var opened = 0
+    #if os(macOS)
+    @ObservedObject private var ai = Assistant.shared
+    #endif
 
     init(first: Bool, start: GuideStep? = nil, state: GuideState? = nil, linked: Bool? = nil, close: @escaping () -> Void) {
         _m = StateObject(wrappedValue: GuideModel(first: first, start: start, state: state, linked: linked, close: close))
@@ -143,6 +200,7 @@ struct GuideFlow: View {
         #if os(macOS)
         .frame(width: 680, height: 720).deskSheet()
         #endif
+        .onChange(of: door?.id) { _, id in if id != nil { opened = core.revision } else if core.revision != opened { m.touch() } }
         .sheet(item: $door) { d in GuideSheet(door: d).environmentObject(core) }
         .onChange(of: m.step) { _, _ in DispatchQueue.main.async { reading = true } }
         .onChange(of: sync.isLinked) { _, on in if on { m.linkedNow() } }
@@ -173,25 +231,34 @@ struct GuideFlow: View {
         }.padding(.horizontal, side).padding(.top, 8).frame(minHeight: 52)
     }
 
+    private func proceed() {
+        move { m.proceed() }
+        if m.missing { AccessibilityNotification.Announcement(L10n.s("Scegli qualcosa, oppure salta questo passo.")).post() }
+    }
+
     @ViewBuilder private func foot(_ t: CraftTheme) -> some View {
+        let skips = !m.isLast && !m.ready
         let go = !m.isLast ? L10n.s("Continua") : m.first ? L10n.s("Apri WellCraft") : L10n.s("Fine")
         #if os(macOS)
         Rectangle().fill(t.rule).frame(height: 1).accessibilityHidden(true)
+        if m.missing, !m.chosen { ask.frame(maxWidth: .infinity, alignment: .trailing).padding(.horizontal, side).padding(.top, 14) }
         HStack(spacing: 12) {
             if m.index > 0 { Button("Indietro") { move { m.back() } }.buttonStyle(.desk) }
             Spacer()
-            if !m.isLast { Button("Salta questo passo") { move { m.skip() } }.buttonStyle(.desk) }
-            Button(go) { move { m.next() } }.buttonStyle(.deskPrimary).keyboardShortcut(.defaultAction)
+            if skips { Button("Salta questo passo") { move { m.skip() } }.buttonStyle(.desk) }
+            Button(go) { proceed() }.buttonStyle(.deskPrimary).keyboardShortcut(.defaultAction)
         }.padding(.horizontal, side).padding(.vertical, 16)
         #else
         VStack(spacing: 2) {
-            MoreButton(title: go) { move { m.next() } }
-            if !m.isLast {
+            if m.missing, !m.chosen { ask.multilineTextAlignment(.center).padding(.vertical, 8) }
+            MoreButton(title: go) { proceed() }
+            if skips {
                 Button { move { m.skip() } } label: { Text("Salta questo passo").todayFont(16, .medium).frame(maxWidth: .infinity, minHeight: 44).contentShape(Rectangle()) }.buttonStyle(.plain)
             }
         }.padding(.horizontal, side).padding(.bottom, 8).frame(maxWidth: 624)
         #endif
     }
+    private var ask: some View { Text("Scegli qualcosa, oppure salta questo passo.").todayFont(16, .medium).fixedSize(horizontal: false, vertical: true) }
 }
 
 private extension View {

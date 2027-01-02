@@ -95,7 +95,7 @@ struct MoreSuggestionForm: View {
                 guard let u = kind.mail(text) else { return }
                 openURL(u) { opened = $0 }
             }.disabled(empty)
-        }
+        }.leaveAsks(opened == true ? "" : text)
     }
 
     private func copy() {

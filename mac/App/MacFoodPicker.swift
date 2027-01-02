@@ -9,7 +9,7 @@ struct FoodPick: Identifiable, Equatable {
     /// Com'è scritta, anche a metà: con la virgola o col punto. I totali seguono ogni tasto.
     var text: String
     var amount: Double? {
-        get { Double(text.trimmingCharacters(in: .whitespaces).replacingOccurrences(of: ",", with: ".")) }
+        get { Fmt.plain(text) }
         set { text = newValue.map(Self.written) ?? "" }
     }
     var unit = "g", per = 1.0
@@ -63,6 +63,7 @@ struct MacFoodPicker: View {
                 }.frame(height: picks.isEmpty || single ? 280 : 210).background(t.surface, in: RoundedRectangle(cornerRadius: 14))
                     .onChange(of: at) { _, n in if shown.indices.contains(n) { proxy.scrollTo(shown[n].spot) } }
             }
+            if !typed.isEmpty { MacFoodOnline(text: typed) { choose($0, keep: true) } }
             if !single, !picks.isEmpty { chosen(t).transition(.opacity) }
             foot(t).deskUnsavedHere(!picks.isEmpty, single ? L10n.s("Non hai ancora sostituito l'alimento") : foodsLeft(picks.count))
         }
@@ -179,6 +180,5 @@ struct MacFoodPicker: View {
 /// «Annulla» in cima a un riquadro aperto: se c'è qualcosa di non salvato lo chiede, come Esc.
 struct DeskLeaveButton: View {
     let close: () -> Void
-    @Environment(\.deskPanelToken) private var token
-    var body: some View { Button("Annulla") { if let token { DeskUnfold.shared.back(token) } else { close() } }.deskCancel() }
+    var body: some View { LeaveButton(title: "Annulla", close: close).deskCancel() }
 }

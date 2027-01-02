@@ -4,7 +4,7 @@ import { useTrapasso } from "../movimento.js";
 import { get, leggi, scrivi, sistema, nellApp, accesa } from "../nucleo.js";
 import { nav, titoloDi, ritorno } from "../nav.js";
 import { s, f } from "../lingua.js";
-import { oggi, sposta, lunedi, dataAnno } from "../formati.js";
+import { oggi, sposta, lunedi, dataAnno, aNumero } from "../formati.js";
 import { Pagina, TastoTestata, CercaTestata } from "../bacheca.js";
 import { Apribile, Campo, Data, Icona, Interruttore, MenuTasto, Passo, Segmenti, Tasto, Testo, useBozza, useLarga, usePausa, Attesa } from "../componenti.js";
 import { apertura } from "../apertura.js";
@@ -63,7 +63,7 @@ const GIORNI = ["lunedì", "martedì", "mercoledì", "giovedì", "venerdì", "sa
 export function pianoDa(t, dal, settimane) {
   const testa = t[0].map((c) => c.toLowerCase()), cella = (r, k) => (testa.indexOf(k) < 0 ? "" : (r[testa.indexOf(k)] ?? "").trim()), voci = [], fuori = []; let ultimo = "";
   for (const r of t.slice(1)) {
-    const cibo = cella(r, "alimento"), pasto = ["Colazione", "Pranzo", "Cena", "Spuntino"].find((p) => cella(r, "pasto").toLowerCase().startsWith(p.toLowerCase())), g = cella(r, "grammi").replace(",", ".").replace("g", "").trim(), grammi = g === "" ? NaN : Number(g), d = cella(r, "giorno").toLowerCase(); if (d) ultimo = d;
+    const cibo = cella(r, "alimento"), pasto = ["Colazione", "Pranzo", "Cena", "Spuntino"].find((p) => cella(r, "pasto").toLowerCase().startsWith(p.toLowerCase())), grammi = aNumero(cella(r, "grammi").replace("g", "")) ?? NaN, d = cella(r, "giorno").toLowerCase(); if (d) ultimo = d;
     const quali = !ultimo || ultimo.includes("ogni") || ultimo.includes("tutti") ? [0, 1, 2, 3, 4, 5, 6] : GIORNI.flatMap((n, i) => (nudo(ultimo).includes(nudo(n)) ? [i] : []));
     if (!pasto || !(grammi > 0) || !cibo || cibo.includes(ILLEGGIBILE) || !quali.length) { fuori.push(r.filter(Boolean).join(" · ")); continue; }
     for (let w = 0; w < settimane; w++) for (const k of quali) voci.push({ date: sposta(dal, w * 7 + k), meal: pasto, name: cibo, grams: grammi });

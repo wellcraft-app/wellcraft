@@ -11,7 +11,7 @@ private struct ExRow: Identifiable, Hashable {
     let name, muscle, equipment, kind, secondary, lastUsed: String
     let custom: Bool
     init(_ e: J) {
-        id = e["id"].int ?? 0; name = e["custom"].bool ? e["name"].str : L10n.s(e["name"].str); muscle = L10n.s(e["muscle"].str); equipment = L10n.isItalian ? e["equipment"].str : gearName(e["equipment"].str)
+        id = e["id"].int ?? 0; name = e["custom"].bool ? e["name"].str : L10n.s(e["name"].str); muscle = L10n.kind(e["muscle"].str); equipment = L10n.isItalian ? e["equipment"].str : gearName(e["equipment"].str)
         kind = MacLibraryView.kindName(e["kind"].str); secondary = e["secondary"].str; lastUsed = e["last_used"].str.prefix(10).description
         custom = e["custom"].bool
     }
@@ -73,7 +73,7 @@ struct MacLibraryView: View {
         HStack(spacing: 10) {
             DeskPick { Picker("Muscolo", selection: $muscle) {
                 Text("Tutti i muscoli").tag("")
-                ForEach(f["muscles"].array, id: \.id) { Text("\(L10n.s($0["name"].str)) (\($0["count"].int ?? 0))").tag($0["name"].str) }
+                ForEach(f["muscles"].array, id: \.id) { Text("\(L10n.kind($0["name"].str)) (\($0["count"].int ?? 0))").tag($0["name"].str) }
             } }
             DeskPick { Picker("Attrezzatura", selection: $equipment) {
                 Text("Tutta l'attrezzatura").tag("")
@@ -114,7 +114,7 @@ struct MacExercisePanel: View {
                 VStack(alignment: .leading, spacing: 14) {
                     VStack(alignment: .leading, spacing: 4) {
                         Text(L10n.s(e["name"].str)).deskType(.big, .semibold)
-                        Text(L10n.s([L10n.s(e["muscle"].str), L10n.list(e["secondary"].str), L10n.isItalian ? e["equipment"].str : gearName(e["equipment"].str), MacLibraryView.kindName(e["kind"].str)].filter { !$0.isEmpty }.joined(separator: " · ")))
+                        Text(L10n.s([L10n.kind(e["muscle"].str), L10n.list(e["secondary"].str), L10n.isItalian ? e["equipment"].str : gearName(e["equipment"].str), MacLibraryView.kindName(e["kind"].str)].filter { !$0.isEmpty }.joined(separator: " · ")))
                             .deskType(.note).foregroundStyle(t.sub)
                     }
                     FigureAngles(exercise: e).id(id).frame(maxWidth: 320).frame(maxWidth: .infinity).padding(12)
@@ -146,7 +146,7 @@ struct MacExercisePanel: View {
                             ForEach(prog["changes"].array, id: \.id) { c in
                                 VStack(alignment: .leading, spacing: 1) {
                                     Text("\(MacFmt.date(c["at"].str)): \(c["from_kg"].double.map { MacFmt.number($0, 1) } ?? "—") → \(MacFmt.number(c["to_kg"].double, 1)) kg").deskType(.note, .medium).monospacedDigit()
-                                    Text(L10n.s(c["reason"].str)).deskType(.note).foregroundStyle(t.sub)
+                                    Text(L10n.reason(c["reason"].str)).deskType(.note).foregroundStyle(t.sub)
                                 }
                             }
                         }
@@ -177,7 +177,7 @@ struct MacExerciseForm: View {
             Text(L10n.s(id == 0 ? L10n.s("Nuovo esercizio") : L10n.s("Modifica esercizio"))).deskType(.big, .semibold)
             DeskForm {
                 TextField("Nome", text: $name, prompt: Text("")).deskRow("Nome")
-                Picker("Muscolo", selection: $muscle) { ForEach(f["muscles"].array.map { $0["name"].str }, id: \.self) { Text(L10n.s($0)).tag($0) } }.deskRow("Muscolo", menu: true)
+                Picker("Muscolo", selection: $muscle) { ForEach(f["muscles"].array.map { $0["name"].str }, id: \.self) { Text(L10n.kind($0)).tag($0) } }.deskRow("Muscolo", menu: true)
                 TextField("Muscoli secondari", text: $secondary, prompt: Text("")).deskRow("Muscoli secondari")
                 Picker("Attrezzatura", selection: $equipment) { ForEach(f["equipment"].array.map { $0.str }, id: \.self) { Text(L10n.s($0)).tag($0) } }.deskRow("Attrezzatura", menu: true)
                 Picker("Tipo", selection: $kind) { ForEach(["strength", "mobility", "cardio"], id: \.self) { Text(L10n.s(MacLibraryView.kindName($0))).tag($0) } }.deskRow("Tipo", menu: true)

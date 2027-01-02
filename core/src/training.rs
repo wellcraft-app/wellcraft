@@ -268,7 +268,7 @@ fn handle(conn: &Connection, cmd: &str, a: &Value) -> CoreResult<Value> {
 
         // ----- Programmi (Allenamento B) -----
         "programs.list" => Ok(json!(rows(conn, "SELECT p.*, (SELECT COUNT(*) FROM program_days d WHERE d.program_id = p.id) AS days FROM programs p ORDER BY active DESC, created_at DESC", [])?)),
-        "programs.get" => program(conn, i(a, "id")?),
+        "programs.get" => program(conn, i(a, "id")?).map(crate::program::revised),
         // Salva un programma completo: { id?, name, goal?, days_per_week?, minutes?, days: [{ name, exercises: [{ exercise_id, sets, reps_min, reps_max, rir?, load_kg?, rest_s?, superset? }] }] }
         "programs.save" => crate::program::save(conn, a),
         "programs.activate" => {
@@ -310,9 +310,12 @@ fn handle(conn: &Connection, cmd: &str, a: &Value) -> CoreResult<Value> {
             if let Some(v) = opt_f(a, "load_kg") {
                 let before = crate::training_a::warm_base(conn, id)?;
                 // Con `propagate` il nuovo carico passa alle serie di lavoro successive non fatte che avevano il carico di prima.
+                // Quello di un riscaldamento no: la prima volta sono tutte vuote, e diventerebbe il peso di lavoro.
                 if a["propagate"].as_bool().unwrap_or(false) {
                     conn.execute("UPDATE workout_sets SET load_kg = ?1 WHERE workout_id = (SELECT workout_id FROM workout_sets WHERE id = ?2)
-                        AND exercise_id = (SELECT exercise_id FROM workout_sets WHERE id = ?2) AND done = 0 AND set_type != 'warmup'
+                        AND exercise_id = (SELECT exercise_id FROM workout_sets WHERE id = ?2)
+                        AND position = (SELECT position FROM workout_sets WHERE id = ?2) AND done = 0 AND set_type != 'warmup'
+                        AND (SELECT set_type FROM workout_sets WHERE id = ?2) != 'warmup'
                         AND (set_index > (SELECT set_index FROM workout_sets WHERE id = ?2)) AND (load_kg IS (SELECT load_kg FROM workout_sets WHERE id = ?2))", (v, id))?;
                 }
                 conn.execute("UPDATE workout_sets SET load_kg = ?1 WHERE id = ?2", (v, id))?;
@@ -361,7 +364,7 @@ fn handle(conn: &Connection, cmd: &str, a: &Value) -> CoreResult<Value> {
             }
             // Uguale all'ultima serie: peso, ripetizioni e obiettivi.
             let last = row(conn, "SELECT * FROM workout_sets WHERE workout_id = ?1 AND exercise_id = ?2 ORDER BY set_index DESC LIMIT 1", (w, e), "serie")
-                .unwrap_or(json!({ "position": next_position(conn, w)?, "set_index": 0, "per_side": 0, "target_rir": crate::training_a::default_rir(conn) }));
+                .unwrap_or(json!({ "position": next_position(conn, w)?, "set_index": 0, "per_side": one_sided(conn, e)?, "target_rir": crate::training_a::default_rir(conn) }));
             let kind = checked_set_type(a)?.unwrap_or("working");
             conn.execute("INSERT INTO workout_sets (workout_id, exercise_id, position, set_index, set_type, target_reps, target_rir, load_kg, reps, per_side, superset, note) VALUES (?1,?2,?3,?4,?5,?6,?7,?8,?9,?10,?11,?12)",
                 (w, e, last["position"].as_i64(), last["set_index"].as_i64().unwrap_or(0) + 1, kind, last["target_reps"].as_i64(), last["target_rir"].as_i64(), last["load_kg"].as_f64(), last["reps"].as_i64().or(last["target_reps"].as_i64()), last["per_side"].as_i64(), last["superset"].as_str(), opt_s(a, "note")))?;
@@ -418,9 +421,10 @@ fn handle(conn: &Connection, cmd: &str, a: &Value) -> CoreResult<Value> {
             for e in a["exercise_ids"].as_array().ok_or_else(|| CoreError::arg("exercise_ids"))? {
                 let pos = next_position(conn, w)?;
                 let load = if crate::training_a::state_bool(conn, "progression.fill", true) { last_load(conn, e.as_i64())? } else { None };
+                let side = one_sided(conn, e.as_i64().unwrap_or(0))?;
                 for k in 1..=n {
-                    conn.execute("INSERT INTO workout_sets (workout_id, exercise_id, position, set_index, set_type, target_reps, target_rir, reps, load_kg) VALUES (?1,?2,?3,?4,'working',10,?6,10,?5)",
-                        (w, e.as_i64(), pos, k, load, rir))?;
+                    conn.execute("INSERT INTO workout_sets (workout_id, exercise_id, position, set_index, set_type, target_reps, target_rir, reps, load_kg, per_side) VALUES (?1,?2,?3,?4,'working',10,?6,10,?5,?7)",
+                        (w, e.as_i64(), pos, k, load, rir, side))?;
                 }
             }
             tx.commit()?;
@@ -428,8 +432,13 @@ fn handle(conn: &Connection, cmd: &str, a: &Value) -> CoreResult<Value> {
         }
         // Termina: salva, calcola il riepilogo e applica la progressione del carico. → riepilogo
         "workout.finish" => finish_workout(conn, i(a, "id")?, opt_s(a, "ended_at")),
+        // Solo una seduta non ancora chiusa: se intanto è stata terminata altrove, resta nello storico.
         "workout.discard" => {
-            conn.execute("DELETE FROM workouts WHERE id = ?1", [i(a, "id")?])?;
+            let id = i(a, "id")?;
+            if conn.execute("DELETE FROM workouts WHERE id = ?1 AND status <> 'done'", [id])? == 0
+                && conn.query_row("SELECT EXISTS(SELECT 1 FROM workouts WHERE id = ?1)", [id], |r| r.get::<_, bool>(0))? {
+                return Err(CoreError::new("not_active", "Questa seduta è già chiusa."));
+            }
             Ok(json!({ "deleted": true }))
         }
         "workout.delete" => {
@@ -629,7 +638,7 @@ pub fn proposed_load(conn: &Connection, program_kg: &Value, exercise: Option<i64
     }
 }
 
-fn program(conn: &Connection, id: i64) -> CoreResult<Value> {
+pub(crate) fn program(conn: &Connection, id: i64) -> CoreResult<Value> {
     let mut p = row(conn, "SELECT * FROM programs WHERE id = ?1", [id], "scheda")?;
     let mut days = rows(conn, "SELECT d.*, g.name AS gym FROM program_days d LEFT JOIN gyms g ON g.id = d.gym_id WHERE d.program_id = ?1 ORDER BY d.position, d.gid", [id])?;
     for d in days.iter_mut() {
@@ -841,6 +850,50 @@ fn workout(conn: &Connection, id: i64) -> CoreResult<Value> {
     Ok(w)
 }
 
+/// 1 se l'esercizio si fa un lato alla volta: le sue serie contano il doppio.
+fn one_sided(conn: &Connection, exercise: i64) -> CoreResult<i64> {
+    Ok(conn.query_row("SELECT unilateral FROM exercises WHERE id = ?1", [exercise], |r| r.get(0)).optional()?.unwrap_or(0))
+}
+
+/// Terminando, le serie non fatte si tolgono. La nota dell'esercizio sta nella prima: se è fra quelle, passa alla prima serie fatta
+/// dello stesso blocco, prima della nota che c'è già. Ciò che la scheda dice di una serie vale solo per quella, e non si passa.
+fn keep_notes(conn: &Connection, id: i64) -> CoreResult<()> {
+    let left = rows(conn, "SELECT exercise_id, position, note FROM workout_sets WHERE workout_id = ?1 AND done = 0 AND TRIM(COALESCE(note, '')) <> '' ORDER BY position, set_index", [id])?;
+    if left.is_empty() {
+        return Ok(());
+    }
+    let mut planned: Vec<(Option<i64>, String)> = Vec::new();
+    if let Some(d) = rows(conn, "SELECT d.id, d.program_id, w.week FROM workouts w JOIN program_days d ON d.id = w.program_day_id WHERE w.id = ?1", [id])?.first() {
+        let plan = crate::program::plan_of(conn, d["program_id"].as_i64().unwrap_or(0))?;
+        for e in crate::program::day_exercises(conn, d["id"].as_i64().unwrap_or(0))? {
+            planned.extend(plan.target(d["week"].as_i64().unwrap_or(1), &e).list.into_iter().filter_map(|t| Some((e["exercise_id"].as_i64(), t.note?))));
+        }
+    }
+    let mut kept: Vec<(i64, Vec<String>)> = Vec::new();
+    for s in &left {
+        let (e, note) = (s["exercise_id"].as_i64(), s["note"].as_str().unwrap_or("").trim());
+        if planned.iter().any(|(x, n)| *x == e && n == note) {
+            continue;
+        }
+        let first: Option<i64> = conn.query_row("SELECT id FROM workout_sets WHERE workout_id = ?1 AND exercise_id = ?2 AND position = ?3 AND done = 1 ORDER BY set_index LIMIT 1",
+            (id, e, s["position"].as_i64()), |r| r.get(0)).optional()?;
+        let Some(first) = first else { continue };
+        match kept.iter_mut().find(|k| k.0 == first) {
+            Some(k) if k.1.iter().any(|n| n == note) => {}
+            Some(k) => k.1.push(note.to_string()),
+            None => kept.push((first, vec![note.to_string()])),
+        }
+    }
+    for (set, mut notes) in kept {
+        let own: Option<String> = conn.query_row("SELECT note FROM workout_sets WHERE id = ?1", [set], |r| r.get(0))?;
+        if let Some(own) = own.filter(|n| !n.trim().is_empty() && !notes.iter().any(|x| x == n.trim())) {
+            notes.push(own);
+        }
+        conn.execute("UPDATE workout_sets SET note = ?1 WHERE id = ?2", (notes.join("\n"), set))?;
+    }
+    Ok(())
+}
+
 fn finish_workout(conn: &Connection, id: i64, ended_at: Option<String>) -> CoreResult<Value> {
     // Una seduta registrata dopo si chiude alla sua ora, non adesso: altrimenti durerebbe mesi.
     let end = match ended_at {
@@ -863,6 +916,7 @@ fn finish_workout(conn: &Connection, id: i64, ended_at: Option<String>) -> CoreR
     let tx = conn.unchecked_transaction()?;
     tx.execute("UPDATE workouts SET status = 'done', ended_at = ?1,
         duration_s = MAX(0, CAST((julianday(?1) - julianday(started_at)) * 86400 AS INTEGER) - paused_s) WHERE id = ?2", (&end, id))?;
+    keep_notes(&tx, id)?;
     tx.execute("DELETE FROM workout_sets WHERE workout_id = ?1 AND done = 0", [id])?;
     // Progressione del carico per ogni esercizio del programma.
     let mut changes = Vec::new();

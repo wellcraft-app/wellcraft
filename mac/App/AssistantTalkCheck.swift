@@ -15,9 +15,14 @@ extension MacDeskCheck {
         for k in AssistantKind.allCases { UserDefaults.standard.set(true, forKey: "assistant.checked.\(k.rawValue)"); UserDefaults.standard.removeObject(forKey: "assistant.model.\(k.rawValue)") }
         AssistantModels.forgetList(); how("lettura")
         nav.show(.todayDay); ai.use(.claude); ai.ask(from: .today); await ai.look(); await wait(1)
+        if CraftLaunch.value("--solo") == "fila" { await unsentKept(); await parked(); ai.dismiss(); return }
+        if CraftLaunch.value("--solo") == "documenti" { await documents(); ai.dismiss(); return }
         if CraftLaunch.value("--solo") == "testo" { await smooth(); ai.dismiss(); return }
         if CraftLaunch.value("--solo") == "ovunque" { await everywhere(); await recalls(); await both(); ai.dismiss(); return }
-        await models(); await answers(); await queue(); await sections(); await journalFromToday(); await everywhere(); await recalls(); await files(); await documents(); await changes(); await both(); await pairStays(); await kept()
+        let solo = CraftLaunch.value("--solo")
+        if solo != "altre" { await models(); await answers(); await queue(); await parked(); await sections(); await journalFromToday(); await everywhere(); await recalls() }
+        if solo == "parlano" { ai.dismiss(); return }
+        await files(); await documents(); await changes(); await both(); await pairStays(); await kept()
         ai.dismiss()
     }
 
@@ -377,6 +382,78 @@ extension MacDeskCheck {
         ai.remove(waiting.chat); for p in pages { let c = ai.talk(p).chat; ai.remove(c) }
     }
 
+    /// Un messaggio di Allenamento che aspetta con il suo allegato, mentre le altre tre sezioni rispondono.
+    private static func park(_ text: String, _ set: () -> Void = {}) async -> AssistantTalk {
+        how("lenta")
+        for v in [MacView.todayDay, .nutHome, .healthOverview] { nav.show(v); await wait(0.4); ai.fresh(); ai.send("Occupa") }
+        _ = await until { !ai.room }
+        nav.show(.trainHome); await wait(0.4); ai.fresh(); set()
+        let t = ai.current, file = FileManager.default.temporaryDirectory.appendingPathComponent("fermo.csv"); try? Data("Panca;3".utf8).write(to: file); defer { try? FileManager.default.removeItem(at: file) }
+        t.attach([file]); await wait(0.3); ai.send(text)
+        check("fermo in fila: premessa", !t.running && t.queue.count == 1 && t.chat.messages.isEmpty)
+        return t
+    }
+    private static func back(_ t: AssistantTalk, _ text: String) -> Bool { t.queue.isEmpty && t.chat.messages.isEmpty && !t.running && t.draft == text && t.files.count == 1 && !prompts.contains { $0.contains(text) } }
+    private static func unpark(_ t: AssistantTalk) async {
+        _ = await until(40) { ai.live.values.allSatisfy { !$0.running } }
+        ai.remove(t.chat); for p in [AssistantPage.today, .training, .nutrition, .health] { ai.remove(ai.talk(p).chat) }
+    }
+    /// Un testo e un allegato in una chat mai inviata non si perdono aprendone un'altra, e nemmeno chiudendo l'app.
+    private static func unsentKept() async {
+        nav.show(.trainHome); await wait(0.5); ai.fresh(); let t = ai.current, text = "Testo mai inviato"
+        let file = FileManager.default.temporaryDirectory.appendingPathComponent("mai-inviato.csv"); try? Data("Panca;3".utf8).write(to: file); defer { try? FileManager.default.removeItem(at: file) }
+        ai.draft = text; t.attach([file]); ai.fresh(); await wait(0.5)
+        check("mai inviata: aprendone un'altra il campo è vuoto", ai.current !== t && ai.draft.isEmpty)
+        let c = ai.past.first { $0.id == t.id }
+        check("mai inviata: si ritrova fra le conversazioni, col suo testo", c?.label.contains(text) == true && c?.messages.isEmpty == true)
+        check("mai inviata: la tua IA non la legge", !ai.everyone.contains { $0.id == t.id } && c?.title == "")
+        // Un'altra istanza legge dal disco, come riaprendo l'app.
+        let again = Assistant(core); let r = again.past.isEmpty ? { _ = again.talk(.training); return again.past }() : again.past; let back = r.first { $0.id == t.id }
+        check("mai inviata: riaprendo l'app testo e allegato ci sono", back?.draft == text && back?.unsent?.count == 1 && (back?.unsent?.first).map { f in (try? again.folder(t.id)).map { FileManager.default.fileExists(atPath: f.url($0).path) } ?? false } == true)
+        if let c { ai.open(c); await wait(0.5) }; check("mai inviata: riaperta, tutto torna nel campo", ai.draft == text && ai.current.files.count == 1)
+        ai.draft = ""; ai.current.files.forEach { ai.current.detach($0) }; await wait(1); check("mai inviata: svuotata, non resta nell'elenco", !ai.past.contains { $0.id == t.id })
+    }
+    /// Ciò che aspetta in fila parte solo se l'IA è ancora accesa e l'area ancora aperta, e solo verso chi era stato scelto inviandolo.
+    private static func parked() async {
+        let final = Assistant.finalAlways; defer { Assistant.finalAlways = final }
+        var t = await park("Testo fermo uno")
+        ai.use(nil); _ = await until { ai.live.values.allSatisfy { !$0.running } }; await wait(3)
+        check("fila, «Non usarla più qui»: il messaggio in attesa torna nel campo e non parte", back(t, "Testo fermo uno"))
+        ai.use(.claude); await ai.look(); await wait(2); check("fila: riaccesa, non parte da solo", back(t, "Testo fermo uno")); await unpark(t)
+
+        t = await park("Testo fermo due"); AIPermits(core: core).turnOff("training", .read)
+        _ = await until(40) { ai.live.values.allSatisfy { !$0.running } }; await wait(2)
+        check("fila, area chiusa: il messaggio torna nel campo e non parte", back(t, "Testo fermo due"))
+        allow(["training", "nutrition", "health", "mind"]); await ai.look(); await unpark(t)
+
+        // Un parere chiesto a un altro modello di Claude; poi la sezione passa a una chat con ChatGPT.
+        Assistant.finalAlways = false; var want: [String] = []
+        t = await park("Testo fermo tre") {
+            ai.choose(AssistantModels.remembered(.claude)); for p in ai.options { ai.advise(p, false) }
+            if let p = ai.options.first(where: { $0.kind == .claude }) { ai.advise(p, true) }
+            want = ai.pair.map(\.label)
+        }
+        ai.fresh(); ai.choose(AssistantModels.remembered(.chatgpt)); let other = ai.chat
+        _ = await until(40) { t.chat.messages.contains { $0.pair != nil } && !t.running }
+        let got = t.chat.messages.last { $0.pair != nil }?.pair?.sides.map(\.by) ?? []
+        check("fila, pareri: rispondono quelli scelti inviando, non quelli della chat aperta adesso", want.count == 2 && got.map(\.label) == want && got.allSatisfy { $0.kind == .claude })
+        ai.asksBoth = false; await unpark(t); ai.remove(other)
+
+        // Chi doveva dare un parere non è più collegato quando tocca a lui.
+        t = await park("Testo fermo quattro") {
+            ai.choose(AssistantModels.remembered(.claude)); for p in ai.options { ai.advise(p, false) }
+            if let p = ai.options.first(where: { $0.kind == .chatgpt }) { ai.advise(p, true) }
+        }
+        UserDefaults.standard.set(false, forKey: "assistant.checked.chatgpt"); await ai.look()
+        _ = await until(40) { ai.live.values.allSatisfy { !$0.running } }; await wait(2)
+        check("fila, pareri: se uno non c'è più il messaggio torna nel campo, e lo dice", back(t, "Testo fermo quattro") && t.refused != nil)
+        UserDefaults.standard.set(true, forKey: "assistant.checked.chatgpt"); await ai.look(); ai.asksBoth = false; await unpark(t)
+
+        // Togliendolo dalla fila mentre si scrive altro non si perde niente.
+        t = await park("Testo fermo cinque"); t.draft = "Bozza nuova"; if let q = t.queue.first { t.unqueue(q) }
+        check("fila: tolto mentre si scrive altro, restano tutti e due i testi", t.draft.contains("Testo fermo cinque") && t.draft.contains("Bozza nuova")); await unpark(t)
+    }
+
     // MARK: Una conversazione per sezione
 
     private static func sections() async {
@@ -603,6 +680,9 @@ extension MacDeskCheck {
             let c = ai.chat; ai.remove(c); await wait(1); check("allegati \(k): eliminando la conversazione spariscono", stored().isEmpty)
         }
         ai.current.attach(Array(repeating: csv, count: 7)); check("allegati: al massimo cinque", ai.current.files.count == AssistantFile.most && ai.current.refused != nil)
+        // Due messaggi in fila tornati nel campo: gli allegati possono essere più di cinque, e allora si dice.
+        let t = ai.current, q = AssistantQueued(text: "Secondo", files: t.files, point: nil); t.files.isEmpty ? () : t.back(q)
+        let many = t.files.count, was = ai.chat.messages.count; t.send("Da non inviare"); check("allegati: troppi non partono in silenzio, e si dice", many > AssistantFile.most && t.files.count == many && t.refused != nil && ai.chat.messages.count == was)
         ai.current.files.forEach(ai.current.detach); ai.prefer(AssistantModels.pick(.claude, AssistantModels.list(.claude)[0]))
         try? FileManager.default.removeItem(at: dir)
     }

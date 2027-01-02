@@ -52,7 +52,7 @@ def collect():
                 out.append((str(p.relative_to(ROOT)),line,b,t[max(0,s-60):s]))
     return out
 
-CONTEXT=re.compile(r'((?:CoreError|Self)::new\("[a-z_0-9.]+",\s*(format!\()?|\b(bad|invalid|fail|not_allowed|invalid_file|relay_error\(&?\w+,)\s*\(?\s*(format!\()?|Err\(\s*(format!\()?|\.ok_or_else\(\|\|\s*\w+\(\s*(format!\()?|\.ok_or\(\s*\w+\(\s*)$')
+CONTEXT=re.compile(r'((?:CoreError|Self)::new\("[a-z_0-9.]+",\s*(format!\()?|\b(bad|invalid|fail|not_allowed|invalid_file|relay_error\(&?\w+,)\s*\(?\s*(&?format!\()?|Err\(\s*(format!\()?|\.ok_or_else\(\|\|\s*\w+\(\s*(format!\()?|\.ok_or\(\s*\w+\(\s*|\berrors\.push\(\s*format!\(\s*)$')
 # Il generatore di schede racconta che cosa ha fatto: avvisi, scelte considerate e nome proposto si leggono nell'app come gli errori.
 RACCONTO=re.compile(r'(warnings\.push\(|"name": (if p\.sessions == 1 \{ )?|goal_label\(&p\.goal\)\) \} else \{ )(format!\()?$')
 SWIFT=ROOT/"apple/App/CoreMessages.swift"

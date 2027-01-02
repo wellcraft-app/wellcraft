@@ -20,6 +20,9 @@ struct TAReplaceSheet: View {
     @State private var freeSearch = false
     @State private var error: String?   // mostrato qui: l'avviso della radice resta sotto il foglio
 
+    /// La sostituzione scelta, se l'esercizio compare più volte: parte solo dopo il sì.
+    @State private var asked: (() -> Void)?
+
     private static let shown = 3
     private static let gears = ["Macchina", "Cavi", "Manubri", "Bilanciere", "Corpo libero"]
 
@@ -35,10 +38,14 @@ struct TAReplaceSheet: View {
             .alert("Non è riuscito", isPresented: Binding(get: { error != nil }, set: { if !$0 { error = nil } })) {
                 Button("OK") {}
             } message: { Text(L10n.s(error ?? "")) }
+            .modifier(TADoubled(act: .replace, name: current.name, asking: Binding(get: { asked != nil }, set: { if !$0 { asked = nil } })) { [asked] in asked?() })
     }
 
     /// Esegue la sostituzione. Se non riesce, il foglio resta aperto e dice perché: la seduta non è cambiata.
     private func replace(_ cmd: String, _ args: [String: Any], to: Int) {
+        if TADoubled.twice(core, current.id) { asked = { write(cmd, args, to: to) } } else { write(cmd, args, to: to) }
+    }
+    private func write(_ cmd: String, _ args: [String: Any], to: Int) {
         switch core.taTry(cmd, args) {
         case .success: applied(to); cancel()
         case .failure(let e):
@@ -106,13 +113,13 @@ struct TAReplaceSheet: View {
                     .buttonStyle(TAPressStyle()).accessibilityHint("Ricerca libera in tutto il catalogo")
                 Menu {
                     Picker("Muscolo", selection: $targetMuscle) {
-                        Text(L10n.s(current.muscle)).tag("")
+                        Text(L10n.kind(current.muscle)).tag("")
                         ForEach(core.get("training.exercises.facets")["muscles"].array.map { $0["name"].str }.filter { $0 != current.muscle }, id: \.self) {
                             Text(L10n.s($0)).tag($0)
                         }
                     }
                 } label: { TAPill(title: targetMuscle.isEmpty ? current.muscle : targetMuscle, icon: "target", on: !targetMuscle.isEmpty) }
-                    .buttonStyle(TAPressStyle()).accessibilityLabel("Muscolo: \(L10n.s(targetMuscle.isEmpty ? current.muscle : targetMuscle))")
+                    .buttonStyle(TAPressStyle()).accessibilityLabel("Muscolo: \(L10n.kind(targetMuscle.isEmpty ? current.muscle : targetMuscle))")
                 ForEach(Self.gears, id: \.self) { g in
                     Button { gear = gear == g ? "" : g } label: { TAPill(title: gearName(g), on: gear == g) }
                         .buttonStyle(TAPressStyle()).accessibilityAddTraits(gear == g ? .isSelected : [])
@@ -191,7 +198,7 @@ struct TAReplaceSheet: View {
         var out: [String] = []
         let names = { (e: J) in e["secondary"].array.map(\.str) }
         let main = s["muscle"].str
-        if main != from["muscle"].str { out.append(String(localized: "Soprattutto \(L10n.s(main).lowercased())")) }
+        if main != from["muscle"].str { out.append(String(localized: "Soprattutto \(L10n.kind(main).lowercased())")) }
         let lost = names(from).filter { $0 != main && !names(s).contains($0) }.map { L10n.s($0).lowercased() }
         if !lost.isEmpty { out.append(String(localized: "Meno lavoro per \(lost.joined(separator: ", "))")) }
         return out.joined(separator: " · ")
@@ -211,7 +218,7 @@ struct TAReplaceSheet: View {
         let load = a["load_kg"].double.map { "\(taNum($0)) kg" } ?? L10n.s("carico da scegliere")
         return VStack(alignment: .leading, spacing: 0) {
             Text(L10n.s(s["name"].str)).taFont(16, .semibold).lineLimit(2)
-            Text("\(left) serie da fare · \(reps) rip. · \(load)").taFont(13).foregroundStyle(t.sub)
+            (low == high ? Text("\(left) serie da fare · \(low) rip. · \(load)") : Text("\(left) serie da fare · \(reps) rip. · \(load)")).taFont(13).foregroundStyle(t.sub)
             if current.doneCount > 0 { Text("Le serie già fatte restano a \(L10n.s(current.name)).").taFont(13).foregroundStyle(t.sub) }
             TAPrimary(title: "Sostituisci", top: 10) {
                 let to = s["exercise_id"].int ?? 0

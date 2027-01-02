@@ -17,7 +17,12 @@ struct WellCraftApp: App {
             }
                 // Tema: argomento di avvio, altrimenti la scelta in Impostazioni › Aspetto. Va tenuto qui:
                 // senza questo modificatore la finestra Mac ripristinata non si riapre.
+                #if os(iOS)
+                // Dalla finestra e non con `preferredColorScheme`, che terrebbe nere ora e batteria anche sulle testate scure.
+                .background(WindowTheme(scheme: CraftLaunch.scheme ?? MoreAppearance.scheme(core)))
+                #else
                 .preferredColorScheme(CraftLaunch.scheme ?? MoreAppearance.scheme(core))
+                #endif
                 // Date, numeri e selettori seguono la lingua dell'app (it/en), non quella del telefono.
                 .environment(\.locale, L10n.locale)
                 .frame(width: CraftLaunch.macCapture ? 390 : nil, height: CraftLaunch.macCapture ? 844 : nil)
@@ -34,6 +39,7 @@ struct WellCraftApp: App {
                     #endif
                     if core.openError == nil {
                         core.refreshIfNewDay()   // segna il giorno dell'avvio
+                        MoreData.finishWipe(core)
                         SyncModel.shared.start()
                         DataFiles.cleanTemporary()
                         MoreData.pruneCopies(core)
@@ -45,7 +51,7 @@ struct WellCraftApp: App {
                     }
                     Snapshot.scheduleIfRequested()
                     #if DEBUG && os(iOS)
-                    CaptureFilm.start(); PhoneNoteCheck.start(); GuidePhoneCheck.start(); WeekPhoneCheck.start(); PhoneDeckCheck.start(); PhoneTabsCheck.start(); JournalCurveCheck.start(); PhoneRowsCheck.start(); TASessionCheck.start(); PhoneSettingsCheck.start(); SharedLinkCheck.start { MacNavigator.shared.show($0) }
+                    CaptureFilm.start(); PhoneNoteCheck.start(); GuidePhoneCheck.start(); WeekPhoneCheck.start(); PhoneDeckCheck.start(); PhoneTabsCheck.start(); JournalCurveCheck.start(); PhoneRowsCheck.start(); TASessionCheck.start(); PhoneSettingsCheck.start(); PhoneFixesCheck.start(); SharedLinkCheck.start { MacNavigator.shared.show($0) }
                     #endif
                     // Verifica opt-in nel vero processo SwiftUI, senza screenshot.
                     if ProcessInfo.processInfo.arguments.contains("--verify-demo") {
@@ -64,3 +70,17 @@ struct WellCraftApp: App {
         #endif
     }
 }
+
+#if os(iOS)
+/// Il tema scelto in Impostazioni › Aspetto, sulla finestra intera: fogli e avvisi compresi.
+private struct WindowTheme: UIViewRepresentable {
+    let scheme: ColorScheme?
+    final class Probe: UIView {
+        var style = UIUserInterfaceStyle.unspecified { didSet { apply() } }
+        override func didMoveToWindow() { super.didMoveToWindow(); apply() }
+        private func apply() { if let window, window.overrideUserInterfaceStyle != style { window.overrideUserInterfaceStyle = style } }
+    }
+    func makeUIView(context: Context) -> Probe { let v = Probe(); v.isUserInteractionEnabled = false; return v }
+    func updateUIView(_ v: Probe, context: Context) { v.style = scheme == .dark ? .dark : scheme == .light ? .light : .unspecified }
+}
+#endif

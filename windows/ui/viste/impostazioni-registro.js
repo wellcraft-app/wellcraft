@@ -16,8 +16,10 @@ const detto = (l) => { const k = tipo(l), t = String(l.summary ?? ""), intera = 
 const ANNOTATI = ["health.", "mind.", "training.body.", "training.photos.", "nutrition.steps.", "nutrition.weight_goals."];
 const vicini = (at) => [0, 1, 2].map((k) => { const d = new Date(String(at).slice(0, 19) + "Z"); return isNaN(d) ? at : new Date(+d + k * 1000).toISOString().slice(0, 19); });
 export function righeIA(chiamate, voci) {
-  const viste = new Set(voci.flatMap((c) => vicini(c.at).map((t) => t + "|" + c.client)));
-  const resto = chiamate.filter((l) => !["file.export", "bridge.access"].includes(l.command) && !(tipo(l) === "write" && ANNOTATI.some((p) => l.command.startsWith(p)) && viste.has(String(l.at).slice(0, 19) + "|" + l.client)));
+  // Una voce sta per una chiamata sola: la prima che viene dopo di lei. Le altre, anche vicine, restano in elenco: sono altre modifiche.
+  const prese = new Set(), perSecondo = Object.groupBy(chiamate.filter((l) => tipo(l) === "write" && ANNOTATI.some((p) => l.command.startsWith(p))), (l) => String(l.at).slice(0, 19) + "|" + l.client);
+  for (const c of voci) { const l = vicini(c.at).map((t) => perSecondo[t + "|" + c.client]).find(Boolean)?.find((x) => !prese.has(x)); if (l) prese.add(l); }
+  const resto = chiamate.filter((l) => !["file.export", "bridge.access"].includes(l.command) && !prese.has(l));
   const scritte = voci.map((c) => ({ id: "v" + c.id, at: c.at, client: c.client, command: f(c.new ? "%@: aggiunta" : "%@: modifica", s(c.what)), summary: "Modifica: " + c.title, title: c.title, nuova: c.new, annulla: c.undoable ? c.id : null }));
   return [...resto, ...scritte].sort((a, b) => (a.at < b.at ? 1 : a.at > b.at ? -1 : 0));
 }
@@ -36,7 +38,7 @@ export function Registro() {
         <${Scheda}><div class="imp-chiamate"><div class="capo" aria-hidden="true"><span class="ora">${s("ORA")}</span><span class="cosa">${s("CHE COSA")}</span><span class="tipo">${s("TIPO")}</span><span class="chi">${s("CHI")}</span><span class="via" /></div>
           ${!righe.length && html`<p class="nessuna">${s("Nessuna chiamata con questi filtri.")}</p>`}
           ${righe.map((l) => { const su = aperte.has(l.id), k = tipo(l), t = l.title ?? detto(l); return html`<div class="chiamata" key=${l.id}><div class="riga"><button type="button" aria-expanded=${su} aria-label=${`${quando(l.at)}, ${t}, ${s(TIPI[k][0])}, ${l.client}`} title=${s(su ? "Nasconde il dettaglio" : "Mostra il dettaglio")} onClick=${() => gira(l.id)}><span class="ora">${quando(l.at)}</span><span class="cosa">${t}</span><span class=${"tipo" + (k === "write" ? " forte" : "")}>${s(TIPI[k][0])}</span><span class="chi">${s(l.client)}</span><span class=${"freccia" + (su ? " su" : "")}><${Icona} nome="chev" lato=${14} /></span></button>
-              <span class="via">${l.annulla != null && html`<${Tasto} tipo="collega" aria-label=${f("Annulla: %@", l.title)} onClick=${() => setChiede(l)}>Annulla<//>`}</span></div>
+              <span class="via">${l.annulla != null && html`<${Tasto} tipo="collega" aria-label=${f("Annulla: %@", l.title)} onClick=${() => setChiede(l)}>undo.action<//>`}</span></div>
             ${su && html`<div class="dettaglio"><p>${detto(l)}</p><small>${f("%@ alle %@ · comando %@ · %@", dataAnno(String(l.at).slice(0, 10)), String(l.at).slice(11, 19), l.command, l.client)}</small></div>`}</div>`; })}</div><//>`}
     ${chiede && html`<${Chiede} titolo="Annullare questa modifica?" testo=${chiede.nuova ? "La voce scritta dalla tua IA si toglie." : "La voce torna com'era prima che la tua IA la cambiasse."} fatto="Annulla la modifica" no="Lascia com'è" fai=${() => scrivi("health.ai.undo", { id: chiede.annulla })} chiudi=${() => setChiede(null)} />`}</div><//>`;
 }

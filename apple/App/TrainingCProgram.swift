@@ -65,7 +65,7 @@ struct TrainingCProgram: View {
     private func weekText(_ days: [J]) -> String {
         let p = core.get("training.workout.preview")
         let n = days.filter { $0["kind"].str != "rest" }.count
-        let s = n == 1 ? L10n.s("1 seduta") : "\(n) sedute"
+        let s = n == 1 ? L10n.s("1 seduta") : String(localized: "\(n) sedute")
         guard let w = p["week"].int, let c = p["cycles"].int, c > 1 else { return s }
         return String(localized: "Settimana \(w) di \(c) · \(s)")
     }
@@ -92,11 +92,11 @@ struct TrainingCProgram: View {
         } else {
             let p = core.get("training.workout.preview", ["program_day_id": id])
             let shown = open.contains(id)
-            let state = state(id, next)
+            let (state, done) = state(id, next)
             VStack(alignment: .leading, spacing: 0) {
                 Button { CraftMotion.run { if shown { open.remove(id) } else { open.insert(id) } } } label: {
                     HStack(spacing: 11) {
-                        check(state.hasPrefix("Fatta"), true, t)
+                        check(done, true, t)
                         VStack(alignment: .leading, spacing: 0) {
                             Text(L10n.s(d["name"].str)).taFont(15, .medium)
                             Text("\(p["total_sets"].int ?? 0) serie · circa \(p["estimated_min"].int ?? 0) min").taFont(13).foregroundStyle(t.sub)
@@ -106,13 +106,13 @@ struct TrainingCProgram: View {
                     }.frame(minHeight: 60).contentShape(Rectangle())
                 }.buttonStyle(TAPressStyle()).accessibilityValue(L10n.s(shown ? L10n.s("Espansa") : L10n.s("Compressa")))
                 if shown {
-                    Text(L10n.s(p["muscles"].array.map { "\($0["muscle"].str) \($0["sets"].int ?? 0)" }.joined(separator: " · "))).taFont(13).foregroundStyle(t.taTrain).padding(.leading, 39)
+                    Text(L10n.s(p["muscles"].array.map { "\(L10n.kind($0["muscle"].str)) \($0["sets"].int ?? 0)" }.joined(separator: " · "))).taFont(13).foregroundStyle(t.taTrain).padding(.leading, 39)
                     ForEach(p["exercises"].array) { e in
                         HStack(spacing: 11) {
                             TAThumb(figure: FigureView(exercise: e), small: true)
                             VStack(alignment: .leading, spacing: 0) {
                                 Text(L10n.s(e["name"].str)).taFont(15)
-                                Text(L10n.s(e["muscle"].str)).taFont(13).foregroundStyle(t.sub)
+                                Text(L10n.kind(e["muscle"].str)).taFont(13).foregroundStyle(t.sub)
                             }.frame(maxWidth: .infinity, alignment: .leading)
                             Text(L10n.s(amount(e))).taFont(13).foregroundStyle(t.sub)
                         }.padding(.leading, 39).padding(.vertical, 4).accessibilityElement(children: .combine)
@@ -140,16 +140,16 @@ struct TrainingCProgram: View {
         }.frame(width: 28, height: 28).accessibilityHidden(true)
     }
 
-    private func state(_ id: Int, _ next: J) -> String {
-        if core.get("training.workout.active")["program_day_id"].int == id { return "In corso" }
+    private func state(_ id: Int, _ next: J) -> (text: String, done: Bool) {
+        if core.get("training.workout.active")["program_day_id"].int == id { return ("In corso", false) }
         let week = core.get("training.history.week", ["date": core.today])
         // Lo storico va dal più recente: la prima che si trova è l'ultima volta in questa settimana.
         let last = core.get("training.history.list").array.first { w in
             let d = String(w["started_at"].str.prefix(10))
             return w["program_day_id"].int == id && d >= week["from"].str && d <= week["to"].str
         }
-        if next["day"]["id"].int == id { return "Prossima" }
-        return last.map { String(localized: "Fatta \(Fmt.date($0["started_at"].str, .short))") } ?? L10n.s("Da fare")
+        if next["day"]["id"].int == id { return ("Prossima", false) }
+        return last.map { (String(localized: "Fatta \(Fmt.date($0["started_at"].str, .short))"), true) } ?? (L10n.s("Da fare"), false)
     }
 
     @ViewBuilder private func other(_ p: J, _ t: CraftTheme) -> some View {
@@ -160,7 +160,7 @@ struct TrainingCProgram: View {
                     CKBadge(color: p["color"].string, icon: p["icon"].string, size: 36)
                     VStack(alignment: .leading, spacing: 0) {
                         Text(L10n.s(p["name"].str)).taFont(15, .medium)
-                        Text(L10n.s(p["days"].int == 1 ? L10n.s("1 giorno") : "\(p["days"].int ?? 0) giorni")).taFont(13).foregroundStyle(t.sub)
+                        Text(L10n.s(p["days"].int == 1 ? L10n.s("1 giorno") : String(localized: "\(p["days"].int ?? 0) giorni"))).taFont(13).foregroundStyle(t.sub)
                     }.frame(maxWidth: .infinity, alignment: .leading)
                     CraftIcon(name: "right", size: 16).foregroundStyle(t.sub).rotationEffect(.degrees(shown ? 90 : 0))
                 }.frame(minHeight: 60).contentShape(Rectangle())

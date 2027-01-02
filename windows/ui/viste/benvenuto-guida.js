@@ -1,14 +1,15 @@
 // La guida iniziale (apple/App/GuideFlow.swift, GuideSteps.swift, GuideMap.swift, HealthGuide.swift): otto passi con le scelte di adesso, che si salvano subito.
 // Si apre da sola in un archivio nuovo e si rifà da Impostazioni. Ciò che un passo apre sta al suo posto, nella stessa finestra.
 import { html, useContext, useEffect, useRef, useState } from "../terze/preact-htm.js";
-import { get, leggi, scrivi, imposta, impostazione, accesa, notifica, revisione } from "../nucleo.js";
-import { s, f, nucleo, lingueScelte, linguaScelta, scegliLingua } from "../lingua.js";
+import { get, leggi, calcola, scrivi, imposta, impostazione, accesa, aggiorna, mostraErrore, notifica, revisione } from "../nucleo.js";
+import { chiusura, primaDiChiudere } from "../chiusura.js";
+import { s, f, nucleo, lingueScelte, linguaScelta } from "../lingua.js";
 import { oggi, adesso, n } from "../formati.js";
 import { Foglio, Icona, Scheda, Segmenti, Tasto, Menu, Passo as Conto, Posto } from "../componenti.js";
 import { Pannello } from "../apertura.js";
 import { Presenza } from "../movimento.js";
 import { sincro, fai } from "../sincro.js";
-import { avvisi } from "../avvisi.js";
+import { avvisi, doveSuonano } from "../avvisi.js";
 import { annuncia } from "../annuncio.js";
 import { guida, chiesto } from "./benvenuto-stato.js";
 import { Corpo, Etichetta, NotaImp, Pulsante, Riga, RigaLeva, Scambia } from "./impostazioni-parti.js";
@@ -25,6 +26,7 @@ import { SceltaParti } from "./attivita-scelte.js";
 import { Obiettivo as TempoObiettivo } from "./diario-parti.js";
 import { Obiettivi } from "./nutrizione-obiettivi.js";
 import { accendiOnline, avvisoOnline, onlineAcceso } from "./nutrizione-online.js";
+import { impostazioniAllenamento, cambiaAllenamento } from "./timer.js";
 import { FoglioPalestra, DISCHI, leggiDischi, dischiSalvati } from "./pesistica-comune.js";
 
 const PASSI = ["areas", "training", "nutrition", "mind", "ai", "devices", "reminders", "look"];
@@ -69,8 +71,9 @@ function Percorso({ prima, da, fine }) {
   const pronto = ["areas", "look"].includes(m.passo) || vede("training.area.*"), scelto = pronto || toccati.current.has(m.passo) || SCELTA[m.passo]();
   const salva = (x, aperta = prima) => guida.salva({ aperta, passo: x.passo, saltati: x.saltati, secondo: x.secondo }), vai = (x) => { const y = { ...m, ...x }; setM(y); setAltro(false); setManca(false); salva(y); };
   // L'unica cosa che scrive anche chi salta: l'area mostrata spenta resta spenta. Non se nel frattempo ci si è collegati: lì decide l'altro dispositivo.
-  const chiudi = async () => { if (prima && !m.unita && !(await leggi("settings.get", { key: "areas.health" }))?.value) await imposta("areas.health", false); };
-  const dopo = async () => { await chiudi(); salva(m, false); fine(); }, avanti = async (saltati) => { if (!ultimo) return vai({ passo: passi[i + 1], saltati }); await chiudi(); guida.pulisci(); fine(); };
+  // Se non si riesce a leggere non si sa se è già accesa: non si spegne, si dice, e la guida resta. Falso se non è andata.
+  const chiudi = async () => { if (!prima || m.unita) return true; const r = await calcola("settings.get", { key: "areas.health" }); if (!r.ok) { mostraErrore(r.error); return false; } return !!r.data?.value || (await imposta("areas.health", false)) !== null; };
+  const dopo = async () => { if (!(await chiudi())) return; salva(m, false); fine(); }, avanti = async (saltati) => { if (!ultimo) return vai({ passo: passi[i + 1], saltati }); if (!(await chiudi())) return; guida.pulisci(); fine(); };
   const continua = () => { if (scelto) return avanti(senza(m.saltati)); setManca(true); annuncia(s(MANCA)); };
   const senza = (l) => { const x = new Set(l); x.delete(m.passo); return x; };
   useEffect(() => { if (prima) salva(m); }, []);
@@ -127,35 +130,49 @@ function InVista({ g }) {
   if (passo === "ai") return html`<div class="benv-ia"><${Collega} largo=${false} /><${Scheda}><${TabellaPermessi} chiedi=${(l) => apri({ titolo: "Permessi e informativa", nudo: true, dentro: (via) => html`<${ChiedePermesso} chieste=${l} fatto=${async (si) => { if (si) await accendi(l); via(); }} />` })} /><//></div>`;
   if (passo === "devices") return html`<div class="benv-ia"><${SchedaSincro} /></div>${sincro.collegata ? html`<${Consensi} scopi=${["daily", "server", "journal"]} />` : html`<${NotaImp}>Che cosa può passare lo scegli dopo il collegamento, una voce per volta.<//>`}`;
   if (passo === "reminders") return html`<${Avvisi} g=${g} />`;
-  return html`<${Divise} titolo="Tema" voci=${[["system", "Automatico"], ["light", "Chiaro"], ["dark", "Scuro"]]} scelta=${impostazione("appearance.scheme") || "system"} cambia=${mettiTema} /><${Divise} titolo="Lingua" voci=${lingueScelte} scelta=${linguaScelta()} cambia=${scegliLingua} />
+  return html`<${Divise} titolo="Tema" voci=${[["system", "Automatico"], ["light", "Chiaro"], ["dark", "Scuro"]]} scelta=${impostazione("appearance.scheme") || "system"} cambia=${mettiTema} /><${Divise} titolo="Lingua" voci=${lingueScelte} scelta=${linguaScelta()} cambia=${(v) => chiusura.cambiaLingua(v)} />
     ${vede("units.distance") && html`<${Divise} titolo="Distanza" voci=${[["km", "km"], ["mi", "mi"]]} scelta=${impostazione("units.distance") || "km"} cambia=${(v) => imposta("units.distance", v)} />`}`;
 }
 /** Le modifiche ai promemoria, una per volta: ognuna parte da com'è adesso e cambia solo ciò che dice, così l'ora e l'interruttore non si sovrascrivono. */
 let fila = Promise.resolve();
-const inFila = (fai) => (fila = fila.then(fai, fai));
+const attesi = new Set();
+const inFila = (fai) => { const r = (fila = fila.then(fai, fai)), via = () => attesi.delete(r); attesi.add(r); r.then(via, via); return r; };
+// Chiudendo la finestra si aspettano tutte, comprese quelle che partono uscendo dal campo.
+primaDiChiudere(async () => { let bene = true; while (attesi.size) if ((await Promise.all(attesi)).includes(null)) bene = false; return bene; });
 const correggi = (id, cambi) => inFila(async () => { const r = await leggi("settings.reminders.get", { id }); return r && scrivi("settings.reminders.save", { id, kind: r.kind, title: r.title, time: r.time, weekdays: r.weekdays ?? "", body: r.body ?? "", enabled: !!r.enabled, ...(r.lead_days == null ? {} : { lead_days: r.lead_days }), ...cambi }); });
+/** Accende una proposta. Se intanto ce n'è già uno di quel tipo (un secondo clic, un altro dispositivo) non se ne fa un altro: si mostra quello. */
+const crea = (kind, x) => inFila(async () => { const r = await calcola("settings.reminders.list"); if (!r.ok) { mostraErrore(r.error); return null; } if (r.data?.some((y) => y.kind === kind)) { aggiorna(); return {}; } return scrivi("settings.reminders.save", { kind, ...x }); });
 /** L'ora di una proposta ancora spenta: vale quando la si accende, e resta finché la guida è aperta. */
 let proposte = {};
 /** L'ora accanto all'interruttore. Si salva quando ci si ferma o si esce dal campo; lasciata a metà, torna quella di prima. */
 function OraRiga({ nome, valore, metti }) {
   const [v, setV] = useState(null), r = useRef({}); r.current.valore = valore; r.current.metti = metti;
   if (v !== null && v === valore) setV(null);
-  const salva = async () => { const o = r.current, x = o.nuova; clearTimeout(o.attesa); o.nuova = null; if (x && x !== o.valore && (await o.metti(x)) === null) setV(null); };
-  useEffect(() => () => { salva(); }, []);
+  const salva = async () => { const o = r.current, x = o.nuova; clearTimeout(o.attesa); o.nuova = null; if (!x || x === (o.scrive ?? o.valore)) return true;
+    o.scrive = x; let si; try { si = (await o.metti(x)) !== null; } finally { if (o.scrive === x) o.scrive = null; } if (si) return true;   // mentre si scrive, l'ora di prima è di nuovo una modifica
+    // Non si è salvata. Mentre si chiude resta scritta, così «Riprova» la salva davvero; se no torna quella di prima.
+    if (chiusura.corso || chiusura.domanda) o.nuova ??= x; else if (!o.nuova) setV(null);
+    return false; };
+  useEffect(() => { const togli = primaDiChiudere(() => !r.current.nuova || salva()); return () => { togli(); salva(); }; }, []);
   return html`<input type="time" required value=${v ?? valore} aria-label=${f("Ora, %@", s(nome))} onInput=${(e) => { const x = e.currentTarget.value, o = r.current; setV(x); clearTimeout(o.attesa); o.nuova = x; if (x) o.attesa = setTimeout(salva, 600); }} onBlur=${() => { if (r.current.nuova === "") { r.current.nuova = null; setV(null); } else salva(); }} />`;
 }
-/** Quelli che ci sono già; se non ce n'è, una proposta spenta che non scrive niente finché non si accende. */
+const ARRIVANO = {
+  qui: "Gli avvisi di allenamento e pasti arrivano su questo Mac. Se colleghi un telefono, arrivano lì. Quelli del Diario arrivano dove li accendi.",
+  computer: "Gli avvisi di allenamento e pasti arrivano su ogni computer collegato. Se colleghi un telefono, arrivano lì. Quelli del Diario arrivano dove li accendi.",
+  telefono: "Gli avvisi di allenamento e pasti arrivano sul telefono collegato, non su questo Mac. Quelli del Diario arrivano dove li accendi.",
+};
+/** Quelli che ci sono già: quello del Diario, acceso qui, suona qui (`lead_days` 1, come in diario-parti.js). Se non ce n'è, una proposta spenta che non scrive niente finché non si accende. */
 function Avvisi({ g }) {
   const lista = get("settings.reminders.list") ?? [], attivi = accesa("reminders.enabled");
   const giorni = (r) => { const d = String(r.weekdays ?? "").split(",").map(Number).filter(Boolean).sort(); return !d.length || d.length === 7 ? s("Ogni giorno") : d.map((x) => s(GIORNI[x - 1])).join(", "); };
   const righe = (tipo, area, icona, titolo, base, altro = {}) => {
     const l = lista.filter((r) => r.kind === tipo), mente = tipo === "mind_time", ora = proposte[tipo] ?? base;
-    return l.length ? l.map((r) => { const nome = mente ? titolo : r.title; return html`<${RigaLeva} key=${r.id} icona=${icona} area=${area} titolo=${nome} dettaglio=${!mente && tipo === "training" && r.body ? s(r.body) : giorni(r)} acceso=${!!r.enabled} cambia=${(v) => correggi(r.id, { enabled: v, ...(mente && r.lead_days == null ? { lead_days: 1 } : {}) })}><${OraRiga} nome=${nome} valore=${r.time ?? ""} metti=${(time) => correggi(r.id, { time })} /><//>`; })
-      : html`<${RigaLeva} key=${tipo} icona=${icona} area=${area} titolo=${titolo} dettaglio="Ogni giorno" acceso=${false} cambia=${() => inFila(() => scrivi("settings.reminders.save", { kind: tipo, title: s(titolo), time: proposte[tipo] ?? base, enabled: true, ...altro }))}><${OraRiga} nome=${titolo} valore=${ora} metti=${(time) => { proposte[tipo] = time; notifica(); }} /><//>`; };
+    return l.length ? l.map((r) => { const nome = mente ? titolo : r.title; return html`<${RigaLeva} key=${r.id} icona=${icona} area=${area} titolo=${nome} dettaglio=${!mente && tipo === "training" && r.body ? s(r.body) : giorni(r)} acceso=${!!r.enabled} cambia=${(v) => correggi(r.id, { enabled: v, ...(mente && (v || r.lead_days == null) ? { lead_days: 1 } : {}) })}><${OraRiga} nome=${nome} valore=${r.time ?? ""} metti=${(time) => correggi(r.id, { time })} /><//>`; })
+      : html`<${RigaLeva} key=${tipo} icona=${icona} area=${area} titolo=${titolo} dettaglio="Ogni giorno" acceso=${false} cambia=${() => crea(tipo, { title: s(titolo), time: proposte[tipo] ?? base, enabled: true, ...altro })}><${OraRiga} nome=${titolo} valore=${ora} metti=${(time) => { proposte[tipo] = time; notifica(); }} /><//>`; };
   return html`<${Card}><${Chiave} k="reminders.enabled" icona="bell" titolo="Promemoria attivi" dettaglio="Spento, non arriva nessun avviso." /><//>
     <${Card} spenta=${!attivi}>${g.su("training") && righe("training", "training", "train", "Allenamento", "18:00")}${g.su("nutrition") && righe("nutrition", "nutrition", "food", "Pasti", "13:00")}
       ${g.su("mind") && righe("mind_time", "mind", "mind", "Un momento per te", "21:00", { title: "WellCraft", lead_days: 1 })}<//>
-    <${NotaImp}>Gli avvisi di allenamento e pasti arrivano sull’iPhone. Quelli del Diario arrivano dove li accendi.<//>
+    ${doveSuonano() && html`<${NotaImp}>${ARRIVANO[doveSuonano()]}<//>`}
     ${attivi && avvisi.spenti && html`<${NotaImp}>Le notifiche di WellCraft sono bloccate. Consentile nelle impostazioni del sistema, poi riaccendi il promemoria.<//><${Pulsante} onClick=${() => avvisi.impostazioni()}>Apri le impostazioni di sistema<//>`}`;
 }
 /** I consensi, uno per scheda, con il testo intero sotto gli occhi. Mai già accesi, e nessun «accetta tutto». */
@@ -187,19 +204,24 @@ function Altre({ g }) {
     ${vede("reminders.deadlines") && html`<${Chiave} k="reminders.deadlines" titolo="Scadenze di Salute" dettaglio="Avvisano solo se le notifiche sono consentite." />`}<//>`;
 }
 /** Il modulo si chiude tornando al passo, non chiudendo la guida. */
-const InPorta = ({ chiudi, children }) => { const p = useContext(Pannello); return html`<${Pannello.Provider} value=${{ ...p, chiudi }}>${children}<//>`; };
+const InPorta = ({ chiudi, children }) => { const p = useContext(Pannello); return html`<${Pannello.Provider} value=${{ ...p, chiudi, esci: chiudi }}>${children}<//>`; };
+/** Cambia un'impostazione partendo da com'è nell'archivio, una modifica per volta: due tocchi vicini valgono entrambi. */
+const ritocca = (key, fai) => inFila(async () => { const r = await calcola("settings.get", { key }); if (!r.ok) { mostraErrore(r.error); return null; } const v = fai(r.data?.value ?? ""); return v === null ? {} : imposta(key, v); });
+const fra = (x, min, max) => Math.min(max, Math.max(min, x));
 function AltreAllenamento({ g }) {
   const rec = parseFloat(impostazione("training.rest_s")) || 90, asta = parseFloat(impostazione("training.bar_kg") || "20"), scelti = dischiSalvati(), tutti = [...new Set([...leggiDischi(DISCHI), ...scelti])].sort((a, b) => b - a);
-  const v = { rest_default: 90, auto_rest: true, sound: true, bar_kg: 20, rir_default: 2, hide_warm_done: false, ...(get("training.state.get", { key: "settings" })?.value ?? {}) }, metti = (x) => scrivi("training.state.set", { key: "settings", value: { ...v, ...x } });
-  return html`${g.vede("training.rest_s") && html`<${Card}><${Numero} titolo="Recupero fra le serie" detto=${`${n(rec, 0)} s`} valore=${rec} min=${15} max=${600} passo=${15} metti=${(x) => imposta("training.rest_s", String(Math.round(x)))} /><${Numero} titolo="Bilanciere" detto=${`${n(asta, 2)} kg`} valore=${asta} min=${0} max=${40} passo=${2.5} metti=${(x) => imposta("training.bar_kg", String(x))} />
-        <div class="benv-dischi"><b>${s("Dischi disponibili (kg)")}</b><div>${tutti.map((x) => { const si = scelti.includes(x); return html`<button type="button" key=${x} class=${si ? "su" : ""} aria-pressed=${si} onClick=${() => { const l = (si ? scelti.filter((y) => y !== x) : [...scelti, x]).sort((a, b) => b - a); if (l.length) imposta("training.plates", l.join()); }}>${n(x, 2)}</button>`; })}</div></div><//>
+  const v = impostazioniAllenamento(), metti = cambiaAllenamento;
+  return html`${g.vede("training.rest_s") && html`<${Card}><${Numero} titolo="Recupero fra le serie" detto=${`${n(rec, 0)} s`} valore=${rec} min=${15} max=${600} passo=${15} metti=${(x) => ritocca("training.rest_s", (v) => String(Math.round(fra((parseFloat(v) || 90) + x - rec, 15, 600))))} /><${Numero} titolo="Bilanciere" detto=${`${n(asta, 2)} kg`} valore=${asta} min=${0} max=${40} passo=${2.5} metti=${(x) => ritocca("training.bar_kg", (v) => String(fra(parseFloat(v || "20") + x - asta, 0, 40)))} />
+        <div class="benv-dischi"><b>${s("Dischi disponibili (kg)")}</b><div>${tutti.map((x) => { const si = scelti.includes(x); return html`<button type="button" key=${x} class=${si ? "su" : ""} aria-pressed=${si} onClick=${() => ritocca("training.plates", (v) => { const ora = leggiDischi(v || DISCHI), l = (si ? ora.filter((y) => y !== x) : [...new Set([...ora, x])]).sort((a, b) => b - a); return l.length ? l.join() : null; })}>${n(x, 2)}</button>`; })}</div></div><//>
       <${Card}><${RigaLeva} titolo="Recupero automatico" dettaglio="Parte quando spunti una serie." acceso=${v.auto_rest} cambia=${(x) => metti({ auto_rest: x })} /><${RigaLeva} titolo="Suono e vibrazione" acceso=${v.sound} cambia=${(x) => metti({ sound: x })} /><${RigaLeva} titolo="Nascondi il riscaldamento fatto" acceso=${v.hide_warm_done} cambia=${(x) => metti({ hide_warm_done: x })} />
-        <${Numero} titolo="RIR predefinito" detto=${String(v.rir_default)} valore=${v.rir_default} min=${0} max=${5} passo=${1} metti=${(x) => metti({ rir_default: x })} /><//>
+        <${Numero} titolo="RIR predefinito" detto=${String(v.rir_default)} valore=${v.rir_default} min=${0} max=${5} passo=${1} metti=${(x) => metti((y) => ({ rir_default: fra(y.rir_default + x - v.rir_default, 0, 5) }))} /><//>
       <${Card}><${Riga} icona="train" area="training" titolo="La mia palestra" dettaglio="Gli attrezzi che hai" fai=${() => g.apri({ titolo: "La mia palestra", nudo: true, dentro: (via) => html`<div class="area-training"><${FoglioPalestra} chiudi=${via} /></div>` })} /><//>`}${g.vede("training.run.map.set") && html`<${Card} libera><${LevaMappa} /><//>`}`;
 }
+/** Una modifica al digiuno per volta, sopra gli orari di adesso: due vicine valgono entrambe. Un'ora cambiata dopo averlo spento non lo riaccende. */
+const cambiaDigiuno = (x, accende) => inFila(async () => { const r = await calcola("nutrition.fast.get", { time: adesso() }), d = r.data ?? {}; if (!r.ok) { mostraErrore(r.error); return null; } if (!accende && !d.enabled) return {}; return scrivi("nutrition.fast.set", { from: d.from ?? "12:00", to: d.to ?? "20:00", remind: !!d.remind, ...x }); });
 function Digiuno() {
-  const d = get("nutrition.fast.get", { time: adesso() }) ?? {}, a = d.from ?? "12:00", b = d.to ?? "20:00", salva = (x) => scrivi("nutrition.fast.set", { from: a, to: b, remind: !!d.remind, ...x }), ora = (t, v, k) => html`<label class="benv-ora"><span>${s(t)}</span><input type="time" value=${v} onChange=${(e) => e.currentTarget.value && salva({ [k]: e.currentTarget.value })} /></label>`;
-  return html`<${RigaLeva} titolo="Digiuno a finestra" dettaglio="Solo orari, nessun consiglio" acceso=${!!d.enabled} cambia=${(v) => (v ? salva({}) : scrivi("nutrition.fast.set", { off: true }))} />${d.enabled && html`${ora("Si mangia dalle", a, "from")}${ora("Fino alle", b, "to")}`}`;
+  const d = get("nutrition.fast.get", { time: adesso() }) ?? {}, a = d.from ?? "12:00", b = d.to ?? "20:00", salva = cambiaDigiuno, ora = (t, v, k) => html`<label class="benv-ora"><span>${s(t)}</span><input type="time" value=${v} onChange=${(e) => e.currentTarget.value && salva({ [k]: e.currentTarget.value })} /></label>`;
+  return html`<${RigaLeva} titolo="Digiuno a finestra" dettaglio="Solo orari, nessun consiglio" acceso=${!!d.enabled} cambia=${(v) => (v ? salva({}, true) : inFila(() => scrivi("nutrition.fast.set", { off: true })))} />${d.enabled && html`${ora("Si mangia dalle", a, "from")}${ora("Fino alle", b, "to")}`}`;
 }
 function Silenzio({ fatto }) {
   const [da, setDa] = useState(impostazione("reminders.quiet_from") || "22:00"), [a, setA] = useState(impostazione("reminders.quiet_to") || "08:00"), ora = (t, v, set) => html`<label class="benv-ora"><span>${s(t)}</span><input type="time" value=${v} onInput=${(e) => set(e.currentTarget.value)} /></label>`;

@@ -56,6 +56,8 @@ struct LibPreview: View {
     @State private var settings = false
     @State private var leaving = false
     @State private var error: String?
+    /// Cambiata altrove e non salvata: si sceglie quale tenere. Il valore è se si stava anche attivando.
+    @State private var conflict: Bool?
 
     /// La bozza modificata si conserva nell'archivio finché non si salva o si scarta.
     @State private var original: LibDraft?
@@ -84,6 +86,7 @@ struct LibPreview: View {
                 j["exercises"] = day.exercises.map { e -> [String: Any] in var x = e.args; x["muscle"] = e.muscle; x["name"] = e.name; return x }
                 return j
             }
+            if let r = d.revision { a["revision"] = r }
             core.taKeepDraft(d.programId, a)
         }
     }
@@ -139,8 +142,12 @@ struct LibPreview: View {
         var a = d.args
         a["activate"] = activate
         let before = core.get("training.programs.list").array.first { $0["active"].bool }?["id"].int
-        guard let r = core.perform("training.programs.save", a) else { return }
-        core.taDropDraft(d.programId)
+        let r: J
+        switch core.taTry("training.programs.save", a) {
+        case .success(let x): r = x
+        case .failure(let f): if f.code == "changed" { conflict = activate } else { core.failure = f }; return
+        }
+        core.taDropDraft(d.programId); d.revision = r["revision"].string
         writtenBy = nil
         d.programId = r["id"].int
         original = d
@@ -218,7 +225,7 @@ struct LibPreview: View {
                 LibCard(pad: libTight) {
                     LibRows(items: others.map { p in
                         LibRowItem(id: p["id"].str, lead: AnyView(LibGlyph(icon: "list")), title: p["name"].str,
-                                   sub: "\(p["days"].int ?? 0) giorni" + (p["active"].bool ? L10n.s(" · attivo") : ""),
+                                   sub: String(localized: "\(p["days"].int ?? 0) giorni") + (p["active"].bool ? L10n.s(" · attivo") : ""),
                                    trailing: AnyView(libMenu(p)), chev: false, action: { open(p["id"].int ?? 0) }, delete: .init { remove(p) })
                     })
                 }.padding(.top, 6)
@@ -229,6 +236,14 @@ struct LibPreview: View {
                        export: d.programId == nil ? nil : { settings = false; DispatchQueue.main.asyncAfter(deadline: .now() + 0.5) { exporting = true } },
                        duplicate: d.programId == nil ? nil : { settings = false; duplicate(d) }).environmentObject(core)
         }
+        .confirmationDialog("Questa scheda è cambiata altrove", isPresented: Binding(get: { conflict != nil }, set: { if !$0 { conflict = nil } }), titleVisibility: .visible, presenting: conflict) { on in
+            Button("Salva la mia versione") {
+                guard let id = draft?.programId else { return }
+                do { draft?.revision = try core.read("training.programs.get", ["id": id])["revision"].str; save(activate: on) } catch { core.failure = error as? CoreFailure }
+            }
+            Button("Apri quella nuova", role: .destructive) { discardChanges() }
+            Button("Annulla", role: .cancel) {}
+        } message: { _ in Text("Le tue modifiche non sono ancora salvate. Salvando la tua versione, i cambiamenti fatti altrove si perdono.") }
         .confirmationDialog("Uscire senza salvare?", isPresented: $leaving, titleVisibility: .visible) {
             if fromGuide { Button("Torna alla guida") { router.back() } }
             Button("Esci e riprendi dopo") { fromGuide ? router.root() : router.back() }
@@ -390,7 +405,7 @@ struct LibUndoBar: View {
         if let u = undo {
             HStack(spacing: 10) {
                 Text("Tolto: \(L10n.s(u.exercise.name))").taFont(15).lineLimit(2).frame(maxWidth: .infinity, alignment: .leading)
-                Button { restore(u); undo = nil } label: { Text("Annulla").taFont(15, .semibold).frame(minHeight: TAMeasure.tap).contentShape(Rectangle()) }.buttonStyle(TAPressStyle())
+                Button { restore(u); undo = nil } label: { Text("undo.action").taFont(15, .semibold).frame(minHeight: TAMeasure.tap).contentShape(Rectangle()) }.buttonStyle(TAPressStyle())
             }
             .foregroundStyle(t.onAction).padding(.horizontal, 16).padding(.vertical, 4)
             .background(RoundedRectangle(cornerRadius: 17).fill(t.action))
@@ -409,6 +424,8 @@ struct LibExerciseEditSheet: View {
     @Binding var draft: LibDraft
     let target: LibPreview.LibEditTarget
     var removed: (LibUndo) -> Void = { _ in }
+    /// Toccato «Fatto», anche senza cambiare niente.
+    var confirmed: () -> Void = {}
     @EnvironmentObject private var core: CoreStore
     @Environment(\.dismiss) private var dismiss
     @State private var load = ""
@@ -423,7 +440,7 @@ struct LibExerciseEditSheet: View {
     var body: some View {
         if let d = di, let e = ei {
             let ex = draft.days[d].exercises[e]
-            LibSheet(title: ex.name, confirm: "Fatto", onConfirm: { commit(d, e) }, onCancel: { dismiss() }) {
+            LibSheet(title: ex.name, confirm: "Fatto", onConfirm: { confirmed(); commit(d, e) }, onCancel: { dismiss() }) {
                 LibCard {
                     LibStep(label: "Serie", value: $draft.days[d].exercises[e].sets, range: 1...12)
                     Rectangle().fill(CraftTheme(dark: scheme == .dark).rule).frame(height: 1)
@@ -479,6 +496,9 @@ struct LibExerciseEditSheet: View {
         guard let d = di, let e = ei else { return }
         let ex = draft.days[d].exercises[e]
         if let b = before, (b.sets, b.repsMin, b.repsMax, b.rir) != (ex.sets, ex.repsMin, ex.repsMax, ex.rir) { draft.days[d].exercises[e].clear("set_list") }
+        // Anche il carico scritto: se non si legge come numero resta quello di prima.
+        let kg = LibNum.parse(load, was: ex.loadKg)
+        if kg != nil || load.trimmingCharacters(in: .whitespaces).isEmpty { draft.days[d].exercises[e].loadKg = kg }
         if let b = before, !b.note.isEmpty, ex.note.isEmpty { draft.days[d].exercises[e].cleared.insert("note") }
     }
 

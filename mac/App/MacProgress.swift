@@ -38,7 +38,7 @@ struct MacMuscleSheet: View {
         return VStack(alignment: .leading, spacing: 10) {
             ForEach(muscles) { m in
                 VStack(alignment: .leading, spacing: 4) {
-                    HStack { Text(L10n.s(m["muscle"].str)).deskType(.body); Spacer()
+                    HStack { Text(L10n.kind(m["muscle"].str)).deskType(.body); Spacer()
                         Text("\(m["sets"].int ?? 0) serie · \(MacFmt.number(m["per_week"].double, 1)) a settimana").deskType(.note).foregroundStyle(t.sub).monospacedDigit() }
                     GeometryReader { g in
                         ZStack(alignment: .leading) {

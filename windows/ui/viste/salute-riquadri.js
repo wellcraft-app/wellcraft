@@ -3,7 +3,7 @@
 import { html, useRef, useState } from "../terze/preact-htm.js";
 import { useTrapasso } from "../movimento.js";
 import { get, scrivi } from "../nucleo.js";
-import { s, f } from "../lingua.js";
+import { s, f, specie } from "../lingua.js";
 import { oggi, ora, quanti, formatta } from "../formati.js";
 import { Riquadro, Tasto } from "../componenti.js";
 import { punti } from "../grafico.js";
@@ -37,7 +37,7 @@ function Casella({ x }) {
 }
 function sotto(x, ampia) {
   const t = x.passata ? [] : [x.visita && ora(x.quando) && f("Ore %@", ora(x.quando)), x.mese && s("Entro il mese"), ampia && x.visita && x.j.professional && f("Con %@", x.j.professional)];
-  return unisci(...t, dettaglio(x)) || s(x.j.kind ?? "");
+  return unisci(...t, dettaglio(x)) || specie(x.j.kind ?? "");
 }
 const VoceAgenda = ({ x, ampia, elenco }) => { const che = sotto(x, ampia); return html`<li class=${"voce-agenda" + (ampia ? " ampia" : "")}><${Casella} x=${x} /><div><b title=${x.titolo}>${x.titolo}</b><small title=${che}>${che}</small></div>
   <span>${(x.passata || (ampia && !x.visita)) && html`<${Collega} testo="Segna fatta" fai=${() => fatta(x)} aria-label=${detto("Segna fatta", x.titolo)} />`}<${Collega} testo="Apri" fai=${() => elenco("agenda", x.id)} aria-label=${detto("Apri", x.titolo)} /></span></li>`; };

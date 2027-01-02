@@ -63,15 +63,16 @@ extension MacDeskCheck {
         let day0 = core.get("training.programs.get", ["id": was])["days"].array.first { $0["kind"].str != "rest" }?["id"].int ?? 0
         func weekdays() -> String { core.get("training.programs.get", ["id": was])["days"].array.first { $0["id"].int == day0 }?["weekdays"].str ?? "" }
         func setDays(_ l: [Int]) { let one: [String: Any] = ["id": day0, "weekdays": l, "area": "strength"]; core.perform("week.set_days", ["days": [one], "date": core.today]) }
-        func save(_ d: LibDraft) { core.perform("training.programs.save", d.args) }
+        // Come le app: dopo ogni salvataggio la bozza prende la revisione nuova.
+        func save(_ d: inout LibDraft) { d.revision = core.perform("training.programs.save", d.args)?["revision"].string ?? d.revision }
         setDays([1, 4]); check("giorni: scritti", weekdays() == "1,4")
-        var draft = LibDraft(core.get("training.programs.get", ["id": was])); draft.minutes += 5; save(draft)
+        var draft = LibDraft(core.get("training.programs.get", ["id": was])); draft.minutes += 5; save(&draft)
         check("giorni: salvando la scheda senza toccarli restano", weekdays() == "1,4")
         if let i = draft.days.firstIndex(where: { $0.dayId == day0 }) {
             check("giorni: la bozza li mostra", draft.days[i].weekdays == [1, 4])
-            draft.days[i].weekdays = [2]; draft.days[i].weekdaysMine = true; save(draft); check("giorni: cambiati", weekdays() == "2")
+            draft.days[i].weekdays = [2]; draft.days[i].weekdaysMine = true; save(&draft); check("giorni: cambiati", weekdays() == "2")
             check("giorni: una bozza ripresa ricorda che sono stati cambiati", LibDraft(J(draft.args)).days[i].weekdaysMine)
-            draft.days[i].weekdays = []; save(draft); check("giorni: tolti da chi li toglie", weekdays() == "")
+            draft.days[i].weekdays = []; save(&draft); check("giorni: tolti da chi li toglie", weekdays() == "")
         }
         setDays([1, 4])
         nav.openProgram = "\(was)"; nav.show(.trainPrograms); await tall(1500); await wait(1)
@@ -95,14 +96,42 @@ extension MacDeskCheck {
         // L'editor: ciò che non si tocca torna uguale, id compresi.
         let before = core.get("plans.get", ["id": a]); core.perform("plans.save", PlanEdit.of(before, plan: a, core).args(core))
         check("editor: salvato senza cambiare niente, resta uguale", (core.get("plans.get", ["id": a])["sessions"].raw as? NSArray) == (before["sessions"].raw as? NSArray))
+        // Due finestre sullo stesso piano: la seconda si accorge di ciò che ha scritto la prima.
+        let opened = PlanEdit.of(core.get("plans.get", ["id": a]), plan: a, core)
+        check("editor: riletto senza cambiamenti, è lo stesso", PlanEdit.mark(core.get("plans.get", ["id": a])) == opened.read)
+        var elsewhere = opened; elsewhere.rows.append({ var r = PlanEdit.Row(); r.name = "Aggiunta altrove"; r.time = "20"; return r }()); core.perform("plans.save", elsewhere.args(core))
+        check("editor: una seduta aggiunta altrove si vede prima di salvare", PlanEdit.mark(core.get("plans.get", ["id": a])) != opened.read)
+        var back = PlanEdit.of(core.get("plans.get", ["id": a]), plan: a, core); back.rows.removeLast(); core.perform("plans.save", back.args(core))
+        check("editor: tolta quella, è di nuovo come prima", PlanEdit.mark(core.get("plans.get", ["id": a])) == opened.read)
         let base = PlanEdit.of(core.get("plans.base", ["source": "plan", "id": a]), plan: nil, core).args(core)
         check("«Usa come base»: una copia, senza gli id di prima", base["id"] == nil && (base["sessions"] as? [[String: Any]])?.allSatisfy { $0["id"] == nil } == true)
+        // Calorie nascoste: in Oggi non restano neanche nell'elenco dei pasti, né fra le cose fatte.
+        let goal = core.get("nutrition.diary.day", ["date": core.today])["goal"]
+        func show(_ v: String) { core.perform("nutrition.goals.set", ["date_from": core.today, "kcal": goal["kcal"].double ?? 2200, "protein": goal["protein"].double ?? 130, "carbs": goal["carbs"].double ?? 250, "fat": goal["fat"].double ?? 70, "visible": v]) }
+        show("kcal,macros,bars"); await open(.todayDay); check("Oggi: le calorie si vedono", has("kcal"))
+        show("macros,bars"); await open(.todayDay); check("Oggi: nascoste, non restano in nessun riquadro", !has("kcal") && has("Registrato")); snap("oggi-senza-calorie")
+        show("kcal,macros,bars"); await open(.trainCardio)
         // Aprendo una copia l'editor dice che quella di oggi non cambia; cambiando quella di oggi, no. Il pulsante dice «attiva» ovunque.
         let told = "Parti da questa per crearne una nuova. Quella di oggi non cambia."
         await press("Usa come base"); await wait(1); snap("programmi-usa-come-base")
         check("«Usa come base»: l'editor lo spiega", u.layers.count == 1 && has(told)); check("«Salva e attiva», non «Salva e segui»", named("Salva e attiva") && !named("Salva e segui"))
         await press("Annulla"); await wait(1); await press("Modifica la programmazione"); await wait(1)
         check("«Modifica»: la riga non c'è", u.layers.count == 1 && has("Aggiungi una seduta") && !has(told)); await press("Annulla"); await wait(1); await esc()
+        // Lo stesso, con due finestre vere: la prima ha l'editor aperto, la seconda cambia i giorni e salva.
+        let one = main, second = NSWindow(contentRect: NSRect(x: 0, y: 0, width: 1000, height: 1500), styleMask: [.titled, .closable, .resizable], backing: .buffered, defer: false)
+        second.isReleasedWhenClosed = false; second.alphaValue = 0; second.ignoresMouseEvents = true; second.contentView = NSHostingView(rootView: MacStandaloneView(initial: .trainCardio)); second.orderBack(nil); await wait(2)
+        func stored() -> String { PlanEdit.mark(core.get("plans.get", ["id": a])) }
+        let start = stored(); await press("Modifica la programmazione"); await wait(1)
+        chosen = second; await press("Modifica la programmazione"); await wait(1); await press("mercoledì"); await press("Salva"); await wait(1); snap("programmi-due-finestre-seconda")
+        let after = stored(); check("due finestre: la seconda salva", after != start && core.failure == nil)
+        chosen = one; check("due finestre: un solo editor aperto in tutta l'app, quello di prima si è chiuso", !named("Nome della seduta"))
+        // Con l'editor aperto il piano cambia da un'altra parte (il telefono, la tua IA): «Salva» avvisa e non scrive.
+        await press("Modifica la programmazione"); await wait(1)
+        var phone = PlanEdit.of(core.get("plans.get", ["id": a]), plan: a, core); phone.rows[0].name = "Cambiata dal telefono"; core.perform("plans.save", phone.args(core)); let moved = stored(); await wait()
+        check("editor: resta aperto mentre il piano cambia altrove", moved != after && named("Nome della seduta")); await press("Salva"); await wait(1)
+        check("editor: avvisa e non salva", core.failure?.code == "changed" && stored() == moved && has(PlanEdit.changed)); snap("programmi-piano-cambiato")
+        core.failure = nil; await wait(1); await press("Annulla"); await wait(1); chosen = nil; second.close(); await wait(); await esc()
+        core.perform("plans.save", PlanEdit.of(before, plan: a, core).args(core)); check("due finestre: il piano di prova è di nuovo com'era", stored() == start)
         let ids = before["sessions"].array.compactMap { $0["id"].int }
         if ids.count == 2 {
             PlanFlow.grow(core, before, J(["session_id": ids[1], "field": "target_m", "from": 8000, "to": 8800] as [String: Any])); let p = core.get("plans.get", ["id": a])["sessions"].array

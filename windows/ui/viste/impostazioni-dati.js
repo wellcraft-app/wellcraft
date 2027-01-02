@@ -10,7 +10,7 @@ import { avvisi } from "../avvisi.js";
 import { custode } from "../custode.js";
 import { megabyte } from "../dettatura.js";
 import { NotaDisco } from "../disco.js";
-import { sincro, fai as faiSincro, condivise } from "../sincro.js";
+import { sincro, fai as faiSincro, ripulisci } from "../sincro.js";
 import { accendiOnline, onlineAcceso } from "./nutrizione-online.js";
 import { Chiede, Corpo, Etichetta, Lista, NotaImp, Passo, Pulsante, Riga, RigaLeva, Leva, peso, quando } from "./impostazioni-parti.js";
 
@@ -18,7 +18,9 @@ export const NOMI_AREE = { training: "Allenamento", nutrition: "Nutrizione", hea
 const nomeFile = (p) => String(p).split(/[\\/]/).pop();
 const marca = () => `${oggi()}-${adesso().replace(":", "")}`;
 /** L'uscita di un file resta nel registro: la vede chi apre «Registro delle uscite». */
-const uscita = (summary) => calcola("settings.mcp_log.add", { client: "Tu", command: "file.export", summary, at: `${oggi()}T${adesso()}:00` }).then((r) => r.ok && aggiorna());
+const uscita = async (summary) => { const r = await calcola("settings.mcp_log.add", { client: "Tu", command: "file.export", summary, at: `${oggi()}T${adesso()}:00` }); if (r.ok) aggiorna(); return r.ok ? null : s("Il file è salvato, ma non è stato scritto nel Registro delle uscite."); };
+/** Per chi non ha altro da dire. */
+const segnaUscita = async (summary) => { const m = await uscita(summary); if (m) mostraErrore({ code: "log", message: m }); };
 
 /** Il modello della dettatura pesa: chi non la usa più lo toglie da qui. */
 function TogliVoce() {
@@ -33,15 +35,16 @@ export async function esportaTutto() {
   if (!d.ok) { mostraErrore(d.error); return null; } if (!d.data) return null;
   const r = await calcola("archivio.esporta", { percorso: d.data }); if (!r.ok) { mostraErrore(r.error); return null; }
   const usciti = r.data.file ?? 0;   // quelli scritti davvero: uno che non si legge non è uscito
-  await uscita(file ? f("Esportati tutti i dati, con %lld %@", usciti, usciti === 1 ? "file" : s("file tra foto e documenti")) : "Esportati tutti i dati in un file");
-  if (r.data.mancano?.length) mostraErrore({ code: "files", message: f("Esportato, ma senza %lld tra foto e documenti: su questo PC il file manca o non si legge. %@", r.data.mancano.length, elencati(r.data.mancano)) });
+  const avvisi = [await uscita(file ? f("Esportati tutti i dati, con %lld %@", usciti, usciti === 1 ? "file" : s("file tra foto e documenti")) : "Esportati tutti i dati in un file")];
+  if (r.data.mancano?.length) avvisi.unshift(f("Esportato, ma senza %lld tra foto e documenti: su questo PC il file manca o non si legge. %@", r.data.mancano.length, elencati(r.data.mancano)));
+  if (avvisi.some(Boolean)) mostraErrore({ code: "files", message: avvisi.filter(Boolean).join(" ") });
   return { nome: nomeFile(d.data), file: usciti };
 }
 /** Dopo aver sostituito o cancellato l'archivio: avvisi, disposizioni e letture ripartono. */
-async function rinato(cancellato) { avvisi.dimentica(); if (cancellato) condivise.cancellate(); aggiorna(); custode.controlla(); }
+async function rinato(cancellato) { if (cancellato) ripulisci(); else avvisi.dimentica(); aggiorna(); custode.controlla(); }
 export const caricaProva = async () => { const r = await prova("archivio.prova"); if (!r.ok) mostraErrore(r.error); else rinato(false); };
 /** Come `resetAll` sul Mac: via i dati, restano le copie e i file, che servono per tornare indietro. */
-const togliProva = async () => { const r = await prova("archivio.togli_prova"); if (!r.ok) mostraErrore(r.error); else rinato(false); };
+const togliProva = async () => { const r = await prova("archivio.togli_prova"); if (!r.ok) { mostraErrore(r.error); aggiorna(); } else rinato(false); };
 const cancella = async (ovunque) => { const r = await prova("archivio.cancella", { ovunque }); if (!r.ok) { mostraErrore(r.error); return false; } await rinato(true); if (r.data?.scollegato === false) daScollegare(); else controllaResti(); return true; };
 /** Cancellato qui, ma il collegamento è rimasto: gli scambi sono fermi (windows/ponte/src/sync.rs) e si può riprovare. */
 function daScollegare() { mostraErrore({ code: "sync", message: "I dati su questo PC sono cancellati, ma non è riuscito a scollegarsi dagli altri dispositivi. La sincronizzazione resta ferma, così i dati non tornano. Tocca «Riprova» per scollegarlo.", riprova: async () => { const r = await prova("sincro.scollega"); if (!r.ok) daScollegare(); else controllaResti(); } }); }
@@ -63,7 +66,7 @@ function FileSciolti() {
   const h = custode.trattenuti, [tutti, setTutti] = useState(false), [chiede, setChiede] = useState(null); if (!h?.count) return null;
   const file = h.files ?? [], visti = tutti ? file : file.slice(0, 5), dove = (p) => ({ cartella: p.startsWith("Foto/") ? "Foto" : p.slice(0, p.lastIndexOf("/")), file: p.slice(p.lastIndexOf("/") + 1) });
   const nome = (x) => s(x.path.startsWith("Foto/") ? "Una foto" : x.path.startsWith("Salute/") ? "Documento di Salute" : "Documento"), dett = (x) => [x.created && dataAnno(new Date(x.created)), x.size != null && peso(x.size)].filter(Boolean).join(" · ");
-  const esporta = async (x) => { const r = await sistema("leggi_documento", dove(x.path)); if (!r.ok) return mostraErrore(r.error); const q = await sistema("salva_file", { nome: nomeFile(x.path), base64: r.data }); if (!q.ok) mostraErrore(q.error); };
+  const esporta = async (x) => { const r = await sistema("leggi_documento", dove(x.path)); if (!r.ok) return mostraErrore(r.error); const q = await sistema("salva_file", { nome: nomeFile(x.path), base64: r.data }); if (!q.ok) return mostraErrore(q.error); if (q.data) segnaUscita(f("Esportato un file: %@", nome(x))); };
   const apri = async (x) => { const r = await sistema("apri_documento", dove(x.path)); if (!r.ok) mostraErrore(r.error); };
   return html`<div class="imp-sciolti"><small>${h.why === "damaged" ? s("L'archivio non supera il controllo: finché è così WellCraft non toglie nessun file dal disco.") : f("Accanto all'archivio ci sono file che nessuna voce usa: %lld. WellCraft non li toglie da solo, perché potrebbero servirti.", h.count)}</small>
     ${visti.map((x) => html`<div key=${x.path}><span><b>${nome(x)}</b><small>${dett(x)}</small></span>${[["Apri", apri], ["Esporta…", esporta], ["Elimina…", (y) => setChiede([y])]].map(([t, fa]) => html`<${Tasto} pericolo=${t === "Elimina…"} aria-label=${`${s(t)}, ${nome(x)}, ${dett(x)}`} onClick=${() => fa(x)}>${t}<//>`)}</div>`)}
@@ -72,11 +75,11 @@ function FileSciolti() {
     ${chiede && html`<${Chiede} titolo=${chiede.length === 1 ? "Eliminare questo file?" : f("Eliminare tutti e %lld i file?", chiede.length)} testo="Si toglie da questo dispositivo e non si può annullare. Ciò che serve a una copia dei dati resta finché c'è la copia." fatto=${chiede.length === 1 ? "Elimina" : f("Elimina tutti e %lld i file", chiede.length)} fai=${() => custode.controlla(chiede.map((x) => x.path))} chiudi=${() => setChiede(null)} />`}</div>`;
 }
 export function Trasferimento() {
-  const [detto, setDetto] = useState(null), [sedute, setSedute] = useState(null), [archivio, setArchivio] = useState(null), [annulla, setAnnulla] = useState(false), [lavora, setLavora] = useState(false);
+  const [detto, setDetto] = useState(null), [sedute, setSedute] = useState(null), [archivio, setArchivio] = useState(null), [annulla, setAnnulla] = useState(null), [lavora, setLavora] = useState(false);
   const st = get("settings.storage"), ultima = get("settings.import.last"), aree = (st?.areas ?? []).filter((a) => a.rows > 0), nome = (a) => NOMI_AREE[a.area] ?? a.area;
   useEffect(() => { custode.controlla(); }, []);
   const tutto = async () => { const r = await esportaTutto(); if (r) setDetto(f(r.file ? "Dati, foto e documenti esportati in %@." : "Esportato in %@.", r.nome)); };
-  const tabella = async (t) => { const r = await leggi("settings.export.csv", { table: t }); if (!r) return; const q = await sistema("salva_file", { nome: `wellcraft-${t}-${marca()}.csv`, testo: r.csv }); if (!q.ok) return mostraErrore(q.error); if (q.data) { setDetto(f("Tabella %@ esportata in %@.", t, nomeFile(q.data.percorso))); uscita(f("Esportata la tabella %@", t)); } };
+  const tabella = async (t) => { const r = await leggi("settings.export.csv", { table: t }); if (!r) return; const q = await sistema("salva_file", { nome: `wellcraft-${t}-${marca()}.csv`, testo: r.csv }); if (!q.ok) return mostraErrore(q.error); if (q.data) { setDetto(f("Tabella %@ esportata in %@.", t, nomeFile(q.data.percorso))); segnaUscita(f("Esportata la tabella %@", t)); } };
   const importa = async () => {
     const c = await sistema("scegli_file", { titolo: s("Importa da un file…"), estensioni: ["json", "csv", "txt"], multiplo: false }); if (!c.ok) return mostraErrore(c.error); const x = c.data?.[0]; if (!x) return;
     const r = await calcola("archivio.leggi", { percorso: x.percorso }); if (!r.ok) return setDetto(nucleo(r.error.message));
@@ -84,26 +87,29 @@ export function Trasferimento() {
     const p = await calcola("settings.import.csv_preview", { csv: r.data.testo }); if (!p.ok) return mostraErrore(p.error);
     setSedute({ id: x.percorso, nome: r.data.nome, testo: r.data.testo, r: p.data });
   };
-  const sostituisci = async () => { setLavora(true); const r = await prova("archivio.importa", { percorso: archivio.percorso }); setLavora(false); setArchivio(null); if (!r.ok) return setDetto(nucleo(r.error.message)); await rinato(false); setDetto(r.data?.mancano?.length ? f("Dati importati. Nella cartella mancavano %lld tra foto e documenti: %@", r.data.mancano.length, elencati(r.data.mancano)) : "Importazione completata."); };
-  const disfa = async () => { const r = await scrivi("settings.import.undo"); if (r) setDetto(s("Importazione annullata.") + (r.kept_sets ? f(" Serie tolte: %lld. Serie tue rimaste: %lld.", r.removed_sets ?? 0, r.kept_sets) : "")); };
+  const sostituisci = async () => { setLavora(true); const r = await prova("archivio.importa", { percorso: archivio.percorso, impronta: archivio.impronta }); setLavora(false); setArchivio(null); if (!r.ok) return setDetto(nucleo(r.error.message)); await rinato(false); setDetto(r.data?.mancano?.length ? f("Dati importati. Non ho trovato %lld tra foto e documenti: %@", r.data.mancano.length, elencati(r.data.mancano)) : "Importazione completata."); };
+  // Vale per l'importazione che si vedeva aprendo la conferma: se intanto ne arriva un'altra, il nucleo si ferma. Una fatta con la 1.0.0 non ha `id`.
+  const disfa = async () => { const r = await scrivi("settings.import.undo", annulla.id ? { id: annulla.id } : {}); if (r) setDetto(s("Importazione annullata.") + (r.kept_sets ? f(" Serie tolte: %lld. Serie tue rimaste: %lld.", r.removed_sets ?? 0, r.kept_sets) : "")); };
   return html`<div class="imp-dati"><p class="medio">${f("%@ di dati sul Mac", peso(st?.total_bytes ?? 0, "0 KB"))}</p>
     ${aree.map((a) => html`<p class="imp-area" key=${a.area}><span>${s(nome(a))}</span><span>${peso(a.bytes ?? 0, "0 KB")}</span></p>`)}<hr />
     <div class="fila"><${Tasto} title=${s("Tutti i dati; con foto o documenti, una cartella")} onClick=${tutto}>Esporta tutto…<//>
       <${MenuTasto} classe="tasto normale imp-menu" testo="Esporta un'area (.csv)" voci=${aree.flatMap((a) => [{ titolo: nome(a) }, ...(a.tables ?? []).filter((t) => t.rows > 0).map((t) => ({ testo: `${t.name} · ${f("%lld righe", t.rows)}`, fai: () => tabella(t.name) }))])} /></div>
     <${Apribile} sotto aperto=${sedute} titolo="Importa" chiudi=${() => setSedute(null)} pannello=${(x) => html`<${ImportaSedute} dati=${x} detto=${setDetto} />`}>
-      <div class="fila"><${Tasto} title=${s("File .json esportato da WellCraft, oppure .csv di sedute")} onClick=${importa}>Importa da un file…<//>${ultima && html`<${Tasto} onClick=${() => setAnnulla(true)}>Annulla l'ultima importazione<//>`}</div><//>
+      <div class="fila"><${Tasto} title=${s("File .json esportato da WellCraft, oppure .csv di sedute")} onClick=${importa}>Importa da un file…<//>${ultima && html`<${Tasto} onClick=${() => setAnnulla({ id: ultima.id })}>Annulla l'ultima importazione<//>`}</div><//>
     ${detto && html`<small role="status">${s(detto)}</small>`}<${FileSciolti} />
     <small>${s("Prima di ogni importazione si salva una copia dei dati attuali accanto all'archivio.")}</small>
-    ${annulla && html`<${Chiede} titolo="Annullare l'ultima importazione?" testo="Le serie importate dal file vengono tolte. Quelle che hai aggiunto o cambiato tu restano." fatto="Annulla l'importazione" fai=${disfa} chiudi=${() => setAnnulla(false)} />`}
+    ${annulla && html`<${Chiede} titolo="Annullare l'ultima importazione?" testo="Le serie importate dal file vengono tolte. Quelle che hai aggiunto o cambiato tu restano." fatto="Annulla l'importazione" fai=${disfa} chiudi=${() => setAnnulla(null)} />`}
     ${archivio && html`<${Foglio} titolo=${f("Importare %@?", archivio.nome)} nuda classe="imp-domanda" chiudi=${() => !lavora && setArchivio(null)}><p>${f("%lld righe. I dati attuali vengono sostituiti da quelli del file. Una copia dei dati attuali resta accanto all'archivio. Se questo Mac è collegato ad altri dispositivi, la sostituzione arriva anche lì.", archivio.righe)}</p>
       <footer class="comandi"><${Tasto} autofocus disabled=${lavora} onClick=${() => setArchivio(null)}>Annulla<//><${Tasto} pericolo disabled=${lavora} onClick=${sostituisci}>Sostituisci i miei dati<//></footer><//>`}</div>`;
 }
 export function DatiDiProva() {
   const [chiede, setChiede] = useState(null), caricati = accesa("demo.loaded", false);
+  // Tolti o sostituiti da un'altra finestra: la conferma parlerebbe di dati che non ci sono più.
+  useEffect(() => { if (!caricati) setChiede((c) => (c === "togli" ? null : c)); }, [caricati]);
   return html`<div><${Etichetta}>Per provare l’app<//><${Lista}><${Riga} icona="flask" titolo="Carica i dati di prova" dettaglio="Sostituisce i tuoi dati con dati inventati" freccia=${false} fai=${() => setChiede("carica")} />
       ${caricati && html`<${Riga} icona="trash" titolo="Togli i dati di prova" dettaglio="Cancella tutto e riparte da vuoto" pericolo freccia=${false} fai=${() => setChiede("togli")} />`}<//>
     ${chiede === "carica" && html`<${Chiede} titolo="Caricare i dati di prova?" testo="I dati attuali vengono sostituiti da dati inventati. Una copia dei tuoi dati resta accanto all’archivio." fatto="Sostituisci i miei dati" fai=${caricaProva} chiudi=${() => setChiede(null)} />`}
-    ${chiede === "togli" && html`<${Chiede} titolo="Togliere i dati di prova?" testo="Vengono cancellati tutti i dati, anche quelli che hai aggiunto tu. Non si può annullare." fatto="Cancella tutto" fai=${togliProva} chiudi=${() => setChiede(null)} />`}</div>`;
+    ${chiede === "togli" && caricati && html`<${Chiede} titolo="Togliere i dati di prova?" testo="Vengono cancellati tutti i dati, anche quelli che hai aggiunto tu. Non si può annullare." fatto="Cancella tutto" fai=${togliProva} chiudi=${() => setChiede(null)} />`}</div>`;
 }
 
 // ── I tuoi dati
@@ -119,8 +125,8 @@ export function TuoiDati({ vai }) {
   const rimetti = async () => { const r = await scrivi("sync.removed.restore"); if (r) setRimesse(f("Voci ripristinate: %lld. Tornano anche sugli altri dispositivi collegati.", r.restored ?? 0) + (r.left ? f(" Non ripristinate: %lld, perché ce n’è già una uguale o manca ciò a cui erano collegate.", r.left) : "")); };
   const via = async (ovunque) => {
     setDopo(null); if (!(await cancella(ovunque))) return; setConferma(false); if (!ovunque) return;
-    await faiSincro("ora");   // si dice «partita» solo se lo scambio è riuscito davvero
-    setDopo(sincro.fallita ? "Cancellato qui. La richiesta parte appena c’è rete: il server cancella quando la riceve, gli altri dispositivi ti chiedono conferma." : "Cancellato qui. La richiesta è partita: il server cancella appena la riceve, gli altri dispositivi ti chiedono conferma.");
+    const r = await faiSincro("ora", { dopo: true });   // si dice «partita» solo se uno scambio cominciato dopo la cancellazione è riuscito davvero
+    setDopo(!r.ok || sincro.fallita ? "Cancellato qui. La richiesta parte appena c’è rete: il server cancella quando la riceve, gli altri dispositivi ti chiedono conferma." : "Cancellato qui. La richiesta è partita: il server cancella appena la riceve, gli altri dispositivi ti chiedono conferma.");
   };
   const qui = s("questo Mac"), resta = (legato ? f("«Solo su %@» lo scollega: i dati restano sugli altri dispositivi collegati e sul server. «Su tutti i dispositivi e sul server» li cancella anche dal server; ogni altro dispositivo ti chiede conferma quando riceve la richiesta, uno spento quando si riaccende. ", qui) : "") + s("Restano i file che hai esportato o condiviso, ") + s("i backup del dispositivo e ciò che la tua IA ha già letto.");
   return html`<div class="imp-tuoi"><${NotaDisco} sempre /><${Lista} piena><p class="imp-totale">${totale ? peso(totale) : s("Nessun dato")}</p><p class="imp-sotto">${f("su %@", qui)}</p>
@@ -130,6 +136,7 @@ export function TuoiDati({ vai }) {
     <${NotaImp}>Cerca alimenti online: i prodotti dei codici a barre e le ricerche «Cerca online» chiedono a Open Food Facts solo il codice o il testo cercato; il servizio vede l’indirizzo di rete. Spento, non parte nulla.<//>
     <${TogliVoce} />
     <${NotaImp}>WellCraft non raccoglie statistiche d’uso e non riceve i tuoi dati.<//>
+    <${NotaImp}>Le pagine dell’app sono mostrate da WebView2, un componente di Microsoft. Windows può inviare a Microsoft dati di diagnosi su questo componente, secondo le tue impostazioni in Privacy e sicurezza › Diagnostica e feedback.<//>
     ${tolte > 0 && html`<${Lista}><${Riga} icona="trash" titolo=${f("%lld voci eliminate da un altro dispositivo", tolte)} dettaglio="La copia resta solo qui, per 30 giorni." valore="Ripristina" freccia=${false} fai=${rimetti} /><//>`}
     ${rimesse && html`<${NotaImp}>${rimesse}<//>`}${dopo && html`<${NotaImp}>${dopo}<//>`}
     <div class="imp-piede"><${Pulsante} stile="primario" onClick=${esportaTutto}>Esporta tutto<//><hr />
@@ -141,18 +148,18 @@ export function TuoiDati({ vai }) {
       ${legato ? html`<${Pulsante} pericolo disabled=${!capito} onClick=${() => setUltima("qui")}>${f("Solo su %@", qui)}<//><${Pulsante} pericolo disabled=${!capito} onClick=${() => { setParola(""); setUltima("ovunque"); }}>Su tutti i dispositivi e sul server<//>` : html`<${Pulsante} pericolo disabled=${!capito} onClick=${() => setUltima("qui")}>Cancella tutto<//>`}
       <${Pulsante} stile="testo" onClick=${() => setConferma(false)}>Annulla<//></section>`}<//>
     ${ultima === "qui" && html`<${Chiede} titolo="Ultima conferma" testo=${f("Tutti i dati di WellCraft su %@ verranno cancellati subito.", qui) + (legato ? s(" Si scollega dalla sincronizzazione: gli altri dispositivi e il server tengono i loro dati.") : "") + s(" Non si può annullare.")} fatto="Cancella tutto" fai=${() => via(false)} chiudi=${() => setUltima(null)} />`}
-    ${ultima === "ovunque" && html`<${Chiede} titolo="Cancellare ovunque?" testo=${f("Tutti i dati di WellCraft spariscono da %@ e dal server; gli altri dispositivi collegati ti chiedono conferma. Non si può annullare. Per confermare scrivi CANCELLA.", qui)} fatto="Cancella ovunque" spento=${parola.trim().toUpperCase() !== s("CANCELLA")} fai=${() => via(true)} chiudi=${() => setUltima(null)}><input type="text" placeholder=${s("CANCELLA")} aria-label=${s("CANCELLA")} value=${parola} onInput=${(e) => setParola(e.currentTarget.value)} /><//>`}</div>`;
+    ${ultima === "ovunque" && html`<${Chiede} titolo="Cancellare ovunque?" testo=${f("Tutti i dati di WellCraft spariscono da %@ e dal server; gli altri dispositivi collegati ti chiedono conferma. La copia per il recupero, se c’è, va via dal server quando confermi sul telefono. Non si può annullare. Per confermare scrivi CANCELLA.", qui)} fatto="Cancella ovunque" spento=${parola.trim().toUpperCase() !== s("CANCELLA")} fai=${() => via(true)} chiudi=${() => setUltima(null)}><input type="text" placeholder=${s("CANCELLA")} aria-label=${s("CANCELLA")} value=${parola} onInput=${(e) => setParola(e.currentTarget.value)} /><//>`}</div>`;
 }
 
 // ── Registro delle uscite
 function uscitaSalute(e) {
-  const unisci = (...x) => x.filter(Boolean).join(" · "), t = quando(e.at), a = !e.who || e.who === "Copia inviata" ? "" : ` a ${e.who}`;
+  const unisci = (...x) => x.filter(Boolean).join(" · "), t = quando(e.at), nessuno = ["", "Copia inviata", "Copy sent"].includes(e.who ?? "");   // senza destinatario il nucleo salva la parola nella lingua di allora
   switch (e.event) {
     case "consent_signed": return [f("Hai dato accesso a %@", e.who), unisci(t, e.what, e.detail)];
     case "consent_changed": return [f("Hai cambiato ciò che vede %@", e.who), unisci(t, e.what)];
     case "consent_revoked": return [f("Hai revocato l’accesso a %@", e.who), unisci(t, e.what)];
-    case "document_shared": return [f("Hai inviato «%@»%@", e.what, a), unisci(t, e.detail)];
-    case "share_revoked": return [f("Hai revocato «%@»%@", e.what, a), t];
+    case "document_shared": return [nessuno ? f("Hai inviato «%@»", e.what) : f("Hai inviato «%@» a %@", e.what, e.who), unisci(t, e.detail)];
+    case "share_revoked": return [nessuno ? f("Hai revocato «%@»", e.what) : f("Hai revocato «%@» a %@", e.what, e.who), t];
     case "pdf_exported": return [f("Hai esportato «%@»", e.what), unisci(t, e.detail)];
     default: return [e.what || e.event, t];
   }

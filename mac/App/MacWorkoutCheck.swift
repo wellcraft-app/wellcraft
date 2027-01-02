@@ -104,7 +104,7 @@ extension MacDeskCheck {
         // Il riquadro aperto segue il suo esercizio, anche se cambia posto da un'altra parte.
         await start(); let l = active()["exercises"].array
         if l.count > 1 {
-            func shown(_ x: J) -> Bool { elements().contains { $0.label.hasPrefix(L10n.s(x["name"].str)) && $0.label.hasSuffix(L10n.s(x["muscle"].str)) && $0.label != L10n.s(x["name"].str) } }
+            func shown(_ x: J) -> Bool { elements().contains { $0.label.hasPrefix(L10n.s(x["name"].str)) && $0.label.hasSuffix(L10n.kind(x["muscle"].str)) && $0.label != L10n.s(x["name"].str) } }
             await press("\(L10n.s("Mostra l’esecuzione")), \(L10n.s(l[0]["name"].str))"); await wait(0.6); let first = shown(l[0])
             core.perform("training.workout.reorder_exercises", ["workout_id": id(), "exercise_ids": (Array(l[1...]) + [l[0]]).compactMap { $0["exercise_id"].int }]); await wait(0.8)
             check("il riquadro segue il suo esercizio quando cambia posto", first && active()["exercises"][0]["exercise_id"].int == l[1]["exercise_id"].int && shown(l[0]) && !shown(l[1]))

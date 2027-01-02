@@ -7,7 +7,7 @@
 //   figuraDi(nome)   i dati della figura (con `viste`), nullo se non c'è, undefined finché non è arrivata
 import { html, useEffect, useRef } from "./terze/preact-htm.js";
 import { get } from "./nucleo.js";
-import { s, f } from "./lingua.js";
+import { s, f, specie } from "./lingua.js";
 import { calmo } from "./movimento.js";
 
 const MUSCOLI = { petto: 11, addome: 12, schiena: 13, spalle: 14, bicipiti: 15, tricipiti: 16, quadricipiti: 17, femorali: 18, glutei: 19, polpacci: 20 };
@@ -70,7 +70,7 @@ export function Figura({ nome, muscolo: m = "", secondari = "", largo = 92, alto
     const passo = () => { const q = fotogramma(performance.now() / 1000 - da, i); if (q !== prima) { prima = q; pulito((c) => disegna(c, 0, largo, alto, i, i.disegni[q], liv)); } giro = requestAnimationFrame(passo); };
     passo(); return () => cancelAnimationFrame(giro);
   }, [i, largo, alto, JSON.stringify(liv)]);
-  if (ferma === null) return html`<${Corpo} livelli=${Object.fromEntries(Object.entries(liv))} lati=${[DIETRO.has(muscolo(m)) ? "back" : "front"]} largo=${largo} alto=${alto} etichetta=${muta ? null : f("Muscolo: %@", s(m))} />`;
+  if (ferma === null) return html`<${Corpo} livelli=${Object.fromEntries(Object.entries(liv))} lati=${[DIETRO.has(muscolo(m)) ? "back" : "front"]} largo=${largo} alto=${alto} etichetta=${muta ? null : f("Muscolo: %@", specie(m))} />`;
   const specchio = sinistra !== undefined && sinistra !== null && i?.sinistra != null && i.sinistra !== sinistra;
   return html`<canvas ref=${d} class="figura" style=${{ width: largo + "px", height: alto + "px", transform: specchio ? "scaleX(-1)" : null }} role=${muta ? null : "img"} aria-label=${muta ? null : f("Figura: %@", s(nome))} aria-hidden=${muta ? "true" : null} />`;
 }

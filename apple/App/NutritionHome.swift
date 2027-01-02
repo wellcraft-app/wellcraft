@@ -631,7 +631,7 @@ struct NutStepsScreen: View {
                     }
                 }
             }
-            NutNote(CraftStore.noHealth ? L10n.s("I passi si scrivono qui, o li scrive la tua IA.") : L10n.s("La lettura automatica da Apple Salute non è ancora attiva: per ora i passi si scrivono qui, o li scrive la tua IA."))
+            NutNote(L10n.s("I passi si scrivono qui, o li scrive la tua IA."))
         } dock: {
             NutDock(solid: true) {
                 NutButton(title: "Salva", enabled: !text.trimmingCharacters(in: .whitespaces).isEmpty) {
@@ -780,7 +780,7 @@ struct NutShortcutsScreen: View {
                 .keyboardType(.decimalPad)
                 #endif
             Button("Registra") {
-                let v = Double(weight.trimmingCharacters(in: .whitespaces).replacingOccurrences(of: ",", with: ".")) ?? 0
+                let v = Fmt.plain(weight) ?? 0
                 guard v >= 25, v <= 350 else { message = "Scrivi un peso fra 25 e 350 kg."; return }
                 if core.perform("training.body.save", ["date": date, "kind": "weight", "value": v, "unit": "kg", "source": "manual"]) != nil { message = String(localized: "Peso registrato: \(Fmt.kg(v)).") }
             }

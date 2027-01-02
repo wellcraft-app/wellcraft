@@ -86,7 +86,7 @@ struct RunRecordingScreen: View {
         var d: [String: Any] = ["start": Date().timeIntervalSince1970, "paused_total": 0, "distance_m": 0, "laps": [Int]()]
         // Una seduta della programmazione si lega dopo il salvataggio; quelle del piano di corsa vanno nell'attività.
         if let id = session["id"].int { d[session["legacy"].isNull || session["legacy"].bool ? "plan_id" : "plan_session_id"] = id; d["name"] = session["name"].str }
-        core.taSet("run", d); core.refresh()
+        core.taSave("run", d); core.refresh()
     }
 
     private func recording(_ st: J) -> some View {
@@ -136,7 +136,7 @@ struct RunRecordingScreen: View {
                             let spent = laps.reduce(0, +)
                             let lap = max(1, sw.elapsed() - spent)
                             var d = st.dict; d["laps"] = laps + [lap]; d["distance_m"] = max(dist, Double((laps.count + 1) * 1000))
-                            core.taSet("run", d); core.refresh()
+                            core.taSave("run", d); core.refresh()
                         }
                     }
                 }.padding(.top, 12)
@@ -163,7 +163,7 @@ struct RunRecordingScreen: View {
             failure = nil; stop()
             TrainingRuntime.shared.finishedRunId = id
             let session = core.taGet("run")["plan_session_id"].int
-            core.taClear("run"); core.refresh()
+            core.taSave("run", nil); core.refresh()
             if planId == nil { PlanAsk.shared.saved(core, id, area: "cardio", session: session) }
             router.root(); router.open("corsafine")
         case .failure(let e):
@@ -236,7 +236,7 @@ private struct DistanceSheet: View {
     @State private var text = ""
     var body: some View {
         // Non toccata: la distanza misurata resta quella, senza arrotondarla ai due decimali che si vedono.
-        let v = current > 0 && text == ttKm(current) ? current / 1000 : taParse(text)
+        let v = current > 0 && text == ttKm(current) ? current / 1000 : taParse(text, thousands: false)
         TASheetPage(title: "Distanza", doneTitle: "Salva", onDone: { if let v, v >= 0 { save(v * 1000) } }) {
             TAInput(title: "Chilometri percorsi", text: $text, prompt: "5,00", numeric: true).padding(.top, 12)
             TANote(text: "Scrivi i chilometri con la virgola, per esempio 4,62.").padding(.top, 8)

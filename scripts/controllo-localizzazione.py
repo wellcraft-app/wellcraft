@@ -35,6 +35,7 @@ PENDING = ROOT / "apple/Localizzazioni-in-attesa/Localizable.xcstrings"
 FORBIDDEN = [ROOT / "mac/App/Localizable.xcstrings", ROOT / "mac/App/L10n.swift"]
 BUNDLED_DIRS = ["apple/App", "apple/LiveActivity", "apple/Shared", "mac/App"]
 ALLOWED = ROOT / "scripts/localizzazione-ammessi.txt"
+REASONS = "apple/App/ProgressReasons.swift"
 SHIPPED = ["it", "en"]
 ALL_LANGS = ["it", "en", "de", "fr", "es", "pl", "nl", "ro", "pt", "el"]
 PLURAL_CATS = {
@@ -50,14 +51,50 @@ STATES = {"translated", "needs_review", "new"}
 DOTTED = re.compile(r"^[a-z][a-z0-9_]*(\.[a-z0-9_]+)+$")
 
 
+def flat(loc):
+    """Una frase con più valori (`substitutions`) come se fosse intera, una per categoria: «%#@n1@ · %2$@» → «%lld serie · %@»."""
+    subs = loc.get("substitutions")
+    if not subs: return loc
+    text, cats = loc["stringUnit"]["value"], {}
+    for cat in next(iter(subs.values()))["variations"]["plural"]:
+        v = text
+        for name, x in subs.items():
+            v = v.replace(f"%#@{name}@", x["variations"]["plural"][cat]["stringUnit"]["value"].replace("%arg", "%" + x["formatSpecifier"]))
+        cats[cat] = {"stringUnit": {"state": loc["stringUnit"]["state"], "value": re.sub(r"%\d+\$", "%", v)}}
+    return {"variations": {"plural": cats}}
+
+
 def units(loc):
     """(categoria|None, stato, valore) per una localizzazione xcstrings."""
+    loc = flat(loc)
     if "stringUnit" in loc:
         u = loc["stringUnit"]
         yield None, u.get("state"), u.get("value", "")
     for cat, var in loc.get("variations", {}).get("plural", {}).items():
         u = var["stringUnit"]
         yield cat, u.get("state"), u.get("value", "")
+
+
+def in_order(key, value):
+    """I segnaposto del valore. Se sono tutti numerati («%2$@ … %1$@») e la chiave no, valgono come quelli della
+    chiave solo se la numerazione va da 1 a n, una volta ciascuno, e ogni numero ha il tipo di quel posto."""
+    have, want = PLACEHOLDER.findall(value), PLACEHOLDER.findall(key)
+    numbered = [re.fullmatch(r"%(\d+)\$(.+)", p) for p in have]
+    if not have or not all(numbered) or any("$" in p for p in want): return have
+    by_place = {int(m[1]): "%" + m[2] for m in numbered}
+    return want if len(have) == len(want) and by_place == dict(enumerate(want, 1)) else have
+
+
+def reason_pairs(errors):
+    """I testi tradotti dentro ProgressReasons.swift, a coppie («italiano», «inglese»), una per riga: (italiano + inglese).
+    Una coppia con l'inglese vuoto, uguale all'italiano o con segnaposto diversi è un errore e non conta come tradotta."""
+    path, done = ROOT / REASONS, set()
+    if not path.exists(): return done
+    for it, en in re.findall(r'^\s*\("((?:[^"\\]|\\.)*)", "((?:[^"\\]|\\.)*)"\),$', path.read_text(encoding="utf-8"), re.M):
+        if not en.strip() or en == it or PLACEHOLDER.findall(en) != PLACEHOLDER.findall(it):
+            errors.append(f"{path.name}: {it!r}: traduzione {en!r} mancante o con segnaposto diversi"); continue
+        done |= {T.interp_to_key(it)[0], T.interp_to_key(en)[0]}
+    return done
 
 
 def check_catalog(path, langs, errors, label, source_implicit=True):
@@ -91,13 +128,13 @@ def check_catalog(path, langs, errors, label, source_implicit=True):
         src = None
         if "it" in locs:
             vals = [v for c, _, v in units(locs["it"]) if c in (None, "other")]
-            src = sorted(PLACEHOLDER.findall(vals[0])) if vals else None
-        if src is None:
-            src = sorted(PLACEHOLDER.findall(key))
+            src = vals[0] if vals else None
+        source = key if src is None else src
+        src = sorted(PLACEHOLDER.findall(source))
         for lang in langs:
             if lang == "it" or lang not in locs: continue
             for cat, _, value in units(locs[lang]):
-                have = sorted(PLACEHOLDER.findall(value))
+                have = sorted(in_order(source, value))
                 if cat in (None, "other") and have != src:
                     errors.append(f"{label}: {key!r}/{lang}: segnaposto {have} != {src}")
                 elif cat and set(have) - set(src):
@@ -168,12 +205,14 @@ def main():
             if line.startswith("ERRORE"): errors.append(line[7:])
     # residui italiani nel codice
     a_files, a_keys, a_regs = load_allowed()
+    reasons = reason_pairs(errors)
     resid = {"store": [], "salute-psiche": [], "desk": []}
     for x in T.scan():
         base = x["file"].split("/")[-1].replace(".swift", "")
         if base in a_files or x["file"] in a_files: continue
         if norm(x["key"].replace("{}", "%@")) in keys or x["key"] in keys: continue
         if x["key"] in a_keys or any(r.search(x["key"]) for r in a_regs): continue
+        if x["file"] == REASONS and x["key"] in reasons: continue
         resid[area(x["file"])].append(x)
     # chiavi del compilatore (build con SWIFT_EMIT_LOC_STRINGS=YES): ogni chiave senza voce e con parole non inglesi
     ck = T.compiler_keys()

@@ -17,7 +17,8 @@ export const alDisegno = (fn) => { disegna = fn; };
 export function notifica() { if (inCoda) return; inCoda = true; queueMicrotask(() => { inCoda = false; disegni++; disegna(); }); }
 
 const GIORNO = new Set(["today.day", "today.days", "today.month"]);
-const LINGUA = /^(privacy|labs)\./;
+// I testi dei permessi, e le quantità scritte a mano: «1.500 g» vale come nei campi (`aNumero`), dove decide solo la lingua dell'app.
+const LINGUA = /^((privacy|labs)\.|pantry\.(parse|add_text|from_shopping)$|nutrition\.diary\.parse_text$)/;
 const completa = (cmd, args) => ({ ...(GIORNO.has(cmd) ? { today: oggi() } : {}), ...(LINGUA.test(cmd) ? { lang: lingua } : {}), ...args });
 /** Questa finestra, fra quelle aperte: dopo una scrittura il programma avvisa le altre con l'evento `dati`. */
 const io = Math.random().toString(36).slice(2);
@@ -92,6 +93,8 @@ export async function prova(cmd, args = {}) {
   if (r.ok) aggiorna();
   return r;
 }
+/** Quando le scritture già chieste sono finite, comprese quelle arrivate nel frattempo. */
+export const scritte = async () => { for (let f; f !== fila;) { f = fila; await f; } };
 export async function scrivi(cmd, args = {}) { const r = await prova(cmd, args); if (!r.ok) { mostraErrore(r.error); return null; } return r.data ?? {}; }
 
 export const stato = { errore: null };

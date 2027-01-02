@@ -83,7 +83,9 @@ struct HealthChart: View {
         var axis = Path(); axis.move(to: CGPoint(x: 10 * k, y: axisY)); axis.addLine(to: CGPoint(x: 323 * k, y: axisY))
         ctx.stroke(axis, with: .color(p.edge), lineWidth: 1)
         // Oggi
-        let tx = x(today.timeIntervalSince1970)
+        // Con un valore di oggi la riga ci passa sopra: a mezzanotte starebbe prima del valore e ne taglierebbe la scritta.
+        let last = points.last!.at, now = Calendar.current.isDate(last, inSameDayAs: today) ? max(last, today) : today
+        let tx = x(now.timeIntervalSince1970)
         var mark = Path(); mark.move(to: CGPoint(x: tx, y: (4 + 20 * f) * k)); mark.addLine(to: CGPoint(x: tx, y: axisY))
         ctx.stroke(mark, with: .color(p.ink), lineWidth: 2 * k)
         let pillW = 48 * f * k, pillX = min(max(tx - pillW / 2, 0), 333 * k - pillW)
@@ -181,10 +183,7 @@ struct HealthMeasuresScreen: View {
         let undo = UndoCenter.shared, name = L10n.s(spec.label)
         guard night else { undo.remove(core, "health.measurements.delete", ["id": m["id"].int ?? 0], name: name); return }
         // Il sonno non passa dal cestino: si riscrive uguale.
-        let old = m.dict.filter { ["date", "minutes", "start_at", "end_at", "source"].contains($0.key) && !($0.value is NSNull) }
-        undo.close(core)
-        guard core.perform("sleep.delete", ["date": m["date"].str]) != nil else { return }
-        undo.offer(core, name: name) { [core] in core.perform("sleep.save", old) }
+        _ = SleepTimes.remove(core, m["date"].str, name: name)
     }
     private func text(_ m: J, _ kind: String) -> String { kind == "sleep" ? HealthValue.night(m["minutes"].int ?? 0) : HealthValue.full(m, kind: kind) }
     private func when(_ m: J, _ night: Bool) -> String {
@@ -234,6 +233,7 @@ struct HealthMeasuresScreen: View {
             case .success(let r):
                 let n = r.added
                 importMessage = [n == 0 ? L10n.s("Nessun valore nuovo in Apple Salute.") : String(localized: "Aggiunti \(n) \(n == 1 ? "valore" : L10n.s("valori")) da Apple Salute."),
+                                 r.refused == 0 ? nil : r.refused == 1 ? L10n.s("Un valore non era valido e non è entrato.") : String(localized: "\(r.refused) valori non erano validi e non sono entrati."),
                                  r.capped ? L10n.s("Di ogni misura si leggono i 100 valori più recenti.") : nil,
                                  r.missed ? L10n.s("Alcune misure non si sono lette: riprova.") : nil].compactMap { $0 }.joined(separator: " ")
             case .failure(let e): importMessage = e.message
@@ -251,9 +251,15 @@ struct HealthMeasuresScreen: View {
 @MainActor
 enum HealthKitBridge {
     struct Failure: Error { let message: String }
-    /// `capped`: di una misura ce n'erano più di quante se ne leggono. `missed`: una lettura non è riuscita.
-    struct Report { var added = 0, capped = false, missed = false }
+    /// `refused`: valori non validi, saltati. `capped`: di una misura ce n'erano più di quante se ne leggono. `missed`: una lettura non è riuscita.
+    struct Report { var added = 0, refused = 0, capped = false, missed = false }
     private static let limit = 100
+    /// I fusi da cui questo telefono ha già importato, con quello di adesso.
+    private static func zones() -> [String] {
+        let now = TimeZone.current.identifier, was = UserDefaults.standard.stringArray(forKey: "health.import.zones") ?? []
+        if !was.contains(now) { UserDefaults.standard.set(was + [now], forKey: "health.import.zones") }
+        return was.filter { $0 != now }
+    }
     static var available: Bool { HKHealthStore.isHealthDataAvailable() }
     private static let store = HKHealthStore()
 
@@ -269,6 +275,7 @@ enum HealthKitBridge {
         let since = Calendar.current.date(byAdding: .day, value: -60, to: Date()) ?? Date()
         var items: [[String: Any]] = []
         var report = Report()
+        let zones = Self.zones()
         func read(_ type: HKSampleType) async -> [HKSample] {
             guard let list = await samples(type, since) else { report.missed = true; return [] }
             report.capped = report.capped || list.count > limit
@@ -277,6 +284,7 @@ enum HealthKitBridge {
         func add(_ kind: String, _ v: Double, _ v2: Double? = nil, _ at: Date) {
             var d: [String: Any] = ["kind": kind, "value": v, "at": HealthFmt.iso(at)]
             if let v2 { d["value2"] = v2 }
+            if !zones.isEmpty { d["same_at"] = HealthFmt.iso(at, in: zones) }
             items.append(d)
         }
         let specs: [(HKQuantityTypeIdentifier, String, HKUnit)] = [
@@ -298,7 +306,11 @@ enum HealthKitBridge {
         guard !items.isEmpty else {
             return report.missed ? .failure(Failure(message: L10n.s("Apple Salute non ha risposto: riprova."))) : .success(report)
         }
-        do { report.added = try core.run("health.measurements.import", ["items": items])["added"].int ?? 0; return .success(report) }
+        do {
+            let r = try core.run("health.measurements.import", ["items": items])
+            report.added = r["added"].int ?? 0; report.refused = r["refused"].int ?? 0
+            return .success(report)
+        }
         catch let e as CoreFailure { return .failure(Failure(message: e.message)) }
         catch { return .failure(Failure(message: "Non sono riuscito a salvare i valori.")) }
     }
@@ -329,6 +341,9 @@ struct HealthMeasureFormScreen: View {
     /// I valori com'erano, con tutte le cifre.
     @State private var was: (Double?, Double?) = (nil, nil)
     @State private var loaded = false
+    @State private var unread = false
+    /// La notte com'era, con i suoi orari.
+    @State private var slept = J(nil)
     @State private var type = "pressure"
     @State private var value = ""
     @State private var value2 = ""
@@ -339,6 +354,9 @@ struct HealthMeasureFormScreen: View {
     @State private var error: String?
 
     private var isNew: Bool { measurementID == nil && night == nil }
+    private var day: String { night ?? HealthFmt.day(date) }
+    /// La notte che si cambia: quella aperta, o quella che nel giorno scelto c'è già. Anche così gli orari restano, se tornano.
+    private var old: J { isNew ? JournalCheckin.sleep(core, day) : slept }
     private var sleep: Bool { type == "sleep" }
     /// Per il sonno: ore e minuti, uno dei due può mancare.
     private var minutes: Int? {
@@ -346,7 +364,7 @@ struct HealthMeasureFormScreen: View {
         guard let h = part(value), let m = part(value2), (0...24).contains(h), (0...59).contains(m), (1...1440).contains(h * 60 + m) else { return nil }
         return h * 60 + m
     }
-    private var ready: Bool { sleep ? minutes != nil : parse(value) != nil && (type != "pressure" || parse(value2) != nil) }
+    private var ready: Bool { sleep ? minutes != nil : !HealthNumberAsk.open(value, was.0) && !(type == "pressure" && HealthNumberAsk.open(value2, was.1)) && parse(value) != nil && (type != "pressure" || parse(value2) != nil) }
     private var stored: J { night.map { core.get("sleep.list", ["from": $0, "to": $0])[0] } ?? J(nil) }
 
     var body: some View {
@@ -368,18 +386,20 @@ struct HealthMeasureFormScreen: View {
                         if sleep { nightFields(p) } else { valueFields(spec, p) }
                     }
                 }
-                if sleep, isNew, let old = core.get("sleep.list", ["from": HealthFmt.day(date), "to": HealthFmt.day(date)])[0]["minutes"].int {
+                if sleep, isNew, let m = old["minutes"].int {
                     // Una notte è una riga sola: scrivere di nuovo la stessa la cambia, e va detto prima.
-                    caption(String(localized: "Per questa notte c’è già \(HealthValue.night(old)). Se salvi, il valore nuovo prende il suo posto."), p.sub)
+                    caption(String(localized: "Per questa notte c’è già \(HealthValue.night(m)). Se salvi, il valore nuovo prende il suo posto."), p.sub)
                 }
                 if let error { caption(L10n.s(error), p.danger) }
-                HealthCTA(title: "Salva", enabled: ready, top: 2) { save() }
+                if unread { Text(verbatim: CoreStore.unread).healthFont(13).foregroundStyle(HealthPalette(dark: scheme == .dark).danger).fixedSize(horizontal: false, vertical: true).padding(.horizontal, 6) }
+                if sleep, SleepTimes.lost(old, minutes) { caption(SleepTimes.note, HealthPalette(dark: scheme == .dark).sub) }
+                HealthCTA(title: "Salva", enabled: ready && !unread, top: 2) { save() }
                 // Una notte scritta fra le misure di Salute prima del Diario si può correggere, non togliere: `sleep.delete` non la tocca.
                 if measurementID != nil || (night != nil && stored["source"].str != "health") { HealthCTA(title: "Elimina misura", kind: .danger, top: 0) { remove() } }
                 AIHealthMark(tbl: "measurements", id: measurementID)
                 if sleep { HealthFoot(text: "È lo stesso sonno che vedi nel Diario.") }
             }
-        }.onAppear { load() }
+        }.onAppear { load() }.leaveAsks([type, value, value2, "\(date)", note])
     }
 
     @ViewBuilder private func nightFields(_ p: HealthPalette) -> some View {
@@ -393,7 +413,8 @@ struct HealthMeasureFormScreen: View {
     @ViewBuilder private func valueFields(_ spec: HealthKinds.Measure, _ p: HealthPalette) -> some View {
         let u = isNew || unit.isEmpty ? spec.unit : unit
         number(type == "pressure" ? "Massima" : "Valore", $value, u, p)
-        if type == "pressure" { number("Minima", $value2, u, p) }
+        HealthNumberAsk(text: $value, was: was.0)
+        if type == "pressure" { number("Minima", $value2, u, p); HealthNumberAsk(text: $value2, was: was.1) }
         HealthField(label: "Data e ora") {
             HealthDateValue(date: $date, display: "\(HealthFmt.short(HealthFmt.day(date))), \(HealthFmt.time(HealthFmt.iso(date)))", components: [.date, .hourAndMinute], until: max(date, Date()))
         }
@@ -422,9 +443,11 @@ struct HealthMeasureFormScreen: View {
         type = HealthKinds.listed.contains { $0.id == kind } ? kind : HealthKinds.listed[0].id
         date = min(HealthFmt.date("\(core.today)T\(core.nowTime):00") ?? Date(), Date())
         if night != nil {
-            let m = stored["minutes"].int ?? 0
+            guard let m = stored["minutes"].int else { type = "sleep"; unread = true; return }
+            slept = stored
             type = "sleep"; value = "\(m / 60)"; value2 = "\(m % 60)"
-        } else if let id = measurementID, let m = core.get("health.measurements.list").array.first(where: { $0["id"].int == id }) {
+        } else if let id = measurementID {
+            guard let m = core.opened("health.measurements.list", id: id) else { unread = true; return }
             type = m["kind"].str; unit = m["unit"].str; note = m["note"].str; source = m["source"].str
             was = (m["value"].double, m["value2"].double)
             value = m["value"].double.map { Fmt.typed($0, digits: 3) } ?? ""; value2 = m["value2"].double.map { Fmt.typed($0, digits: 3) } ?? ""
@@ -434,8 +457,12 @@ struct HealthMeasureFormScreen: View {
 
     private func save() {
         guard ready else { return }
-        var cmd = "sleep.save", args: [String: Any] = ["date": night ?? HealthFmt.day(date), "minutes": minutes ?? 0]
-        if !sleep {
+        var cmd = "sleep.save", args: [String: Any] = [:]
+        if sleep {
+            var night = old
+            if isNew { do { guard let n = try SleepTimes.now(core, day, seen: old) else { return }; night = n } catch { self.error = error.localizedDescription; return } }
+            args = SleepTimes.args(day, minutes ?? 0, old: night)
+        } else {
             cmd = "health.measurements.save"
             args = ["kind": type, "value": parse(value, was.0) ?? 0, "unit": isNew || unit.isEmpty ? HealthKinds.measure(type).unit : unit, "at": HealthFmt.iso(date), "source": source.isEmpty ? "manual" : source, "note": note]
             if type == "pressure", let low = parse(value2, was.1) { args["value2"] = low }
@@ -446,10 +473,7 @@ struct HealthMeasureFormScreen: View {
     private func remove() {
         let undo = UndoCenter.shared, name = L10n.s(HealthKinds.measure(type).label)
         if let night {
-            let old = stored.dict.filter { ["date", "minutes", "start_at", "end_at", "source"].contains($0.key) && !($0.value is NSNull) }
-            undo.close(core)
-            guard core.perform("sleep.delete", ["date": night]) != nil else { return }
-            undo.offer(core, name: name) { [core] in core.perform("sleep.save", old) }
+            guard SleepTimes.remove(core, night, name: name) else { return }
         } else if let id = measurementID { guard undo.remove(core, "health.measurements.delete", ["id": id], name: name) else { return } }
         healthClose(router)
     }
@@ -464,6 +488,7 @@ struct HealthNoteFormScreen: View {
     @EnvironmentObject private var router: CraftRouter
     @Environment(\.colorScheme) private var scheme
     @State private var loaded = false
+    @State private var unread = false
     @State private var text = ""
     @State private var date = Date()
     @State private var error: String?
@@ -480,12 +505,13 @@ struct HealthNoteFormScreen: View {
                     }
                 }
                 if let error { Text(L10n.s(error)).healthFont(13).foregroundStyle(p.danger).padding(.horizontal, 6) }
-                HealthCTA(title: "Salva", enabled: !text.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty, top: 2) { save() }
+                if unread { Text(verbatim: CoreStore.unread).healthFont(13).foregroundStyle(HealthPalette(dark: scheme == .dark).danger).fixedSize(horizontal: false, vertical: true).padding(.horizontal, 6) }
+                HealthCTA(title: "Salva", enabled: !unread && !text.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty, top: 2) { save() }
                 if noteID != nil { HealthCTA(title: "Elimina nota", kind: .danger, top: 0) { remove() } }
                 AIHealthMark(tbl: "journal", id: noteID)
                 HealthFoot(text: "Agli altri tuoi dispositivi arriva solo se hai acceso la sincronizzazione di Salute.", icon: "lock")
             }
-        }.onAppear { load() }
+        }.onAppear { load() }.leaveAsks([text, "\(date)"])
     }
 
     private func remove() {
@@ -495,7 +521,8 @@ struct HealthNoteFormScreen: View {
     private func load() {
         guard !loaded else { return }
         loaded = true
-        if let id = noteID, let n = core.get("health.journal.list").array.first(where: { $0["id"].int == id }) {
+        if let id = noteID {
+            guard let n = core.opened("health.journal.list", id: id) else { unread = true; return }
             text = n["text"].str; date = HealthFmt.date(n["at"].string) ?? Date()
         } else { date = HealthFmt.date(String(localized: "\(core.today)T\(core.nowTime):00")) ?? Date() }
     }

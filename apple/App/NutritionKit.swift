@@ -70,6 +70,19 @@ extension CraftRouter {
     func nutBack() { if sheet != nil { sheet = nil } else { back() } }
     /// Torna indietro di più pagine (dopo aver registrato un alimento: scheda + elenco).
     func nutPop(_ n: Int) { if sheet != nil { sheet = nil } else { path.removeLast(max(0, min(n, path.count))) } }
+    /// Prima di aprire «Nuovo alimento» (o il codice, o l'etichetta) da una pagina con una scelta a metà: dice dove tornare. In un foglio non serve.
+    func nutKeep(_ some: Bool, add: @escaping (Int) -> Void) -> String? {
+        guard some, sheet == nil, !path.isEmpty else { return nil }
+        NutPicker.shared.onNew[path.count] = add
+        return "\(path.count)"
+    }
+    /// Creato l'alimento: si torna alla pagina con la scelta e lo si aggiunge. Falso se non c'era nessuna scelta.
+    func nutCreated(_ id: Int, kept: Int?) -> Bool {
+        guard let n = kept, sheet == nil, path.count > n, let add = NutPicker.shared.onNew[n] else { return false }
+        NutPicker.shared.onNew[n] = nil
+        nutPop(path.count - n); add(id)
+        return true
+    }
 }
 
 /// Scelta di un alimento per un'altra schermata (ingrediente di una ricetta, cambio nel piano): la schermata «Aggiungi»
@@ -79,6 +92,8 @@ final class NutPicker {
     var onPick: ((J) -> Void)?
     /// La scheda di un alimento già scelto cambia la sua quantità, non scrive nei pasti.
     var onGrams: ((Double) -> Void)?
+    /// Le pagine con una scelta non ancora registrata, per profondità: un alimento creato da lì si aggiunge alla scelta.
+    var onNew: [Int: (Int) -> Void] = [:]
 }
 
 // MARK: - Formati
@@ -201,6 +216,7 @@ struct NutTop: View {
     /// Titolo che apre un menu di scelta (per esempio il pasto in «Aggiungi a …»).
     var titleMenu: (items: [String], select: (String) -> Void)?
     @Environment(\.nutLeave) private var leave
+    @Environment(\.askLeave) private var ask
     @EnvironmentObject private var router: CraftRouter
     @Environment(\.colorScheme) private var scheme
     var body: some View {
@@ -212,7 +228,7 @@ struct NutTop: View {
                 Spacer(minLength: 0)
             } else {
                 if lead != .none && !large {
-                    NutRound(icon: lead == .back ? "back" : "close", label: lead == .back ? L10n.s("Indietro") : L10n.s("Chiudi")) { if let leave { leave() } else { router.nutBack() } }
+                    NutRound(icon: lead == .back ? "back" : "close", label: lead == .back ? L10n.s("Indietro") : L10n.s("Chiudi")) { if let leave { leave() } else if let ask { ask { router.nutBack() } } else { router.nutBack() } }
                 } else { Color.clear.frame(width: 44, height: 44) }
                 Group {
                     if let titleMenu {

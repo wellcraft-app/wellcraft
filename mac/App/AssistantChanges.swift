@@ -251,7 +251,7 @@ struct AssistantUndo: Codable, Hashable {
         case "nutri_prefs" where r["key"].str == "meal_shares":
             let v = (try? JSONDecoder().decode([Double].self, from: Data(r["value"].str.utf8))) ?? []
             return (L10n.s("Energia per pasto"), zip(["Colazione", "Pranzo", "Cena", "Spuntino"], v).map { "\(L10n.s($0)) \(Fmt.n($1, digits: 3))%" }.joined(separator: ", "), "nutrition")
-        case "recipes": return (r["name"].str, join([L10n.s("Fra le tue ricette"), r["servings"].double.map { String(localized: "\(Fmt.n($0, digits: 3)) porzioni") }, note]), "nutrition")
+        case "recipes": return (r["name"].str, join([L10n.s("Fra le tue ricette"), r["servings"].double.map { $0 == 1 ? L10n.s("1 porzione") : String(localized: "\(Fmt.n($0, digits: 3)) porzioni") }, note]), "nutrition")
         case "recipe_items": return ("\(name), \(Fmt.n(r["grams"].double, digits: 3)) g", L10n.s("Ingrediente"), "nutrition")
         case "saved_meals": return (r["name"].str, join([L10n.s("Fra i pasti salvati"), foods(r["items"].str)]), "nutrition")
         case "plan_items": return ("\(r["name"].str), \(Fmt.n(r["grams"].double, digits: 3)) g", join([L10n.s("Piano"), L10n.s(r["meal"].str), AssistantFields.day(r["date"].str), r["time"].string]), "nutrition")
@@ -266,7 +266,7 @@ struct AssistantUndo: Codable, Hashable {
         case "visit_prep":
             let k = ["question": "Domanda", "symptom": "Sintomo", "document": "Documento", "medication": "Farmaco"][r["kind"].str] ?? "Voce"
             return ("«\(r["text"].str)»", join([L10n.s(k), r["done"].bool ? L10n.s("fatto") : nil]), "health")
-        case "documents": return (r["title"].str, join([L10n.s("Documento"), L10n.s(r["kind"].str), AssistantFields.day(r["date"].str), r["facility"].string, r["tags"].string, note]), "health")
+        case "documents": return (r["title"].str, join([L10n.s("Documento"), L10n.kind(r["kind"].str), AssistantFields.day(r["date"].str), r["facility"].string, r["tags"].string, note]), "health")
         case "mind_sleep":
             let span = r["start_at"].string.flatMap { a in r["end_at"].string.map { "\(moment(a)) – \(moment($0))" } }
             return (L10n.s("Ore di sonno"), join([r["minutes"].int.map { Fmt.duration($0 * 60) }, span, AssistantFields.day(r["date"].str)]), "mind")
@@ -281,7 +281,7 @@ struct AssistantUndo: Codable, Hashable {
         case "foods" where c["op"].str == "insert": return (L10n.s(r["name"].str), join([L10n.s("Si aggiunge ai tuoi alimenti"), per100(r)]), "nutrition")
         case "foods": return (L10n.s(r["name"].str), join([L10n.s("Alimento"), r["brand"].string, per100(r)]), "nutrition")
         case "shopping_extra": return (r["name"].str, join([L10n.s("Lista della spesa"), r["quantity"].string]), "nutrition")
-        case "exercises": return (L10n.s(r["name"].str), join([L10n.s(c["op"].str == "insert" ? "Si aggiunge ai tuoi esercizi" : "Esercizio"), r["muscle"].string.map(L10n.s), r["equipment"].string.map(L10n.s)]), "training")
+        case "exercises": return (L10n.s(r["name"].str), join([L10n.s(c["op"].str == "insert" ? "Si aggiunge ai tuoi esercizi" : "Esercizio"), r["muscle"].string.map(L10n.kind), r["equipment"].string.map(L10n.s)]), "training")
         case "workouts":
             let m = r["distance_m"].double.map(AssistantFields.metres)
             return (L10n.s(r["name"].str), join([moment(r["started_at"].str), r["duration_s"].int.map(AssistantFields.time), m, note]), "training")
@@ -293,12 +293,12 @@ struct AssistantUndo: Codable, Hashable {
             return (r["title"].str, join([moment(r["starts_at"].str), r["status"].str == "cancelled" ? L10n.s("annullato") : r["status"].str == "done" ? L10n.s("fatto") : nil, r["minutes"].int.map { "\($0) min" }, r["kind"].string.map(L10n.s), r["professional"].string, r["place"].string, remind, note]), "health")
         case "deadlines":
             let again = r["repeat_months"].int.map { String(localized: "ogni \($0) mesi") }, remind = r["remind_days"].int.map { String(localized: "promemoria \($0) giorni prima") }
-            return (r["title"].str, join([L10n.s("Scadenza"), AssistantFields.day(r["due"].str), L10n.s(r["kind"].str), again, remind, note]), "health")
+            return (r["title"].str, join([L10n.s("Scadenza"), AssistantFields.day(r["due"].str), L10n.kind(r["kind"].str), again, remind, note]), "health")
         // Le cinque funzioni dei registri: le parole e i numeri come sono scritti, senza commenti.
         case "medicines":
             let state = ["current": "In corso", "ended": "Concluso", "never": "Mai iniziato"][r["status"].str] ?? "In corso"
             return (r["name"].str, join([L10n.s(r["kind"].str == "supplement" ? "Integratore" : "Farmaco"), MedicineText.dose(r), L10n.s(state), note]), "health")
-        case "about_me": return (r["text"].str, join([L10n.s(AboutText.kinds.first { $0.id == r["kind"].str }?.one ?? "Altro"), r["date"].string.map(AboutText.date), note]), "health")
+        case "about_me": return (r["text"].str, join([L10n.kind(AboutText.kinds.first { $0.id == r["kind"].str }?.one ?? "Altro"), r["date"].string.map(AboutText.date), note]), "health")
         case "body_composition": return (L10n.s("Composizione corporea"), join([AssistantFields.day(r["date"].str), r["method"].string, note]), "health")
         case "day_totals": return (L10n.s("Totale di un giorno"), join([AssistantFields.day(r["date"].str), TotalText.food(r), TotalText.source(r["source"].str), note]), "nutrition")
         case "exercise_totals": return (r["name"].str, join([L10n.s("Totale di un esercizio"), AssistantFields.day(r["date"].str), TotalText.work(r), TotalText.source(r["source"].str), note]), "training")

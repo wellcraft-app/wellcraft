@@ -150,11 +150,11 @@ struct NutPantryScreen: View {
     private func row(_ it: J, t: CraftTheme) -> some View {
         let left = pantryDaysLeft(it["days_left"].int)
         return NutRow(title: it["name"].str,
-                      detail: [it["place"].str, left].compactMap { $0 }.joined(separator: " · "),
+                      detail: [L10n.s(it["place"].str), left].compactMap { $0 }.joined(separator: " · "),
                       value: pantryQuantity(it["qty"].double ?? 0, it["unit"].str), chevron: true) {
             router.nutOpen("credenza-voce", ["id": String(it["id"].int ?? 0)])
         }
-        .accessibilityLabel("\(L10n.s(it["name"].str)), \(pantryQuantity(it["qty"].double ?? 0, it["unit"].str)), \(it["place"].str)\(left.map { ", " + $0 } ?? "")")
+        .accessibilityLabel("\(L10n.s(it["name"].str)), \(pantryQuantity(it["qty"].double ?? 0, it["unit"].str)), \(L10n.s(it["place"].str))\(left.map { ", " + $0 } ?? "")")
     }
 }
 
@@ -192,7 +192,7 @@ struct NutPantryItemScreen: View {
                             ForEach(pantryPlaces, id: \.self) { p in Button(L10n.s(p)) { core.perform("pantry.set", ["id": id, "place": p]) } }
                         } label: {
                             NutRow(title: "Dove sta", value: it["place"].str, chevron: true)
-                        }.accessibilityLabel("Dove sta: \(it["place"].str). Cambia")
+                        }.accessibilityLabel("Dove sta: \(L10n.s(it["place"].str)). Cambia")
                         expiryRow(it, t: t).nutTopRule()
                     }
                 }
@@ -286,7 +286,7 @@ struct NutPantryAddScreen: View {
                             ForEach(Array(parsed.enumerated()), id: \.offset) { i, p in
                                 let issues = p["issues"].array.map(\.str)
                                 NutRow(title: p["name"].str.isEmpty ? p["raw"].str : p["name"].str,
-                                       detail: ([p["place"].str + (p["place_guessed"].bool ? L10n.s(" (scelto da me)") : ""), p["expires"].str.isEmpty ? nil : String(localized: "scade \(Fmt.date(p["expires"].str, .short))")] + issues).compactMap { $0 }.joined(separator: " · "),
+                                       detail: ([L10n.s(p["place"].str) + (p["place_guessed"].bool ? L10n.s(" (scelto da me)") : ""), p["expires"].str.isEmpty ? nil : String(localized: "scade \(Fmt.date(p["expires"].str, .short))")] + issues).compactMap { $0 }.joined(separator: " · "),
                                        value: pantryQuantity(p["qty"].double ?? 0, p["unit"].str)).nutTopRule(i > 0)
                             }
                         }

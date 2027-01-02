@@ -27,7 +27,7 @@ import SwiftUI
             if s["id"].int == grow["session_id"].int { d[field] = to }
             return d
         }
-        return core.perform("plans.save", ["id": p["id"].int ?? 0, "area": p["area"].str, "name": p["name"].str, "sessions": sessions]) != nil
+        return core.perform("plans.save", ["id": p["id"].int ?? 0, "area": p["area"].str, "name": p["name"].str, "sessions": sessions, "expected": p["revision"].str]) != nil
     }
 }
 
@@ -280,7 +280,7 @@ struct PlanNextTile: View {
         let grow = n["grow"], key = "\(n["plan"]["id"].int ?? 0)-\(grow["session_id"].int ?? 0)-\(grow["to"].str)"
         return VStack(alignment: .leading, spacing: 12) {
             HStack(spacing: 14) {
-                if let f = items.first { StretchFigureView(name: f.figure, zone: f.zone, size: 64).accessibilityHidden(true) }
+                if let f = items.first { StretchFigureView(name: f.name, zone: f.zone, size: 64).accessibilityHidden(true) }
                 VStack(alignment: .leading, spacing: 3) {
                     if n["today"].bool, !other { Text("Oggi").deskType(.note, .semibold).foregroundStyle(t.accent(.training)) }
                     Text(verbatim: name).deskType(.big, .semibold).tracking(-0.6).lineLimit(3)

@@ -240,7 +240,7 @@ struct HealthAgendaTile: View {
         }
         out.append(x.detail(core))
         out = out.filter { !$0.isEmpty }
-        return out.isEmpty ? L10n.s(x.j["kind"].str) : out.joined(separator: " · ")
+        return out.isEmpty ? L10n.kind(x.j["kind"].str) : out.joined(separator: " · ")
     }
 }
 

@@ -449,6 +449,7 @@ struct LabForm: View {
     @State private var note = ""
     @State private var twins: Int?
     @State private var loaded = false
+    @State private var unread = false
     /// Il valore viene da un documento letto dalla tua IA: se si può leggere in due modi si chiede, come nel controllo.
     @State private var copied = false
     @FocusState private var focus: UUID?
@@ -458,6 +459,7 @@ struct LabForm: View {
         let used = rows.filter { !$0.blank }, ready = !used.isEmpty && used.allSatisfy(\.ready)
         VStack(alignment: .leading, spacing: 12) {
             Text(L10n.s(id == 0 ? "Aggiungi valori" : "Modifica il valore")).deskType(.big, .semibold).accessibilityAddTraits(.isHeader)
+            if unread { Text(verbatim: CoreStore.unread).deskType(.body, .medium).fixedSize(horizontal: false, vertical: true) }
             DeskForm {
                 DatePicker("Data del prelievo", selection: $date, in: ...Date(), displayedComponents: .date).deskRow("Data del prelievo")
                 TextField("Laboratorio", text: $lab, prompt: Text("Facoltativo")).deskRow("Laboratorio")
@@ -507,7 +509,7 @@ struct LabForm: View {
                 if id == 0, DeskTouch.least == 0 { Button("Aggiungi una riga") { let n = LabDraft(); rows.append(n); focus = n.id }.buttonStyle(.deskLink) }
                 Spacer()
                 Button("Annulla", action: close).deskCancel()
-                Button("Salva", action: save).buttonStyle(.deskPrimary).disabled(!ready)
+                Button("Salva", action: save).buttonStyle(.deskPrimary).disabled(!ready || unread)
             }
         }
         .deskSheet(width: 720, pad: 24)
@@ -517,7 +519,8 @@ struct LabForm: View {
     private func load() {
         guard !loaded else { return }
         loaded = true
-        if id != 0, let r = core.get("labs.list").array.first(where: { $0["id"].int == id }) {
+        if id != 0 {
+            guard let r = core.opened("labs.list", id: id) else { unread = true; return }
             rows = [LabDraft(name: r["name"].str, value: r["value_text"].str, unit: r["unit"].str)]
             copied = r["source"].str == "ai"
             if copied, LabAsk.doubtful(rows[0].value), let v = r["value"].double { rows[0].choice = abs(v) == Double(rows[0].value.filter(\.isNumber)) ?? .nan ? "thousands" : "decimals" }

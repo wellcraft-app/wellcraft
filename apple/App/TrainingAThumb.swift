@@ -131,7 +131,7 @@ struct TAFigureZoom: View {
                         HStack(alignment: .center, spacing: 8) {
                             VStack(alignment: .leading, spacing: 2) {
                                 Text(L10n.s(exercise["name"].str)).taFont(20, .semibold).tracking(taTr(20, -0.032)).lineLimit(2).minimumScaleFactor(0.7)
-                                Text(L10n.s(exercise["muscle"].str)).taFont(15).foregroundStyle(t.sub).lineLimit(1)
+                                Text(L10n.kind(exercise["muscle"].str)).taFont(15).foregroundStyle(t.sub).lineLimit(1)
                             }
                             Spacer(minLength: 0)
                             Button(action: shut) {

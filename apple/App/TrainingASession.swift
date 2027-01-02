@@ -10,8 +10,8 @@ struct TASetRow: Identifiable, Equatable {
     let type: String          // warmup | working | backoff | myo_reps | drop_set | rest_pause | failure | partials
     let label: String
     let prev: String
-    let kg: Double?
-    let reps: Int?
+    var kg: Double?
+    var reps: Int?
     let rir: Int?
     let done: Bool
     let perSide: Bool
@@ -23,6 +23,27 @@ struct TASetRow: Identifiable, Equatable {
     var prevKg: Double? = nil
     var prevReps: Int? = nil
     var prevRir: Int? = nil
+}
+
+/// Togliere o sostituire un esercizio che nella seduta compare più volte: il nucleo agisce su tutte le copie, quindi prima si dice. Testi uguali su Windows e Android.
+struct TADoubled: ViewModifier {
+    enum Act { case remove, replace }
+    var act = Act.remove
+    let name: String?
+    @Binding var asking: Bool
+    let go: () -> Void
+    static func twice(_ core: CoreStore, _ id: Int) -> Bool { core.get("training.workout.active")["exercises"].array.filter { $0["exercise_id"].int == id }.count > 1 }
+    static func title(_ act: Act, _ name: String) -> String { act == .remove ? String(localized: "Togliere tutte le copie di «\(L10n.s(name))»?") : String(localized: "Sostituire tutte le copie di «\(L10n.s(name))»?") }
+    static func text(_ act: Act) -> String {
+        act == .remove ? L10n.s("Questo esercizio è più volte nella seduta: si tolgono tutte le copie, con le serie già segnate.")
+            : L10n.s("Questo esercizio è più volte nella seduta: cambiano tutte le copie, nelle serie ancora da fare.")
+    }
+    func body(content: Content) -> some View {
+        content.alert(Text(verbatim: Self.title(act, name ?? "")), isPresented: $asking) {
+            if act == .remove { Button("Togli dalla seduta", role: .destructive, action: go) } else { Button("Continua", action: go) }
+            Button("Annulla", role: .cancel) {}
+        } message: { Text(verbatim: Self.text(act)) }
+    }
 }
 
 struct TAExercise: Identifiable, Equatable {
@@ -44,10 +65,14 @@ struct TAExercise: Identifiable, Equatable {
     var askLoad = false
     /// Peso di partenza stimato dal nucleo: si mostra col motivo, si scrive solo con «Usa».
     var estimate: TAEstimate? = nil
-    let sets: [TASetRow]
+    var sets: [TASetRow]
     var work: [TASetRow] { sets.filter { $0.type != "warmup" } }
     var doneCount: Int { work.filter(\.done).count }
     var hasOpen: Bool { sets.contains { !$0.done } }
+    /// Quante volte lo stesso esercizio c'è già, prima di questa, nella seduta.
+    var turn = 0
+    /// Distingue le volte: la prima è il numero dell'esercizio, le altre hanno un numero negativo, che nessun esercizio ha.
+    var place: Int { turn == 0 ? id : -(id * 100 + turn) }
 }
 
 struct TAEstimate: Equatable {
@@ -70,7 +95,9 @@ struct TAEstimate: Equatable {
 
 enum TASessionData {
     static func exercises(_ w: J, widen: Bool) -> [TAExercise] {
-        w["exercises"].array.map { e in
+        var seen: [Int: Int] = [:]
+        return w["exercises"].array.map { e in
+            let turn = seen[e["exercise_id"].int ?? 0, default: 0]; seen[e["exercise_id"].int ?? 0] = turn + 1
             let allSets = e["sets"].array
             let prevs = e["previous"].array.filter { $0["set_type"].str != "warmup" }.sorted { ($0["set_index"].int ?? 0) < ($1["set_index"].int ?? 0) }
             var n = 0
@@ -85,7 +112,7 @@ enum TASessionData {
                     return "\(taNum(prevs[n - 1]["load_kg"].double)) × \(prevs[n - 1]["reps"].int ?? 0)"
                 }()
                 let was = type != "warmup" && prevs.indices.contains(n - 1) ? prevs[n - 1] : J(nil)
-                return TASetRow(id: s["id"].int ?? 0, type: type, label: type == "warmup" ? "R" : "\(n)\(suffix)", prev: prev,
+                return TASetRow(id: s["id"].int ?? 0, type: type, label: type == "warmup" ? L10n.s("R") : "\(n)\(suffix)", prev: prev,
                                 kg: s["load_kg"].double, reps: s["reps"].int, rir: s["rir"].int, done: s["done"].bool, perSide: s["per_side"].bool,
                                 targetReps: s["target_reps"].int, targetRir: s["target_rir"].int,
                                 targetRange: type != "warmup" && !widen && each.indices.contains(n - 1) ? LibSetTarget(each[n - 1]).reps : nil,
@@ -101,10 +128,12 @@ enum TASessionData {
             let uni = e["unilateral"].bool
             let rirs = each.map { $0["rir"].int ?? 0 }
             let rirText = Set(rirs).count > 1 ? rirs.map(String.init).joined(separator: ", ") : "\(rir)"
+            let side = uni ? L10n.s(" per lato") : ""
+            let goal = lo == hi ? String(localized: "Obiettivo: \(hi) rip.\(side), RIR \(rirText)") : String(localized: "Obiettivo: \(reps) rip.\(side), RIR \(rirText)")
             return TAExercise(id: e["exercise_id"].int ?? 0, name: e["name"].str, short: e["short"].str, muscle: e["muscle"].str, unilateral: uni,
                               rest: e["rest_s"].int ?? 90,
-                              goal: String(localized: "Obiettivo: \(reps) rip.\(uni ? L10n.s(" per lato") : ""), RIR \(rirText)"), note: e["note"].str, superset: e["superset"].string, range: reps, goalRir: rir, programNote: e["program_note"].str,
-                              suggestedKg: e["suggested_kg"].double, askLoad: e["ask_load"].bool, estimate: TAEstimate(e["estimate"]), sets: rows)
+                              goal: goal, note: e["note"].str, superset: e["superset"].string, range: reps, goalRir: rir, programNote: e["program_note"].str,
+                              suggestedKg: e["suggested_kg"].double, askLoad: e["ask_load"].bool, estimate: TAEstimate(e["estimate"]), sets: rows, turn: turn)
         }
     }
 
@@ -138,11 +167,20 @@ enum TASessionData {
             + (known ? "" : L10n.s("\nIl peso si compila quando scrivi quello della prima serie."))
     }
 
-    static func nextText(_ list: [TAExercise], current: Int?, skipping: Int? = nil) -> String {
+    /// Non resta nessuna serie da fare.
+    static let complete = "Seduta completa: puoi terminare"
+    /// La serie seguente senza «Poi: », nella lingua dell'app: è il testo dell'avviso di fine recupero.
+    static func bare(_ next: String) -> String {
+        let then = String(localized: "Poi: \("")")
+        return next.hasPrefix(then) ? String(next.dropFirst(then.count)) : next
+    }
+
+    /// `named`: con il nome anche quando l'esercizio è lo stesso, per chi legge a telefono bloccato.
+    static func nextText(_ list: [TAExercise], current: Int?, skipping: Int? = nil, named: Bool = false) -> String {
         let open: (TAExercise) -> TASetRow? = { $0.sets.first { !$0.done && $0.id != skipping } }
-        if let cur = list.first(where: { $0.id == current }), let s = open(cur) { return String(localized: "Poi: \(describe(s, in: cur))") }
-        if let e = list.first(where: { open($0) != nil }), let s = open(e) { return String(localized: "Poi: \(L10n.s(e.name)) · \(describe(s, in: e))") }
-        return "Seduta completa: puoi terminare"
+        if let cur = list.first(where: { $0.id == current }), !named, let s = open(cur) { return String(localized: "Poi: \(describe(s, in: cur))") }
+        if let e = list.first(where: { named && $0.id == current && open($0) != nil }) ?? list.first(where: { open($0) != nil }), let s = open(e) { return String(localized: "Poi: \(L10n.s(e.name)) · \(describe(s, in: e))") }
+        return complete
     }
 }
 
@@ -204,15 +242,18 @@ struct TASessionScreen: View {
     @State private var tickError: (message: String, retry: () -> Void)? = TrainingDemoPrep.failure.map { ($0, {}) }
     @State private var edit: TAEdit?
     @State private var rirUnknown: Set<Int> = []
-    /// Proposta di adattamento dopo una serie: si applica solo col sì, si annulla col suo inverso.
-    @State private var adaptProposal: (setId: Int, text: String, changes: [[String: Any]])?
-    @State private var adaptApplied: [[String: Any]]?
+    /// Proposte di adattamento dopo una serie, le stesse nella seduta e a schermo intero.
+    @State private var adapts = TAAdapts()
+    /// L'esercizio che si guarda a schermo intero, quando non è quello in corso.
+    @State private var watching: Int?
     @State private var demoKeypadDone = false
     @State private var drag = TADrag()
     @State private var pager = TAPagerState()
     @State private var load = TAWorkoutLoad()
     /// Numero appena scritto, finché il tastierino finisce di scendere: si salva a movimento finito.
     @State private var pending: TAEdit?
+    /// Un esercizio che compare più volte: prima di toglierlo si chiede.
+    @State private var doubled: TAExercise?
     @Environment(\.colorScheme) private var scheme
     @AppStorage("wc.seduta.showPrev") private var showPrev = false
 
@@ -252,7 +293,9 @@ struct TASessionScreen: View {
         return core.perform("training.workout.reorder_exercises", ["workout_id": workoutId, "exercise_ids": ids]) != nil
     }
     private func removeExercise(_ e: TAExercise, workoutId: Int, list: [TAExercise]) {
+        // Il nucleo toglie tutte le copie: resta aperto un altro esercizio.
         guard let i = list.firstIndex(where: { $0.id == e.id }) else { return }
+        let list = list.enumerated().filter { $0.offset == i || $0.element.id != e.id }.map(\.element)
         let neighbour = list.indices.contains(i + 1) ? list[i + 1].id : list.indices.contains(i - 1) ? list[i - 1].id : nil
         closeEdit()
         if UndoCenter.shared.remove(core, "training.workout.remove_exercise", ["workout_id": workoutId, "exercise_id": e.id], name: L10n.s(e.name)) { selected = neighbour }
@@ -278,7 +321,7 @@ struct TASessionScreen: View {
         #if DEBUG && os(iOS)
         .onReceive(NotificationCenter.default.publisher(for: TASessionCheck.ask)) { n in
             switch n.object as? String {
-            case "concentrata": focus.toggle()
+            case "concentrata": focus.toggle(); watching = nil
             case "scarta": discarding.toggle()
             case "menu": sheet = sheet == nil ? .menu : nil
             default: break
@@ -332,6 +375,8 @@ struct TASessionScreen: View {
         let widen = core.taGet("progression.widen").bool
         let list = TASessionData.exercises(w, widen: widen)
         let current = list.first { $0.id == selected } ?? list.first { $0.hasOpen } ?? list.last
+        // A schermo intero i comandi valgono per l'esercizio che si vede.
+        let shown = focus ? list.first { $0.place == watching } ?? TAFocusLook.base(list, current) : current
         let wid = w["id"].int ?? 0
         VStack(spacing: 0) {
             topBar(w, idle: current?.rest ?? settings.restDefault, next: TASessionData.nextText(list, current: current?.id), t)
@@ -364,21 +409,7 @@ struct TASessionScreen: View {
         .onChange(of: current?.id) { _, id in scroll(to: id) }
         .safeAreaInset(edge: .bottom, spacing: 0) {
             VStack(spacing: 0) {
-                if let adaptProposal {
-                    TAAdaptBanner(text: adaptProposal.text, apply: {
-                        if core.perform("training.progression.adapt_apply", ["changes": adaptProposal.changes]) != nil {
-                            adaptApplied = adaptProposal.changes
-                            self.adaptProposal = nil
-                        }
-                    }, dismiss: { self.adaptProposal = nil })
-                    .padding(.horizontal, 8).padding(.bottom, 8).frame(maxWidth: 620)
-                } else if let adaptApplied {
-                    TAAdaptBanner(text: L10n.s("Serie successive adattate."), applyTitle: "Annulla", dismissTitle: "Chiudi", apply: {
-                        core.perform("training.progression.adapt_undo", ["changes": adaptApplied])
-                        self.adaptApplied = nil
-                    }, dismiss: { self.adaptApplied = nil })
-                    .padding(.horizontal, 8).padding(.bottom, 8).frame(maxWidth: 620)
-                }
+                TAAdaptSlot(exercise: adapts.latest, adapts: $adapts).padding(.horizontal, 8).padding(.bottom, adapts[adapts.latest] == nil ? 0 : 8).frame(maxWidth: 620)
                 if let tickError {
                     TAInlineError(title: "La serie non è stata salvata", message: tickError.message, retry: tickError.retry)
                         .padding(.horizontal, 8).padding(.bottom, 8).frame(maxWidth: 620)
@@ -418,7 +449,7 @@ struct TASessionScreen: View {
         .overlay {
             ZStack {
                 if focus {
-                    concentrated(current, wid, list, settings)
+                    concentrated(current, shown, wid, list, settings)
                     .dynamicTypeSize(...DynamicTypeSize.xxxLarge)
                     .transition(.opacity)
                 }
@@ -433,26 +464,32 @@ struct TASessionScreen: View {
             }
             Button("Annulla", role: .cancel) {}
         } message: { Text(L10n.s(warmupPlan?.text ?? "")) }
-        .sheet(item: $sheet) { which in sheetView(which, current: current, workoutId: wid, settings: settings, list: list) }
+        .modifier(TADoubled(name: doubled?.name, asking: Binding(get: { doubled != nil }, set: { if !$0 { doubled = nil } })) { [doubled] in if let e = doubled { removeExercise(e, workoutId: wid, list: list) } })
+        .sheet(item: $sheet) { which in sheetView(which, current: shown, workoutId: wid, settings: settings, list: list) }
         .sensoryFeedback(.impact(weight: .light), trigger: w["sets_done"].int ?? 0)
-        .onDisappear { savePending() }
+        // Uscendo con il tastierino aperto si salva anche il numero che si stava scrivendo. Chiuso il campo, tornando non si riscrive.
+        .onDisappear { closeEdit() }
         .onAppear { demoKeypad(current); TrainingLiveActivity.refresh(core) }
         .onChange(of: TALiveKey(done: w["sets_done"].int ?? 0, exercise: current?.id, paused: w["paused"].bool, rest: runtime.restEnd, restPaused: runtime.restPaused)) { _, _ in
             TrainingLiveActivity.refresh(core)
         }
     }
 
-    @ViewBuilder private func concentrated(_ current: TAExercise?, _ wid: Int, _ list: [TAExercise], _ settings: TASettings) -> some View {
+    @ViewBuilder private func concentrated(_ current: TAExercise?, _ shown: TAExercise?, _ wid: Int, _ list: [TAExercise], _ settings: TASettings) -> some View {
         #if os(iOS)
-        TAFocusPhone(exercise: current, list: list, idle: current?.rest ?? settings.restDefault,
-                     actions: current.map { actions($0, workoutId: wid, list: list) } ?? [],
+        TAFocusPhone(exercise: shown, look: TAFocusLook(list, current: current, watching: watching), go: { watching = TAFocusLook.go($0, list, current: current) }, back: { watching = nil },
+                     adapts: $adapts, change: { change($0, $1) },
+                     list: list, idle: shown?.rest ?? settings.restDefault,
+                     actions: shown.map { actions($0, workoutId: wid, list: list) } ?? [],
                      rir: { shownRir($0, $1) }, setRir: { setRir($0, $1) },
-                     done: { s, e in toggle(s, e, workoutId: wid, list: list, settings: settings) }, close: { focus = false },
+                     done: { s, e in toggle(s, e, workoutId: wid, list: list, settings: settings) }, close: { focus = false; watching = nil },
                      errorMessage: tickError?.message, retry: tickError?.retry ?? {})
         #else
-        TAFocusView(exercise: current, rest: current?.rest ?? settings.restDefault, next: TASessionData.nextText(list, current: current?.id),
-                    done: { s, e in toggle(s, e, workoutId: wid, list: list, settings: settings) }, close: { focus = false },
-                    errorMessage: tickError?.message, retry: tickError?.retry ?? {})
+        TAFocusView(exercise: shown, look: TAFocusLook(list, current: current, watching: watching), go: { watching = TAFocusLook.go($0, list, current: current) }, back: { watching = nil },
+                    adapts: $adapts, change: { change($0, $1) }, rest: shown?.rest ?? settings.restDefault, next: TASessionData.nextText(list, current: current?.id),
+                    rir: { shownRir($0, $1) }, setRir: { setRir($0, $1) },
+                    done: { s, e in toggle(s, e, workoutId: wid, list: list, settings: settings) }, close: { focus = false; watching = nil },
+                    list: list.contains(where: \.hasOpen), errorMessage: tickError?.message, retry: tickError?.retry ?? {})
         #endif
     }
 
@@ -475,7 +512,7 @@ struct TASessionScreen: View {
     private func topBar(_ w: J, idle: Int, next: String, _ t: CraftTheme) -> some View {
         let wid = w["id"].int ?? 0, paused = w["paused"].bool
         return HStack(spacing: 0) {
-            barButton("down", "Riduci la seduta", t) { router.root() }
+            barButton("down", "Riduci la seduta", t) { if closeEdit() { router.root() } }
             Spacer(minLength: 0)
             TARestPill(idle: idle, elapsed: Double(w["elapsed_s"].int ?? 0), since: load.at, paused: paused, done: w["sets_done"].int ?? 0, total: w["sets_total"].int ?? 0) { sheet = .rest }
             Button { runtime.pressRest(idle: idle, next: next) } label: {
@@ -490,7 +527,11 @@ struct TASessionScreen: View {
             }
             barButton("dots", "Menu della seduta", t) { closeEdit(); sheet = .menu }
             barButton("trash", "Scarta la seduta", t) { closeEdit(); discarding = true }
-            barButton("flag", "Termina la seduta", t, tint: t.taTrain) { closeEdit(); savePending(); closing = Closing(workout: core.get("training.workout.active")) }.padding(.leading, 12)
+            barButton("flag", "Termina la seduta", t, tint: t.taTrain) {
+                // Un numero scritto e non salvato resta nella casella, con il motivo a schermo: chiusa la seduta, resterebbe quello vecchio.
+                guard closeEdit() else { return }
+                closing = Closing(workout: core.get("training.workout.active"))
+            }.padding(.leading, 12)
         }
         .padding(.horizontal, TAMeasure.margin - 12).frame(maxWidth: .infinity, minHeight: 48)
         .onGeometryChange(for: CGFloat.self) { $0.size.width } action: { width = $0 }
@@ -594,7 +635,7 @@ struct TASessionScreen: View {
             TAAction(kind: .order, title: "Ordine esercizi", icon: "order", go: show(.order)),
             TAAction(kind: .note, title: "Nota", icon: "pencil", marked: !e.note.isEmpty, go: show(.note)),
         ]
-        if !focus { a.append(TAAction(kind: .focus, title: "Vista concentrata", icon: "focus") { closeEdit(); focus = true }) }
+        if !focus { a.append(TAAction(kind: .focus, title: "Vista concentrata", icon: "focus") { closeEdit(); watching = e.hasOpen || !list.contains(where: \.hasOpen) ? nil : e.place; focus = true }) }
         a.append(TAAction(kind: .progress, title: "Progressione", icon: "trend") { closeEdit(); runtime.progressionExercise = e.id; router.open("progressione") })
         if !e.unilateral { a.append(TAAction(kind: .plates, title: "Dischi", icon: "plates", go: show(.plates))) }
         // Dentro c'è anche «Sciogli la superserie».
@@ -604,7 +645,7 @@ struct TASessionScreen: View {
             TAAction(kind: .goals, title: "Obiettivi", icon: "target", go: show(.goals)),
             TAAction(kind: .info, title: "Info", icon: "info", go: show(.info)),
         ]
-        if list.count > 1 { a.append(TAAction(kind: .remove, title: "Togli dalla seduta", icon: "trash") { closeEdit(); removeExercise(e, workoutId: workoutId, list: list) }) }
+        if list.count > 1 { a.append(TAAction(kind: .remove, title: "Togli dalla seduta", icon: "trash") { closeEdit(); if list.filter({ $0.id == e.id }).count > 1 { doubled = e } else { removeExercise(e, workoutId: workoutId, list: list) } }) }
         return a
     }
 
@@ -657,17 +698,25 @@ struct TASessionScreen: View {
     private func openEdit(_ s: TASetRow, _ field: TAField) {
         if let id = pager.shown, id != selected { selected = id }   // si è toccata la pagina appena arrivata
         let text = field == .kg ? (s.kg.map { Fmt.typed($0, digits: 2) } ?? "") : (s.reps.map(String.init) ?? "")
-        saveEdit()
+        guard saveEdit() else { return }   // il numero scritto prima non si è salvato: resta aperto, e il motivo è già a schermo
         let new = TAEdit(setId: s.id, field: field, buffer: text, fresh: true)
         if edit == nil && !reduceMotion { withAnimation(.easeOut(duration: 0.2)) { edit = new } } else { edit = new }
     }
 
     /// Chiudere o cambiare campo non perde il numero che si stava scrivendo.
-    private func saveEdit() {
-        savePending()
-        guard let e = edit, !e.fresh,
-              let s = TASessionData.exercises(core.get("training.workout.active"), widen: false).flatMap(\.sets).first(where: { $0.id == e.setId }) else { return }
-        commitEdit(s)
+    /// Falso se un numero scritto non si è salvato: il motivo è già a schermo, e il numero resta da salvare.
+    @discardableResult private func saveEdit() -> Bool {
+        // Riscritto lo stesso numero, quello di prima non si riprova più: se il nucleo non lo accetta, fermerebbe anche questo.
+        if let e = edit, !e.fresh, let p = pending, p.setId == e.setId, p.field == e.field { pending = nil }
+        guard savePending() else { return false }
+        guard let e = edit, !e.fresh else { return true }
+        guard case .some(let s) = live(e.setId) else { return false }
+        return s.map(commitEdit) ?? true
+    }
+    /// La serie com'è adesso; dentro è nulla se non c'è più. Nullo se la seduta non si legge: il motivo è a schermo, e il numero scritto si tiene.
+    private func live(_ id: Int) -> TASetRow?? {
+        do { return .some(TASessionData.exercises(try core.read("training.workout.active"), widen: false).flatMap(\.sets).first { $0.id == id }) }
+        catch { core.failure = error as? CoreFailure; return nil }
     }
 
     /// Il dito o «Nascondi»: prima scende, poi si salva, così il salvataggio non ferma il movimento.
@@ -681,16 +730,19 @@ struct TASessionScreen: View {
         if reduceMotion { edit = nil } else { withAnimation(.snappy(duration: 0.25)) { edit = nil } }
     }
 
-    private func savePending() {
-        guard let e = pending else { return }
+    @discardableResult private func savePending() -> Bool {
+        guard let e = pending else { return true }
+        guard case .some(let found) = live(e.setId) else { return false }
         pending = nil
-        guard let s = TASessionData.exercises(load.read(core), widen: false).flatMap(\.sets).first(where: { $0.id == e.setId }) else { return }
-        commit(s, e.field == .kg ? .kg : .reps, e.buffer)
+        guard let s = found else { return true }
+        if commit(s, e.field == .kg ? .kg : .reps, e.buffer) { return true }
+        pending = e; return false
     }
 
-    private func closeEdit() {
-        saveEdit()
+    @discardableResult private func closeEdit() -> Bool {
+        guard saveEdit() else { return false }
         if edit != nil { if reduceMotion { edit = nil } else { withAnimation(.easeOut(duration: 0.18)) { edit = nil } } }
+        return true
     }
 
     private func typeDigit(_ d: String, _ s: TASetRow) {
@@ -718,15 +770,14 @@ struct TASessionScreen: View {
     }
 
     /// Scrive nel nucleo ciò che c'è nel campo; poi si può passare al campo dopo.
-    private func commitEdit(_ s: TASetRow) {
-        guard let e = edit else { return }
-        commit(s, e.field == .kg ? .kg : .reps, e.buffer)
+    @discardableResult private func commitEdit(_ s: TASetRow) -> Bool {
+        guard let e = edit else { return true }
+        return commit(s, e.field == .kg ? .kg : .reps, e.buffer)
     }
 
     /// «Avanti»: kg → ripetizioni della stessa serie → kg della serie da fare dopo → chiude.
     private func confirmKey(_ s: TASetRow, _ ex: TAExercise) {
-        guard let e = edit else { return }
-        commitEdit(s)
+        guard let e = edit, commitEdit(s) else { return }
         if e.field == .kg {
             openEdit(s, .reps)
         } else if let next = ex.sets.drop(while: { $0.id != s.id }).dropFirst().first(where: { !$0.done }) {
@@ -735,7 +786,7 @@ struct TASessionScreen: View {
     }
 
     private func completeFromKeypad(_ s: TASetRow, _ ex: TAExercise, workoutId: Int, list: [TAExercise], settings: TASettings) {
-        commitEdit(s)
+        guard commitEdit(s) else { return }
         let wasDone = s.done
         toggle(s, ex, workoutId: workoutId, list: list, settings: settings)
         if wasDone { return }
@@ -750,7 +801,7 @@ struct TASessionScreen: View {
     private func setRir(_ v: Int?, _ s: TASetRow) {
         if edit?.setId == s.id { saveEdit() } else { savePending() }
         if let v { rirUnknown.remove(s.id); if v != s.rir { core.perform("training.set.update", ["id": s.id, "rir": v]) }; propose(s) }
-        else { if adaptProposal?.setId == s.id { adaptProposal = nil }; rirUnknown.insert(s.id); if s.rir != nil { core.perform("training.set.update", ["id": s.id, "rir": NSNull()]) } }
+        else { adapts.forget(set: s.id); rirUnknown.insert(s.id); if s.rir != nil { core.perform("training.set.update", ["id": s.id, "rir": NSNull()]) } }
     }
 
     /// Tasto «Riserva»: 0 → 1 → … → 6+ → «?» → 0.
@@ -771,33 +822,30 @@ struct TASessionScreen: View {
 
     private enum Field { case kg, reps }
 
-    private func commit(_ s: TASetRow, _ field: Field, _ text: String) {
+    private func commit(_ s: TASetRow, _ field: Field, _ text: String) -> Bool {
         let trimmed = text.trimmingCharacters(in: .whitespaces)
         switch field {
         case .kg:
-            if let v = Fmt.read(trimmed, was: s.kg), v >= 0, v != s.kg { core.perform("training.set.update", ["id": s.id, "load_kg": v, "propagate": true]); repropose(s) }
+            if let v = Fmt.read(trimmed, was: s.kg), v >= 0, v != s.kg { guard core.perform("training.set.update", ["id": s.id, "load_kg": v, "propagate": true]) != nil else { return false }; repropose(s) }
         case .reps:
-            if let v = Int(trimmed), v >= 0, v != s.reps { core.perform("training.set.update", ["id": s.id, "reps": v]); repropose(s) }
+            if let v = Int(trimmed), v >= 0, v != s.reps { guard core.perform("training.set.update", ["id": s.id, "reps": v]) != nil else { return false }; repropose(s) }
         }
+        return true
     }
 
     /// Adattamento dinamico: proposta visibile, mai applicata da sola. Parte da una serie fatta, o appena se ne scrive la riserva.
-    private func propose(_ s: TASetRow) {
-        adaptApplied = nil
-        if s.type == "working", let a = core.perform("training.progression.adapt", ["set_id": s.id, "preview": true]),
-           // Solo quando cambia il carico: una proposta a ogni serie sarebbe rumore.
-           ["increase", "decrease"].contains(a["action"].str), !a["changes"].array.isEmpty {
-            adaptProposal = (s.id, TAAdaptBanner.message(a), a["changes"].array.map(\.dict))
-        } else { adaptProposal = nil }
-    }
+    private func propose(_ s: TASetRow) { adapts.propose(core, s) }
+
+    /// Un numero cambiato coi pulsanti dello schermo intero.
+    private func change(_ s: TASetRow, _ a: [String: Any]) { if core.perform("training.set.update", a) != nil { repropose(s) } }
 
     /// Cambiato un numero di una serie di cui si conosce la riserva, la proposta si rifà.
     private func repropose(_ s: TASetRow) {
-        if s.rir != nil { propose(s) } else if adaptProposal?.setId == s.id { adaptProposal = nil }
+        adapts.changed(core, s)
     }
 
     private func toggle(_ s: TASetRow, _ e: TAExercise, workoutId: Int, list: [TAExercise], settings: TASettings) {
-        savePending()
+        guard savePending() else { return }
         let nowDone = !s.done
         var args: [String: Any] = ["id": s.id, "done": nowDone]
         // «?» scelto di proposito: la riserva resta vuota invece di prendere il valore di riserva delle impostazioni.
@@ -820,14 +868,16 @@ struct TASessionScreen: View {
         let settings = TASettings.load(core), list = TASessionData.exercises(load.read(core), widen: false)
         if let nextEx = r["next"]["exercise_id"].int { selected = nextEx }
         let rest = r["rest_s"].int ?? e.rest
+        // Fatta una serie, la seduta prosegue da qui.
+        watching = nil
         runtime.restSet = s.id
         runtime.afterSet(rest: rest, auto: settings.autoRest,
-                         body: TASessionData.nextText(list, current: r["next"]["exercise_id"].int, skipping: s.id).replacingOccurrences(of: "Poi: ", with: ""))
+                         body: TASessionData.bare(TASessionData.nextText(list, current: r["next"]["exercise_id"].int, skipping: s.id, named: true)))
     }
 
     /// Casella in testata: segna tutte le serie da fare; il recupero parte una volta sola.
     private func completeAll(_ e: TAExercise, workoutId: Int, list: [TAExercise], settings: TASettings) {
-        closeEdit()
+        guard closeEdit() else { return }
         let open = e.sets.filter { !$0.done }
         if open.isEmpty {
             for s in e.sets { core.perform("training.set.update", ["id": s.id, "done": false]) }
@@ -853,11 +903,7 @@ struct TASessionScreen: View {
 
     /// Anteprima delle serie di riscaldamento: si scrivono solo dopo la conferma.
     private func proposeWarmup(_ e: TAExercise, workoutId: Int) {
-        // Senza un carico da cui partire (corpo libero, seduta libera) si aggiunge una serie vuota, come prima.
-        guard case .success(let r) = core.taTry("training.workout.warmup", ["workout_id": workoutId, "exercise_id": e.id, "preview": true]) else {
-            core.perform("training.set.add", ["workout_id": workoutId, "exercise_id": e.id, "set_type": "warmup"])
-            return
-        }
+        guard let r = core.taWarmup(workoutId, e.id) else { return }
         warmupPlan = (e.id, workoutId, TASessionData.warmupText(r))
     }
 
@@ -1132,7 +1178,7 @@ struct RestDock: View {
                             TASecondary(title: "Salta", top: 0, minHeight: 44, size: 15) { runtime.skipRest() }
                         } else {
                             TASecondary(title: "Avvia recupero", top: 0, minHeight: 44, size: 15) {
-                                runtime.startRest(total: max(idle, 1), body: next.replacingOccurrences(of: "Poi: ", with: ""))
+                                runtime.startRest(total: max(idle, 1), body: TASessionData.bare(next))
                             }
                         }
                     }.padding(.top, 10)
@@ -1252,7 +1298,7 @@ struct TAInfoSheet: View {
             TAThemed { t in
                 TACard(top: 12) {
                     VStack(alignment: .leading, spacing: 6) {
-                        Text("\(L10n.s(e["muscle"].str)) · \(gearName(e["equipment"].str))" + (e["unilateral"].bool ? L10n.s(" · un lato") : "")).taFont(15, .medium)
+                        Text("\(L10n.kind(e["muscle"].str)) · \(gearName(e["equipment"].str))" + (e["unilateral"].bool ? L10n.s(" · un lato") : "")).taFont(15, .medium)
                         if !e["secondary"].str.isEmpty { Text("Anche: \(L10n.list(e["secondary"].str))").taFont(13).foregroundStyle(t.sub) }
                         Text(L10n.s(e["instructions"].str.isEmpty ? L10n.s("Nessuna istruzione scritta per questo esercizio.") : e["instructions"].str))
                             .taFont(15).fixedSize(horizontal: false, vertical: true).padding(.top, 4)
@@ -1372,7 +1418,7 @@ struct TAExercisePicker: View {
                                         FigureView(exercise: e).frame(width: 40).accessibilityHidden(true)
                                         VStack(alignment: .leading, spacing: 0) {
                                             Text(L10n.s(e["name"].str)).taFont(15, .medium)
-                                            Text("\(L10n.s(e["muscle"].str)) · \(gearName(e["equipment"].str))" + (e["unilateral"].bool ? L10n.s(" · un lato") : "")).taFont(13).foregroundStyle(t.sub)
+                                            Text("\(L10n.kind(e["muscle"].str)) · \(gearName(e["equipment"].str))" + (e["unilateral"].bool ? L10n.s(" · un lato") : "")).taFont(13).foregroundStyle(t.sub)
                                         }.frame(maxWidth: .infinity, alignment: .leading)
                                         if multi && chosen.contains(eid) { CraftIcon(name: "check", size: 20).foregroundStyle(t.taTrain) }
                                     }.padding(.vertical, 4).frame(minHeight: TAMeasure.tap).contentShape(Rectangle())
@@ -1397,29 +1443,47 @@ let taPropagateNote = "Cambiando i kg cambiano anche le serie dopo, non fatte, c
 /// Banner dell'adattamento proposto/applicato: testo del nucleo, sì esplicito, annulla.
 struct TAAdaptBanner: View {
     /// Il motivo lo scrive il nucleo, solo in italiano: nelle altre lingue resta la proposta, senza mescolarle.
-    static func message(_ a: J) -> String {
+    static func message(_ a: J) -> String { L10n.isItalian ? "\(a["reason"].str) \(next(a))" : next(a) }
+    /// La sola proposta, senza il motivo: dove non ci sta tutto.
+    static func next(_ a: J) -> String {
         // Una voce sola se le serie sono uguali, altrimenti una per serie.
-        let each = a["changes"].array.map { c in (c["to"]["load_kg"].double.map { "\(taNum($0)) kg × " } ?? "") + "\(c["to"]["reps"].int ?? 0)" }
-        let next = String(localized: "Prossime serie: \((Set(each).count == 1 ? [each[0]] : each).joined(separator: " · ")) rip.")
-        return L10n.isItalian ? "\(a["reason"].str) \(next)" : next
+        let each = a["changes"].array.map { c in (load: c["to"]["load_kg"].double.map { "\(taNum($0)) kg × " } ?? "", reps: c["to"]["reps"].int ?? 0) }, all = each.map { "\($0.load)\($0.reps)" }
+        return Set(all).count == 1 ? String(localized: "Prossime serie: \(each[0].load)\(each[0].reps) rip.") : String(localized: "Prossime serie: \(all.joined(separator: " · ")) rip.")
     }
     let text: String
+    /// Ciò che si legge quando lo spazio non basta per tutto.
+    var short: String?
+    var stacked = false
     var applyTitle: LocalizedStringKey = "Applica"
     var dismissTitle: LocalizedStringKey = "No"
     let apply: () -> Void
     let dismiss: () -> Void
     var body: some View {
         TAThemed { t in
-            HStack(alignment: .top, spacing: 10) {
-                Text(text).taFont(14).foregroundStyle(t.ink)
+            (stacked ? AnyLayout(VStackLayout(alignment: .leading, spacing: 10)) : AnyLayout(HStackLayout(alignment: .top, spacing: 10))) {
+                Text(short ?? text).taFont(14).foregroundStyle(t.ink).accessibilityLabel(text)
                     .fixedSize(horizontal: false, vertical: true).frame(maxWidth: .infinity, alignment: .leading)
-                Button(applyTitle, action: apply).taFont(15, .semibold).foregroundStyle(t.taTrain)
-                Button(dismissTitle, action: dismiss).taFont(15).foregroundStyle(t.sub)
+                // Dove non ci stanno affiancati, i due pulsanti vanno uno sotto l'altro: la scritta resta intera.
+                ViewThatFits(in: .horizontal) { HStack(alignment: .top, spacing: Self.beside) { buttons(t) }; VStack(alignment: .leading, spacing: Self.apart) { buttons(t) } }
             }
             .padding(12).background(RoundedRectangle(cornerRadius: 16).fill(t.surface))
             .accessibilityElement(children: .contain)
         }
     }
+    @ViewBuilder private func buttons(_ t: CraftTheme) -> some View {
+        Button(action: apply) { label(applyTitle) }.taFont(15, .semibold).foregroundStyle(t.taTrain)
+        Button(action: dismiss) { label(dismissTitle, wider: 12) }.taFont(15).foregroundStyle(t.sub)
+    }
+    #if os(iOS)
+    private static let apart: CGFloat = 26, beside: CGFloat = 12
+    /// Sul telefono l'area da toccare è di 44 punti, senza allungare il riquadro.
+    private func label(_ k: LocalizedStringKey, wider: CGFloat = 0) -> some View {
+        Text(k).fixedSize().frame(minHeight: 44).padding(.horizontal, wider).contentShape(Rectangle()).padding(.vertical, -13).padding(.horizontal, -wider)
+    }
+    #else
+    private static let apart: CGFloat = 8, beside: CGFloat = 10
+    private func label(_ k: LocalizedStringKey, wider: CGFloat = 0) -> some View { Text(k).fixedSize() }
+    #endif
 }
 
 /// Riordino a blocchi: una superserie si muove intera e nessuno le finisce in mezzo. Vale per iPhone e Desk.

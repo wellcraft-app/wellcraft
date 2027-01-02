@@ -48,7 +48,9 @@ extension MacDeskCheck {
 
         await press("Usa come scheda…"); await wait(1); snap("usa-come-scheda")
         check("usa come scheda: prima si vedono le righe", main?.attachedSheet == nil && has("Quella di adesso resta attiva") && (has("righe riconosciute") || has("riga riconosciuta")))
-        let before = core.get("training.programs.list").array.count; await press("Importa"); await wait(1.5)
+        let before = core.get("training.programs.list").array.count; await press("Importa"); await wait(1)
+        check("usa come scheda: una riga che non si legge ferma tutto, e si dice", core.get("training.programs.list").array.count == before && has("salta la riga"))
+        await press("Salta la riga", exact: false); await press("Importa"); await wait(1.5); snap("usa-come-scheda-fatto")
         let made = core.get("docs.get", ["id": t])["program_id"].int
         check("usa come scheda: una scheda nuova, spenta", core.get("training.programs.list").array.count == before + 1 && made != nil && core.get("training.programs.list").array.first { $0["active"].bool }?.id == active)
 
@@ -60,6 +62,11 @@ extension MacDeskCheck {
         check("piano: il confronto dice che cosa cambia e che cosa resta fuori", has("Adesso") && has("Dopo") && has("Restano fuori") && core.get("nutrition.plan.get", ["date": core.today, "scope": "week"])["items"].array.count == plan)
         await press("Annulla"); await wait(); check("piano: «Annulla» non cambia niente", core.get("docs.get", ["id": n])["applied_at"].isNull)
         await press("Usa come piano…"); await wait(1)
+        // L'avviso generale dell'errore si chiude: resta ciò che dice il pannello.
+        fault("ALTER TABLE plan_items RENAME TO plan_items_prova"); core.refresh(); await wait(1); core.failure = nil; await wait(1); snap("usa-come-piano-guasto")
+        check("piano: se quello di adesso non si legge si dice, e non risulta «Nessuno»", has("Non riesco a leggere il piano.") && !has("Nessuno"))
+        fault("ALTER TABLE plan_items_prova RENAME TO plan_items"); core.failure = nil; await press("Riprova"); await wait(1)
+        check("piano: con «Riprova» si legge", !has("Non riesco a leggere il piano."))
         await press(core.get("nutrition.plan.get", ["date": core.today])["has_plan"].bool ? "Sostituisci il piano" : "Usa questo piano"); await wait(1)
         check("piano: dopo il sì è quello del documento", !core.get("docs.get", ["id": n])["applied_at"].isNull && core.get("nutrition.plan.get", ["date": core.today])["author"].str == "piano di marzo")
 

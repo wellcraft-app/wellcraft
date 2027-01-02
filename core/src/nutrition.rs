@@ -384,7 +384,7 @@ fn handle(conn: &Connection, cmd: &str, a: &Value) -> CoreResult<Value> {
                 return Err(CoreError::new("invalid_argument", "Scegli almeno un alimento."));
             }
             let base = new_status(a)?;
-            let tx = conn.unchecked_transaction()?;
+            let tx = crate::store::begin(conn)?;
             let mut ids = Vec::new();
             for it in items {
                 check_grams(f(it, "grams")?)?;
@@ -2516,7 +2516,7 @@ fn suggested_macros(kcal: f64, kg: f64) -> Value {
 
 fn energy(conn: &Connection, date: &str, weight: Option<f64>) -> CoreResult<Value> {
     let p = rows(conn, "SELECT * FROM profile WHERE id = 1", [])?.into_iter().next();
-    let w: Option<f64> = weight.or_else(|| conn.query_row("SELECT value FROM body_metrics WHERE kind = 'weight' AND date <= ?1 ORDER BY date DESC, id DESC LIMIT 1", [date], |r| r.get(0)).ok());
+    let w: Option<f64> = weight.or_else(|| conn.query_row("SELECT CASE WHEN unit = 'lb' THEN value * 0.45359237 ELSE value END FROM body_metrics WHERE kind = 'weight' AND date <= ?1 ORDER BY date DESC, id DESC LIMIT 1", [date], |r| r.get(0)).ok());
     let (Some(p), Some(w)) = (p, w) else { return Ok(Value::Null) };
     let (Some(h), Some(by)) = (p["height_cm"].as_f64(), p["birth_year"].as_i64()) else { return Ok(Value::Null) };
     let year = i64::from(chrono::Datelike::year(&check_date(date)?));

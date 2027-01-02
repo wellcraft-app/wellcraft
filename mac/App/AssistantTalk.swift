@@ -2,7 +2,10 @@
 import SwiftUI
 
 /// Un messaggio scritto mentre la tua IA risponde: parte da solo appena ha finito.
-struct AssistantQueued: Identifiable, Equatable { let id = UUID(); let text: String; let files: [AssistantFile]; let point: String?; var both = false; var whole = false }
+struct AssistantQueued: Identifiable, Equatable { let id = UUID(); let text: String; let files: [AssistantFile]; let point: String?; var whole = false
+    /// A chi si chiede, fissato all'invio: prima chi risponde, poi chi dà un parere. Vuoto: risponde solo il modello della chat.
+    var to: [AssistantPick] = []
+}
 
 /// Una conversazione viva. Tiene da sé tutto ciò che serve a un turno: così una risposta continua mentre la persona è in
 /// un'altra sezione, e lì ne può cominciare una seconda senza che le due si tocchino.
@@ -12,11 +15,12 @@ struct AssistantQueued: Identifiable, Equatable { let id = UUID(); let text: Str
     nonisolated let id: UUID
 
     @Published private(set) var chat: AssistantChat
-    @Published var draft = ""
+    @Published var draft = "" { didSet { if draft != oldValue { keepSoon() } } }
     /// Gli allegati pronti per il prossimo messaggio.
-    @Published private(set) var files: [AssistantFile] = []
+    @Published private(set) var files: [AssistantFile] = [] { didSet { if files != oldValue { keepSoon() } } }
     @Published var refused: String?
-    @Published private(set) var queue: [AssistantQueued] = []
+    @Published private(set) var queue: [AssistantQueued] = [] { didSet { if queue.map(\.id) != oldValue.map(\.id) { keepSoon() } } }
+    private var keeping: Task<Void, Never>?
     @Published private(set) var running = false { didSet { if running != oldValue { ai.changed() } } }
     /// Lo strumento in uso, per dire che cosa sta facendo.
     @Published private(set) var tool: String?
@@ -29,6 +33,8 @@ struct AssistantQueued: Identifiable, Equatable { let id = UUID(); let text: Str
     /// I turni dei pareri, uno per modello, e quelli che aspettano il loro posto.
     private var turns: [AITurn] = []
     private var later: [() -> Void] = []
+    /// Il messaggio dei pareri in corso: chi è di un giro già chiuso non tocca quello nuovo.
+    private var round: UUID?
     private var halted = false
     /// «Passa anche questa conversazione»: vale per una domanda sola.
     @Published var whole = false
@@ -53,13 +59,32 @@ struct AssistantQueued: Identifiable, Equatable { let id = UUID(); let text: Str
 
     init(_ ai: Assistant, _ chat: AssistantChat) {
         self.ai = ai; self.chat = chat; id = chat.id
+        draft = chat.draft ?? ""; files = chat.unsent ?? []
         // L'ultimo messaggio senza risposta: WellCraft si è chiusa a metà.
         if chat.messages.last?.author == .person { trouble = .interrupted }
     }
 
     var empty: Bool { chat.messages.isEmpty }
-    /// Niente da perdere chiudendola: non risponde, non ha messaggi in fila e, se ha una storia, nemmeno una bozza o allegati.
-    var restful: Bool { !running && queue.isEmpty && (empty || draft.isEmpty && files.isEmpty) }
+    /// Niente da perdere chiudendola: non risponde, non ha messaggi in fila né un testo o allegati non inviati, anche se non si è mai scritto niente.
+    var restful: Bool { !running && queue.isEmpty && draft.isEmpty && files.isEmpty }
+
+    /// Ciò che non si è ancora inviato sta nel file della conversazione: si ritrova nell'elenco, e anche riaprendo l'app.
+    private func keepSoon() {
+        keeping?.cancel(); guard !gone else { return }
+        keeping = Task { [weak self] in try? await Task.sleep(nanoseconds: 600_000_000); if !Task.isCancelled { self?.keepDraft() } }
+    }
+    func keepDraft() {
+        keeping?.cancel()
+        guard !gone, pend() else { return }
+        if empty, chat.draft == nil, chat.unsent == nil { ai.forget(chat) } else { ai.keep(chat) }
+    }
+    /// Anche i messaggi in fila: chiudendo l'app tornano nel campo. Falso se non è cambiato niente.
+    private func pend() -> Bool {
+        let text = (queue.map(\.text) + [draft]).filter { !$0.isEmpty }.joined(separator: "\n"), all = queue.flatMap(\.files) + files
+        let (d, f) = (text.isEmpty ? nil : text, all.isEmpty ? nil : all)
+        guard chat.draft != d || chat.unsent != f else { return false }
+        chat.draft = d; chat.unsent = f; return true
+    }
     /// C'è una scheda che aspetta la persona.
     var waiting: UUID? { chat.messages.last { $0.card?.state == .waiting }?.id }
     /// Il programma che risponde: durante un turno quello che lo ha cominciato.
@@ -102,27 +127,41 @@ struct AssistantQueued: Identifiable, Equatable { let id = UUID(); let text: Str
     func send(_ text: String) {
         let text = text.trimmingCharacters(in: .whitespacesAndNewlines)
         guard !text.isEmpty || !files.isEmpty, !gone else { return }
-        let q = AssistantQueued(text: text, files: files, point: ai.point, both: ai.asksBoth, whole: whole)
+        // Tornati nel campo da più messaggi possono essere troppi: si dice, invece di lasciarne fuori qualcuno in silenzio.
+        guard files.count <= AssistantFile.most else { refused = String(localized: "Puoi allegare fino a \(AssistantFile.most) file per messaggio."); return }
+        let q = AssistantQueued(text: text, files: files, point: ai.point, whole: whole, to: ai.asksBoth ? ai.pair : [])
         draft = ""; files = []; refused = nil; whole = false
         queue.append(q); pump()
     }
     func unqueue(_ q: AssistantQueued) {
         guard queue.contains(q) else { return }
         queue.removeAll { $0.id == q.id }
-        if draft.isEmpty { draft = q.text }
+        back(q)
+    }
+    /// Un messaggio non partito torna nel campo, con i suoi allegati.
+    func back(_ q: AssistantQueued) {
+        draft = [q.text, draft].filter { !$0.isEmpty }.joined(separator: "\n")
         files += q.files
     }
     /// Fa partire il primo in fila, se tocca a lui: una risposta per conversazione, e poche in tutto.
     func pump() {
-        guard !running, !queue.isEmpty, ai.room else { return }
+        guard !running, !gone, let q = queue.first else { return }
+        guard allowed else { return hold() }
+        guard ai.room else { return }
+        let all = ai.choices
+        guard q.to.allSatisfy({ p in all.contains { $0.same(p) } }) else {
+            hold(); refused = L10n.s("Un modello scelto per questo messaggio non è più disponibile. Controlla a chi chiederlo e invia di nuovo."); return
+        }
         go(queue.removeFirst())
     }
+    /// La tua IA è ancora accesa e può ancora leggere quest'area: si guarda quando si parte, non quando si scrive.
+    private var allowed: Bool { ai.kind != nil && chat.page.allowed(ai.permits) }
     private func go(_ q: AssistantQueued) {
         let last = chat.messages.last { $0.by != nil }?.by
-        if !q.both, let last, last.kind != chat.pick.kind || last.model != chat.pick.model { line(String(localized: "Da qui risponde \(chat.pick.label)")) }
+        if q.to.isEmpty, let last, last.kind != chat.pick.kind || last.model != chat.pick.model { line(String(localized: "Da qui risponde \(chat.pick.label)")) }
         chat.messages.append(AssistantMessage(author: .person, text: q.text, at: Date(), files: q.files.isEmpty ? nil : q.files, point: q.point))
         retried = false; atEnd = true
-        save(); if q.both { startBoth(q.whole) } else { start() }
+        save(); if q.to.isEmpty { start() } else { startBoth(q.whole, q.to) }
     }
     private func line(_ s: String) { chat.messages.append(AssistantMessage(author: .line, text: s, at: Date())) }
 
@@ -151,7 +190,7 @@ struct AssistantQueued: Identifiable, Equatable { let id = UUID(); let text: Str
         cut(i)
         facts.append("La persona ha corretto il suo ultimo messaggio: vale questo, non quello di prima.")
         chat.messages.append(AssistantMessage(author: .person, text: text, at: Date(), files: old.files, point: ai.point))
-        retried = false; save(); let all = whole; whole = false; if ai.asksBoth { startBoth(all) } else { start() }
+        retried = false; save(); let all = whole; whole = false; if ai.asksBoth { startBoth(all, ai.pair) } else { start() }
     }
     private func cut(_ from: Int) {
         // Con lo scambio se ne va anche la prova di che cosa si era letto. Le sessioni che l'hanno visto si lasciano qui, prima di perderla:
@@ -199,14 +238,14 @@ struct AssistantQueued: Identifiable, Equatable { let id = UUID(); let text: Str
         let known = chat.known[pick.kind.rawValue]
         let from = known.flatMap { k in chat.messages.firstIndex { $0.id == k.seen } }.map { $0 + 1 } ?? 0
         let end = min(i, shut?.from ?? i), missed = from < end ? chat.messages[from..<end] : []
-        let (story, left) = AssistantPrompt.recap(missed)
+        let (story, left, sent) = AssistantPrompt.recap(missed)
         // Si dice quando il programma non sa davvero qualcosa che c'è sopra.
         let held = chat.messages[min(i, max(from, end))..<i].contains { $0.author != .line } ? shut?.areas ?? [] : []
         if !held.isEmpty { chat.messages.insert(AssistantMessage(author: .line, text: String(localized: "\(pick.label) non riceve ciò che riguarda \(held.map { L10n.s($0) }.joined(separator: ", ")): adesso è chiuso."), at: Date()), at: i) }
         if left > 0 { chat.messages.insert(AssistantMessage(author: .line, text: String(localized: "\(pick.label) riceve gli ultimi messaggi: i primi \(left) restano fuori."), at: Date()), at: i) }
         let m = chat.messages[i + (left > 0 ? 1 : 0) + (held.isEmpty ? 0 : 1)]
         let stamp = "[WellCraft: oggi è \(core.today), ore \(core.nowTime).\(m.point.map { " La persona è in: \($0)." } ?? "")\(facts.isEmpty ? "" : " " + facts.joined(separator: " "))]\n\n"
-        let files = (missed.flatMap { $0.files ?? [] } + (m.files ?? [])).suffix(AssistantFile.most)
+        let files = (sent + (m.files ?? [])).suffix(AssistantFile.most)
         let setup = AssistantSetup(server: MacLocalAI.tool, database: core.openedPath, gate: g.folder, tools: AssistantPage.tools(ai.permits),
                                    system: system, folder: folder, pick: pick, files: Array(files))
         // I pareri già raccolti su questa domanda: chi risponde li legge senza nomi e decide.
@@ -229,12 +268,12 @@ struct AssistantQueued: Identifiable, Equatable { let id = UUID(); let text: Str
     var delicate: Bool { !chat.messages.isEmpty && !AssistantRecall.areas(chat).isDisjoint(with: ["health", "mind"]) }
 
     /// Il turno conta come uno solo. Le risposte stanno in un messaggio; le sessioni si tolgono subito, e chi continua riceve il racconto.
-    private func startBoth(_ all: Bool) {
+    private func startBoth(_ all: Bool, _ picks: [AssistantPick]) {
         guard let i = chat.messages.lastIndex(where: { $0.author == .person }), let folder = try? ai.folder(id) else { return stopWith(.server) }
         trouble = nil; tool = nil; halted = false
-        let m = chat.messages[i], picks = ai.pair, before = Array(chat.messages[..<i]), delicate = !before.isEmpty && self.delicate
+        let m = chat.messages[i], before = Array(chat.messages[..<i]), delicate = !before.isEmpty && self.delicate
         // Prima di passare qualcosa si guardano i permessi di adesso: ciò che riguarda un'area chiusa non parte, per nessuno.
-        let past = before.prefix(min(i, AssistantRecall.closed(chat, ai.permits)?.from ?? i)), (story, left) = AssistantPrompt.recap(past[...])
+        let past = before.prefix(min(i, AssistantRecall.closed(chat, ai.permits)?.from ?? i)), (story, left, old) = AssistantPrompt.recap(past[...])
         let alone = delicate && !all && picks.count > 1
         let stamp = "[WellCraft: oggi è \(core.today), ore \(core.nowTime).\(m.point.map { " La persona è in: \($0)." } ?? "")]\n\n"
         let letters = Array("ABCD".prefix(picks.count).map(String.init)).shuffled()
@@ -243,10 +282,14 @@ struct AssistantQueued: Identifiable, Equatable { let id = UUID(); let text: Str
         if left > 0 { line(String(localized: "Ricevono gli ultimi messaggi: i primi \(left) restano fuori.")) }
         chat.messages.append(two); running = true; save()
         let system = AssistantPrompt.system(chat.page, core: core, permits: ai.permits), tools = chat.page.reading(ai.permits)
+        round = two.id
         turns = picks.enumerated().map { n, x in AITurn(x, grown: { [weak self] s in self?.pair(two.id) { $0.sides[n].text = s } }) { [weak self] w in self?.sideDone(two.id, n, w) } }
-        let old = past.flatMap { $0.files ?? [] }
         later = turns.enumerated().map { n, t in { [weak self] in
             guard let self else { return }
+            // Era in fila: se intanto si è chiusa un'area o si è spento il suo programma, la richiesta già pronta non parte.
+            guard self.allowed, self.ai.choices.contains(where: { $0.same(picks[n]) }), (two.open ?? []).allSatisfy({ self.ai.permits.has($0, .read) }) else {
+                return self.sideDone(two.id, n, .stopped, said: L10n.s("Non è partita: intanto è cambiato ciò che la tua IA può leggere."))
+            }
             // Chi risponde in questa chat la conversazione la conosce già.
             let blind = alone && n > 0
             self.pair(two.id) { $0.sides[n].queued = nil }
@@ -255,22 +298,23 @@ struct AssistantQueued: Identifiable, Equatable { let id = UUID(); let text: Str
         } }
         let now = max(1, Assistant.atOnce - ai.live.values.filter { $0 !== self && $0.running }.count)
         pair(two.id) { p in for n in p.sides.indices where n >= now { p.sides[n].queued = true } }
-        for _ in 0..<min(now, later.count) { nextSide() }
+        for _ in 0..<min(now, later.count) where round == two.id { nextSide() }
     }
     private func nextSide() { if !later.isEmpty { later.removeFirst()() } }
     private func pair(_ id: UUID, _ change: (inout AssistantPair) -> Void) {
         guard let i = chat.messages.firstIndex(where: { $0.id == id }), chat.messages[i].pair != nil else { return }
         change(&chat.messages[i].pair!)
     }
-    private func sideDone(_ id: UUID, _ n: Int, _ w: AssistantTrouble?) {
+    private func sideDone(_ id: UUID, _ n: Int, _ w: AssistantTrouble?, said: String? = nil) {
         pair(id) { p in
-            p.sides[n].running = false
-            if turns.indices.contains(n) { p.sides[n].read = turns[n].read; if w == nil { p.sides[n].text = turns[n].text } }
-            if let w { p.sides[n].failed = w == .stopped ? L10n.s("Fermata") : AssistantTroubleView.words(w, p.sides[n].by).title }
+            p.sides[n].running = false; p.sides[n].queued = nil
+            if round == id, turns.indices.contains(n) { p.sides[n].read = turns[n].read; if w == nil { p.sides[n].text = turns[n].text } }
+            if let w { p.sides[n].failed = said ?? (w == .stopped ? L10n.s("Fermata") : AssistantTroubleView.words(w, p.sides[n].by).title) }
         }
-        if !halted { nextSide() }
-        guard let p = chat.messages.first(where: { $0.id == id })?.pair, !p.running else { return }
-        if !halted, !gone, p.enough, Assistant.finalAlways, chat.messages.firstIndex(where: { $0.id == id }).map(sealed) == .some(nil) { turns = []; save(); return start() }
+        if !halted, round == id { nextSide() }
+        // Chi era in fila può aver già chiuso il giro da sé, e fatto partire la risposta finale o la domanda dopo.
+        guard round == id, !turns.isEmpty, let p = chat.messages.first(where: { $0.id == id })?.pair, !p.running else { return }
+        if !halted, !gone, allowed, p.enough, Assistant.finalAlways, chat.messages.firstIndex(where: { $0.id == id }).map(sealed) == .some(nil) { turns = []; round = nil; save(); return start() }
         ended(L10n.s("Le risposte sono pronte"))
     }
     /// Le aree lette da quelle risposte che adesso sono chiuse, con il loro nome. Nessuna: si possono rimandare.
@@ -285,7 +329,7 @@ struct AssistantQueued: Identifiable, Equatable { let id = UUID(); let text: Str
         retried = false; start()
     }
     private func ended(_ said: String) {
-        turns = []; if !gone { save() }
+        turns = []; round = nil; if !gone { save() }
         if ai.current === self { AccessibilityNotification.Announcement(said).post() }
         running = false; ai.next()
     }
@@ -409,12 +453,12 @@ struct AssistantQueued: Identifiable, Equatable { let id = UUID(); let text: Str
         ai.next()
     }
     /// Dopo uno stop o un intoppo la fila non parte da sola: torna nel campo, da rileggere.
-    private func hold() {
+    func hold() {
         guard !queue.isEmpty else { return }
         draft = (queue.map(\.text) + [draft]).filter { !$0.isEmpty }.joined(separator: "\n"); files += queue.flatMap(\.files); queue = []
     }
     func stop() {
-        guard running else { return }
+        guard running else { return hold() }
         if request != nil { decide(.no) }
         halted = true; program?.stop()
         // Chi è ancora in fila non è mai partito: si chiude qui.
@@ -514,7 +558,7 @@ struct AssistantQueued: Identifiable, Equatable { let id = UUID(); let text: Str
             // Una riga tolta e rimessa ha un numero nuovo: la scheda si ritrova dal nome.
             if !back, let c = card(id), let p = c.program, !core.get("training.programs.list").array.contains(where: { $0["id"].int == p }) { let n = c.rows.first?.title; card(id) { $0.program = core.get("training.programs.list").array.first { $0["name"].str == n }?["id"].int } }
             facts.append(back ? Self.undone : "La persona ha ripristinato le modifiche che aveva annullato: ora ci sono di nuovo.")
-            AccessibilityNotification.Announcement(L10n.s(back ? "Annullato" : "Ripristinato")).post()
+            AccessibilityNotification.Announcement(L10n.s(back ? "undo.done" : "Ripristinato")).post()
         } catch { card(id) { $0.error = error.localizedDescription; if (error as? CoreFailure)?.code == "changed" { $0.stale = true } } }
     }
     private func card(_ id: UUID) -> AssistantCard? { chat.messages.first { $0.id == id }?.card }
@@ -531,6 +575,7 @@ struct AssistantQueued: Identifiable, Equatable { let id = UUID(); let text: Str
     static let unsure = "Il collegamento si è chiuso mentre scrivevo. Controlla la pagina prima di riprovare."
     private func save(touch: Bool = true) {
         if touch { chat.updated = Date() }
+        if !gone { _ = pend() }
         ai.keep(chat)
     }
 }
@@ -544,7 +589,7 @@ struct AssistantQueued: Identifiable, Equatable { let id = UUID(); let text: Str
         self.core = core; root = AssistantStore.root(core.openedPath)
         NotificationCenter.default.addObserver(forName: .trashEmptied, object: nil, queue: .main) { _ in MainActor.assumeIsolated { Assistant.shared.forgetDeleted() } }
         // Chiudendo l'app i programmi avviati da qui si fermano: riaprendola lo si legge nella conversazione.
-        NotificationCenter.default.addObserver(forName: NSApplication.willTerminateNotification, object: nil, queue: .main) { _ in MainActor.assumeIsolated { Assistant.shared.live.values.forEach { $0.stop() }; AssistantProcess.stopAll() } }
+        NotificationCenter.default.addObserver(forName: NSApplication.willTerminateNotification, object: nil, queue: .main) { _ in MainActor.assumeIsolated { Assistant.shared.live.values.forEach { $0.hold(); $0.stop(); $0.keepDraft() }; AssistantProcess.stopAll() } }
     }
 
     /// Anche le conversazioni chiuse: nelle loro ricevute c'era ciò che adesso è eliminato per sempre.
@@ -682,10 +727,13 @@ struct AssistantQueued: Identifiable, Equatable { let id = UUID(); let text: Str
     private(set) var live: [UUID: AssistantTalk] = [:]
     private(set) var past: [AssistantChat] = []
     /// Tutte le conversazioni com'è ciascuna adesso, senza quelle eliminate.
-    var everyone: [AssistantChat] { load(); return past.map { live[$0.id]?.chat ?? $0 } }
+    /// Una mai inviata non c'è: ciò che non si è mandato all'IA non lo legge nemmeno da qui.
+    var everyone: [AssistantChat] { load(); return past.map { live[$0.id]?.chat ?? $0 }.filter { !$0.messages.isEmpty } }
     /// L'ultima eliminazione non è arrivata al programma: lo si dice.
     @Published var leftover: String?
     private var loaded = false
+    /// Le conversazioni che non si riescono a scrivere, già dette.
+    private var untold: Set<UUID> = []
 
     var current: AssistantTalk { talk(page) }
     func talk(_ p: AssistantPage) -> AssistantTalk {
@@ -716,6 +764,7 @@ struct AssistantQueued: Identifiable, Equatable { let id = UUID(); let text: Str
     }
     private func show(_ t: AssistantTalk, _ p: AssistantPage) {
         let old = talks[p]
+        if let old, old !== t { old.keepDraft() }
         objectWillChange.send()
         talks[p] = t; UserDefaults.standard.set(t.id.uuidString, forKey: "assistant.current.\(p.rawValue)")
         if let old, old !== t, old.restful {
@@ -762,10 +811,18 @@ struct AssistantQueued: Identifiable, Equatable { let id = UUID(); let text: Str
 
     func folder(_ id: UUID) throws -> URL { try AssistantStore.folder(root, id) }
     func keep(_ c: AssistantChat) {
-        AssistantStore.save(c, root)
+        // Se non si riesce a scriverla lo si dice una volta, finché non torna a salvarsi.
+        if AssistantStore.save(c, root) { untold.remove(c.id) }
+        else if untold.insert(c.id).inserted { leftover = L10n.s("Non riesco a salvare questa conversazione: se chiudi WellCraft, gli ultimi messaggi si perdono. Controlla lo spazio libero sul Mac.") }
         objectWillChange.send()
         past.removeAll { $0.id == c.id }; past.append(c); past.sort { $0.updated > $1.updated }
         if talks[c.page]?.id == c.id { UserDefaults.standard.set(c.id.uuidString, forKey: "assistant.current.\(c.page.rawValue)") }
+    }
+
+    /// Una mai inviata da cui si è tolto tutto: non resta nell'elenco.
+    func forget(_ c: AssistantChat) {
+        guard past.contains(where: { $0.id == c.id }) else { return }
+        objectWillChange.send(); past.removeAll { $0.id == c.id }; try? AssistantStore.remove(c.id, root)
     }
 
     func remove(_ c: AssistantChat) {
@@ -787,10 +844,14 @@ struct AssistantQueued: Identifiable, Equatable { let id = UUID(); let text: Str
             }
         }
     }
+    /// Una cancellazione interrotta, all'avvio: via solo le conversazioni che c'erano allora.
+    func wipe(only files: Set<String>) {
+        AssistantStore.load(root).filter { files.contains("\(DataFiles.talks)/\($0.id.uuidString).json") }.forEach(remove)
+    }
     /// Per «Cancella tutto»: ferma, dimentica e toglie ogni conversazione da questo Mac.
     func wipe() {
         let all = AssistantStore.load(root)
-        live.values.forEach { $0.end() }
+        live.values.forEach { $0.hold() }; live.values.forEach { $0.end() }
         all.forEach(remove)
         try? FileManager.default.removeItem(at: root)
         objectWillChange.send()
@@ -798,6 +859,9 @@ struct AssistantQueued: Identifiable, Equatable { let id = UUID(); let text: Str
         let d = UserDefaults.standard
         AssistantKind.allCases.forEach { d.removeObject(forKey: "assistant.checked.\($0.rawValue)") }
         AssistantPage.allCases.forEach { d.removeObject(forKey: "assistant.current.\($0.rawValue)") }
+        d.removeObject(forKey: AssistantStore.unsaved); untold = []
+        // La cartella da guardare e i nomi dei file già visti sono anch'essi della persona.
+        CraftArea.allCases.forEach { DocFolder.set(nil, $0) }
     }
 
     // MARK: Più risposte insieme
@@ -806,7 +870,8 @@ struct AssistantQueued: Identifiable, Equatable { let id = UUID(); let text: Str
     static let atOnce = 3
     var room: Bool { live.values.filter(\.running).count < Self.atOnce }
     func next() { for t in live.values where !t.running { t.pump() }; changed() }
-    func stopAll() { live.values.forEach { $0.stop() }; DocQueue.shared.stop(); DocTidy.shared.stop() }
+    /// Prima tornano nel campo i messaggi in fila: fermando una risposta tocca subito al primo che aspetta.
+    func stopAll() { live.values.forEach { $0.hold() }; live.values.forEach { $0.stop() }; DocQueue.shared.stop(); DocTidy.shared.stop() }
     /// Le sezioni che aspettano una conferma e quelle che stanno rispondendo: un segno nel menu.
     @Published private(set) var asking: Set<AssistantPage> = []
     @Published private(set) var busy: Set<AssistantPage> = []

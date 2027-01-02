@@ -1,9 +1,10 @@
 // Le parole del Diario (apple/App/JournalPage.swift: JournalScale, JournalPractice, JournalWords, JournalItem). Registra e mostra: nessun voto, soglia, media o commento.
-import { get, leggi, scrivi } from "../nucleo.js";
+import { get, leggi } from "../nucleo.js";
 import { s, f } from "../lingua.js";
 import { dataAnno, ora, oggi } from "../formati.js";
 import { elimina, offri, chiudi } from "../annulla.js";
 import { SCALE, durataSonno, eliminaCheckin } from "./checkin.js";
+import { togliNotte } from "./notte.js";
 
 /** Ciò per cui si può chiedere un promemoria: [titolo, chiave di mind.prompts, ora proposta, icona]. L'ora sta fuori dalle ore di silenzio di partenza. */
 export const PRATICHE = {
@@ -55,8 +56,7 @@ export async function togli(v, giorno) {
   if (v.tipo === "riflessione") return elimina("reflections.delete", { id: v.riga.id }, v.nome);
   if (v.tipo === "checkin") return eliminaCheckin(v.riga, giorno);
   await chiudi();
-  if (!(await scrivi("sleep.delete", { date: giorno }))) return;
-  offri(v.nome, () => scrivi("sleep.save", Object.fromEntries(["date", "minutes", "start_at", "end_at", "source"].filter((k) => v.riga[k] != null).map((k) => [k, v.riga[k]]))));
+  const rimetti = await togliNotte(giorno, v.riga); if (rimetti) offri(v.nome, rimetti);
 }
 /** Una voce da scrivere (dalla sua chiave) o da rileggere, per l'editor. */
 export async function daScrivere(chiave) { const p = (await leggi("mind.prompts"))?.prompts?.find((x) => x.key === chiave); return p && { id: "nuova-" + p.key, kind: p.kind, prompt: p.key, title: p.title, domanda: p.text ?? "", testo: "", minuti: 0 }; }

@@ -60,7 +60,8 @@ extension MacDeskCheck {
         guard let s = Meditation.sessions.first else { return check("meditazione: i testi ci sono", false) }
         check("meditazione: tre percorsi", Meditation.paths.count == 3 && Meditation.sessions.allSatisfy { !$0.phrases.isEmpty })
         UserDefaults.standard.removeObject(forKey: "meditation.at.\(s.id)")
-        let p = MeditationPlayer(s); p.play()
+        let p = MeditationPlayer(s); p.play(); check("meditazione: si sa quando è cominciata", p.since != nil)
+        if let d = CoreStore.dayFormatter.date(from: "2026-03-09")?.addingTimeInterval(23 * 3600 + 58 * 60) { check("diario: ciò che comincia prima di mezzanotte è di quel giorno", CoreStore.stamp(d, day: nil, time: nil) == ("2026-03-09", "2026-03-09T23:58:00")) }
         let then = Date().addingTimeInterval(p.starts[2] + 0.5)   // Anche la pausa usa l'ora finta: con quella vera tornava all'inizio.
         p.tick(then); check("meditazione: la frase segue il tempo", p.index == 2 && p.playing)
         p.pause(then); let at = p.position
@@ -86,10 +87,11 @@ extension MacDeskCheck {
         core.perform("settings.set_many", ["values": AIPermits.allOff])
         var closed = false
         let w = sheet(GuideFlow(first: false, state: GuideState(d: nil), linked: false) { closed = true }); await wait(1.5); snap("primo-avvio")
-        check("primo avvio: si parte dalle aree e si può saltare", has("Le tue aree") && has("Salta questo passo") && has("Finisco dopo"))
+        check("primo avvio: si parte dalle aree e si può finire dopo", has("Le tue aree") && !has("Salta questo passo") && has("Finisco dopo"))
         await press("Continua"); snap("primo-avvio-allenamento")
         check("primo avvio: che cosa alleni, parte tutto acceso", has("Segui una scheda") && TrainAreas.active(core).count == TrainArea.allCases.count)
-        for _ in 0..<3 { await press("Salta questo passo") }; snap("primo-avvio-ia")
+        // Aree e allenamento non hanno «Salta questo passo».
+        await press("Continua"); for _ in 0..<2 { await press("Salta questo passo") }; snap("primo-avvio-ia")
         check("primo avvio: la IA e la stessa tabella dei permessi, tutta spenta", has("Claude o ChatGPT possono lavorare") && has("Può sbagliare e non sostituisce un professionista") && AIPermits(core: core).open.isEmpty)
         await press("Finisco dopo"); check("primo avvio: si chiude senza accendere niente", closed && AIPermits(core: core).open.isEmpty)
         await close(w)

@@ -71,6 +71,13 @@ enum HealthFmt {
         return isoDay.date(from: String(iso.prefix(10)))
     }
     static func iso(_ d: Date) -> String { isoFull.string(from: d) }
+    /// La stessa ora scritta in altri fusi, per riconoscere una misura già importata prima di un viaggio.
+    static func iso(_ d: Date, in zones: [String]) -> [String] {
+        zones.compactMap(TimeZone.init(identifier:)).map { z in
+            let f = DateFormatter(); f.locale = Locale(identifier: "en_US_POSIX"); f.dateFormat = "yyyy-MM-dd'T'HH:mm:ss"; f.timeZone = z
+            return f.string(from: d)
+        }
+    }
     static func day(_ d: Date) -> String { isoDay.string(from: d) }
     /// «12 novembre 2026»
     static func long(_ iso: String?) -> String { date(iso).map { formatter("d MMMM yyyy").string(from: $0) } ?? "—" }
@@ -691,6 +698,7 @@ struct HealthSheetBody<Content: View>: View {
     let title: String
     var onClose: () -> Void
     @ViewBuilder let content: Content
+    @Environment(\.askLeave) private var ask
     @Environment(\.colorScheme) private var scheme
     var body: some View {
         let p = HealthPalette(dark: scheme == .dark)
@@ -699,7 +707,7 @@ struct HealthSheetBody<Content: View>: View {
             HStack(spacing: 10) {
                 Text(L10n.s(title)).healthFont(19, .semibold).tracking(-0.4).accessibilityAddTraits(.isHeader)
                 Spacer(minLength: 0)
-                Button(action: onClose) {
+                Button { if let ask { ask(onClose) } else { onClose() } } label: {
                     CraftIcon(name: "x", size: 21).frame(width: 44, height: 44).background(p.surface, in: Circle()).foregroundStyle(p.ink)
                 }.buttonStyle(CraftPressStyle(scale: 1)).accessibilityLabel("Chiudi")
             }.frame(minHeight: 48).padding(.leading, 4).padding(.horizontal, 14)

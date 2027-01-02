@@ -7,7 +7,7 @@ import { Posto, Pannello } from "./apertura.js";
 import { useDisegno } from "./movimento.js";
 import { Nuvola } from "./nuvola.js";
 import { Colonne } from "./colonne.js";
-export { Foglio, Apribile, useChiudi, useBozza, useNonSalvato, useDomandaQui } from "./apertura.js";
+export { Foglio, Apribile, useChiudi, useEsci, useBozza, useNonSalvato, useDomandaQui } from "./apertura.js";
 
 export const AREE = {
   today: ["Oggi", "calendar"], training: ["Allenamento", "train"], nutrition: ["Nutrizione", "food"], health: ["Salute", "health"], mind: ["Diario", "mind"], more: ["Impostazioni", "gear"],

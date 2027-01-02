@@ -12,7 +12,7 @@ import SwiftUI
 
 // MARK: - Ricetta
 
-private final class NutRecipeDraft: ObservableObject {
+final class NutRecipeDraft: ObservableObject {
     struct Item: Identifiable { let id = UUID(); var foodId: Int; var name: String; var grams: String; var was: Double? }
     @Published var name = ""
     @Published var servings = 1.0
@@ -22,8 +22,14 @@ private final class NutRecipeDraft: ObservableObject {
     private var signature: String { "\(name)|\(servings)|" + items.map { "\($0.foodId):\($0.grams)" }.joined(separator: ",") }
     /// Vero se c'è qualcosa di scritto e non ancora salvato.
     var dirty: Bool { loaded ? signature != original : !name.isEmpty || !items.isEmpty }
+    /// Una ricetta che c'è già e non si è letta: i campi sono vuoti e salvarli la coprirebbe.
+    func unread(_ id: Int?) -> Bool { id != nil && !loaded }
+    /// La ricetta è cambiata altrove (il Mac, la tua IA) da quando si è letta qui.
+    func elsewhere(_ r: J) -> Bool { guard loaded, !r.isNull else { return false }; let now = NutRecipeDraft(); now.load(r); return now.original != original }
+    /// Senza niente di scritto si prende quella nuova; con una modifica in corso resta la modifica, e la pagina lo dice.
+    func follow(_ r: J) { if !dirty, elsewhere(r) { loaded = false }; load(r) }
     func load(_ r: J) {
-        guard !loaded else { return }
+        guard !loaded, !r.isNull else { return }
         loaded = true
         name = r["name"].str
         servings = r["servings"].double ?? 1
@@ -63,7 +69,9 @@ struct NutRecipeScreen: View {
         Group {
             if editing { editor(r, isNew: isNew, t: t) } else { viewer(r, t: t) }
         }
-        .onAppear { if !r.isNull { draft.load(r) } }
+        .onAppear { draft.follow(r) }
+        .onChange(of: draft.elsewhere(r)) { _, on in if on { draft.follow(r) } }
+        .onChange(of: r.isNull) { _, gone in if !gone, editing { draft.load(r) } }
         .onDisappear { NutDrafts.recipes[recipeId ?? 0] = draft.dirty ? draft : nil }
     }
 
@@ -73,7 +81,7 @@ struct NutRecipeScreen: View {
         let per = r["per_serving"]
         let items = r["items"].array
         return NutScreen(title: r["name"].str.isEmpty ? L10n.s("Ricetta (cucina)") : r["name"].str,
-                         trailing: NutTrail(icon: "pencil", label: "Modifica la ricetta") { draft.load(r); editing = true }) {
+                         trailing: r.isNull ? nil : NutTrail(icon: "pencil", label: "Modifica la ricetta") { draft.load(r); editing = true }) {
             if r.isNull {
                 NutCard(pad: true) { NutEmpty(icon: "pot", title: "Ricetta non trovata", text: L10n.s("Potrebbe essere stata cancellata.")) }
             } else {
@@ -146,10 +154,11 @@ struct NutRecipeScreen: View {
                     }.buttonStyle(CraftPressStyle(scale: 1)).nutTopRule(!draft.items.isEmpty)
                 }
             }
-            if let error { NutWarn(text: error) }
+            if draft.dirty, draft.elsewhere(r) { NutWarn(text: L10n.s("Questa voce è cambiata altrove. Se salvi, vale la tua versione.")) }
+            if let error = draft.unread(recipeId) ? CoreStore.unread : error { NutWarn(text: error) }
             if !isNew { NutButton(title: "Elimina la ricetta", style: .danger) { confirmDelete = true } }
         } dock: {
-            NutDock(solid: true) { NutButton(title: "Salva la ricetta", enabled: !draft.name.trimmingCharacters(in: .whitespaces).isEmpty && !draft.items.isEmpty) { save(isNew: isNew) } }
+            NutDock(solid: true) { NutButton(title: "Salva la ricetta", enabled: !draft.name.trimmingCharacters(in: .whitespaces).isEmpty && !draft.items.isEmpty && !draft.unread(recipeId)) { save(isNew: isNew) } }
         }
         .confirmationDialog("Eliminare la ricetta?", isPresented: $confirmDelete, titleVisibility: .visible) {
             Button("Elimina la ricetta", role: .destructive) { if let id = recipeId, core.perform("nutrition.recipes.delete", ["id": id]) != nil { router.nutPop(2) } }
@@ -213,7 +222,7 @@ struct NutSavedScreen: View {
                     ForEach(Array(meals.enumerated()), id: \.element.id) { i, m in
                         HStack(spacing: 2) {
                             NutRow(glyph: "pot", title: m["name"].str, detail: m["names"].array.enumerated().map { $0.offset == 0 ? L10n.s($0.element.str) : L10n.s($0.element.str).lowercased() }.joined(separator: ", "), value: Fmt.kcal(m["kcal"].double)) {
-                                router.nutOpen("salvato", ["id": m.id, "meal": meal, "date": route["date"]]) }
+                                router.nutOpen("salvato", ["id": m.id, "meal": meal, "date": route["date"], "time": route["time"]]) }
                             #if os(macOS)
                             trash(m["name"].str) { remove("nutrition.meals.delete", m) }
                             #endif
@@ -293,8 +302,9 @@ struct NutSavedMealScreen: View {
     }
 
     private func add(_ m: J) {
-        let time = nutEntryTime(core: core, date: date, meal: meal)
-        if core.perform("nutrition.meals.add_to_diary", ["id": m["id"].int ?? 0, "date": date, "meal": meal, "time": time]) != nil { router.nutPop(2) }
+        // Da «Registra» valgono l'ora scelta lì e il piatto in preparazione: si chiude solo questa schermata.
+        let time = route["time"] ?? nutEntryTime(core: core, date: date, meal: meal)
+        if core.perform("nutrition.meals.add_to_diary", ["id": m["id"].int ?? 0, "date": date, "meal": meal, "time": time]) != nil { router.nutPop(Int(route["pop"] ?? "2") ?? 2) }
     }
 }
 
@@ -319,7 +329,7 @@ struct NutNewFoodScreen: View {
     @State private var barcode = ""
     @State private var portion = ""
     @State private var portionName = ""
-    /// Marca letta online (non c'è un campo: si salva com'è).
+    /// Marca letta online o già salvata (non c'è un campo: si salva com'è).
     @State private var brand = ""
     @State private var more = false
     @State private var loaded = false
@@ -327,6 +337,8 @@ struct NutNewFoodScreen: View {
     @State private var original: [String] = []
     @State private var restored = false
     @State private var done = false
+    /// L'alimento da correggere non si è letto: salvarlo lo svuoterebbe.
+    @State private var unread = false
 
     private var editId: Int? { route.int("edit") }
     /// I numeri con cui i campi sono stati riempiti, con le cifre mostrate: chi non li tocca li ritrova interi.
@@ -402,10 +414,10 @@ struct NutNewFoodScreen: View {
             }
             if let error { NutWarn(text: error) }
         } dock: {
-            NutDock(solid: true) { NutButton(title: editId == nil ? L10n.s("Salva l’alimento") : L10n.s("Salva le correzioni"), enabled: !name.trimmingCharacters(in: .whitespaces).isEmpty && Fmt.read(kcal) != nil) { save() } }
+            NutDock(solid: true) { NutButton(title: editId == nil ? L10n.s("Salva l’alimento") : L10n.s("Salva le correzioni"), enabled: !name.trimmingCharacters(in: .whitespaces).isEmpty && Fmt.read(kcal) != nil && !unread) { save() } }
         }
         .onAppear(perform: load)
-        .onDisappear { NutDrafts.foods[draftKey] = !done && loaded && fields != original ? fields : nil }
+        .onDisappear { if !unread { NutDrafts.foods[draftKey] = !done && loaded && fields != original ? fields : nil } }
     }
 
     private func inputRow(_ title: String, _ b: Binding<String>, _ unit: String, placeholder: String = "facoltativo") -> some View {
@@ -416,7 +428,8 @@ struct NutNewFoodScreen: View {
         guard !loaded else { return }
         loaded = true
         if let id = editId {
-            let f = core.nutGet("nutrition.foods.get", ["id": id])
+            guard let f = core.opened("nutrition.foods.get", ["id": id]) else { unread = true; error = CoreStore.unread; return }
+            brand = f["brand"].str
             name = f["name"].str; kcal = fill("kcal", f["kcal"].double, 1); protein = fill("protein", f["protein"].double, 1); carbs = fill("carbs", f["carbs"].double, 1); fat = fill("fat", f["fat"].double, 1)
             salt = fill("salt", f["salt"].double, 2); sugar = fill("sugar", f["sugar"].double, 1); saturated = fill("saturated", f["saturated"].double, 1)
             fiber = fill("fiber", f["fiber"].double, 1); barcode = f["barcode"].str; portion = fill("portion", f["portion_g"].double, 1); portionName = f["portion_name"].str
@@ -437,7 +450,18 @@ struct NutNewFoodScreen: View {
         if let d = NutDrafts.foods[draftKey] { apply(d); restored = true }
     }
 
+    /// I campi scritti in un modo che non si legge, con il loro nome. Vuoto è ammesso.
+    static func unreadable(_ fields: [(name: String, text: String)]) -> [String] {
+        fields.filter { !$0.text.trimmingCharacters(in: .whitespaces).isEmpty && (Fmt.plain($0.text) ?? -1) < 0 }.map { L10n.s($0.name) }
+    }
+
     private func save() {
+        let wrong = Self.unreadable([("Energia", kcal), ("Proteine", protein), ("Carboidrati", carbs), ("Grassi", fat), ("Sale", salt), ("di cui zuccheri", sugar), ("di cui saturi", saturated), ("Fibre", fiber), ("Porzione abituale", portion)])
+        if !wrong.isEmpty {
+            more = more || !Self.unreadable([("", sugar), ("", saturated), ("", fiber)]).isEmpty
+            error = String(localized: "Scrivi solo numeri, senza unità: \(wrong.joined(separator: ", ")).")
+            return
+        }
         var args: [String: Any] = ["name": name, "kcal": number("kcal", kcal) ?? 0, "protein": number("protein", protein) ?? 0, "carbs": number("carbs", carbs) ?? 0, "fat": number("fat", fat) ?? 0, "barcode": barcode]
         if let v = number("salt", salt) { args["salt"] = v }
         if let v = number("sugar", sugar) { args["sugar"] = v }
@@ -446,11 +470,12 @@ struct NutNewFoodScreen: View {
         if let v = number("portion", portion) { args["portion_g"] = v }
         if !portionName.trimmingCharacters(in: .whitespaces).isEmpty { args["portion_name"] = portionName }
         if let id = editId { args["id"] = id }
-        else if !brand.isEmpty { args["brand"] = brand }
+        if !brand.isEmpty { args["brand"] = brand }
         do {
             let r = try core.run("nutrition.foods.save", args)
             error = nil
             done = true; NutDrafts.foods[draftKey] = nil
+            if editId == nil, let id = r["id"].int, router.nutCreated(id, kept: route.int("scelti")) { return }
             if editId == nil, route["then"] == "scheda", let id = r["id"].int {
                 router.nutPop(2)
                 router.nutOpen("scheda", ["food": "\(id)", "meal": route["meal"], "date": route["date"]])

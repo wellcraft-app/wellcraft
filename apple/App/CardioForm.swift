@@ -35,14 +35,15 @@ enum CardioText {
     /// L'andatura che si usa in quello sport, o niente se manca la distanza.
     static func pace(_ sport: String, seconds: Double, meters: Double, miles: Bool) -> String? {
         guard seconds > 0, meters > 0 else { return nil }
-        func clock(_ per: Double) -> String { let s = Int((seconds / meters * per).rounded()); return String(format: "%d:%02d", s / 60, s % 60) }
+        // Una distanza scritta male, come pochi metri in molte ore, non dà un'andatura: un numero enorme fermerebbe WellCraft.
+        func clock(_ per: Double) -> String? { let v = (seconds / meters * per).rounded(); guard v < 360_000 else { return nil }; let s = Int(v); return String(format: "%d:%02d", s / 60, s % 60) }
         switch sport {
-        case "run", "walk": return miles ? String(localized: "\(clock(mile)) al miglio") : String(localized: "\(clock(1000)) al km")
+        case "run", "walk": return clock(miles ? mile : 1000).map { c in miles ? String(localized: "\(c) al miglio") : String(localized: "\(c) al km") }
         case "cycle", "elliptical":
             let v = meters / seconds * 3.6
             return miles ? "\(Fmt.n(v / mile * 1000, digits: 1)) mph" : "\(Fmt.n(v, digits: 1)) km/h"
-        case "swim": return String(localized: "\(clock(100)) ogni 100 m")
-        case "row": return String(localized: "\(clock(500)) ogni 500 m")
+        case "swim": return clock(100).map { c in String(localized: "\(c) ogni 100 m") }
+        case "row": return clock(500).map { c in String(localized: "\(c) ogni 500 m") }
         default: return nil
         }
     }
@@ -86,6 +87,8 @@ struct CardioForm: View {
     @State private var bpm = ""
     @State private var note = ""
     @State private var date = Date()
+    /// «Quando» l'ha scelto la persona.
+    @State private var dated = false
     /// Seduta del piano di corsa; 0 = fuori piano.
     @State private var plan = 0
     @State private var ready = false
@@ -108,19 +111,18 @@ struct CardioForm: View {
     private var meters: Double? {
         guard s.distance != .none else { return nil }
         if let e = entry, let m = e["distance_m"].double, distance == filled.distance, s.distance == CardioSport.of(e["sport"].str).distance { return m }
-        return Self.number(distance).map { s.distance == .short ? $0 : $0 * (miles ? CardioText.mile : 1000) }
+        return Self.number(distance, thousands: s.distance == .short).map { s.distance == .short ? $0 : $0 * (miles ? CardioText.mile : 1000) }
     }
-    static func number(_ t: String) -> Double? {
-        let c = t.trimmingCharacters(in: .whitespaces).replacingOccurrences(of: ",", with: ".")
-        return c.isEmpty ? nil : Double(c)
-    }
-    private func wrong(_ t: String, max: Double) -> Bool {
-        !t.trimmingCharacters(in: .whitespaces).isEmpty && !(Self.number(t).map { $0 >= 0 && $0 <= max } ?? false)
+    static func number(_ t: String, thousands: Bool = true) -> Double? { Fmt.plain(t, thousands: thousands) }
+    /// La distanza scritta, passando a un altro sport: resta solo se si misura allo stesso modo. «5» chilometri non sono 5 metri.
+    static func kept(_ distance: String, from a: String, to b: String) -> String { CardioSport.of(a).distance == CardioSport.of(b).distance ? distance : "" }
+    private func wrong(_ t: String, max: Double, thousands: Bool = true) -> Bool {
+        !t.trimmingCharacters(in: .whitespaces).isEmpty && !(Self.number(t, thousands: thousands).map { $0 >= 0 && $0 <= max } ?? false)
     }
     /// Che cosa manca, detto solo quando qualcosa è già stato scritto male.
     private var problem: String? {
         if wrong(minutes, max: 10_080) { return "Scrivi la durata in minuti, per esempio 45." }
-        if s.distance != .none, wrong(distance, max: s.distance == .short ? 100_000 : 2_000) { return "Controlla la distanza." }
+        if s.distance != .none, wrong(distance, max: s.distance == .short ? 100_000 : 2_000, thousands: s.distance == .short) { return "Controlla la distanza." }
         if wrong(own, max: s.own.max) { return "Controlla il campo dello sport." }
         if wrong(bpm, max: 250) { return "Controlla il battito medio." }
         return nil
@@ -133,7 +135,7 @@ struct CardioForm: View {
             HStack {
                 Text(asking ? "Attività salvata" : entry == nil ? "Che cosa hai fatto?" : "Correggi l’attività").todayFont(22, .semibold).tracking(-0.4).accessibilityAddTraits(.isHeader)
                 Spacer()
-                Button("Chiudi") { dismiss() }
+                LeaveButton { dismiss() }
                     #if os(macOS)
                     .deskCancel()
                     #else
@@ -156,7 +158,7 @@ struct CardioForm: View {
                             ForEach(sessions) { x in Text(verbatim: L10n.s(x["name"].str)).tag(x["id"].int ?? 0) }
                         }.todayFont(15)
                     }
-                    DatePicker("Quando", selection: $date, in: ...Date(), displayedComponents: [.date, .hourAndMinute]).todayFont(15)
+                    DatePicker("Quando", selection: Binding(get: { date }, set: { if $0 != date { dated = true }; date = $0 }), in: ...Date(), displayedComponents: [.date, .hourAndMinute]).todayFont(15)
                     field("Nota, se vuoi", $note, .note, t, axis: .vertical)
                 }.padding(.bottom, 8)
             }.scrollBounceBehavior(.basedOnSize)
@@ -164,8 +166,8 @@ struct CardioForm: View {
             }
         }
         .padding(24).foregroundStyle(t.ink).background(t.surface.ignoresSafeArea())
+        .deskDraft(written).leaveAsks(written)
         #if os(macOS)
-        .deskDraft(asking ? [opened, "", "", "", "", "", ""] : [sport, name, minutes, distance, own, bpm, note])
         .deskSheet(width: 600, height: 560, inside: 760)
         #else
         .presentationDetents([.large])
@@ -173,12 +175,15 @@ struct CardioForm: View {
         .onAppear(perform: load)
     }
 
+    /// Salvata, non c'è più niente da perdere.
+    private var written: [String] { asking ? [opened, "", "", "", "", "", ""] : [sport, name, minutes, distance, own, bpm, note] }
+
     private func sports(_ t: CraftTheme) -> some View {
         LazyVGrid(columns: [GridItem(.adaptive(minimum: 112), spacing: 8)], spacing: 8) {
             // Uno sport spento resta sulla sua attività quando la si corregge.
             ForEach(CardioSport.all.filter { x in x.id == sport || choices.contains(x) }) { x in
                 let on = x.id == sport
-                Button { if sport != x.id { sport = x.id; own = "" } } label: {
+                Button { if sport != x.id { distance = Self.kept(distance, from: sport, to: x.id); sport = x.id; own = "" } } label: {
                     Text(L10n.s(x.name)).todayFont(15, on ? .semibold : .medium).foregroundStyle(on ? t.onAction : t.ink).lineLimit(1).minimumScaleFactor(0.8)
                         .padding(.horizontal, 8).frame(maxWidth: .infinity, minHeight: 44)
                         .background(on ? t.action : t.ink.opacity(t.dark ? 0.08 : 0.05), in: RoundedRectangle(cornerRadius: 13)).contentShape(Rectangle())
@@ -238,8 +243,7 @@ struct CardioForm: View {
     private func save() {
         guard complete, let mins = Self.number(minutes) else { return }
         let secs = minutes == filled.minutes ? entry?["duration_s"].int ?? Int((mins * 60).rounded()) : Int((mins * 60).rounded())
-        // Un'attività nuova che «inizia adesso» in realtà è finita adesso.
-        let begun = entry == nil && Date().timeIntervalSince(date) < 90 ? date.addingTimeInterval(-Double(secs)) : date
+        let begun = Self.begun(date, seconds: secs, chosen: entry != nil || dated)
         var a: [String: Any] = ["sport": sport, "started_at": Self.stamp.string(from: begun), "duration_s": secs]
         if let id = entry?["id"].int { a["id"] = id }
         // Il nome dato a una corsa sul telefono non si perde correggendola.
@@ -257,5 +261,7 @@ struct CardioForm: View {
         }
         dismiss()
     }
+    /// Se nessuno ha toccato «Quando», l'attività è finita quando si è aperto il modulo; altrimenti è cominciata all'ora scritta.
+    static func begun(_ date: Date, seconds: Int, chosen: Bool) -> Date { chosen ? date : date.addingTimeInterval(-Double(seconds)) }
     static let stamp: DateFormatter = { let f = DateFormatter(); f.locale = Locale(identifier: "en_US_POSIX"); f.dateFormat = "yyyy-MM-dd'T'HH:mm:ss"; return f }()
 }

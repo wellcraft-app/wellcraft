@@ -160,7 +160,7 @@ private struct HealthPhoneItem: Identifiable {
     let visit: Bool, j: J, today: String
     var row: Int { j["id"].int ?? 0 }
     var id: String { "\(visit ? "v" : "d")\(row)" }
-    var title: String { j["title"].str }
+    var title: String { L10n.s(j["title"].str) }
     var when: String { j[visit ? "starts_at" : "due"].str }
     var month: Bool { !visit && j["precision"].str == "month" }
     var closed: Bool { visit ? j["status"].str != "scheduled" : !j["done_at"].isNull }
@@ -404,7 +404,7 @@ private struct HealthPhoneDocuments: View {
         }
     }
     private func row(_ d: J, _ t: CraftTheme) -> some View {
-        let detail = [HealthFmt.near(d["date"].str, today: core.today), L10n.s(d["kind"].str), d["facility"].str, (d["shared"].int ?? 0) > 0 ? L10n.s("Condiviso") : ""]
+        let detail = [HealthFmt.near(d["date"].str, today: core.today), L10n.kind(d["kind"].str), d["facility"].str, (d["shared"].int ?? 0) > 0 ? L10n.s("Condiviso") : ""]
         return Button { router.open("s3:\(d["id"].int ?? 0)") } label: {
             HStack(alignment: .top, spacing: 12) {
                 CraftIcon(name: HealthKinds.documentIcon(kind: d["kind"].str, title: d["title"].str), size: 22).foregroundStyle(t.accent(.health))

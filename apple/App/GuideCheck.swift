@@ -48,6 +48,39 @@ import SwiftUI
         check("riaperta da Impostazioni: dal passo lasciato", m.step == .nutrition && s.about.contains(L10n.s(GuideStep.nutrition.shortTitle)))
         m.open(.training); m.next(); check("un passo saltato e poi fatto non è più saltato", m.skipped.isEmpty)
 
+        // «Continua» chiede una scelta; chi non vuole scegliere ha «Salta questo passo».
+        let goal = core.prefs.raw[TimeGoal.key].string
+        core.perform("settings.delete", ["key": TimeGoal.key]); s = fresh("scelta"); m = GuideModel(first: true, state: s, linked: false) {}
+        check("scelta: aree, attività e aspetto ne hanno già una, e non si saltano", [GuideStep.areas, .training, .look].allSatisfy { m.open($0); return m.ready && m.chosen })
+        m.open(.areas); m.proceed(); check("scelta: con una valida «Continua» va avanti", m.step == .training && !m.missing)
+        if !m.on(.mind) { core.setPref("areas.mind", "true") }
+        m.open(.mind); let empty = !m.chosen; m.proceed()
+        if empty { check("scelta: senza, «Continua» resta e lo dice", m.step == .mind && m.missing && !m.ready) } else { print("   il passo del Diario aveva già una scelta") }
+        m.open(.mind); check("scelta: riaprendo il passo l’avviso non c’è più", !m.missing)
+        core.setPref(TimeGoal.key, "2"); m.proceed(); check("scelta: con l’obiettivo messo va avanti", m.step == .ai && !m.missing)
+        m.open(.devices); m.proceed(); check("scelta: dispositivi non collegati, resta", m.step == .devices && m.missing); m.skip(); check("scelta: «Salta» va avanti e lo segna", m.step == .reminders && m.skipped.contains(.devices))
+        m.open(.devices); m.touch(); m.proceed(); check("scelta: ciò che si fa in una schermata aperta da qui vale", m.step == .reminders)
+        if let goal { core.setPref(TimeGoal.key, goal) } else { core.perform("settings.delete", ["key": TimeGoal.key]) }
+
+        // L'ora di ogni avviso si cambia nella sua riga, senza accenderlo.
+        func bells() -> [J] { core.get("settings.reminders.list").array }
+        let had = bells().count; m = GuideModel(first: true, state: fresh("ore"), linked: false) {}
+        m.setHour("training", nil, "07:15"); check("ore: una proposta spenta cambia ora e non scrive niente", m.hour("training", "18:00") == "07:15" && m.hour("nutrition", "13:00") == "13:00" && bells().count == had)
+        let known = Set(bells().compactMap { $0["id"].int }); m.accept("training", "Allenamento inventato", "18:00"); let new = bells().filter { !known.contains($0["id"].int ?? 0) }
+        check("ore: accendendola si scrive con l’ora scelta", new.count == 1 && new[0]["time"].str == "07:15" && new[0]["enabled"].bool)
+        for b in new { core.perform("settings.reminders.delete", ["id": b["id"].int ?? 0]) }
+        let made = [["kind": "nutrition", "title": "Pranzo inventato", "time": "13:00", "weekdays": "1,3", "enabled": false, "body": "Testo inventato", "lead_days": 2],
+                    ["kind": "nutrition", "title": "Cena inventata", "time": "20:00", "enabled": true]].compactMap { core.perform("settings.reminders.save", $0)?["id"].int }
+        func bell(_ i: Int) -> J { bells().first { $0["id"].int == made[i] } ?? J(nil) }
+        if made.count == 2 {
+            m.setHour("nutrition", made[0], "12:40"); let a = bell(0), b = bell(1)
+            check("ore: di un promemoria salvato cambia solo l’ora", a["time"].str == "12:40" && a["title"].str == "Pranzo inventato" && a["weekdays"].str == "1,3" && !a["enabled"].bool && a["body"].str == "Testo inventato" && a["lead_days"].int == 2)
+            check("ore: l’altro dello stesso tipo resta com’era", b["time"].str == "20:00" && b["enabled"].bool)
+            m.setHour("nutrition", made[1], "19:30"); check("ore: ognuno la sua", bell(0)["time"].str == "12:40" && bell(1)["time"].str == "19:30" && bell(1)["enabled"].bool)
+        } else { check("ore: promemoria di prova creati", false) }
+        for id in made { core.perform("settings.reminders.delete", ["id": id]) }
+        check("ore: tolti i promemoria di prova", bells().count == had)
+
         // Riaperta da chi usa già l'app.
         clean(); core.setPref("areas.nutrition", "false"); let mine = all()
         s = fresh("riapertura"); closed = 0; m = GuideModel(first: false, state: s, linked: false) { closed += 1 }

@@ -51,7 +51,7 @@ import SwiftUI
         switch core.taTry("training.timer.build", config.merging(["mode": mode]) { _, m in m }) {
         case .failure(let e): failure = e.message; return false
         case .success(let b):
-            core.taSet("timer2", ["name": name, "mode": mode, "segments": b["segments"].raw ?? [], "total_s": b["total_s"].int as Any? ?? NSNull(), "start": Date().timeIntervalSince1970, "paused_total": 0, "laps": [Int]()])
+            if let e = core.taSet("timer2", ["name": name, "mode": mode, "segments": b["segments"].raw ?? [], "total_s": b["total_s"].int as Any? ?? NSNull(), "start": Date().timeIntervalSince1970, "paused_total": 0, "laps": [Int]()]) { failure = e.message; return false }
             load(.timer); return true
         }
     }
@@ -60,7 +60,7 @@ import SwiftUI
         guard kind == nil, !draft.items.isEmpty else { return false }
         var d: [String: Any] = ["name": draft.name, "items": draft.items.map(\.dict), "start": Date().timeIntervalSince1970, "paused_total": 0]
         if let session { d["plan_session_id"] = session }
-        core.taSet("stretch", d)
+        if let e = core.taSet("stretch", d) { failure = e.message; return false }
         load(.stretch); return true
     }
     func toggle() { if sw.paused { sw.resume() } else { sw.pause() }; store() }
@@ -74,14 +74,16 @@ import SwiftUI
     func lap() { laps.append(sw.elapsed()); store() }
     /// For Time e AMRAP: la persona ha finito.
     func end() { ended = sw.elapsed(); store() }
-    func discard() { guard let kind else { return }; TrainingNotifier.cancel(Self.ids); core.taClear(kind.rawValue); rest(); core.refresh() }
+    func discard() { guard let kind else { return }; TrainingNotifier.cancel(Self.ids); core.taSave(kind.rawValue, nil); rest(); core.refresh() }
+    /// I dati sono stati cancellati o sostituiti: ci si ferma senza scrivere. Anche gli avvisi delle schermate intere del telefono.
+    func forget() { TrainingNotifier.cancel(["wc.desk", "wc.timer2", "wc.stretch"].flatMap { p in (0..<40).map { "\(p).\($0)" } }); rest() }
     /// Scrive l'attività nello Storico. Se non riesce, il timer resta dov'è e lo si può riprovare.
     @discardableResult func save() -> Bool {
         guard let kind else { return false }
         let seconds = min(ended ?? sw.elapsed(), total ?? .max)
         let said = mode == "amrap" && !laps.isEmpty ? name + String(localized: " · \(laps.count) giri") : name
         let splits = mode == "fortime" ? zip(laps, [0] + laps).map { $0 - $1 } : []
-        switch ttSaveActivity(core, kind: kind == .timer ? "timer" : "stretch", name: said, start: sw.start, seconds: seconds, splits: splits) {
+        switch ttSaveActivity(core, kind: kind == .timer ? "timer" : "stretch", name: said, start: sw.started, seconds: seconds, splits: splits) {
         case .success(let id):
             let session = base["plan_session_id"].int
             failure = nil; discard()
@@ -111,29 +113,25 @@ import SwiftUI
     /// Con lo schermo bloccato o l'app dietro, ogni fase arriva come notifica; con il timer in corso lo schermo resta acceso.
     private func plan(_ on: Bool) {
         UIApplication.shared.isIdleTimerDisabled = on
-        TrainingNotifier.cancel(Self.ids)
-        guard on else { return }
-        let steps = steps, items = items, stretch = kind == .stretch, from = sw.elapsed(), token = UUID(); notices = token
-        Task {
-            guard await TrainingNotifier.authorize(), notices == token else { return }
-            var at = 0, n = 0
-            for (k, x) in steps.enumerated() {
-                guard let len = x.seconds, n < Self.ids.count else { break }
-                at += len
-                guard at > from else { continue }
-                let next = k + 1 < steps.count ? steps[k + 1] : nil
-                let title = next == nil ? L10n.s(stretch ? "Stretching finito" : "Timer finito") : stretch ? L10n.s("Prossima posizione") : next?.label ?? ""
-                let body = next.map { stretch ? $0.label : $0.rounds > 1 ? String(localized: "Giro \($0.round) di \($0.rounds)") : "" } ?? (stretch ? String(localized: "\(items.count) posizioni fatte") : L10n.s("Tutto fatto"))
-                TrainingNotifier.schedule(id: Self.ids[n], title: title, body: body, after: TimeInterval(at - from)); n += 1
-            }
-        }
+        TrainingNotifier.follow(Self.ids, on ? notices(from: sw.elapsed()) : [])
     }
-    /// Gli avvisi in attesa del permesso: cambia a ogni avvio, così un permesso arrivato tardi non accende quelli vecchi.
-    private var notices: UUID?
     #endif
+    /// Gli avvisi da `from` secondi in poi: un cambio di fase ciascuno, e la fine.
+    func notices(from: Int) -> [TrainingNotifier.Notice] {
+        var at = 0, all: [TrainingNotifier.Notice] = []; let stretch = kind == .stretch
+        for (k, x) in steps.enumerated() {
+            guard let len = x.seconds else { break }
+            at += len
+            guard at > from else { continue }
+            let next = k + 1 < steps.count ? steps[k + 1] : nil
+            let text = next.map { stretch ? NoticeText.stretch($0.label, side: $0.round > 1) : NoticeText.phase($0.label, round: $0.round, of: $0.rounds) } ?? (stretch ? NoticeText.stretchEnd : NoticeText.timerEnd)
+            all.append(.init(title: text.title, body: text.body, after: TimeInterval(at - from), end: next == nil))
+        }
+        return all
+    }
     private func rest() {
         #if os(iOS)
-        if kind != nil { notices = nil; UIApplication.shared.isIdleTimerDisabled = false }
+        if kind != nil { TrainingNotifier.cancel(Self.ids); UIApplication.shared.isIdleTimerDisabled = false }
         #endif
         clock?.invalidate(); clock = nil; if let awake { ProcessInfo.processInfo.endActivity(awake) }; awake = nil
         kind = nil; phase = Phase(); elapsed = 0; laps = []; ended = nil; steps = []; items = []; paused = false; failure = nil
@@ -220,7 +218,7 @@ struct DeskTimerRunning: View {
         let t = CraftTheme(dark: scheme == .dark), p = timer.phase, open = !core.get("training.workout.active").isNull
         VStack(alignment: .leading, spacing: 10) {
             HStack(spacing: 24) {
-                if let item, cell.inside > 520 { StretchFigureView(name: item.figure, zone: item.zone, size: min(210, cell.inner - 76), animated: !timer.paused && !DeskMotion.calm, left: p.rounds == 2 ? p.round == 2 : nil).accessibilityHidden(true) }
+                if let item, cell.inside > 520 { StretchFigureView(name: item.name, zone: item.zone, size: min(210, cell.inner - 76), animated: !timer.paused && !DeskMotion.calm, left: p.rounds == 2 ? p.round == 2 : nil).accessibilityHidden(true) }
                 VStack(alignment: .leading, spacing: 4) {
                     Text(p.label).deskType(.big, .semibold).tracking(-0.4).lineLimit(2).fixedSize(horizontal: false, vertical: true)
                     // Il numero si legge dall'altra parte della stanza: è l'unico testo fuori dalle cinque misure, come sul telefono.
@@ -628,7 +626,7 @@ struct MacMobilityPage: View {
                         DeskPair(least: 0) {
                             Button { if case .all? = sheet { sheet = .look(d) } else { open(.look(d), in: "sequenze") } } label: {
                                 HStack(spacing: 12) {
-                                    if let f = d.items.first { StretchFigureView(name: f.figure, zone: f.zone, size: 44).accessibilityHidden(true) }
+                                    if let f = d.items.first { StretchFigureView(name: f.name, zone: f.zone, size: 44).accessibilityHidden(true) }
                                     VStack(alignment: .leading, spacing: 1) {
                                         HStack(spacing: 7) {
                                             Text(d.name).deskType(.body, .medium).deskName().help(d.summary)
@@ -684,7 +682,7 @@ private struct StretchLook: View {
             LazyVGrid(columns: [GridItem(.adaptive(minimum: 300), spacing: 28, alignment: .top)], alignment: .leading, spacing: 14) {
                 ForEach(draft.items) { i in
                     HStack(alignment: .top, spacing: 12) {
-                        StretchFigureView(name: i.figure, zone: i.zone, size: 60).accessibilityHidden(true)
+                        StretchFigureView(name: i.name, zone: i.zone, size: 60).accessibilityHidden(true)
                         VStack(alignment: .leading, spacing: 2) {
                             Text(L10n.s(i.name)).deskType(.body, .semibold)
                             Text(i.perSide > 1 ? String(localized: "\(i.seconds) s per lato") : "\(i.seconds) s").deskType(.note).foregroundStyle(DeskSub()).monospacedDigit()

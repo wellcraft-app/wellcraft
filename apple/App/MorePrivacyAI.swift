@@ -191,7 +191,8 @@ struct MoreConsentsBody: View {
 }
 
 /// Che cosa non parte da questo dispositivo perché manca un permesso, con il pulsante per darlo. In Sincronizzazione si dice
-/// sempre; in Oggi solo se la persona non l'ha scelto: mai chiesto per pasti e allenamenti, o un sì da ridare.
+/// sempre; in Oggi solo se la persona non l'ha scelto: mai chiesto per pasti e allenamenti, un sì da ridare, o un sì dato solo su un
+/// altro dispositivo.
 struct SyncHeldNote: View {
     var today = false
     @ObservedObject private var sync = SyncModel.shared
@@ -200,7 +201,7 @@ struct SyncHeldNote: View {
 
     static func list(_ sync: SyncModel, today: Bool) -> [J] {
         guard sync.isLinked else { return [] }
-        return sync.link["held"].array.filter { !today || $0["renew"].bool || $0["purpose"].str == "daily" && !$0["revoked"].bool }
+        return sync.link["held"].array.filter { !today || $0["renew"].bool || ($0["elsewhere"].bool || $0["purpose"].str == "daily") && !$0["revoked"].bool }
     }
     static func text(_ h: J) -> String {
         #if os(macOS)
@@ -217,6 +218,9 @@ struct SyncHeldNote: View {
         }
     }
     static func why(_ list: [J]) -> String {
+        if !list.isEmpty, list.allSatisfy({ $0["elsewhere"].bool }) { return L10n.s("L'hai acceso su un altro dispositivo. Per farlo valere anche qui, accendilo.") }
+        // Motivi diversi in un avviso solo: si dice ciò che è vero per tutti.
+        if list.contains(where: { $0["elsewhere"].bool }) { return L10n.s("Manca il tuo permesso.") }
         if list.contains(where: { $0["renew"].bool }) { return L10n.s("Il testo del permesso è cambiato: serve di nuovo il tuo sì.") }
         return L10n.s(list.allSatisfy { $0["revoked"].bool } ? "Hai tolto il permesso. Puoi ridarlo quando vuoi." : "Manca il tuo permesso.")
     }
@@ -280,8 +284,7 @@ struct EraseAsked: ViewModifier {
     static func pending(_ core: CoreStore) -> Bool { core.openError == nil && core.get("sync.erase.asked")["asked"].bool }
 
     static func answer(_ yes: Bool, _ core: CoreStore) {
-        guard let r = core.perform(yes ? "sync.erase.confirm" : "sync.erase.refuse") else { return }
-        if r["erased"].bool { MoreData.erasedElsewhere(core) }
+        if yes { MoreData.eraseAsked(core) } else { core.perform("sync.erase.refuse") }
     }
 
     func body(content: Content) -> some View {
@@ -390,7 +393,7 @@ struct AIUndoButton: View {
     @State private var asking = false
     var body: some View {
         if let id = row["undo"].int {
-            Button("Annulla") { asking = true }.accessibilityLabel(String(localized: "Annulla: \(row["title"].str)"))
+            Button("undo.action") { asking = true }.accessibilityLabel(String(localized: "Annulla: \(row["title"].str)"))
                 .alert("Annullare questa modifica?", isPresented: $asking) {
                     Button("Annulla la modifica", role: .destructive) { _ = core.perform("health.ai.undo", ["id": id]) }
                     Button("Lascia com'è", role: .cancel) {}

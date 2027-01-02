@@ -1,6 +1,6 @@
 // Dalle righe cambiate nell'archivio, che manda il server, a ciò che la persona legge (mac/App/AssistantChanges.swift). Una tabella che qui non si
 // conosce si mostra lo stesso, con i suoi campi: niente si scrive senza comparire.
-import { s, f, locale } from "./lingua.js";
+import { s, f, locale, specie } from "./lingua.js";
 import { n, kg, kcal, durata, formatta, dataAnno, mese, quanti } from "./formati.js";
 import { leggi } from "./nucleo.js";
 import { S, T, D, I, vero, unisci, resto, cambiati, giorno, momento, tempo, metri, FERMI, TABELLE } from "./assistente-campi.js";
@@ -10,7 +10,7 @@ const n3 = (v) => n(v, 3), TERNE = { weight: "Peso", waist: "Vita", chest: "Tora
 const MISURE = { weight: "Peso", pressure: "Pressione", sleep: "Sonno", heart_rate: "Frequenza cardiaca", glucose: "Glicemia", temperature: "Temperatura", spo2: "Saturazione" };
 const TIMER = { fortime: "For Time", amrap: "AMRAP", emom: "EMOM", tabata: "Tabata", mixed: "Misto" };
 const DIARIO = { journal: "Scrittura", thought_dump: "Pensiero libero", gratitude: "Gratitudine", values: "Cosa voglio", evening: "Prima di dormire", breathing: "Respiro", pause: "Pausa" };
-const SU_DI_TE = { allergy: "Allergia", intolerance: "Intolleranza", condition: "Condizione", surgery: "Intervento o ricovero", family: "Familiarità", donation: "Donazione", other: "Altro" };
+const SU_DI_TE = { allergy: "Allergia", intolerance: "Intolleranza", condition: "Condizione", surgery: "Intervento o ricovero", family: "Familiarità", donation: "Donazione", other: specie("Altro") };
 const leggiJ = (x) => { try { return JSON.parse(x); } catch { return null; } };
 const tab = (c) => S(c.table), raggruppa = (l, k) => { const m = new Map(); for (const x of l) { const v = k(x); if (!m.has(v)) m.set(v, []); m.get(v).push(x); } return m; };
 
@@ -196,14 +196,14 @@ function parole(t, r, c, cx, era = false, da = null) {
     case "quick_entries": return [unisci(T(r.label) ?? s("Voce veloce"), D(r.grams) !== null && `${v3("grams")} g`), unisci(s(S(r.meal)), g("date"), T(r.time), `${v3("kcal")} kcal`, macro(), vero(r.estimated) && s("valori stimati")), "nutrition"];
     case "foods": return [s(S(r.name)), c.op === "insert" ? unisci(s("Si aggiunge ai tuoi alimenti"), cento()) : unisci(s("Alimento"), T(r.brand), cento()), "nutrition"];
     case "shopping_extra": return [S(r.name), unisci(s("Lista della spesa"), T(r.quantity)), "nutrition"];
-    case "exercises": return [s(S(r.name)), unisci(s(c.op === "insert" ? "Si aggiunge ai tuoi esercizi" : "Esercizio"), se("muscle", s), se("equipment", s)), "training"];
+    case "exercises": return [s(S(r.name)), unisci(s(c.op === "insert" ? "Si aggiunge ai tuoi esercizi" : "Esercizio"), se("muscle", specie), se("equipment", specie)), "training"];
     case "workouts": return [s(S(r.name)), unisci(momento(S(r.started_at)), int("duration_s", tempo), D(r.distance_m) !== null && metri(D(r.distance_m)), nota), "training"];
     case "measurements": return [`${s(MISURE[r.kind] ?? S(r.kind))}: ${v3("value")}${D(r.value2) !== null ? "/" + v3("value2") : ""} ${S(r.unit)}`, unisci(momento(S(r.at)), nota), "health"];
     case "appointments": return [S(r.title), unisci(momento(S(r.starts_at)), r.status === "cancelled" ? s("annullato") : r.status === "done" && s("fatto"), int("minutes", (x) => `${x} min`), se("kind", s), T(r.professional), T(r.place), int("reminder_min", (x) => f("promemoria %lld minuti prima", x)), nota), "health"];
     case "deadlines": return [S(r.title), unisci(s("Scadenza"), g("due"), s(S(r.kind)), int("repeat_months", (x) => f("ogni %lld mesi", x)), int("remind_days", (x) => f("promemoria %lld giorni prima", x)), nota), "health"];
     // Le cinque funzioni dei registri: le parole e i numeri come sono scritti, senza commenti.
     case "medicines": return [S(r.name), unisci(s(r.kind === "supplement" ? "Integratore" : "Farmaco"), dose(r), s({ current: "In corso", ended: "Concluso", never: "Mai iniziato" }[r.status] ?? "In corso"), nota), "health"];
-    case "about_me": return [S(r.text), unisci(s(SU_DI_TE[r.kind] ?? "Altro"), se("date", (x) => (x.length === 4 ? x : x.length === 7 ? mese(x + "-01") : dataAnno(x))), nota), "health"];
+    case "about_me": return [S(r.text), unisci(s(SU_DI_TE[r.kind] ?? specie("Altro")), se("date", (x) => (x.length === 4 ? x : x.length === 7 ? mese(x + "-01") : dataAnno(x))), nota), "health"];
     case "body_composition": return [s("Composizione corporea"), unisci(g("date"), T(r.method), nota), "health"];
     case "day_totals": return [s("Totale di un giorno"), unisci(g("date"), cibo(r), fonte(r), nota), "nutrition"];
     case "exercise_totals": return [S(r.name), unisci(s("Totale di un esercizio"), g("date"), lavoro(r), fonte(r), nota), "training"];

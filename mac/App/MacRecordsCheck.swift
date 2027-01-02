@@ -54,7 +54,7 @@ extension MacDeskCheck {
         check("elenco: nessun giudizio", !["aderenza", "saltat", "dimenticat", "sovradosaggio"].contains { has($0) })
         if let id = core.get("health.medicines.list", ["today": core.today]).array.first(where: { $0["name"].str == "Esempiol" })?["id"].int {
             HealthSpot.shared.adding = .medicine(id); await wait(1.4); await tall(2200); await wait(0.6); snap("registri-farmaco-promemoria")
-            check("promemoria: il testo di partenza non dice il nome", has("Hai un promemoria in WellCraft"))
+            check("promemoria: il testo di partenza non dice il nome", has("La notifica dirà solo l’ora"))
             check("promemoria: dice quando arriva se cade nel silenzio", has("23:30"))
             HealthSpot.shared.adding = .all(.about); await wait(1.4); await tall(1700)
         }
@@ -114,7 +114,7 @@ extension MacDeskCheck {
         func plan(_ l: [J], room: Int = MedicineAlert.most) -> [MedicineAlert] { MedicineAlert.plan(l, now: now, from: "22:00", to: "08:00", room: room) }
         let a = plan([med(1, ["09:00", "20:00"])])
         check("avvisi: ogni giorno, due orari, si ripetono", a.count == 2 && a.allSatisfy { $0.repeats && $0.when.weekday == nil })
-        check("avvisi: senza nome il testo è generico", a.allSatisfy { $0.body == L10n.s("Hai un promemoria in WellCraft") })
+        check("avvisi: senza nome il testo è generico", a.allSatisfy { $0.body == L10n.s("Apri WellCraft per vederlo.") } && a.map(\.title) == [MedicineAlert.title(["09:00"]), MedicineAlert.title(["20:00"])])
         check("avvisi: con il nome acceso c'è solo il nome", plan([med(1, ["09:00"], name: "Esempiol")]).map(\.body) == ["Esempiol"])
         check("avvisi: domenica è domenica", plan([med(1, ["09:00"], [7])]).map(\.when.weekday) == [1])
         let q = plan([med(1, ["23:30"], [7])])
@@ -125,7 +125,7 @@ extension MacDeskCheck {
         check("avvisi: finito ieri, niente", plan([med(1, ["09:00"], ends: "2026-12-06")]).isEmpty)
         check("avvisi: prima dell'inizio, niente", plan([med(1, ["09:00"], starts: "2026-12-20")]).first?.when.day == 20)
         let m = plan([med(1, ["09:00", "12:00", "18:00"], ends: "2027-03-01")])
-        check("avvisi: non ci stanno tutti, l'ultimo lo dice", m.count == MedicineAlert.most && m.last?.body == L10n.s("Apri WellCraft per continuare a ricevere i tuoi promemoria"))
+        check("avvisi: non ci stanno tutti, l'ultimo lo dice", m.count == MedicineAlert.most && m.last?.body == L10n.s("Apri WellCraft per continuare a riceverli.") && m.last?.title == L10n.s("Alcuni promemoria stanno per fermarsi"))
         let many = plan((1...8).map { med($0, ["09:00"], [1, 2, 3, 4, 5, 6]) })
         check("avvisi: troppi che si ripetono, nessuno sparisce in silenzio", many.count == MedicineAlert.most && many.last?.id == "med.more" && Set(many.dropLast().map { $0.id.split(separator: ".")[1] }).count == 8)
         check("avvisi: nessun doppione", Set(many.map(\.id)).count == many.count && Set(m.map(\.id)).count == m.count)

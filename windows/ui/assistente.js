@@ -84,7 +84,7 @@ function Pannello() {
   const web = nellApp ? {} : { onDragEnter: (e) => { e.preventDefault(); entrate.current++; setSopra(accetta); }, onDragOver: (e) => e.preventDefault(), onDragLeave: () => { if (--entrate.current <= 0) { entrate.current = 0; setSopra(false); } }, onDrop: (e) => { e.preventDefault(); entrate.current = 0; setSopra(false); if (accetta) c.allega([...e.dataTransfer.files].map(delBrowser)); } };
   return html`<div class="ia-dentro" ref=${d} ...${web} onKeyDown=${(e) => { if (e.key === "Escape" && !e.defaultPrevented) { e.preventDefault(); e.stopPropagation(); if (elenco) mostraElenco(false); else motore.mostra(false); } }}>
     <header class="ia-testata"><${Cambio} chi=${p + elenco}><h2><i />${s(elenco ? "Conversazioni" : g.titolo)}</h2><p>${s(elenco ? "Restano solo su questo Mac" : g.sotto)}</p><//>
-      ${elenco ? html`<${TastoIcona} icona="back" nome="Torna alla conversazione" fai=${() => mostraElenco(false)} />` : html`${motore.passate.some((x) => x.page === p) && html`<${TastoIcona} icona="doc" nome="Conversazioni" fai=${() => mostraElenco(true)} />`}${!c.vuota && html`<${TastoIcona} icona="plus" nome="Nuova conversazione" fai=${() => motore.fresca()} />`}`}
+      ${elenco ? html`<${TastoIcona} icona="back" nome="Torna alla conversazione" fai=${() => mostraElenco(false)} />` : html`${[...motore.sospese, ...motore.passate].some((x) => x.page === p) && html`<${TastoIcona} icona="doc" nome="Conversazioni" fai=${() => mostraElenco(true)} />`}${!c.vuota && html`<${TastoIcona} icona="plus" nome="Nuova conversazione" fai=${() => motore.fresca()} />`}`}
       <${TastoIcona} icona="x" nome="Chiudi la tua IA" fai=${() => motore.mostra(false)} /></header>
     <${Cambio} classe="ia-corpo" chi=${`${p}${elenco}${puo}${c.id}`}>${elenco ? html`<${Passate} />` : !puo ? html`<${Chiusa} p=${p} />` : html`<${Filo} c=${c} />`}<//>
     ${puo && !elenco && html`<${Scrivi} c=${c} key=${c.id} />`}
@@ -101,7 +101,7 @@ const Chiusa = ({ p }) => html`<div class="ia-chiusa"><${Icona} nome="lock" lato
 const ESTENSIONI = ["pdf", "jpg", "jpeg", "png", "webp", "gif", "bmp", "heic", "heif", "tif", "tiff", "avif", "txt", "text", "md", "csv", "tsv"];
 function Scrivi({ c }) {
   const d = useRef(), file = useRef(), niente = !c.bozza.trim() && !c.file.length, voce = useDettatura(c), scrivi = (t) => { c.bozza = t; notifica(); }, k = c.chat.pick.kind, allega = siAllega(c.chat.page);
-  const manda = () => { if (!niente && !voce.viva) { c.manda(c.bozza); d.current?.focus(); } };
+  const manda = () => { if (!niente && !voce.viva && !c.prepara) { c.manda(c.bozza); d.current?.focus(); } };
   // Solo se lo ha chiesto la persona; il cursore va in fondo, dopo il testo arrivato dalla nota.
   useEffect(() => { if (!motore.voluto) return; motore.voluto = false; const e = d.current; e.focus(); e.setSelectionRange(e.value.length, e.value.length); }, [motore.fuoco]);
   useLayoutEffect(() => cresce(d.current, 8), [c.bozza, motore.largo]);
@@ -112,8 +112,8 @@ function Scrivi({ c }) {
         ${allega && html`<button type="button" class="ia-graffetta premi" aria-label=${s("Allega un file")} title=${s("Allega un PDF, una foto o un testo")} onClick=${scegli}><${Icona} nome="graffetta" lato=${21} /></button>`}
         ${allega && !nellApp && html`<input type="file" multiple hidden ref=${file} accept=${ESTENSIONI.map((x) => "." + x).join(",")} onChange=${(e) => { c.allega([...e.currentTarget.files].map(delBrowser)); e.currentTarget.value = ""; }} />`}
         <${TastoDetta} voce=${voce} leggi=${() => c.bozza} scrivi=${scrivi} />
-        ${c.corre && niente ? html`<button type="button" class="ia-ferma premi" aria-label=${s("Ferma la tua IA")} onClick=${() => c.ferma()}>${s("Ferma")}</button>` : html`<button type="button" class="ia-invia premi" disabled=${niente || voce.viva} aria-label=${s(c.corre ? "Metti in fila" : "Invia")} title=${s(c.corre ? "Metti in fila" : "Invia")} onClick=${manda}><${Icona} nome="send" lato=${18} /></button>`}</div></div>
-    ${c.rifiuto && html`<p class="ia-rifiuto" role="alert"><${Icona} nome="alert" lato=${14} /><span>${c.rifiuto}</span></p>`}<${ChiRisponde} c=${c} /><${VoceSotto} voce=${voce} /></div>`;
+        ${c.corre && niente ? html`<button type="button" class="ia-ferma premi" aria-label=${s("Ferma la tua IA")} onClick=${() => c.ferma()}>${s("Ferma")}</button>` : html`<button type="button" class="ia-invia premi" disabled=${niente || voce.viva || c.prepara > 0} aria-label=${s(c.corre ? "Metti in fila" : "Invia")} title=${s(c.corre ? "Metti in fila" : "Invia")} onClick=${manda}><${Icona} nome="send" lato=${18} /></button>`}</div></div>
+    ${c.prepara > 0 && html`<p class="ia-sotto" role="status">${s("Preparo l’allegato: potrai inviare appena è pronto.")}</p>`}${c.rifiuto && html`<p class="ia-rifiuto" role="alert"><${Icona} nome="alert" lato=${14} /><span>${c.rifiuto}</span></p>`}<${ChiRisponde} c=${c} /><${VoceSotto} voce=${voce} /></div>`;
 }
 /** La riga sotto il campo: chi risponde e quanto si impegna. Un clic apre un menu. */
 function ChiRisponde({ c }) {
@@ -128,13 +128,14 @@ function ChiRisponde({ c }) {
 
 // ── Conversazioni passate
 function Passate() {
-  const [cerca, setCerca] = useState(""), [via, setVia] = useState(null), [nome, setNome] = useState(null), tutte = motore.passate.filter((x) => x.page === motore.pagina), q = piatto(cerca);
-  const trovate = q ? tutte.filter((c) => piatto(titoloDi(c)).includes(q) || c.messages.some((m) => piatto(m.text).includes(q))) : tutte, quando = new Intl.DateTimeFormat(locale, { day: "numeric", month: "short", hour: "2-digit", minute: "2-digit" });
+  const [cerca, setCerca] = useState(""), [via, setVia] = useState(null), [nome, setNome] = useState(null), tutte = [...motore.sospese, ...motore.passate].filter((x) => x.page === motore.pagina), q = piatto(cerca), bozza = (c) => (c.messages.length ? "" : [motore.vive.get(c.id)?.bozza, motore.vive.get(c.id)?.fila[0]?.testo].find((t) => t?.trim())?.trim().split("\n")[0] ?? "");
+  const trovate = q ? tutte.filter((c) => piatto(titoloDi(c) || bozza(c)).includes(q) || c.messages.some((m) => piatto(m.text).includes(q))) : tutte, quando = new Intl.DateTimeFormat(locale, { day: "numeric", month: "short", hour: "2-digit", minute: "2-digit" });
   const salva = (c) => { motore.rinomina(c, nome.x); setNome(null); };
   return html`<div class="ia-passate"><label class="ia-cerca"><${Icona} nome="search" lato=${15} /><input type="text" placeholder=${s("Cerca nelle conversazioni")} aria-label=${s("Cerca nelle conversazioni")} value=${cerca} onInput=${(e) => setCerca(e.currentTarget.value)} /></label>
-    <div class="ia-scorre"><ul>${!trovate.length && html`<li class="ia-nessuna">${s(tutte.length ? "Nessuna conversazione con queste parole" : "Nessuna conversazione")}</li>`}${trovate.map((x) => { const viva = motore.vive.get(x.id), c = viva?.chat ?? x, t = titoloDi(c), stato = viva?.aspetta ? s("Aspetta la tua conferma") : viva?.corre ? s("Sta rispondendo") : null;
+    <p class="ia-dove">${s("Sono salvate in una cartella del PC, non cifrate: chi usa il tuo account di Windows può leggerle.")}</p>
+    <div class="ia-scorre"><ul>${!trovate.length && html`<li class="ia-nessuna">${s(tutte.length ? "Nessuna conversazione con queste parole" : "Nessuna conversazione")}</li>`}${trovate.map((x) => { const viva = motore.vive.get(x.id), c = viva?.chat ?? x, t = titoloDi(c) || bozza(c), stato = viva?.vuota ? s("Non inviato") : viva?.aspetta ? s("Aspetta la tua conferma") : viva?.corre ? s("Sta rispondendo") : null;
       return html`<li key=${c.id} class="ia-passata">${nome?.id === c.id ? html`<${Nome} x=${nome.x} cambia=${(y) => setNome(y === null ? null : { id: c.id, x: y })} salva=${() => salva(c)} />` : html`<button type="button" class="premi piatto" aria-current=${motore.corrente.id === c.id ? "true" : null} onClick=${() => motore.apri(c)}><b>${t || s("Solo allegati")}</b><small>${[quando.format(new Date(c.updated)), stato].filter(Boolean).join(", ")}</small></button>
-        <button type="button" class="tasto tondo" aria-label=${f("Rinomina la conversazione «%@»", t)} title=${s("Rinomina")} onClick=${() => setNome({ id: c.id, x: t })}><${Icona} nome="pencil" lato=${16} /></button><button type="button" class="tasto tondo" aria-label=${f("Elimina la conversazione «%@»", t)} title=${s("Elimina")} onClick=${() => setVia(c)}><${Icona} nome="trash" lato=${17} /></button>`}</li>`; })}</ul></div>
+        ${c.messages.length > 0 && html`<button type="button" class="tasto tondo" aria-label=${f("Rinomina la conversazione «%@»", t)} title=${s("Rinomina")} onClick=${() => setNome({ id: c.id, x: t })}><${Icona} nome="pencil" lato=${16} /></button>`}<button type="button" class="tasto tondo" aria-label=${f("Elimina la conversazione «%@»", t)} title=${s("Elimina")} onClick=${() => setVia(c)}><${Icona} nome="trash" lato=${17} /></button>`}</li>`; })}</ul></div>
     ${via && html`<${Foglio} titolo="Eliminare questa conversazione?" nuda chiudi=${() => setVia(null)}><p>${s("Non si può recuperare. Ciò che hai confermato resta in WellCraft.")}</p><footer class="comandi"><${Tasto} autofocus onClick=${() => setVia(null)}>Annulla<//><${Tasto} pericolo onClick=${() => { const c = via; setVia(null); motore.rimuovi(c); }}>Elimina<//></footer><//>`}</div>`;
 }
 function Nome({ x, cambia, salva }) {

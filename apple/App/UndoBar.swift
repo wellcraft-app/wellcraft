@@ -16,9 +16,13 @@ final class UndoCenter: ObservableObject {
     @discardableResult
     func remove(_ core: CoreStore, _ cmd: String, _ args: [String: Any], name: String) -> Bool {
         close(core)
-        guard let r = try? core.run("trash.delete", ["cmd": cmd, "args": args, "client": "", "preview": false]), let id = r["trash_id"].int else {
-            // Tocca anche dati che il recupero non copre: resta l'eliminazione semplice.
-            return core.perform(cmd, args) != nil
+        let id: Int
+        do { id = try core.run("trash.delete", ["cmd": cmd, "args": args, "client": "", "preview": false])["trash_id"].int ?? 0 } catch {
+            // Tocca anche dati che il recupero non copre, o non c'è niente da conservare: resta l'eliminazione semplice.
+            // Con ogni altro errore (il disco pieno, per esempio) la voce resta: eliminarla sarebbe per sempre.
+            let e = error as? CoreFailure
+            if ["not_allowed", "not_found"].contains(e?.code) { return core.perform(cmd, args) != nil }
+            core.failure = e; return false
         }
         offer(core, name: name) { core.perform("trash.restore", ["id": id]) }
         return true
@@ -61,7 +65,7 @@ struct UndoBar: ViewModifier {
             if let i = center.item {
                 HStack(spacing: 14) {
                     Text(verbatim: i.said).todayFont(15).lineLimit(2)
-                    Button { center.undo(core) } label: { Text("Annulla").todayFont(15, .semibold).padding(.horizontal, 6).frame(minHeight: 44).contentShape(Rectangle()) }
+                    Button { center.undo(core) } label: { Text("undo.action").todayFont(15, .semibold).padding(.horizontal, 6).frame(minHeight: 44).contentShape(Rectangle()) }
                         .buttonStyle(.plain)
                 }
                 .foregroundStyle(t.background).padding(.leading, 18).padding(.trailing, 12)

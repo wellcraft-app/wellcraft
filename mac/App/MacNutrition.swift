@@ -30,7 +30,8 @@ struct MacDiaryDayView: View {
     @State private var picked = Set<String>()
     @State private var confirmRemove = false
 
-    private struct QuickTarget: Identifiable { let id = UUID(); let entry: J? }
+    /// `day`: il giorno della voce che si modifica. Cambiando giorno a modulo aperto, la voce resta nel suo.
+    private struct QuickTarget: Identifiable { let id = UUID(); let entry: J?; var day: String? }
     private struct Meal: Identifiable { let id: String }
     private var date: String { day ?? MacFmt.shift(core.today, days: nav.dayOffset) }
     private var wide: Bool { cell.inside > 560 }
@@ -68,7 +69,7 @@ struct MacDiaryDayView: View {
         }
         // ⌘L, come dice l'elenco delle scorciatoie: vale anche quando «Voce rapida» sta nel menu.
         .background { Button("Voce rapida") { quickSheet = QuickTarget(entry: nil) }.keyboardShortcut("l").opacity(0).allowsHitTesting(false).accessibilityHidden(true) }
-        .deskUnfold(item: $quickSheet, .inside(least: 440), title: "Voce rapida") { q in MacQuickEntrySheet(date: date, existing: q.entry) { quickSheet = nil } }
+        .deskUnfold(item: $quickSheet, .inside(least: 440), title: "Voce rapida") { q in MacQuickEntrySheet(date: q.day ?? date, existing: q.entry) { quickSheet = nil } }
         .deskUnfold(item: $adding, .inside(), title: "Aggiungi un alimento") { m in picker(m.id) }
         .onAppear(perform: takeAsk)
         .onChange(of: ask) { _, _ in takeAsk() }
@@ -242,7 +243,7 @@ struct MacDiaryDayView: View {
         let words = VStack(alignment: .leading, spacing: 2) {
             #if os(iOS)
             // Il nome apre la scheda, con tutti i valori.
-            Button { quick ? quickSheet = QuickTarget(entry: it) : router.nutOpen("scheda", ["entry": it.id, "date": date]) } label: {
+            Button { quick ? quickSheet = QuickTarget(entry: it, day: date) : router.nutOpen("scheda", ["entry": it.id, "date": date]) } label: {
                 Text(name).deskType(.body).italic(planned).foregroundStyle(t.ink).multilineTextAlignment(.leading).deskLines(2).frame(maxWidth: .infinity, minHeight: DeskTouch.least, alignment: .leading).contentShape(Rectangle())
             }.buttonStyle(CraftPressStyle(scale: 1)).accessibilityHint(quick ? L10n.s("Modifica la voce rapida") : L10n.s("Vedi i valori"))
             #else
@@ -284,7 +285,7 @@ struct MacDiaryDayView: View {
 
     @ViewBuilder private func amount(_ it: J, _ name: String, _ quick: Bool, _ t: CraftTheme) -> some View {
         if quick {
-            Button { quickSheet = QuickTarget(entry: it) } label: { Image(systemName: "pencil") }.buttonStyle(.deskIcon).help("Modifica la voce rapida").accessibilityLabel("Modifica, \(name)")
+            Button { quickSheet = QuickTarget(entry: it, day: date) } label: { Image(systemName: "pencil") }.buttonStyle(.deskIcon).help("Modifica la voce rapida").accessibilityLabel("Modifica, \(name)")
         } else {
             MacGramsField(grams: it["grams"].double ?? 0) { g in core.perform("nutrition.diary.update", ["id": it["id"].int ?? 0, "grams": g]) }.accessibilityLabel("Grammi, \(name)")
             Text("g").deskType(.note).foregroundStyle(t.sub)
@@ -367,7 +368,7 @@ struct MacGoalsView: View {
                     field("Grassi", "g", $fat)
                 }
                 HStack {
-                    Button("Salva da oggi") { save(goal) }.buttonStyle(.deskPrimary).disabled(kcal < 500)
+                    Button("Salva da oggi") { save() }.buttonStyle(.deskPrimary).disabled(kcal < 500)
                     if let message { Text(L10n.s(message)).deskType(.note).foregroundStyle(t.sub) }
                 }
                 Text("Vale da oggi in avanti; i giorni passati restano con gli obiettivi di allora.").deskType(.note).foregroundStyle(t.sub)
@@ -400,10 +401,10 @@ struct MacGoalsView: View {
     private func load(_ g: J) {
         base = g; kcal = g["kcal"].double ?? 0; protein = g["protein"].double ?? 0; carbs = g["carbs"].double ?? 0; fat = g["fat"].double ?? 0; loaded = true
     }
-    private func save(_ current: J) {
-        var args: [String: Any] = ["date_from": core.today, "kcal": kcal, "protein": protein, "carbs": carbs, "fat": fat]
-        if let v = current["visible"].string { args["visible"] = v }
-        message = core.perform("nutrition.goals.set", args) != nil ? L10n.s("Salvato") : nil
+    private func save() {
+        // Solo ciò che la persona ha toccato: se l'obiettivo non si è letto, qui ci sono degli zeri.
+        do { try NutGoalDraft.touched(core, ["kcal": kcal, "protein": protein, "carbs": carbs, "fat": fat], from: base); message = L10n.s("Salvato") }
+        catch { message = nil; core.failure = error as? CoreFailure ?? CoreFailure(code: "internal", message: error.localizedDescription) }
     }
 }
 

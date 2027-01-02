@@ -69,6 +69,7 @@ struct MorePage<Content: View, Foot: View>: View {
     @ViewBuilder var foot: Foot
     @EnvironmentObject private var router: CraftRouter
     @Environment(\.dismiss) private var dismiss
+    @Environment(\.askLeave) private var ask
     @Environment(\.colorScheme) private var scheme
     @Environment(\.moreInline) private var inline
 
@@ -116,7 +117,8 @@ struct MorePage<Content: View, Foot: View>: View {
     }
 
     private func goBack() {
-        if let onBack { onBack() } else if router.sheet != nil { dismiss() } else { router.back() }
+        let go = { if let onBack { onBack() } else if router.sheet != nil { dismiss() } else { router.back() } }
+        if let ask { ask(go) } else { go() }
     }
 
     @ViewBuilder private func header(_ st: MoreStyle) -> some View {
@@ -482,9 +484,9 @@ struct MoreConfirmSheet<Content: View>: View {
     @Environment(\.moreInline) private var inline
     @ViewBuilder var body: some View {
         if inline == nil { sheet } else {
-            // Nel riquadro la domanda sta sotto il comando che l'ha fatta.
+            // Nel riquadro la domanda sta sotto il comando che l'ha fatta, e la pagina scorre finché si vede.
             VStack(alignment: .leading, spacing: 0) { content }.padding(16).frame(maxWidth: .infinity, alignment: .leading)
-                .overlay(RoundedRectangle(cornerRadius: 16).strokeBorder(MoreStyle(scheme).danger, lineWidth: 1.5)).padding(.top, 14).transition(.opacity)
+                .overlay(RoundedRectangle(cornerRadius: 16).strokeBorder(MoreStyle(scheme).danger, lineWidth: 1.5)).background(DeskInView()).padding(.top, 14).transition(.opacity)
         }
     }
     private var sheet: some View {

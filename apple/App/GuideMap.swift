@@ -140,6 +140,7 @@ enum GuideMap {
     // fuori: health.consent.drafts — bozze di quei consensi
     // fuori: health.linked — schermata nascosta; la lettura si apre dal passo del Diario
     // fuori: health.denied — come sopra
+    // fuori: health.import.zones — fusi orari delle importazioni da Apple Salute, li scrive l’app
     // fuori: account.* — account su un server, non offerto
     // fuori: labs.read.trial — esiste solo nella copia di prova
     // fuori: mac.render.view — vista chiesta dalle prove
@@ -166,6 +167,7 @@ enum GuideMap {
     // fuori: assistant.final.asked — se la risposta finale si scrive solo a richiesta, in Impostazioni
     // fuori: assistant.width — larghezza del pannello
     // fuori: assistant.current.* — conversazione aperta
+    // fuori: assistant.unsaved — le conversazioni che non si sono riuscite a scrivere, per non toglierne gli allegati
     // fuori: desk.note — note aperte o chiuse
     // fuori: seduta.concentrata.kg.letto — spiegazione già letta
     // fuori: phone.board.* — disposizione di prima, riletta una volta
@@ -189,6 +191,7 @@ enum GuideMap {
     // fuori: wc.splash.seen.3 — animazione d'apertura
     // fuori: guide.* — stato di questa guida
     // fuori: copy.wipe — cancellazione della copia in sospeso
+    // fuori: copy.refused — segno interno: il server non accetta più la copia di questo telefono
     // fuori: consenso.notice — presa visione: compare prima dei consensi, nei passi 5 e 6
     // fuori: consenso.adult — età dichiarata con le condizioni
     //

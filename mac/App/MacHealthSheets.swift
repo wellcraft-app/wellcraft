@@ -38,8 +38,8 @@ enum HealthDelete: Equatable {
     @MainActor func run(_ core: CoreStore) -> Bool {
         switch self {
         case .document(let id):
-            guard let r = core.perform("health.documents.delete", ["id": id]) else { return false }
-            if let f = MacHealthFiles.url(r["file_path"].string) { FileKeeper.remove(f) }
+            guard core.perform("health.documents.delete", ["id": id]) != nil else { return false }
+            FileKeeper.shared.released(core)
             return true
         case .appointment(let id): return core.perform("health.appointments.delete", ["id": id]) != nil
         case .deadline(let id): return core.perform("health.deadlines.delete", ["id": id]) != nil
@@ -80,13 +80,16 @@ struct DeadlineForm: View {
     @State private var lead = 0
     @State private var note = ""
     @State private var loaded = false
+    @State private var unread = false
     private static let repeats = [(0, "Non si ripete"), (6, "Ogni 6 mesi"), (12, "Ogni anno"), (24, "Ogni 2 anni"), (60, "Ogni 5 anni")]
+    /// Data e avviso com'erano all'apertura.
+    @State private var was: (String, Int)?
     private static let leads = [(0, "Nessun avviso"), (1, "Il giorno prima"), (7, "Una settimana prima"), (14, "Due settimane prima"), (30, "Un mese prima")]
 
     var body: some View {
-        FormSheet(title: id == 0 ? L10n.s("Nuova scadenza") : L10n.s("Modifica scadenza"), canSave: !title.trimmingCharacters(in: .whitespaces).isEmpty, save: save, cancel: close) {
+        FormSheet(title: id == 0 ? L10n.s("Nuova scadenza") : L10n.s("Modifica scadenza"), canSave: !title.trimmingCharacters(in: .whitespaces).isEmpty, unread: unread, save: save, cancel: close) {
             TextField("Titolo", text: $title, prompt: Text("")).deskRow("Titolo")
-            Picker("Tipo", selection: $kind) { ForEach(HealthKinds.deadlineKinds + (HealthKinds.deadlineKinds.contains(kind) ? [] : [kind]), id: \.self) { Text(L10n.s($0)).tag($0) } }.deskRow("Tipo", menu: true)
+            Picker("Tipo", selection: $kind) { ForEach(HealthKinds.deadlineKinds + (HealthKinds.deadlineKinds.contains(kind) ? [] : [kind]), id: \.self) { Text(L10n.kind($0)).tag($0) } }.deskRow("Tipo", menu: true)
             Toggle("Ha una data", isOn: $hasDate).deskType(.body)
             if hasDate {
                 DatePicker("Data", selection: $date, displayedComponents: .date).deskRow("Data")
@@ -100,7 +103,7 @@ struct DeadlineForm: View {
                     ForEach(Self.leads, id: \.0) { Text(L10n.s($0.1)).tag($0.0) }
                     if !Self.leads.contains(where: { $0.0 == lead }) { Text("\(lead) giorni prima").tag(lead) }
                 }.deskRow("Promemoria", menu: true)
-                if lead > 0 { HealthReminderNote() }
+                if lead > 0 { HealthReminderNote(mute: MoreReminders.mute(deadline: date, days: lead, now: healthTime.date(from: "\(core.today)T\(core.nowTime):00") ?? Date(), prefs: core.prefs), fresh: id == 0 || was?.0 != healthDay.string(from: date) || was?.1 != lead) }
             }
             TextField("Nota", text: $note, prompt: Text(""), axis: .vertical).lineLimit(2...4).deskRow("Nota", multiline: true)
         }.onAppear(perform: load).deskDraft([title, kind, note, healthDay.string(from: date), "\(hasDate)", "\(monthOnly)", "\(every)", "\(lead)"])
@@ -109,11 +112,13 @@ struct DeadlineForm: View {
         guard !loaded else { return }
         loaded = true
         date = healthDay.date(from: core.today) ?? Date()
-        guard id != 0, let d = core.get("health.deadlines.list").array.first(where: { $0["id"].int == id }) else { return }
+        guard id != 0 else { return }
+        guard let d = core.opened("health.deadlines.list", id: id) else { unread = true; return }
         title = d["title"].str; kind = d["kind"].str; note = d["note"].str
         hasDate = !d["due"].str.isEmpty; monthOnly = d["precision"].str == "month"
         date = healthDay.date(from: d["due"].str) ?? date
         every = d["repeat_months"].int ?? 0; lead = d["remind_days"].int ?? 0
+        was = (healthDay.string(from: date), lead)
     }
     private func save() {
         var a: [String: Any] = ["title": title, "kind": kind, "note": note, "due": hasDate ? healthDay.string(from: date) : ""]
@@ -133,11 +138,18 @@ struct DeadlineForm: View {
 @MainActor
 enum MacHealthAlerts {
     private static var task: Task<Void, Never>?
+    #if DEBUG
+    /// Per il collaudo: con un archivio di prova gli avvisi non si toccano, si conta quante volte si sarebbero rifatti.
+    static var rounds = 0
+    #endif
     /// Con un archivio di prova niente avvisi: i dati inventati non devono suonare sul Mac di chi prova.
     private static var works: Bool { !CraftLaunch.isTrial && !CraftStore.noHealth && HealthReminders.supported }
 
     /// Rifà gli avvisi dopo una modifica. `ask`: la persona ha appena scelto un avviso, quindi si può chiedere il permesso.
     static func changed(_ core: CoreStore, ask: Bool = false) {
+        #if DEBUG
+        rounds += 1
+        #endif
         guard works else { return }
         let before = task
         task = Task {
@@ -152,11 +164,17 @@ enum MacHealthAlerts {
 
 /// Sotto la scelta di un avviso: dove arriva, o perché non può arrivare.
 struct HealthReminderNote: View {
+    /// Perché non suonerà, se non suonerà.
+    var mute: MoreReminders.Mute?
+    /// Scelto adesso. Uno di prima può aver già suonato: di quello non si dice né che arriva né che non può.
+    var fresh = true
     @State private var off = false
     var body: some View {
         VStack(alignment: .leading, spacing: 4) {
-            Text(L10n.s(Self.words(off)))
-                .deskType(.note).foregroundStyle(DeskSub()).fixedSize(horizontal: false, vertical: true)
+            if off || fresh || mute == nil || mute == .off {
+                Text(off ? L10n.s(Self.words(true)) : mute?.words ?? L10n.s(Self.words(false)))
+                    .deskType(.note).foregroundStyle(DeskSub()).fixedSize(horizontal: false, vertical: true)
+            }
             if off { Button("Apri le impostazioni") { HealthReminders.openSettings() }.buttonStyle(.deskLink) }
         }.task { off = await MacHealthAlerts.denied() }
     }
@@ -218,12 +236,18 @@ struct MeasureForm: View {
     @State private var unit = ""
     @State private var source = "manual"
     @State private var loaded = false
+    @State private var unread = false
 
+    /// La notte com'era, con i suoi orari.
+    @State private var slept = J(nil)
     /// I valori com'erano, con tutte le cifre.
     @State private var was: (Double?, Double?) = (nil, nil)
 
     private var spec: MacMeasureKind { .of(type) }
     private var isNew: Bool { id == 0 && night == nil }
+    private var day: String { night ?? healthDay.string(from: date) }
+    /// La notte che si cambia: quella aperta, o quella che nel giorno scelto c'è già. Anche così gli orari restano, se tornano.
+    private var old: J { isNew ? JournalCheckin.sleep(core, day) : slept }
     /// Virgola o punto.
     private static func number(_ s: String, _ was: Double? = nil) -> Double? {
         Fmt.read(s, was: was, digits: 3).flatMap { $0.isFinite && $0 > 0 ? $0 : nil }
@@ -234,17 +258,18 @@ struct MeasureForm: View {
         guard let h = part(value), let m = part(value2), (0...24).contains(h), (0...59).contains(m), (1...1440).contains(h * 60 + m) else { return nil }
         return h * 60 + m
     }
-    private var ready: Bool { spec.from == .sleep ? minutes != nil : Self.number(value) != nil && (type != "pressure" || Self.number(value2) != nil) && (type != "body_fat" || (Self.number(value) ?? 0) <= 100) }
+    private var ready: Bool { spec.from == .sleep ? minutes != nil : !HealthNumberAsk.open(value, was.0) && !(type == "pressure" && HealthNumberAsk.open(value2, was.1)) && Self.number(value) != nil && (type != "pressure" || Self.number(value2) != nil) && (type != "body_fat" || (Self.number(value) ?? 0) <= 100) }
 
     var body: some View {
-        FormSheet(title: isNew ? L10n.s("Nuova misura") : L10n.s("Modifica misura"), canSave: ready, save: save, cancel: close) {
+        FormSheet(title: isNew ? L10n.s("Nuova misura") : L10n.s("Modifica misura"), canSave: ready, unread: unread, save: save, cancel: close) {
             if isNew {
                 Picker("Misura", selection: $type) { ForEach(MacMeasureKind.all) { Text(L10n.s($0.label)).tag($0.id) } }.deskRow("Misura", menu: true)
             } else { Text(L10n.s(spec.label)).deskType(.body, .semibold).frame(minHeight: 36) }
             if spec.from == .sleep { sleepRows } else {
                 field(type == "pressure" ? "Massima" : "Valore", $value, isNew || unit.isEmpty ? spec.unit : unit)
-                if type == "pressure" { field("Minima", $value2, isNew || unit.isEmpty ? spec.unit : unit) }
-                DatePicker("Data", selection: $date, in: ...Date(), displayedComponents: spec.from == .body ? .date : [.date, .hourAndMinute]).deskRow("Data")
+                HealthNumberAsk(text: $value, was: was.0)
+                if type == "pressure" { field("Minima", $value2, isNew || unit.isEmpty ? spec.unit : unit); HealthNumberAsk(text: $value2, was: was.1) }
+                DeskMoment(title: "Data", date: $date, time: spec.from != .body, until: Date())
                 if spec.from == .health { TextField("Nota", text: $note, prompt: Text(""), axis: .vertical).lineLimit(1...4).deskRow("Nota", multiline: true) }
             }
         }
@@ -257,9 +282,10 @@ struct MeasureForm: View {
         field("Minuti", $value2, "min")
         if isNew { DatePicker("Giorno del risveglio", selection: $date, in: ...Date(), displayedComponents: .date).deskRow("Giorno del risveglio") }
         else { Text("Notte finita il \(HealthFmt.dayMonth(night))").deskType(.body) }
+        if SleepTimes.lost(old, minutes) { Text(verbatim: SleepTimes.note).deskType(.note).foregroundStyle(DeskSub()).fixedSize(horizontal: false, vertical: true) }
         // Una notte è una riga sola: scrivere di nuovo la stessa la cambia, e va detto prima.
-        if isNew, let old = core.get("sleep.list", ["from": healthDay.string(from: date), "to": healthDay.string(from: date)]).array.first?["minutes"].int {
-            Text("Per questa notte c’è già \(MacMeasureKind.night(old)). Se salvi, il valore nuovo prende il suo posto.").deskType(.note).foregroundStyle(DeskSub()).fixedSize(horizontal: false, vertical: true)
+        if isNew, let m = old["minutes"].int {
+            Text("Per questa notte c’è già \(MacMeasureKind.night(m)). Se salvi, il valore nuovo prende il suo posto.").deskType(.note).foregroundStyle(DeskSub()).fixedSize(horizontal: false, vertical: true)
         }
         Text("È lo stesso sonno che vedi nel Diario.").deskType(.note).foregroundStyle(DeskSub())
     }
@@ -275,11 +301,12 @@ struct MeasureForm: View {
         if MacMeasureKind.all.contains(where: { $0.id == kind }) || !isNew { type = kind }
         date = min(healthTime.date(from: "\(core.today)T\(core.nowTime):00") ?? Date(), Date())
         if let night {
-            let m = core.get("sleep.list", ["from": night, "to": night]).array.first?["minutes"].int ?? 0
-            value = "\(m / 60)"; value2 = "\(m % 60)"; return
+            guard let l = core.opened("sleep.list", ["from": night, "to": night]), let m = l[0]["minutes"].int else { unread = true; return }
+            slept = l[0]; value = "\(m / 60)"; value2 = "\(m % 60)"; return
         }
         let body = spec.from == .body
-        guard id != 0, let m = core.get(body ? "training.body.list" : "health.measurements.list").array.first(where: { $0["id"].int == id }) else { return }
+        guard id != 0 else { return }
+        guard let m = core.opened(body ? "training.body.list" : "health.measurements.list", id: id) else { unread = true; return }
         was = (m["value"].double, m["value2"].double)
         value = m["value"].double.map { Fmt.typed($0, digits: 3) } ?? ""; value2 = m["value2"].double.map { Fmt.typed($0, digits: 3) } ?? ""
         date = HealthFmt.date(m[body ? "date" : "at"].string) ?? date
@@ -288,7 +315,9 @@ struct MeasureForm: View {
     private func save() {
         if spec.from == .sleep {
             guard let minutes else { return }
-            if core.perform("sleep.save", ["date": night ?? healthDay.string(from: date), "minutes": minutes]) != nil { close() }
+            var night = old
+            if isNew { do { guard let n = try SleepTimes.now(core, day, seen: old) else { return }; night = n } catch { core.failure = error as? CoreFailure; return } }
+            if core.perform("sleep.save", SleepTimes.args(day, minutes, old: night)) != nil { close() }
             return
         }
         guard ready, let v = Self.number(value, was.0) else { return }
@@ -313,15 +342,17 @@ struct NoteForm: View {
     @State private var text = ""
     @State private var date = Date()
     @State private var loaded = false
+    @State private var unread = false
     var body: some View {
-        FormSheet(title: id == 0 ? L10n.s("Nuova nota") : L10n.s("Modifica nota"), canSave: !text.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty, save: save, cancel: close) {
-            DatePicker("Data", selection: $date, displayedComponents: [.date, .hourAndMinute]).deskRow("Data")
+        FormSheet(title: id == 0 ? L10n.s("Nuova nota") : L10n.s("Modifica nota"), canSave: !text.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty, unread: unread, save: save, cancel: close) {
+            DeskMoment(title: "Data", date: $date)
             TextField("Nota", text: $text, prompt: Text("Cosa vuoi annotare?"), axis: .vertical).lineLimit(5...14).deskRow("Nota", multiline: true)
         }.onAppear {
             guard !loaded else { return }
             loaded = true
             date = healthTime.date(from: "\(core.today)T\(core.nowTime):00") ?? Date()
-            guard id != 0, let n = core.get("health.journal.list").array.first(where: { $0["id"].int == id }) else { return }
+            guard id != 0 else { return }
+            guard let n = core.opened("health.journal.list", id: id) else { unread = true; return }
             text = n["text"].str; date = healthTime.date(from: String(n["at"].str.prefix(19))) ?? date
         }.deskDraft([text, healthTime.string(from: date)])
     }
@@ -372,7 +403,8 @@ struct HealthFilePick: Equatable {
             return false
         }
         savedID = r["id"].int
-        if copy != nil || removed, let f = MacHealthFiles.url(old) { FileKeeper.remove(f) }
+        // Tolto dalla persona: va via, se nessun'altra voce lo usa. Sostituito: resta anche finché una copia dei dati lo nomina.
+        if copy != nil || removed, !(old ?? "").isEmpty { FileKeeper.shared.released(core) }
         discard()
         return true
     }

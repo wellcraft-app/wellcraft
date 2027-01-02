@@ -98,7 +98,7 @@ struct HealthHomeView: View {
                     HealthRows {
                         ForEach(latest) { d in
                             HealthRow(icon: HealthKinds.documentIcon(kind: d["kind"].str, title: d["title"].str), title: d["title"].str,
-                                      sub: "\(HealthFmt.long(d["date"].string)) · \(L10n.s(d["kind"].str))", trailing: .chevron) { router.open("s3:\(d["id"].int ?? 0)") }
+                                      sub: "\(HealthFmt.long(d["date"].string)) · \(L10n.kind(d["kind"].str))", trailing: .chevron) { router.open("s3:\(d["id"].int ?? 0)") }
                         }
                     }
                 }
@@ -183,9 +183,9 @@ enum HealthText {
     /// «12 marzo 2027» oppure «giugno 2029» (data solo a mese) oppure «senza data».
     static func deadlineWhen(_ d: J, article: Bool = false) -> String {
         let due = d["due"].str
-        if due.isEmpty { return "senza data" }
-        if d["precision"].str == "month" { return (article ? "a " : "") + HealthFmt.monthYear(due).lowercased() }
-        return (article ? "il " : "") + HealthFmt.long(due)
+        if due.isEmpty { return L10n.s("senza data") }
+        if d["precision"].str == "month" { let m = L10n.isItalian ? HealthFmt.monthYear(due).lowercased() : HealthFmt.monthYear(due); return article ? String(localized: "a \(m)") : m }
+        return article ? String(localized: "il \(HealthFmt.long(due))") : HealthFmt.long(due)
     }
 }
 #endif

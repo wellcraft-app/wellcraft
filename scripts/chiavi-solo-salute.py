@@ -43,12 +43,17 @@ def calcola():
     for k in cat:
         by_norm[norm(k)].append(k)
     usi = collections.defaultdict(set)   # chiave normalizzata -> file che la usano
+    # Le prove (*Check.swift) nominano i testi di Salute ma non li mostrano: non contano.
     for x in T.scan(dirs=["apple/App", "apple/LiveActivity", "apple/Shared"]):
+        if x["file"].endswith("Check.swift"):
+            continue
         usi[norm(x["key"])].add(x["file"].split("/")[-1])
     # Le pagine del Mac usate anche dal telefono. Un file o un pezzo dentro «!WC_STORE» è di Salute; un file solo Mac non conta.
     fuori = {}
     for x in T.scan(dirs=["mac/App"]):
         f = x["file"]
+        if f.endswith("Check.swift"):
+            continue
         if f not in fuori:
             fuori[f] = zone((T.ROOT / f).read_text(encoding="utf-8"))
         z = fuori[f][x["line"] - 1]

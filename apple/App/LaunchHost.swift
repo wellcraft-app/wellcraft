@@ -5,6 +5,8 @@ import SwiftUI
 struct LaunchHost: View {
     /// Primo avvio: finché non è finito copre tutta l'app. Non durante catture e dati di prova.
     @State private var onboarding = LaunchHost.needsOnboarding()
+    /// Prima di tutto, la lingua. L'app sotto non si costruisce finché non è scelta: nascerebbe nell'altra.
+    @State private var language = LaunchHost.needsOnboarding() && OnboardingFlow.untouched
     /// Dopo il benvenuto e le condizioni, la guida. Chi l'ha lasciata a metà riparte da lì.
     @State private var guide = GuideState.here.open
     /// Animazione d'apertura: nil nelle catture e con `--demo`.
@@ -28,6 +30,9 @@ struct LaunchHost: View {
     }
 
     var body: some View {
+        if language { LanguageFirst { L10n.start(in: $0); core.refresh(); withAnimation(.easeOut(duration: 0.35)) { language = false } } } else { app }
+    }
+    private var app: some View {
         CraftRootView()
             .accessibilityHidden(onboarding)
             .overlay {

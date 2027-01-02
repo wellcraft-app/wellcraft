@@ -16,6 +16,7 @@ struct MacPlanView: View {
     @State private var selection: Set<String> = []
     @State private var message: String?
     @State private var importPreview: (J, [String: Any])?
+    @State private var asked: PlanLog?
 
     var body: some View {
         let t = CraftTheme(dark: scheme == .dark)
@@ -42,7 +43,8 @@ struct MacPlanView: View {
                 .deskBelow(isPresented: Binding(get: { swapping != nil }, set: { if !$0 { swapping = nil } }), title: "Sostituisci l'alimento") { swap }
                 .deskBelow(item: Binding(get: { importPreview.map { P(id: "p", r: $0.0, args: $0.1) } }, set: { if $0 == nil { importPreview = nil } }), title: "Importa il piano") { p in incoming(p) }
                 .padding(.trailing, 16)
-            List(selection: $selection) {
+            // Anche con la tastiera o «Seleziona tutto» contano solo le voci: il nome di un pasto non è una voce da registrare.
+            List(selection: Binding(get: { selection }, set: { new in selection = new.intersection(items.map(\.id)) })) {
                 ForEach(Self.ordered(items.map { $0["date"].str }), id: \.self) { day in
                     let ofDay = items.filter { $0["date"].str == day }
                     Section(L10n.s(MacFmt.longDate(day).prefix(1).uppercased() + MacFmt.longDate(day).dropFirst())) {
@@ -52,7 +54,7 @@ struct MacPlanView: View {
                                 Text(L10n.s(meal)).deskType(.body, .semibold)
                                 Text(L10n.s(rows.first?["time"].str ?? "")).deskType(.note).monospacedDigit().foregroundStyle(t.sub)
                                 Spacer()
-                            }.padding(.top, 4)
+                            }.padding(.top, 4).selectionDisabled() // il titolo del pasto non è una voce: sceglierlo non registrava niente
                             ForEach(rows) { i in
                                 HStack {
                                     Text(L10n.s(i["name"].str)).foregroundStyle(i["food_id"].isNull || selection.contains(i.id) ? AnyShapeStyle(DeskSub()) : AnyShapeStyle(t.ink))
@@ -72,6 +74,12 @@ struct MacPlanView: View {
             .overlay { if items.isEmpty { emptyWeek(plan, t) } }
         }
         .background(MacStyle.window)
+        // «Sostituisci» riguarda una riga di questa settimana: cambiandola si chiude.
+        .onChange(of: nav.weekOffset) { swapping = nil }
+        .confirmationDialog("Registrare fra i pasti?", isPresented: Binding(get: { asked != nil }, set: { if !$0 { asked = nil } }), titleVisibility: .visible, presenting: asked) { a in
+            Button("Registra e togli") { write(a) }
+            Button("Annulla", role: .cancel) {}
+        } message: { a in Text(verbatim: PlanLog.text(a.gone)) }
         .deskBar {
             Button { nav.weekOffset -= 1 } label: { Image(systemName: "chevron.left") }.help(L10n.s("Settimana precedente")).accessibilityLabel("Settimana precedente")
             if nav.weekOffset != 0 { Button { nav.weekOffset = 0 } label: { Label("Questa settimana", systemImage: "calendar") } }
@@ -117,8 +125,10 @@ struct MacPlanView: View {
     private static func ordered(_ keys: [String]) -> [String] { var seen = Set<String>(); return keys.filter { seen.insert($0).inserted } }
 
     private func actionBar(_ items: [J], _ t: CraftTheme) -> some View {
-        HStack(spacing: 12) {
-            Text(L10n.s(selection.isEmpty ? L10n.s("Seleziona una o più righe per agire sui pasti.") : "\(selection.count) selezionat\(selection.count == 1 ? "a" : "e")")).deskType(.note).foregroundStyle(t.sub)
+        // Solo ciò che si vede: una riga scelta in un'altra settimana non si sostituisce né si registra da qui.
+        let selection = selection.intersection(items.map(\.id))
+        return HStack(spacing: 12) {
+            Text(L10n.s(selection.isEmpty ? L10n.s("Seleziona una o più righe per agire sui pasti.") : selection.count == 1 ? L10n.s("1 selezionata") : String(localized: "\(selection.count) selezionate"))).deskType(.note).foregroundStyle(t.sub)
             if let message { Text(L10n.s(message)).deskType(.note).foregroundStyle(t.sub) }
             Spacer()
             Button("Sostituisci…") { swapping = selection.first.flatMap(Int.init) }.disabled(selection.count != 1)
@@ -128,13 +138,25 @@ struct MacPlanView: View {
 
     /// Registra i pasti (giorno e pasto) delle righe scelte.
     private func log(_ ids: Set<String>, _ items: [J]) {
-        var seen = Set<String>(); var total = 0
-        for i in items where ids.contains(i.id) {
-            let key = i["date"].str + "|" + i["meal"].str
-            guard seen.insert(key).inserted else { continue }
-            total += core.perform("nutrition.plan.log", ["date": i["date"].str, "meal": i["meal"].str])?["logged"].int ?? 0
+        var seen = Set<String>(), days: [(date: String, meal: String?)] = []
+        for i in items where ids.contains(i.id) && seen.insert(i["date"].str + "|" + i["meal"].str).inserted { days.append((i["date"].str, i["meal"].str)) }
+        do {
+            let gone = try days.flatMap { try PlanLog.removes(core, $0.date, meal: $0.meal) }
+            let all = PlanLog(days: days, gone: Set(gone).sorted())
+            message = nil
+            if gone.isEmpty { write(all) } else { asked = all }
+        } catch { message = error.localizedDescription }
+    }
+
+    private func write(_ p: PlanLog) {
+        var total = 0, left: [String] = []
+        for d in p.days {
+            // Il motivo lo dice l'avviso.
+            guard let r = core.perform("nutrition.plan.log", ["date": d.date, "meal": d.meal ?? ""]) else { message = total > 0 ? String(localized: "Registrati \(total) alimenti fra i pasti.") : nil; return }
+            total += r["logged"].int ?? 0
+            for n in r["skipped"].array.map({ L10n.s($0.str) }) where !left.contains(n) { left.append(n) }
         }
-        message = total > 0 ? String(localized: "Registrati \(total) alimenti fra i pasti.") : L10n.s("Quei pasti sono già registrati.")
+        message = PlanLog.said(total, left)
     }
 
     @ViewBuilder private func emptyWeek(_ plan: J, _ t: CraftTheme) -> some View {
@@ -195,6 +217,8 @@ struct MacNeedsCards: View {
                 }.deskType(.body)
                 HStack {
                     Button("Salva il profilo") {
+                        // Un profilo che c'è e non si è letto non si copre con i valori di partenza.
+                        guard loaded || (try? core.read("nutrition.profile.get"))?.isNull == true else { message = CoreStore.unread; return }
                         var a: [String: Any] = ["height_cm": height, "sex": sex, "activity": activity, "weekly_change_kg": weekly]
                         if birth > 0 { a["birth_year"] = birth }
                         message = core.perform("nutrition.profile.set", a) != nil ? L10n.s("Profilo salvato") : nil

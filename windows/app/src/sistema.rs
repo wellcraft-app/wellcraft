@@ -3,7 +3,7 @@
 
 use base64::{engine::general_purpose::STANDARD, Engine};
 use serde_json::{json, Value};
-use std::path::PathBuf;
+use std::path::{Path, PathBuf};
 use tauri_plugin_dialog::DialogExt;
 use wellcraft_ponte::{cartelle, files};
 
@@ -37,6 +37,12 @@ pub fn leggi_testo(percorso: String) -> Esito<String> {
 #[tauri::command(async)]
 pub fn leggi_dati(percorso: String) -> Esito<String> {
     files::read_chosen(&percorso).map(|b| STANDARD.encode(b)).map_err(no)
+}
+
+/// Un pezzo di uno ZIP scelto: la pagina ne legge l'elenco e poi un file per volta.
+#[tauri::command(async)]
+pub fn leggi_pezzo(percorso: String, da: u64, lungo: u64) -> Esito<String> {
+    files::read_piece(&percorso, da, lungo).map(|b| STANDARD.encode(b)).map_err(no)
 }
 
 /// Dove salvare: solo la scelta. Serve ai comandi del nucleo che scrivono da sé (copia dell'archivio, esportazioni).
@@ -102,11 +108,11 @@ pub fn guarda_cartella(app: tauri::AppHandle, area: String, titolo: String) -> E
     let Some(p) = app.dialog().file().set_title(titolo).blocking_pick_folder().and_then(|p| p.into_path().ok()) else { return Ok(None) };
     let casa = casa()?;
     cartelle::set(&casa, &area, Some(&p)).map_err(no)?;
-    Ok(cartelle::name(&casa, &area))
+    cartelle::name(&casa, &area).map_err(no)
 }
 #[tauri::command(async)]
 pub fn cartella_guardata(area: String) -> Esito<Option<String>> {
-    Ok(cartelle::name(&casa()?, &area))
+    cartelle::name(&casa()?, &area).map_err(no)
 }
 #[tauri::command(async)]
 pub fn non_guardare(area: String) -> Esito<()> {
@@ -115,6 +121,11 @@ pub fn non_guardare(area: String) -> Esito<()> {
 #[tauri::command(async)]
 pub fn file_nuovi(area: String, estensioni: Vec<String>) -> Esito<Value> {
     cartelle::fresh(&casa()?, &area, &estensioni).map_err(no)
+}
+/// Importato, o da non proporre più: la prossima volta non torna.
+#[tauri::command(async)]
+pub fn file_visto(area: String, percorso: String, segno: String) -> Esito<()> {
+    cartelle::saw(&casa()?, &area, Path::new(&percorso), &segno).map_err(no)
 }
 
 fn mio(cartella: &str, file: &str) -> Esito<PathBuf> {

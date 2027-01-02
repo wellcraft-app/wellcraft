@@ -13,7 +13,7 @@ enum LibXLSX {
     /// Righe del primo foglio come testo; le celle vuote sono stringhe vuote.
     static func rows(from data: Data) throws -> [[String]] {
         let entries = try zipEntries(data)
-        guard let sheetName = entries.keys.filter({ $0.hasPrefix("xl/worksheets/sheet") && $0.hasSuffix(".xml") })
+        guard let sheetName = Workbook.first(entries) ?? entries.keys.filter({ $0.hasPrefix("xl/worksheets/sheet") && $0.hasSuffix(".xml") })
             .sorted(by: { $0.localizedStandardCompare($1) == .orderedAscending }).first, let sheet = entries[sheetName] else {
             throw Failure(message: "Il file non sembra una cartella di lavoro Excel (.xlsx): non trovo nessun foglio.")
         }
@@ -23,6 +23,27 @@ enum LibXLSX {
         xml.delegate = parser
         guard xml.parse() else { throw Failure(message: "Il foglio Excel è danneggiato e non si può leggere.") }
         return parser.rows
+    }
+
+    /// Il primo foglio che si vede in Excel: l'ordine è quello di `workbook.xml`, non il numero nel nome del file.
+    private final class Workbook: NSObject, XMLParserDelegate {
+        static let links = "xl/_rels/workbook.xml.rels"
+        private var sheets: [String] = [], targets: [String: String] = [:]
+        static func first(_ entries: [String: Data]) -> String? {
+            guard let book = entries["xl/workbook.xml"], let rels = entries[links] else { return nil }
+            let w = Workbook()
+            for d in [book, rels] { let x = XMLParser(data: d); x.delegate = w; guard x.parse() else { return nil } }
+            guard let t = w.sheets.first.flatMap({ w.targets[$0] }) else { return nil }
+            let path = t.hasPrefix("/") ? String(t.dropFirst()) : "xl/" + t
+            return entries[path] == nil ? nil : path
+        }
+        func parser(_ parser: XMLParser, didStartElement name: String, namespaceURI: String?, qualifiedName: String?, attributes a: [String: String]) {
+            switch name.split(separator: ":").last {
+            case "sheet": if a["state"] ?? "visible" == "visible", let id = a.first(where: { $0.key.hasSuffix(":id") })?.value { sheets.append(id) }
+            case "Relationship": if let id = a["Id"], let t = a["Target"] { targets[id] = t }
+            default: break
+            }
+        }
     }
 
     // MARK: zip
@@ -58,7 +79,7 @@ enum LibXLSX {
             guard p + 46 + nl + el + cl <= d.count else { throw bad }
             let name = String(decoding: d[(d.startIndex + p + 46)..<(d.startIndex + p + 46 + nl)], as: UTF8.self)
             p += 46 + nl + el + cl
-            guard name.hasPrefix("xl/"), name.hasSuffix(".xml") else { continue }
+            guard name.hasPrefix("xl/"), name.hasSuffix(".xml") || name == Workbook.links else { continue }
             guard local + 30 <= d.count, u32(d, local) == 0x0403_4B50 else { throw bad }
             let start = local + 30 + u16(d, local + 26) + u16(d, local + 28)
             guard start + comp <= d.count else { throw bad }
@@ -149,7 +170,11 @@ enum LibXLSX {
                 guard col < LibXLSX.maxColumns, cells <= LibXLSX.maxCells else { parser.abortParsing(); return }
                 while row.count < col { row.append("") }
                 var value = text
-                if type == "s", let i = Int(text.trimmingCharacters(in: .whitespaces)), strings.indices.contains(i) { value = strings[i] }
+                // Un rimando a un testo che non c'è non è un valore: tenerlo farebbe dell'indice 42 un carico di 42 kg.
+                if type == "s", !text.isEmpty {
+                    guard let i = Int(text.trimmingCharacters(in: .whitespaces)), strings.indices.contains(i) else { parser.abortParsing(); return }
+                    value = strings[i]
+                }
                 row.append(value)
             case "row": rows.append(row)
             default: break
@@ -176,9 +201,13 @@ struct LibImportPanel: View {
     @State private var picking = false
     @State private var error: String?
     @State private var draft: LibDraft?
+    /// La risposta di `training.import.parse` per il file aperto.
+    @State private var file = J(nil)
     @State private var info: [UUID: LibRowInfo] = [:]
     @State private var fileName = ""
     @State private var editing: LibPreview.LibEditTarget?
+    /// La riga com'era all'apertura della modifica.
+    @State private var opened: LibDraftEx?
     @State private var undo: LibUndo?
     @State private var templating = false
 
@@ -190,7 +219,7 @@ struct LibImportPanel: View {
         if i.skip { return (true, "Riga saltata") }
         if e.exerciseId == nil && !i.create { return (false, "Esercizio non in catalogo") }
         let other = i.errors.filter { $0 != "Esercizio non in catalogo" && $0 != "Esercizio mancante" }
-        if !other.isEmpty && !i.fixed { return (false, other.joined(separator: ", ")) }
+        if !other.isEmpty && !i.fixed { return (false, other.map { L10n.core($0) }.joined(separator: ", ")) }
         if i.create && e.exerciseId == nil { return (true, L10n.s("Sarà creato come esercizio nuovo · ") + e.summary) }
         return (true, e.summary)
     }
@@ -255,8 +284,10 @@ struct LibImportPanel: View {
             d.goal = r["goal"].string ?? L10n.s("Massa")
             d.readPlan(r)
             var infos: [UUID: LibRowInfo] = [:]
-            d.days = r["days"].array.map { day in
-                LibDraftDay(name: day["name"].str, isRest: day["kind"].str == "rest", exercises: day["exercises"].array.map { row in
+            d.days = r["days"].array.map { day -> LibDraftDay in
+                // Palestra e giorni della settimana arrivano dal JSON di WellCraft: qui si tengono fino al salvataggio.
+                let on = day["weekdays"].raw is [Any] ? day["weekdays"].array.compactMap(\.int) : day["weekdays"].str.split(separator: ",").compactMap { Int($0) }
+                return LibDraftDay(name: day["name"].str, isRest: day["kind"].str == "rest", gym: day["gym"].string, weekdays: on, weekdaysMine: !on.isEmpty, exercises: day["exercises"].array.map { row in
                     let e = LibDraftEx(row)
                     infos[e.id] = LibRowInfo(line: row["line"].int ?? 0, errors: row["errors"].array.map(\.str),
                                              suggestions: row["suggestions"].array.map { ($0["id"].int ?? 0, $0["name"].str) })
@@ -265,7 +296,7 @@ struct LibImportPanel: View {
             }
             d.perWeek = d.days.filter { !$0.isRest }.count
             d.open = nil
-            draft = d; info = infos; error = nil
+            draft = d; file = r; info = infos; error = nil
         } catch let e as CoreFailure { error = e.message } catch { self.error = "Importazione non riuscita." }
     }
 
@@ -293,7 +324,7 @@ struct LibImportPanel: View {
                             .foregroundStyle(s.ok ? t.libTrain : Color(hex: scheme == .dark ? 0xFFB4AB : 0xB3261E)).frame(width: 32, height: 32)),
                         title: e.name.isEmpty ? String(localized: "Riga \(i.line) senza nome") : e.name, sub: s.note,
                         trailing: AnyView(rowMenu(e, di, i)),
-                        action: i.skip ? nil : { editing = LibPreview.LibEditTarget(day: day.id, ex: e.id) })
+                        action: i.skip ? nil : { opened = e; editing = LibPreview.LibEditTarget(day: day.id, ex: e.id) })
                 })
             }
         }
@@ -303,9 +334,12 @@ struct LibImportPanel: View {
         LibUndoBar(undo: $undo, days: d.days.map(\.id)) { u in if var d = draft { u.restore(&d); draft = d } }.padding(.horizontal, -TAMeasure.margin).padding(.top, 8)
         LibButton(title: "Scegli un altro file", style: .secondary) { draft = nil; info = [:]; picking = true }
             .sheet(item: $editing) { target in
-                LibExerciseEditSheet(draft: Binding(get: { draft ?? d }, set: { draft = $0 }), target: target, removed: { undo = $0 })
+                LibExerciseEditSheet(draft: Binding(get: { draft ?? d }, set: { draft = $0 }), target: target, removed: { undo = $0 }, confirmed: { info[target.ex]?.fixed = true })
                     .environmentObject(core)
-                    .onDisappear { info[target.ex]?.fixed = true }
+                    .onDisappear {
+                        // Aperta e chiusa senza cambiare un valore: resta da correggere.
+                        if let was = opened, let (di, ei) = locate(target.ex), let now = draft?.days[di].exercises[ei], !now.sameNumbers(was) { info[target.ex]?.fixed = true }
+                    }
             }
     }
 
@@ -352,15 +386,19 @@ struct LibImportPanel: View {
 
     private func commit(_ d: LibDraft) {
         var create = false
-        let days: [[String: Any]] = d.days.compactMap { day in
+        let days: [[String: Any]] = d.days.compactMap { day -> [String: Any]? in
             let exs = day.exercises.filter { info[$0.id]?.skip != true }.map { e -> [String: Any] in
                 if e.exerciseId == nil { create = true }
                 return e.args
             }
-            return exs.isEmpty && !day.isRest ? nil : ["name": day.name, "kind": day.isRest ? "rest" : "training", "exercises": exs]
+            if exs.isEmpty && !day.isRest { return nil }
+            var d: [String: Any] = ["name": day.name, "kind": day.isRest ? "rest" : "training", "exercises": exs]
+            if let gym = day.gym { d["gym"] = gym }
+            if !day.weekdays.isEmpty { d["weekdays"] = day.weekdays }
+            return d
         }
         var a: [String: Any] = ["name": d.name.isEmpty ? L10n.s("Scheda importata") : d.name, "goal": d.goal, "days": days, "create_missing": create, "activate": false]
-        a.merge(d.planArgs) { x, _ in x }
+        a.merge(d.planArgs) { x, _ in x }; LibDraft.keepLook(file, in: &a)
         guard let r = core.perform("training.import.commit", a), let id = r["id"].int else { return }
         LibBridge.shared.draft = nil
         LibBridge.shared.programId = id

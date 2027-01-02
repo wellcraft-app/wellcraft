@@ -99,6 +99,7 @@ struct HealthAppointmentFormScreen: View {
     @EnvironmentObject private var router: CraftRouter
     @Environment(\.colorScheme) private var scheme
     @State private var loaded = false
+    @State private var unread = false
     @State private var title = ""
     @State private var date = Date()
     @State private var minutes = 30
@@ -112,6 +113,8 @@ struct HealthAppointmentFormScreen: View {
     @State private var kind: String?
     /// Chi ha scritto l'appuntamento, se è stata la tua IA (vedi AIMark.swift).
     @State private var writtenBy: String?
+    /// Quando e avviso com'erano all'apertura.
+    @State private var was: (Date, Int)?
     @State private var error: String?
     /// Cresce dopo la richiesta del permesso: chi mostra se gli avvisi arrivano deve riguardare.
     @State private var asked = 0
@@ -165,17 +168,18 @@ struct HealthAppointmentFormScreen: View {
                                   trailing: .view(AnyView(HealthSwitch(isOn: $calendarCopy, label: "Copia nel Calendario")))) { calendarCopy.toggle() }
                     }
                 }
-                if reminderOn { HealthAlertsOff(again: asked) }
+                if reminderOn { HealthAlertsOff(again: asked, mute: !editing || was?.0 != date || was?.1 != reminderMin ? MoreReminders.mute(visit: date, minutes: reminderMin, now: Date(), prefs: core.prefs) : nil) }
                 HealthCard { HealthRows { HealthField(label: "Nota") { HealthTextValue(placeholder: "Portare la radiografia", text: $note) } } }
                 if let error { Text(L10n.s(error)).healthFont(13).foregroundStyle(p.danger).padding(.horizontal, 6) }
-                HealthCTA(title: "Salva appuntamento", enabled: !title.trimmingCharacters(in: .whitespaces).isEmpty, top: 2) { save() }
+                if unread { Text(verbatim: CoreStore.unread).healthFont(13).foregroundStyle(HealthPalette(dark: scheme == .dark).danger).fixedSize(horizontal: false, vertical: true).padding(.horizontal, 6) }
+                HealthCTA(title: "Salva appuntamento", enabled: !unread && !title.trimmingCharacters(in: .whitespaces).isEmpty, top: 2) { save() }
                 if editing { HealthCTA(title: "Elimina appuntamento", kind: .danger, top: 0) { remove() } }
                 if core.get("health.ai.list", ["all": true]).array.contains(where: { $0["tbl"].str == "appointments" && $0["row_id"].int == appointmentID }) {
                     AIHealthMark(tbl: "appointments", id: appointmentID)
                 } else { AIWrittenMark(by: writtenBy) }
                 HealthFoot(text: "Non prenota e non avvisa lo studio.")
             }
-        }.onAppear { load() }
+        }.onAppear { load() }.leaveAsks([title, "\(date)", place, note, reason, status, "\(minutes)|\(reminderOn)|\(reminderMin)|\(calendarCopy)"])
             .onChange(of: reminderOn) { _, on in if on, loaded { Task { _ = await HealthReminders.requestIfNeeded(); asked += 1 } } }
     }
 
@@ -193,11 +197,12 @@ struct HealthAppointmentFormScreen: View {
         guard !loaded else { return }
         loaded = true
         if let id = appointmentID {
-            let a = core.appointment(id)
+            guard let a = core.opened("health.appointments.get", ["id": id]) else { unread = true; return }
             title = a["title"].str; date = HealthFmt.date(a["starts_at"].string) ?? Date(); minutes = a["minutes"].int ?? 30
             place = a["place"].str; note = a["note"].str; status = a["status"].str.isEmpty ? "scheduled" : a["status"].str
             reason = a["cancel_reason"].str; kind = a["kind"].string; writtenBy = a["written_by"].string
             if let r = a["reminder_min"].int { reminderOn = true; reminderMin = r } else { reminderOn = false }
+            was = (date, reminderOn ? reminderMin : 0)
         } else {
             let base = HealthFmt.date(core.today) ?? Date()
             date = Calendar.current.date(bySettingHour: 9, minute: 30, second: 0, of: Calendar.current.date(byAdding: .day, value: 1, to: base) ?? base) ?? base
@@ -271,10 +276,42 @@ enum HealthReminderTimes {
     }
 }
 
+extension MoreReminders {
+    /// Perché un avviso di Salute scelto adesso non suonerà. Conta quando suona, non l'ora chiesta: un'ora passata che il silenzio tiene
+    /// ancora in attesa suona.
+    enum Mute { case off, past, quiet
+        var words: String {
+            switch self {
+            case .off: L10n.s("I promemoria sono spenti in Impostazioni: questo resta salvato ma non suona.")
+            case .past: L10n.s("L’ora di questo avviso è già passata: non suonerà.")
+            case .quiet: L10n.s("Con le tue ore di silenzio questo avviso non può suonare.")
+            }
+        }
+    }
+    static func mute(_ wanted: Date?, limit: Date, now: Date, prefs: MorePrefs) -> Mute? {
+        guard let wanted else { return nil }
+        if !prefs.bool("reminders.enabled", true) { return .off }
+        if outOfQuiet(wanted, limit: limit, now: now, from: prefs.str("reminders.quiet_from", "22:00"), to: prefs.str("reminders.quiet_to", "08:00")) > now { return nil }
+        return wanted > now ? .quiet : .past
+    }
+    /// Una visita. `minutes` come nel nucleo: -1 è «il giorno prima alle 18:00», 0 nessun avviso.
+    static func mute(visit start: Date, minutes: Int, now: Date, prefs: MorePrefs) -> Mute? {
+        let cal = Calendar.current, eve = cal.date(byAdding: .day, value: -1, to: start).flatMap { cal.date(bySettingHour: 18, minute: 0, second: 0, of: $0) }
+        return mute(minutes == 0 ? nil : minutes > 0 ? start.addingTimeInterval(-60 * Double(minutes)) : eve, limit: start, now: now, prefs: prefs)
+    }
+    /// Una scadenza: alle 9 di `days` giorni prima.
+    static func mute(deadline day: Date, days: Int, now: Date, prefs: MorePrefs) -> Mute? {
+        let cal = Calendar.current, due = cal.startOfDay(for: day)
+        return mute(days <= 0 ? nil : cal.date(byAdding: .day, value: -days, to: due).flatMap { cal.date(bySettingHour: 9, minute: 0, second: 0, of: $0) }, limit: due, now: now, prefs: prefs)
+    }
+}
+
 /// Un promemoria salvato che non può suonare: dice perché. Se tutto è acceso non si vede.
 struct HealthAlertsOff: View {
     /// Cambia quando il permesso può essere cambiato.
     var again = 0
+    /// Perché un avviso scelto adesso non suonerà.
+    var mute: MoreReminders.Mute?
     @EnvironmentObject private var core: CoreStore
     @Environment(\.colorScheme) private var scheme
     @Environment(\.scenePhase) private var phase
@@ -287,6 +324,8 @@ struct HealthAlertsOff: View {
                 Button { HealthReminders.openSettings() } label: { Text("Apri le impostazioni").healthFont(15, .semibold).foregroundStyle(p.ink).frame(minHeight: 44).contentShape(Rectangle()) }.buttonStyle(CraftPressStyle(scale: 1))
             } else if silent {
                 Text("I promemoria sono spenti in Impostazioni: questo resta salvato ma non suona.").healthFont(13).foregroundStyle(p.danger).fixedSize(horizontal: false, vertical: true)
+            } else if let mute {
+                Text(verbatim: mute.words).healthFont(13).foregroundStyle(p.danger).fixedSize(horizontal: false, vertical: true)
             }
         }.padding(.horizontal, 6)
             .task(id: "\(again) \(phase)") { denied = await HealthReminders.status() == .denied }
@@ -541,6 +580,7 @@ struct HealthExportScreen: View {
         let a = core.get("health.appointments.summary", ["id": id])
         let questions = a["questions"].array
         let symptoms = a["symptoms"].array
+        let medicines = a["medications"].array
         let docs = a["documents"].array
         let series = measureSeries(a["measures"].array)
         HealthSheetHost(routeID, parent: { HealthPrepScreen(appointmentID: id) }) {
@@ -551,6 +591,7 @@ struct HealthExportScreen: View {
                     HealthRows {
                         row(key: "q", icon: "list", title: "Domande", sub: questions.isEmpty ? L10n.s("Nessuna domanda") : count(questions.count, "domanda", "domande"), disabled: questions.isEmpty)
                         if !symptoms.isEmpty { row(key: "s", icon: "list", title: "Sintomi", sub: count(symptoms.count, "sintomo", "sintomi")) }
+                        if !medicines.isEmpty { row(key: "f", icon: "list", title: "Farmaci", sub: count(medicines.count, "farmaco", "farmaci")) }
                         ForEach(docs) { d in
                             row(key: "d\(d["id"].int ?? 0)", icon: HealthKinds.documentIcon(kind: "", title: d["text"].str), title: d["text"].str,
                                 sub: d["document_date"].isNull ? L10n.s("Solo nell'elenco") : HealthFmt.long(d["document_date"].string))
@@ -562,7 +603,7 @@ struct HealthExportScreen: View {
                 }
                 if let error { Text(L10n.s(error)).healthFont(13).foregroundStyle(p.danger).padding(.horizontal, 6) }
                 if let failed { HealthRetry(failed: failed) }
-                HealthCTA(title: "Condividi il PDF", icon: "share", top: 2) { export(a, questions, symptoms, docs, series) }
+                HealthCTA(title: "Condividi il PDF", icon: "share", top: 2) { export(a, questions, symptoms, medicines, docs, series) }
                 HealthFoot(text: "Una copia inviata non si può ritirare.")
             }
         }
@@ -581,7 +622,7 @@ struct HealthExportScreen: View {
         return out
     }
 
-    private func count(_ n: Int, _ one: String, _ many: String) -> String { "\(n) \(n == 1 ? one : many)" }
+    private func count(_ n: Int, _ one: String, _ many: String) -> String { "\(n) \(L10n.s(n == 1 ? one : many))" }
 
     private func row(key: String, icon: String, title: String, sub: String, disabled: Bool = false) -> some View {
         let isOn = Binding(get: { !off.contains(key) && !disabled }, set: { if $0 { off.remove(key) } else { off.insert(key) } })
@@ -589,11 +630,12 @@ struct HealthExportScreen: View {
             .disabled(disabled).opacity(disabled ? 0.5 : 1)
     }
 
-    private func export(_ a: J, _ questions: [J], _ symptoms: [J], _ docs: [J], _ series: [Series]) {
+    private func export(_ a: J, _ questions: [J], _ symptoms: [J], _ medicines: [J], _ docs: [J], _ series: [Series]) {
         let page = HealthVisitSummaryPage(
             title: a["title"].str, when: HealthFmt.weekdayTime(a["starts_at"].string), place: a["place"].str,
             questions: off.contains("q") ? [] : questions.map { $0["text"].str },
             symptoms: off.contains("s") ? [] : symptoms.map { $0["text"].str },
+            medicines: off.contains("f") ? [] : medicines.map { $0["text"].str },
             documents: docs.filter { !off.contains("d\($0["id"].int ?? 0)") }.map { ($0["text"].str, $0["document_date"].isNull ? "" : HealthFmt.long($0["document_date"].string)) },
             measures: series.filter { !off.contains("m\($0.kind)") }.map { s in
                 (s.kind == "pressure" ? L10n.s("Pressione annotata") : L10n.s("Peso annotato"), s.points.map { pt in
@@ -648,6 +690,7 @@ struct HealthVisitSummaryPage: View {
     let place: String
     let questions: [String]
     let symptoms: [String]
+    let medicines: [String]
     let documents: [(String, String)]
     let measures: [(String, [String])]
     var body: some View {
@@ -657,6 +700,7 @@ struct HealthVisitSummaryPage: View {
             Text(L10n.s([when, place].filter { !$0.isEmpty }.joined(separator: " · "))).todayFont(14)
             if !questions.isEmpty { block("Domande da fare", questions.map { "☐  \($0)" }) }
             if !symptoms.isEmpty { block("Sintomi da riferire", symptoms.map { "•  \($0)" }) }
+            if !medicines.isEmpty { block("Farmaci", medicines.map { "•  \($0)" }) }
             if !documents.isEmpty { block("Da portare", documents.map { "☐  \($0.0)" + ($0.1.isEmpty ? "" : " · \($0.1)") }) }
             ForEach(Array(measures.enumerated()), id: \.offset) { _, m in block(m.0, m.1) }
             Spacer(minLength: 24)

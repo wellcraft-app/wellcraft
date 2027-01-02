@@ -1,6 +1,6 @@
 # Il file degli aggiornamenti per Windows
 
-L'app lo legge a `https://wellcraft.eu/desk/windows/aggiornamenti.json`. **Non è pubblicato.** Finché manca l'app non dice niente, salvo a chi tocca «Controlla ora».
+L'app lo legge a `https://wellcraft.eu/desk/windows/aggiornamenti.json`. È pubblicato dal 31/12/2026 con la 1.0.0. Se non risponde l'app non dice niente, salvo a chi tocca «Controlla ora». Il programma sta su `https://wellcraft.it/windows/`: su wellcraft.eu lo spazio non bastava.
 
 ## Che cosa c'è dentro
 

@@ -71,7 +71,7 @@ struct FigureView: View {
         .scaleEffect(x: flip ? -1 : 1)
         .aspectRatio(Self.tile, contentMode: .fit)
         .accessibilityElement()
-        .accessibilityLabel(index == nil ? Text("Muscolo: \(L10n.s(muscle))") : Text("Figura: \(L10n.s(label))"))
+        .accessibilityLabel(index == nil ? Text("Muscolo: \(L10n.kind(muscle))") : Text("Figura: \(L10n.s(label))"))
     }
 
     private var levels: [UInt8: Double] {
@@ -164,18 +164,31 @@ extension FigureView {
 struct FigureAngles: View {
     let exercise: J
     @State private var view: String? = CraftLaunch.value("--figure-view")   // argomento solo per le catture
-    @Environment(\.colorScheme) private var scheme
 
     var body: some View {
-        let ink: FigInk = scheme == .dark ? .dark : .light
         let views = FigureStore.shared.figure(named: exercise["name"].str).map { FigureStore.shared.views($0) } ?? []
         VStack(spacing: 10) {
             FigureView(exercise: exercise, animated: true, view: view)
+            FigureAnglePick(views: views, view: $view)
+        }
+    }
+    static func title(_ v: String?) -> String {
+        switch v { case "lato": L10n.s("Di lato"); case "fronte": L10n.s("Di fronte"); case "retro": L10n.s("Da dietro"); default: L10n.s("Tre quarti") }
+    }
+}
+
+/// La fila delle viste di una figura. Se ce n'è una sola non c'è niente da scegliere, e non lascia un vuoto.
+struct FigureAnglePick: View {
+    let views: [String]
+    @Binding var view: String?
+    @Environment(\.colorScheme) private var scheme
+    var body: some View {
+        let ink: FigInk = scheme == .dark ? .dark : .light
             if !views.isEmpty {
                 HStack(spacing: 6) {
                     ForEach([nil] + views.map(Optional.some), id: \.self) { v in
                         Button { view = v } label: {
-                            Text(Self.title(v)).font(.system(.subheadline, weight: v == view ? .semibold : .regular)).lineLimit(1).minimumScaleFactor(0.8)
+                            Text(FigureAngles.title(v)).font(.system(.subheadline, weight: v == view ? .semibold : .regular)).lineLimit(1).minimumScaleFactor(0.8)
                                 .foregroundStyle(v == view ? ink.line : ink.line.opacity(0.72))
                                 .frame(maxWidth: .infinity, minHeight: 44)
                                 .background(Capsule().fill(v == view ? ink.plate : .clear).padding(.vertical, 4))
@@ -187,9 +200,5 @@ struct FigureAngles: View {
                 }
                 .accessibilityElement(children: .contain).accessibilityLabel("Angolo della figura")
             }
-        }
-    }
-    static func title(_ v: String?) -> String {
-        switch v { case "lato": L10n.s("Di lato"); case "fronte": L10n.s("Di fronte"); case "retro": L10n.s("Da dietro"); default: L10n.s("Tre quarti") }
     }
 }

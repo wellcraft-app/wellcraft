@@ -14,7 +14,7 @@ extension LibNum {
     }
 }
 
-private func sessionLetter(_ name: String) -> String { String(name.prefix(1)).uppercased() }
+private func sessionLetter(_ name: String) -> String { String(L10n.s(name).prefix(1)).uppercased() }
 
 /// Valore a destra di una seduta: volume per la forza, distanza per la corsa.
 @MainActor private func sessionValue(_ w: J) -> String? {
@@ -111,7 +111,7 @@ struct LibHistory: View {
                             } label: {
                                 VStack(spacing: 0) {
                                     Text(L10n.s(c.out && !did ? "" : c.n)).taFont(15, did ? .semibold : .regular).foregroundStyle(c.out && !did ? t.sub : t.ink)
-                                    if did { Text(L10n.s(sessionLetter(ws[0]["name"].str) + (ws.count > 1 ? "+" : ""))).taFont(13).foregroundStyle(t.libTrain) }
+                                    if did { Text(sessionLetter(ws[0]["name"].str) + (ws.count > 1 ? "+" : "")).taFont(13).foregroundStyle(t.libTrain) }
                                 }
                                 .frame(maxWidth: .infinity).frame(height: 44)
                                 .background { if did { LibMix(shape: RoundedRectangle(cornerRadius: 13), color: t.libTrain, pct: 0.14, t: t) } }
@@ -159,7 +159,7 @@ struct LibHistory: View {
         var out: [String] = []
         for d in dates {
             guard let w = byDay[d]?.first else { continue }
-            let entry = "\(sessionLetter(w["name"].str)) \(w["name"].str.split(separator: " ").first.map(String.init) ?? "")"
+            let entry = "\(sessionLetter(w["name"].str)) \(L10n.s(w["name"].str).split(separator: " ").first.map(String.init) ?? "")"
             if !out.contains(entry) { out.append(entry) }
         }
         return out
@@ -223,7 +223,7 @@ struct LibWorkoutDetail: View {
                             Text(L10n.s(e["name"].str)).taFont(16, .semibold).tracking(-0.512).padding(.top, 12)
                             LibRows(items: e["sets"].array.filter { $0["done"].bool }.map { s in
                                 let load = s["load_kg"].double
-                                return LibRowItem(id: s["id"].str, lead: AnyView(LibSig(text: s["set_type"].str == "warmup" ? "R" : "\(s["set_index"].int ?? 0)")),
+                                return LibRowItem(id: s["id"].str, lead: AnyView(LibSig(text: s["set_type"].str == "warmup" ? L10n.s("R") : "\(s["set_index"].int ?? 0)")),
                                                   title: "\(load.map { LibNum.kg($0) } ?? "—") × \(s["reps"].int ?? 0)" + (s["per_side"].bool ? L10n.s(" per lato") : ""),
                                                   sub: s["rir"].int.map { "RIR \($0)" }.map { s["set_type"].str == "warmup" ? String(localized: "Riscaldamento · \($0)") : $0 } ?? (s["set_type"].str == "warmup" ? L10n.s("Riscaldamento") : nil),
                                                   chev: true, action: { editing = s })

@@ -1,12 +1,13 @@
 #if os(macOS)
 #if DEBUG
+import UserNotifications
 import SwiftUI
 import AppKit
 
 /// «Da prendere oggi»: `--desk-prendere`. Dati inventati.
 extension MacDeskCheck {
     static func dosesToday() async {
-        dosePlans(); doseFromAlert(); doseDays()
+        dosePlans(); await alertPlans(); doseFromAlert(); doseDays()
         let b = DeskBoards.shared, name = L10n.s("Da prendere oggi"), today = core.today, page = CraftArea.health.rawValue
         func ago(_ n: Int) -> String { MacFmt.shift(today, days: -n) }
         func list() -> [J] { core.get("health.medicines.list", ["today": today]).array }
@@ -109,6 +110,49 @@ extension MacDeskCheck {
         let named = plan([doseMed(7, ["09:00"], name: "Esempiol")], [])
         check("identificativo e dati della notifica: mai il nome", named.first?.body == "Esempiol" && !named.contains { $0.id.contains("Esempiol") || "\($0.info)".contains("Esempiol") })
     }
+    /// Visite, scadenze e Diario: ore di silenzio, letture non riuscite, avvisi rifiutati. Un nucleo finto, niente notifiche vere.
+    private static func alertPlans() async {
+        func at(_ iso: String) -> Date { HealthFmt.date(iso) ?? Date() }
+        func core(_ given: [String: Any], broken: String = "") -> (String, [String: Any]) throws -> J {
+            { cmd, _ in
+                if cmd == broken { throw CoreFailure(code: "store", message: "occupato") }
+                return J(given[cmd] ?? (cmd.hasPrefix("settings.") && cmd != "settings.reminders.list" ? [String: Any]() : [Any]()))
+            }
+        }
+        func when(_ l: [UNNotificationRequest]?) -> [DateComponents] { (l ?? []).compactMap { ($0.trigger as? UNCalendarNotificationTrigger)?.dateComponents } }
+        func health(_ given: [String: Any], _ now: String) -> [String] {
+            when(try? HealthReminders.plan(core(given), now: at(now), marked: [], pending: [])).map { String(format: "%02d %02d:%02d", $0.day ?? 0, $0.hour ?? 0, $0.minute ?? 0) }
+        }
+        let visit: [String: Any] = ["health.appointments.list": [["id": 1, "title": "Visita inventata", "starts_at": "2026-12-05T18:00:00", "reminder_at": "2026-12-05T06:00:00", "place": ""] as [String: Any]]]
+        check("visita: un avviso trattenuto dal silenzio resta", health(visit, "2026-12-05T07:00:00") == ["05 08:00"])
+        check("visita: dopo che è suonato non torna", health(visit, "2026-12-05T08:00:00").isEmpty)
+        let due: [String: Any] = ["settings.all": ["reminders.quiet_to": "10:00"], "health.deadlines.list": [["id": 1, "title": "Scadenza inventata", "due": "2026-12-20", "remind_days": 7] as [String: Any]]]
+        check("scadenza: un avviso trattenuto dal silenzio resta", health(due, "2026-12-13T09:30:00") == ["13 10:00"])
+        for c in ["settings.all", "settings.get", "settings.reminders.list", "health.appointments.list", "health.deadlines.list", "health.medicines.reminders"] {
+            check("una lettura non riuscita non è un piano vuoto: \(c)", (try? HealthReminders.plan(core([:], broken: c), now: at("2026-12-04T12:00:00"), marked: [], pending: [])) == nil)
+        }
+        func more(_ r: [String: Any], _ given: [String: Any] = [:], _ now: String = "2026-12-04T12:00:00") -> [UNNotificationRequest]? {
+            try? MoreReminders.plan(core(given.merging(["settings.reminders.list": [r.merging(["id": 5, "enabled": true, "title": "Diario", "body": ""]) { a, _ in a }]]) { a, _ in a }), now: at(now)) { _ in true }
+        }
+        let monday = when(more(["kind": "mind_journal", "time": "23:00", "weekdays": "1"])).first
+        check("Diario: chiesto lunedì alle 23, con il silenzio suona martedì alle 8", monday?.weekday == 3 && monday?.hour == 8)
+        let sunday = when(more(["kind": "mind_journal", "time": "23:00", "weekdays": "7"])).first, same = when(more(["kind": "mind_journal", "time": "07:00", "weekdays": "1"])).first
+        check("Diario: da domenica a lunedì, e la mattina resta lo stesso giorno", sunday?.weekday == 2 && same?.weekday == 2 && same?.hour == 8)
+        let list: [String: Any] = ["health.appointments.list": [["id": 1, "title": "Visita inventata", "starts_at": "2026-12-11T18:00:00"] as [String: Any]]]
+        let late = more(["kind": "appointment", "time": "23:00", "lead_days": 1], list)
+        check("visita da Impostazioni: spostata al mattino dopo, e dice «Oggi»", when(late).first?.day == 11 && when(late).first?.hour == 8 && late?.first?.content.title.hasPrefix(L10n.s("Oggi")) == true)
+        let evening = more(["kind": "appointment", "time": "20:00", "lead_days": 1], list, "2026-12-10T19:00:00")
+        check("visita da Impostazioni: conta l'ora scelta, non quella della visita", when(evening).first?.day == 10 && when(evening).first?.hour == 20)
+        check("Diario: una lettura non riuscita non è un piano vuoto", (try? MoreReminders.plan(core([:], broken: "settings.reminders.list"), now: Date()) { _ in true }) == nil)
+        struct No: Error {}
+        func ask(_ n: Int) -> UNNotificationRequest { UNNotificationRequest(identifier: "\(n)", content: UNMutableNotificationContent(), trigger: nil) }
+        var seen: [String] = []
+        let done = await MoreReminders.deliver([ask(1), ask(2), ask(3)], pause: 1) { r in
+            seen.append(r.identifier)
+            if r.identifier == "3" || r.identifier == "1" && seen.count == 1 { throw No() }
+        }
+        check("un avviso rifiutato non ferma gli altri e si riprova; si contano gli accettati", done == 2 && seen == ["1", "2", "3", "1", "3"])
+    }
     /// Il giorno di un avviso è quello per cui era scritto, non quello del tocco.
     private static func doseFromAlert() {
         func day(_ m: J, now: Date, delivered: Date, from: String = "23:55", to: String = "07:00", marked: Set<MedicineDose> = []) -> [String] {
@@ -120,6 +164,10 @@ extension MacDeskCheck {
         check("23:30 spostata alle otto: giorno e orario di prima", day(doseMed(1, ["23:30"]), now: doseAt(2026, 12, 7, 10), delivered: doseAt(2026, 12, 8, 8), from: "22:00", to: "08:00") == ["2026-12-07 23:30"])
         check("un giorno solo della settimana, spostata", day(doseMed(1, ["23:30"], [7]), now: doseAt(2026, 12, 7, 10), delivered: doseAt(2026, 12, 14, 8), from: "22:00", to: "08:00") == ["2026-12-13 23:30"])
         check("a data singola, spostata", day(doseMed(1, ["23:30"], ends: "2026-12-20"), now: doseAt(2026, 12, 7, 10), delivered: doseAt(2026, 12, 8, 8), from: "22:00", to: "08:00") == ["2026-12-07 23:30"])
+        check("ultima dose spostata oltre la fine: suona il mattino dopo", day(doseMed(1, ["23:30"], ends: "2026-12-07"), now: doseAt(2026, 12, 7, 10), delivered: doseAt(2026, 12, 8, 8), from: "22:00", to: "08:00") == ["2026-12-07 23:30"])
+        check("ultima dose spostata: anche riaprendo l'app il mattino dopo", day(doseMed(1, ["23:30"], ends: "2026-12-07"), now: doseAt(2026, 12, 8, 7), delivered: doseAt(2026, 12, 8, 8), from: "22:00", to: "08:00") == ["2026-12-07 23:30"])
+        check("dopo l'ultima dose non suona più niente", MedicineAlert.plan([doseMed(1, ["08:30", "23:30"], ends: "2026-12-07")], now: doseAt(2026, 12, 8, 7), from: "22:00", to: "08:00", cal: doseRome()).count == 1
+            && MedicineAlert.plan([doseMed(1, ["08:30", "23:30"], ends: "2026-12-07")], now: doseAt(2026, 12, 8, 9), from: "22:00", to: "08:00", cal: doseRome()).isEmpty)
         for (y, m, d) in [(2027, 3, 28), (2026, 10, 25)] {
             let eve = String(format: "%04d-%02d-%02d 23:30", y, m, d - 1)
             check("notte del cambio dell'ora, \(d)/\(m)", day(doseMed(1, ["23:30"]), now: doseAt(y, m, d - 1, 10), delivered: doseAt(y, m, d, 8), from: "22:00", to: "08:00") == [eve])

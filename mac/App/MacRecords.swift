@@ -74,7 +74,7 @@ private struct RecordCard<Head: View>: View {
             if parts.allSatisfy(\.rows.isEmpty) { DeskEmpty(text: empty, action: (title: first, run: { edit(0) })) } else {
                 head
                 ForEach(parts.filter { !$0.rows.isEmpty }) { p in
-                    if !p.id.isEmpty { Text(L10n.s(p.id)).deskType(.body, .semibold).foregroundStyle(t.sub).accessibilityAddTraits(.isHeader).padding(.top, 16).padding(.bottom, 2) }
+                    if !p.id.isEmpty { Text(L10n.kind(p.id)).deskType(.body, .semibold).foregroundStyle(t.sub).accessibilityAddTraits(.isHeader).padding(.top, 16).padding(.bottom, 2) }
                     ForEach(Array(p.rows.enumerated()), id: \.element.id) { i, r in
                         HealthLine(title: r.title, detail: r.note, first: i == 0) {
                             Text(verbatim: r.side).deskType(.body).foregroundStyle(t.sub).monospacedDigit().lineLimit(2).deskLead(130)
@@ -173,6 +173,7 @@ struct MedicineForm: View {
     @State private var place = MedicineAlert.device
     @State private var off = false
     @State private var loaded = false
+    @State private var unread = false
 
     private static func clock(_ d: Date) -> String { let c = Calendar.current.dateComponents([.hour, .minute], from: d); return String(format: "%02d:%02d", c.hour ?? 0, c.minute ?? 0) }
     private static func clock(_ s: String) -> Date { let p = s.split(separator: ":").compactMap { Int($0) }; return Calendar.current.date(bySettingHour: p.first ?? 8, minute: p.count > 1 ? p[1] : 0, second: 0, of: Date()) ?? Date() }
@@ -186,7 +187,7 @@ struct MedicineForm: View {
     private var open: Bool { status == "current" && !(hasEnd && healthDay.string(from: end) < core.today) }
 
     var body: some View {
-        FormSheet(title: L10n.s(id == 0 ? "Nuovo farmaco o integratore" : "Modifica farmaco o integratore"), canSave: ready, save: save, cancel: close) {
+        FormSheet(title: L10n.s(id == 0 ? "Nuovo farmaco o integratore" : "Modifica farmaco o integratore"), canSave: ready, unread: unread, save: save, cancel: close) {
             Picker("Tipo", selection: $kind) { Text("Farmaco").tag("medicine"); Text("Integratore").tag("supplement") }.deskRow("Tipo", menu: true)
             TextField("Nome", text: $name, prompt: Text("")).deskRow("Nome")
             TextField("Dose", text: $dose, prompt: Text("")).deskRow("Dose")
@@ -261,7 +262,7 @@ struct MedicineForm: View {
     }
     private var said: String {
         let n = name.trimmingCharacters(in: .whitespaces)
-        return show && !n.isEmpty ? String(localized: "La notifica dirà: «\(n)». La può leggere chi vede il tuo schermo.") : L10n.s("La notifica dirà: «Hai un promemoria in WellCraft». Niente nome né dose.")
+        return show && !n.isEmpty ? String(localized: "La notifica dirà: «\(n)». La può leggere chi vede il tuo schermo.") : String(localized: "La notifica dirà solo l’ora: «\(MedicineAlert.title([times.first.map(Self.clock) ?? "08:00"]))». Niente nome né dose.")
     }
     private var quiet: String? {
         let from = core.prefs.str("reminders.quiet_from", "22:00"), to = core.prefs.str("reminders.quiet_to", "08:00")
@@ -273,7 +274,7 @@ struct MedicineForm: View {
         loaded = true
         start = healthDay.date(from: core.today) ?? Date(); end = start
         guard id != 0 else { return }
-        let m = core.get("health.medicines.get", ["id": id, "today": core.today])
+        guard let m = core.opened("health.medicines.get", ["id": id, "today": core.today]) else { unread = true; return }
         kind = m["kind"].str; name = m["name"].str; dose = m["dose"].str; unit = m["unit"].str; taken = m["taken"].str; who = m["prescriber"].str; note = m["note"].str; status = m["status"].str
         // Più giorni con la stessa dose: nel modulo una riga per giorno.
         others = m["other_days"].array.flatMap { o in o["days"].array.compactMap(\.int).map { OtherDay(day: $0, dose: o["dose"].str, taken: o["taken"].str) } }
@@ -311,7 +312,7 @@ struct HealthAboutTile: View {
     @EnvironmentObject private var core: CoreStore
     var body: some View {
         let all = core.get("health.about.list").array
-        let rows = all.map { x in RecordRow(id: x["id"].int ?? 0, title: x["text"].str, note: L10n.s(AboutText.kinds.first { $0.id == x["kind"].str }?.one ?? "Altro"), side: x["date"].str.isEmpty ? "" : AboutText.date(x["date"].str)) }
+        let rows = all.map { x in RecordRow(id: x["id"].int ?? 0, title: x["text"].str, note: L10n.kind(AboutText.kinds.first { $0.id == x["kind"].str }?.one ?? "Altro"), side: x["date"].str.isEmpty ? "" : AboutText.date(x["date"].str)) }
         RecordTile(icon: "person", title: "Su di te", add: "Aggiungi una voce su di te", cell: cell, rows: rows, total: all.count, run: { ask(.about(0)) }, list: { list(.about, nil) })
     }
 }
@@ -339,10 +340,11 @@ struct AboutForm: View {
     @State private var note = ""
     @State private var document = 0
     @State private var loaded = false
+    @State private var unread = false
     var body: some View {
         let docs = core.get("health.documents.list").array
-        FormSheet(title: L10n.s(id == 0 ? "Nuova voce su di te" : "Modifica voce"), canSave: !text.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty, save: save, cancel: close) {
-            Picker("Tipo", selection: $kind) { ForEach(AboutText.kinds, id: \.id) { Text(L10n.s($0.one)).tag($0.id) } }.deskRow("Tipo", menu: true)
+        FormSheet(title: L10n.s(id == 0 ? "Nuova voce su di te" : "Modifica voce"), canSave: !text.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty, unread: unread, save: save, cancel: close) {
+            Picker("Tipo", selection: $kind) { ForEach(AboutText.kinds, id: \.id) { Text(L10n.kind($0.one)).tag($0.id) } }.deskRow("Tipo", menu: true)
             if kind == "family" { Text("Scrivi solo ciò che serve a te, senza nomi di altre persone.").deskType(.note).foregroundStyle(DeskSub()).fixedSize(horizontal: false, vertical: true) }
             TextField("Che cosa", text: $text, prompt: Text(""), axis: .vertical).lineLimit(1...4).deskRow("Che cosa", multiline: true)
             Picker("Data", selection: $how) { Text("Nessuna").tag("none"); Text("Solo l’anno").tag("year"); Text("Mese e anno").tag("month"); Text("Giorno preciso").tag("day") }.deskRow("Data", menu: true)
@@ -368,7 +370,8 @@ struct AboutForm: View {
         guard !loaded else { return }
         loaded = true
         date = healthDay.date(from: core.today) ?? Date()
-        guard id != 0, let x = core.get("health.about.list").array.first(where: { $0["id"].int == id }) else { return }
+        guard id != 0 else { return }
+        guard let x = core.opened("health.about.list", id: id) else { unread = true; return }
         kind = x["kind"].str; text = x["text"].str; note = x["note"].str; document = x["document_id"].int ?? 0
         let d = x["date"].str
         how = d.isEmpty ? "none" : d.count == 4 ? "year" : d.count == 7 ? "month" : "day"
@@ -495,11 +498,12 @@ struct ReadingForm: View {
     @State private var note = ""
     @State private var was = J(nil)
     @State private var loaded = false
+    @State private var unread = false
     private func number(_ v: BodyValue) -> Double? { Fmt.read(values[v.id] ?? "", was: was[v.id].double, digits: 3).flatMap { $0.isFinite && $0 > 0 && $0 <= v.max ? $0 : nil } }
     private func blank(_ v: BodyValue) -> Bool { (values[v.id] ?? "").trimmingCharacters(in: .whitespaces).isEmpty }
     private var ready: Bool { BodyValue.all.contains { !blank($0) } && BodyValue.all.allSatisfy { blank($0) || number($0) != nil } }
     var body: some View {
-        FormSheet(title: L10n.s(id == 0 ? "Nuova rilevazione" : "Modifica rilevazione"), canSave: ready, save: save, cancel: close) {
+        FormSheet(title: L10n.s(id == 0 ? "Nuova rilevazione" : "Modifica rilevazione"), canSave: ready, unread: unread, save: save, cancel: close) {
             DatePicker("Data", selection: $date, in: ...Date(), displayedComponents: .date).deskRow("Data")
             TextField("Metodo o apparecchio", text: $method, prompt: Text("")).deskRow("Metodo o apparecchio")
             Text("Scrivi solo i valori che hai. Il peso e la percentuale di massa grassa finiscono anche fra le tue misure.").deskType(.note).foregroundStyle(DeskSub()).fixedSize(horizontal: false, vertical: true)
@@ -516,7 +520,8 @@ struct ReadingForm: View {
         guard !loaded else { return }
         loaded = true
         date = min(healthDay.date(from: core.today) ?? Date(), Date())
-        guard id != 0, let r = core.get("health.composition.list").array.first(where: { $0["id"].int == id }) else { return }
+        guard id != 0 else { return }
+        guard let r = core.opened("health.composition.list", id: id) else { unread = true; return }
         was = r; method = r["method"].str; note = r["note"].str; date = healthDay.date(from: r["date"].str) ?? date
         for v in BodyValue.all { if let x = r[v.id].double { values[v.id] = Fmt.typed(x, digits: 3) } }
     }

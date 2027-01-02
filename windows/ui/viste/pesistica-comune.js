@@ -2,8 +2,8 @@
 // (mac/App/MacExercises.swift, MacProgress.swift, MacStrength.swift, MacDataCards.swift).
 import { html, useEffect, useState } from "../terze/preact-htm.js";
 import { get, scrivi, impostazione, imposta } from "../nucleo.js";
-import { s, f } from "../lingua.js";
-import { oggi, distanza, sposta, dataMedia, dataCorta, formatta, n, kg, numero, scritto, quanti } from "../formati.js";
+import { italiano, s, f } from "../lingua.js";
+import { oggi, distanza, sposta, dataMedia, dataCorta, formatta, n, kg, numero, aNumero, fuori, scritto, quanti } from "../formati.js";
 import { Tasto, Vuoto, Campo, Modulo, Testo, Numero, Comandi, Spunta, Glifo, useBozza, useLarga } from "../componenti.js";
 import { Testata } from "../bacheca.js";
 import { Guardia } from "../guardia.js";
@@ -74,11 +74,11 @@ export function TastoPeso({ id, fai, tipo = "collega" }) {
 export function FoglioPeso({ esercizio, chiudi }) {
   const p = get("training.progression.get", { exercise_id: esercizio }), [nuovo, setNuovo] = useState(null), [motivo, setMotivo] = useState(s("Calibrazione")), ora = p?.load_kg;
   useEffect(() => { if (p !== undefined && nuovo === null) setNuovo(scritto(ora ?? 0)); }, [p]);
-  const v = numero(nuovo, ora) ?? 0, ok = v > 0 && motivo.trim();
+  const v = numero(nuovo, ora) ?? 0, ok = v > 0 && v <= 1000 && motivo.trim();
   useBozza([nuovo, motivo], nuovo !== null);
   const salva = async (e) => { e?.preventDefault(); if (ok && (await scrivi("training.load_changes.set", { exercise_id: esercizio, to_kg: v, reason: motivo }))) chiudi(); };
   return html`<form class="foglio-peso" onSubmit=${salva}><h2 class="grande">${s("Aggiorna il peso in scheda")}</h2>${ora != null && html`<p class="cifre">${v > 0 && v !== ora ? f("Da %@ a %@", kg(ora), kg(v)) : f("Ora in scheda: %@", kg(ora))}</p>`}
-    <${Modulo}><${Campo} titolo="Nuovo carico (kg)"><${Testo} inputmode="decimal" valore=${nuovo} cambia=${setNuovo} /><//><${Campo} titolo="Motivo"><${Testo} valore=${motivo} cambia=${setMotivo} /><//><//>
+    <${Modulo}><${Campo} titolo="Nuovo carico (kg)"><${Testo} inputmode="decimal" aria-invalid=${fuori(nuovo, 1000)} valore=${nuovo} cambia=${setNuovo} /><//><${Campo} titolo="Motivo"><${Testo} valore=${motivo} cambia=${setMotivo} /><//><//>
     <${Comandi}><${Tasto} onClick=${chiudi}>Annulla<//><button type="submit" class="tasto primario" disabled=${!ok}>${s("Salva")}</button><//></form>`;
 }
 
@@ -89,22 +89,31 @@ export function leggiDischi(t) {
   t = String(t ?? ""); const larghi = /[;\s]/.test(t), pezzi = larghi ? t.split(/[;\s]+/).map((x) => x.replace(/^,+|,+$/g, "").replaceAll(",", ".")) : t.split(",");
   return [...new Set(pezzi.filter(Boolean).map(Number).filter((x) => x > 0 && x <= 100))].sort((a, b) => b - a);
 }
+/** Ciò che si scrive nel campo. Una virgola sola fra due cifre, senza spazi, in italiano è un decimale: «2,5» è un disco. Se ne verrebbe un peso che nessun
+ *  disco ha («20,10»), separa. Nel testo salvato, invece, la virgola separa sempre. */
+export function dischiScritti(t) {
+  const x = String(t ?? "").trim(), solo = italiano && /^\d+,\d+$/.test(x) ? +x.replace(",", ".") : null;
+  return leggiDischi(solo !== null && Number.isInteger(solo * 8) ? String(solo) : x);
+}
 export const mostraDischi = (l) => l.map((x) => n(x, 3)).join("; ");
 export const dischiSalvati = () => leggiDischi(impostazione("training.plates", "") || DISCHI);
+/** Un'impostazione salvata è un numero col punto o con la virgola, mai con le migliaia. */
+const salvata = (k, base) => { const x = parseFloat(String(impostazione(k, "")).replace(",", ".")); return Number.isFinite(x) ? x : +base; };
 /** Un campo che si salva con Invio o uscendo; vuoto o uguale al predefinito torna quello del nucleo. */
-export function CampoImpostazione({ chiave, base, nome }) {
-  const vale = impostazione(chiave, "") || base, [v, set] = useState(null);
-  const salva = () => { if (v === null) return; if (v !== vale) { if (!v || v === base) scrivi("settings.delete", { key: chiave }); else imposta(chiave, v); } set(null); };
-  return html`<input type="text" class="valore-impostazione" aria-label=${s(nome)} value=${v ?? vale} onInput=${(e) => set(e.currentTarget.value)} onBlur=${salva} onKeyDown=${(e) => { if (e.key === "Enter") { e.preventDefault(); salva(); } }} />`;
+export function CampoImpostazione({ chiave, base, nome, massimo }) {
+  const ora = salvata(chiave, base), vale = scritto(ora, 3), [v, set] = useState(null), x = v === null ? ora : aNumero(v), male = v !== null && !!fuori(v, massimo);   // non un confronto con `x`: per JavaScript null >= 0
+  // Fuori dai limiti resta com'è scritto, segnato: non si salva e non si corregge da solo.
+  const salva = () => { if (v === null || male) return; if (v !== vale) { if (x === null || x === +base) scrivi("settings.delete", { key: chiave }); else imposta(chiave, String(x)); } set(null); };
+  return html`<input type="text" class="valore-impostazione" aria-label=${s(nome)} aria-invalid=${male ? "true" : null} value=${v ?? vale} onInput=${(e) => set(e.currentTarget.value)} onBlur=${salva} onKeyDown=${(e) => { if (e.key === "Enter") { e.preventDefault(); salva(); } }} />`;
 }
 export function CampoDischi() {
   const vale = dischiSalvati(), [t, set] = useState(null);
-  const salva = () => { if (t === null) return; const l = leggiDischi(t); if (l.length && l.join() !== vale.join()) { if (l.join() === DISCHI) scrivi("settings.delete", { key: "training.plates" }); else imposta("training.plates", l.join()); } set(null); };
+  const salva = () => { if (t === null) return; const l = dischiScritti(t); if (l.length && l.join() !== vale.join()) { if (l.join() === DISCHI) scrivi("settings.delete", { key: "training.plates" }); else imposta("training.plates", l.join()); } set(null); };
   return html`<input type="text" class="campo-dischi" aria-label=${s("Dischi (kg)")} title=${s("Per esempio 20; 10; 2,5")} value=${t ?? mostraDischi(vale)} onInput=${(e) => set(e.currentTarget.value)} onBlur=${salva} onKeyDown=${(e) => { if (e.key === "Enter") { e.preventDefault(); salva(); } }} />`;
 }
 /** Dischi per lato: il conto lo fa il nucleo, qui si scrive il peso totale. */
 export function ProvaDischi() {
-  const [t, set] = useState("60"), tot = numero(t) ?? 0, asta = numero(impostazione("training.bar_kg", "")) ?? 20, propri = leggiDischi(impostazione("training.plates", ""));
+  const [t, set] = useState("60"), tot = numero(t) ?? 0, asta = salvata("training.bar_kg", 20), propri = leggiDischi(impostazione("training.plates", ""));
   const r = tot > asta ? get("training.plates", { total: tot, bar: asta, ...(propri.length ? { available: propri } : {}) }) : null, lato = r?.per_side ?? [];
   return html`<section class="pila"><h2 class="corpo-testo">${s("Quali dischi mettere")}</h2><div class="riga-campo"><span>${s("Carico totale")}</span><${Numero} valore=${t} cambia=${set} unita="kg" aria-label=${s("Carico totale")} /></div>
     ${r === undefined ? null : !r ? html`<small>${s("Il carico deve superare il peso del bilanciere.")}</small>` : html`<b class="titolo-riga cifre">${lato.length ? `${s("Per lato: ")}${lato.map((x) => n(x, 2)).join(" + ")} kg` : s("Solo il bilanciere.")}</b>${r.remainder > .001 && html`<small>${f("Restano %@ kg non coperti dai dischi.", n(r.remainder, 2))}</small>`}`}</section>`;
@@ -114,8 +123,8 @@ export const Attrezzi = () => html`<section class="pila"><h2 class="corpo-testo"
 /** Attrezzi, bilanciere, dischi e recupero di base. */
 export function FoglioPalestra({ chiudi }) {
   return html`<div class="foglio-palestra"><h2 class="grande">${s("La mia palestra")}</h2>
-    <div class="riga-campo"><span>${s("Recupero di base (s)")}</span><${CampoImpostazione} chiave="training.rest_s" base="90" nome="Recupero di base (s)" /></div>
-    <div class="riga-campo"><span>${s("Peso del bilanciere (kg)")}</span><${CampoImpostazione} chiave="training.bar_kg" base="20" nome="Peso del bilanciere (kg)" /></div>
+    <div class="riga-campo"><span>${s("Recupero di base (s)")}</span><${CampoImpostazione} chiave="training.rest_s" base="90" massimo=${3600} nome="Recupero di base (s)" /></div>
+    <div class="riga-campo"><span>${s("Peso del bilanciere (kg)")}</span><${CampoImpostazione} chiave="training.bar_kg" base="20" massimo=${100} nome="Peso del bilanciere (kg)" /></div>
     <div class="riga-campo"><span>${s("Dischi (kg)")}</span><${CampoDischi} /></div><hr /><${ProvaDischi} /><hr /><${Attrezzi} />
     <${Comandi}><${Tasto} tipo="primario" onClick=${chiudi}>Chiudi<//><//></div>`;
 }

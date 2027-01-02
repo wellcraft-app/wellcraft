@@ -157,17 +157,24 @@ struct AssistantChat: Codable, Identifiable, Equatable {
     var kind: AssistantKind { pick.kind }
     /// Le aree entrate qui rileggendo un'altra conversazione: chi rilegge questa deve poter leggere anche quelle.
     var carried: Set<String>?
+    /// Il testo e gli allegati non ancora inviati.
+    var draft: String?
+    var unsent: [AssistantFile]?
+    /// Come si chiama nell'elenco. `title` è ciò che legge anche l'IA: lì la bozza non c'è.
+    var label: String { title.isEmpty ? messages.isEmpty ? draft.map { String(localized: "Bozza: \($0)") } ?? L10n.s("Solo allegati") : L10n.s("Solo allegati") : title }
     var session: String? { known[pick.kind.rawValue]?.session }
     var title: String { name ?? messages.first { $0.author == .person }?.text ?? "" }
 
     init(page: AssistantPage, pick: AssistantPick) { self.page = page; self.pick = pick }
-    private enum Key: String, CodingKey { case id, page, pick, name, known, updated, messages, kind, session, carried }
+    private enum Key: String, CodingKey { case id, page, pick, name, known, updated, messages, kind, session, carried, draft, unsent }
     /// Le conversazioni di prima avevano un programma solo e una sola sessione.
     init(from d: Decoder) throws {
         let c = try d.container(keyedBy: Key.self)
         id = try c.decode(UUID.self, forKey: .id); page = try c.decode(AssistantPage.self, forKey: .page)
         updated = try c.decode(Date.self, forKey: .updated); messages = try c.decode([AssistantMessage].self, forKey: .messages)
         name = try c.decodeIfPresent(String.self, forKey: .name)
+        carried = try c.decodeIfPresent(Set<String>.self, forKey: .carried)
+        draft = try c.decodeIfPresent(String.self, forKey: .draft); unsent = try c.decodeIfPresent([AssistantFile].self, forKey: .unsent)
         if let p = try c.decodeIfPresent(AssistantPick.self, forKey: .pick) { pick = p; known = try c.decodeIfPresent([String: Known].self, forKey: .known) ?? [:] }
         else {
             let k = try c.decode(AssistantKind.self, forKey: .kind)
@@ -179,12 +186,13 @@ struct AssistantChat: Codable, Identifiable, Equatable {
         var c = e.container(keyedBy: Key.self)
         try c.encode(id, forKey: .id); try c.encode(page, forKey: .page); try c.encode(pick, forKey: .pick); try c.encodeIfPresent(name, forKey: .name)
         try c.encode(known, forKey: .known); try c.encode(updated, forKey: .updated); try c.encode(messages, forKey: .messages); try c.encodeIfPresent(carried, forKey: .carried)
+        try c.encodeIfPresent(draft, forKey: .draft); try c.encodeIfPresent(unsent, forKey: .unsent)
     }
 }
 
 /// I file delle conversazioni: `Conversazioni IA/<id>.json`, leggibili solo dall'utente, e una cartella vuota per il programma.
 enum AssistantStore {
-    static func root(_ database: String) -> URL { URL(fileURLWithPath: database).deletingLastPathComponent().appendingPathComponent("Conversazioni IA", isDirectory: true) }
+    static func root(_ database: String) -> URL { URL(fileURLWithPath: database).deletingLastPathComponent().appendingPathComponent(DataFiles.talks, isDirectory: true) }
     /// Il percorso senza collegamenti simbolici, come lo vede un programma avviato lì dentro. Va chiesto finché la cartella esiste.
     static func real(_ u: URL) -> URL {
         guard let p = realpath(u.path, nil) else { return u }
@@ -199,20 +207,33 @@ enum AssistantStore {
     }
     private static func file(_ root: URL, _ id: UUID) -> URL { root.appendingPathComponent(id.uuidString + ".json") }
 
-    static func load(_ root: URL) -> [AssistantChat] {
+    /// Tutte quelle che si leggono sul disco, anche due copie della stessa.
+    private static func copies(_ root: URL) -> [AssistantChat] {
         let files = (try? FileManager.default.contentsOfDirectory(at: root, includingPropertiesForKeys: nil)) ?? []
-        return files.filter { $0.pathExtension == "json" }.compactMap { (try? Data(contentsOf: $0)).flatMap { try? JSONDecoder().decode(AssistantChat.self, from: $0) } }.sorted { $0.updated > $1.updated }
+        return files.filter { $0.pathExtension == "json" }.compactMap { (try? Data(contentsOf: $0)).flatMap { try? JSONDecoder().decode(AssistantChat.self, from: $0) } }
     }
-    static func save(_ c: AssistantChat, _ root: URL) {
-        guard (try? folder(root, c.id)) != nil, let d = try? JSONEncoder().encode(c) else { return }
-        let u = file(root, c.id)
-        try? d.write(to: u, options: .atomic)
-        try? FileManager.default.setAttributes([.posixPermissions: 0o600], ofItemAtPath: u.path)
+    static func load(_ root: URL) -> [AssistantChat] {
+        copies(root).sorted { $0.updated > $1.updated }
+            // Due copie dello stesso file, per esempio dopo un ripristino: vale la più recente.
+            .reduce(into: []) { out, c in if !out.contains(where: { $0.id == c.id }) { out.append(c) } }
     }
-    /// All'avvio: via gli allegati scelti e mai mandati.
+    /// Le conversazioni che l'ultima volta non si sono scritte: il file su disco è più vecchio dei loro allegati.
+    static let unsaved = "assistant.unsaved"
+    /// Falso se non si è scritta.
+    @discardableResult static func save(_ c: AssistantChat, _ root: URL) -> Bool {
+        let u = file(root, c.id), ok = (try? folder(root, c.id)) != nil && (try? JSONEncoder().encode(c).write(to: u, options: .atomic)) != nil
+        if ok { try? FileManager.default.setAttributes([.posixPermissions: 0o600], ofItemAtPath: u.path) }
+        let d = UserDefaults.standard, was = d.stringArray(forKey: unsaved) ?? [], now = was.filter { $0 != c.id.uuidString } + (ok ? [] : [c.id.uuidString])
+        if now != was { if now.isEmpty { d.removeObject(forKey: unsaved) } else { d.set(now, forKey: unsaved) } }
+        return ok
+    }
+    /// All'avvio: via gli allegati scelti e mai mandati. Di due copie della stessa conversazione contano gli allegati di tutte e due: `load` ne dà una sola.
     static func tidy(_ root: URL, _ chats: [AssistantChat]) {
-        let kept = Dictionary(uniqueKeysWithValues: chats.map { ($0.id.uuidString, Set($0.messages.flatMap { $0.files ?? [] }.map(\.stored))) })
+        let kept = Dictionary((chats + copies(root)).map { ($0.id.uuidString, Set(($0.messages.flatMap { $0.files ?? [] } + ($0.unsent ?? [])).map(\.stored))) }, uniquingKeysWith: { $0.union($1) })
+        // Di una che non si è riusciti a scrivere gli allegati restano: il file su disco non li conosce.
+        let waiting = Set(UserDefaults.standard.stringArray(forKey: unsaved) ?? [])
         for u in (try? FileManager.default.contentsOfDirectory(at: root, includingPropertiesForKeys: [.isDirectoryKey])) ?? [] where (try? u.resourceValues(forKeys: [.isDirectoryKey]))?.isDirectory == true && UUID(uuidString: u.lastPathComponent) != nil {
+            if waiting.contains(u.lastPathComponent) { continue }
             guard let used = kept[u.lastPathComponent] else {
                 // La conversazione c'è ma non si legge: i suoi allegati restano, finché non la si recupera o non la si elimina.
                 if FileManager.default.fileExists(atPath: root.appendingPathComponent(u.lastPathComponent + ".json").path) { continue }
@@ -221,7 +242,11 @@ enum AssistantStore {
         }
     }
     static func remove(_ id: UUID, _ root: URL) throws {
-        for u in [file(root, id), root.appendingPathComponent(id.uuidString)] where FileManager.default.fileExists(atPath: u.path) { try FileManager.default.removeItem(at: u) }
+        // Anche le copie con un altro nome («… copia.json»): altrimenti la conversazione eliminata tornerebbe.
+        let twins = ((try? FileManager.default.contentsOfDirectory(at: root, includingPropertiesForKeys: nil)) ?? []).filter { u in
+            u.pathExtension == "json" && UUID(uuidString: u.deletingPathExtension().lastPathComponent) == nil && (try? Data(contentsOf: u)).flatMap { try? JSONDecoder().decode(AssistantChat.self, from: $0) }?.id == id
+        }
+        for u in twins + [file(root, id), root.appendingPathComponent(id.uuidString)] where FileManager.default.fileExists(atPath: u.path) { try FileManager.default.removeItem(at: u) }
     }
 }
 
@@ -286,9 +311,10 @@ enum AssistantStore {
     /// Quanto si racconta a un programma che non c'era: circa 15.000 parole-pezzo, i messaggi più recenti per primi.
     static let most = 60_000, each = 8_000
     /// Ciò che un programma non ha sentito: perché è appena arrivato, o perché ha perso la conversazione. `left`: quanti messaggi restano fuori.
-    static func recap(_ messages: ArraySlice<AssistantMessage>) -> (text: String, left: Int) {
+    /// `files`: gli allegati dei soli messaggi raccontati. Quelli di un messaggio rimasto fuori non partono.
+    static func recap(_ messages: ArraySlice<AssistantMessage>) -> (text: String, left: Int, files: [AssistantFile]) {
         let said = messages.filter { $0.author != .line && $0.pair?.decided != true && !($0.text.isEmpty && $0.card == nil && $0.pair == nil && ($0.files ?? []).isEmpty) }
-        guard !said.isEmpty else { return ("", 0) }
+        guard !said.isEmpty else { return ("", 0, []) }
         var lines: [String] = [], size = 0
         for m in said.reversed() {
             var l = m.author == .person ? "Persona: " : "Risposta\(m.by.map { " di \($0.label)" } ?? ""): "
@@ -301,7 +327,7 @@ enum AssistantStore {
             lines.append(l)
         }
         let left = said.count - lines.count
-        return ("[WellCraft: la conversazione riprende da qui. Finora\(left > 0 ? ", tolti i primi \(left) messaggi" : ""):\n\(lines.reversed().joined(separator: "\n"))\nFine. Il messaggio di adesso è:]\n\n", left)
+        return ("[WellCraft: la conversazione riprende da qui. Finora\(left > 0 ? ", tolti i primi \(left) messaggi" : ""):\n\(lines.reversed().joined(separator: "\n"))\nFine. Il messaggio di adesso è:]\n\n", left, said.suffix(lines.count).flatMap { $0.files ?? [] })
     }
 }
 

@@ -14,7 +14,7 @@ pub fn clear(root: &Path) -> bool {
         std::fs::read_dir(&dir).into_iter().flatten().flatten().fold(ok, |ok, e| {
             let p = e.path();
             let done = if e.file_type().is_ok_and(|t| t.is_dir()) { std::fs::remove_dir_all(&p) } else { std::fs::remove_file(&p) };
-            (done.is_ok() || !p.exists()) && ok
+            crate::files::gone(done) && ok
         })
     })
 }

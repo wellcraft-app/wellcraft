@@ -15,7 +15,7 @@ struct CEDayTabs: View {
             HStack(spacing: TAMeasure.gap) {
                 ForEach(Array(draft.days.enumerated()), id: \.element.id) { i, d in
                     let on = d.id == draft.open || (i == 0 && !draft.days.contains { $0.id == draft.open })
-                    LibChip(text: d.isRest ? d.name : "\(i + 1) · \(d.name)", on: on) { CraftMotion.run { draft.open = d.id } }
+                    LibChip(text: d.isRest ? L10n.s(d.name) : "\(i + 1) · \(L10n.s(d.name))", on: on) { CraftMotion.run { draft.open = d.id } }
                 }
                 Menu {
                     Button("Una seduta", action: addDay)
@@ -106,7 +106,7 @@ struct CEDay: View {
 
     private var subtitle: String {
         if day.isRest { return "Riposo" }
-        var s = "\(day.totalSets) serie"
+        var s = String(localized: "\(day.totalSets) serie")
         if let m = checked["estimated_min"].int, m > 0 { s += String(localized: " · circa \(m) min") }
         if let g = day.gym { s += " · \(g)" }
         return s
@@ -169,7 +169,7 @@ struct CEDay: View {
                 VStack(alignment: .leading, spacing: 0) {
                     Text(L10n.s(e.name)).taFont(16, .semibold).fixedSize(horizontal: false, vertical: true)
                     if !e.note.isEmpty { Text(L10n.s(e.note)).taFont(14).fixedSize(horizontal: false, vertical: true) }
-                    Text(L10n.s([e.muscle, e.loadKg.map { LibNum.kg($0) }, sup.map { String(localized: "superserie \($0)") }].compactMap { $0 }.filter { !$0.isEmpty }.joined(separator: " · "))).taFont(13).foregroundStyle(t.sub)
+                    Text(L10n.s([L10n.kind(e.muscle), e.loadKg.map { LibNum.kg($0) }, sup.map { String(localized: "superserie \($0)") }].compactMap { $0 }.filter { !$0.isEmpty }.joined(separator: " · "))).taFont(13).foregroundStyle(t.sub)
                 }.frame(maxWidth: .infinity, alignment: .leading)
                 Button { edit(e.id) } label: { CraftIcon(name: "pencil", size: 18).foregroundStyle(t.sub).frame(width: 44, height: 44).contentShape(Rectangle()) }
                     .buttonStyle(TAPressStyle()).accessibilityLabel("Modifica \(L10n.s(e.name))")
@@ -359,7 +359,7 @@ struct CESettings: View {
                 LibCard(pad: libTight) {
                     CKLines(count: draft.days.count) { i in
                         HStack(spacing: 4) {
-                            Text("\(i + 1) · \(draft.days[i].name)").taFont(15, .semibold).frame(maxWidth: .infinity, alignment: .leading)
+                            Text("\(i + 1) · \(L10n.s(draft.days[i].name))").taFont(15, .semibold).frame(maxWidth: .infinity, alignment: .leading)
                             arrow("Sposta prima", -90, i, -1, t)
                             arrow("Sposta dopo", 90, i, 1, t)
                         }.frame(minHeight: 52)
@@ -386,6 +386,6 @@ struct CESettings: View {
         let off = !draft.days.indices.contains(i + by)
         return Button { CraftMotion.run { libMove(&draft.days, i, by: by) } } label: {
             CraftIcon(name: "right", size: 18).rotationEffect(.degrees(deg)).frame(width: 44, height: 44).contentShape(Rectangle())
-        }.buttonStyle(TAPressStyle()).disabled(off).opacity(off ? 0.3 : 1).accessibilityLabel("\(L10n.s(label)): \(draft.days[i].name)")
+        }.buttonStyle(TAPressStyle()).disabled(off).opacity(off ? 0.3 : 1).accessibilityLabel("\(L10n.s(label)): \(L10n.s(draft.days[i].name))")
     }
 }

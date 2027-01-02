@@ -1,8 +1,8 @@
 // Il primo avvio: la lingua prima di tutto e la guida che chiede una scelta.
 import { test } from "node:test"; import assert from "node:assert/strict";
 import { pagina } from "./dom-finto.mjs";
-let kcal = null, avvisi = []; const valori = {}, scritte = (k) => valori[k] ?? null;
-const p = pagina({ "settings.get": ({ key }) => ({ value: scritte(key) }), "settings.set": ({ key, value }) => { valori[key] = value; return {}; }, "privacy.get": () => ({ choices: [] }), "settings.reminders.list": () => avvisi.map((r) => ({ ...r })), "settings.reminders.get": ({ id }) => ({ ...avvisi.find((r) => r.id === id) }), "settings.reminders.save": (a) => { const v = avvisi.find((r) => r.id === a.id), x = { weekdays: null, body: null, lead_days: null, ...a, enabled: a.enabled ? 1 : 0 }; if (v) Object.assign(v, x); else avvisi.push({ ...x, id: avvisi.length + 1 }); return {}; }, "nutrition.goals.get": () => ({ kcal }), "nutrition.water.day": () => ({ goal_ml: 0 }), "nutrition.fast.get": () => ({ enabled: false }), "training.run.map.get": () => ({ enabled: false }) });
+let kcal = null, avvisi = [], rotto = false, aspetta = null; const valori = {}, scritte = (k) => valori[k] ?? null;
+const p = pagina({ "settings.get": ({ key }) => ({ value: scritte(key) }), "settings.set": ({ key, value }) => { valori[key] = value; return {}; }, "privacy.get": () => ({ choices: [] }), "settings.reminders.list": () => avvisi.map((r) => ({ ...r })), "settings.reminders.get": async ({ id }) => (await aspetta, { ...avvisi.find((r) => r.id === id) }), "settings.reminders.save": (a) => { if (rotto) throw new Error("Disco pieno"); const v = avvisi.find((r) => r.id === a.id), x = { weekdays: null, body: null, lead_days: null, ...a, enabled: a.enabled ? 1 : 0 }; if (v) Object.assign(v, x); else avvisi.push({ ...x, id: avvisi.length + 1 }); return {}; }, "nutrition.goals.get": () => ({ kcal }), "nutrition.water.day": () => ({ goal_ml: 0 }), "nutrition.fast.get": () => ({ enabled: false }), "training.run.map.get": () => ({ enabled: false }) });
 const { html, render, useReducer } = await import("../../ui/terze/preact-htm.js"), { aggiorna, alDisegno, imposta } = await import("../../ui/nucleo.js");
 const { PrimaLingua } = await import("../../ui/viste/benvenuto.js"), G = await import("../../ui/viste/benvenuto-guida.js");
 const testo = () => p.radice.textContent, premi = async (t) => { const n = p.trova(t); assert.ok(n, `manca «${t}» in: ${testo().slice(0, 300)}`); await n.gesto("click"); await p.quieto(); };
@@ -42,7 +42,25 @@ test("di un promemoria salvato cambia solo l'ora, e ogni riga ha la sua", async 
   assert.deepEqual(avvisi.map((r) => ({ ...r, enabled: +r.enabled })), [a, { ...b, time: "06:45" }, { ...m, time: "22:10" }]);
   await gira("Un momento per te", false); assert.deepEqual(avvisi[2], { ...m, time: "22:10", enabled: 0 });
 });
+test("il promemoria del Diario acceso qui suona qui, anche se prima era del telefono", async () => {
+  await passoAvvisi([{ id: 3, kind: "mind_time", title: "WellCraft", time: "21:00", weekdays: "", enabled: 0, body: "neutro", lead_days: 2 }]); await gira("Un momento per te", true); assert.deepEqual([avvisi[0].lead_days, +avvisi[0].enabled], [1, 1]);
+});
 test("un'ora lasciata a metà torna quella di prima; ora e interruttore di seguito valgono tutti e due", async () => {
   await passoAvvisi([{ id: 1, kind: "nutrition", title: "Pasti", time: "13:00", weekdays: null, enabled: 0, body: null, lead_days: null }]); await scrivi("Pasti", ""); assert.equal(p.trova("Ora, Pasti").value, "13:00"); assert.equal(p.quante("settings.reminders.save"), 0);
   const x = p.trova("Ora, Pasti"), l = leva("Pasti"); x.scrive("12:20"); x.gesto("blur"); l.checked = true; l.gesto("change"); await p.quieto(120); assert.equal(avvisi[0].time, "12:20"); assert.equal(avvisi[0].enabled, 1);
+});
+
+// Chiudere la finestra con un'ora appena cambiata. `esci` qui segna che cosa c'era nell'archivio nel momento della chiusura.
+const { chiusura } = await import("../../ui/chiusura.js");
+const chiude = async (fai) => { const era = chiusura.esci, usciti = []; chiusura.mostrata = true; chiusura.esci = () => { usciti.push(avvisi[0].time); }; try { await fai(usciti); } finally { chiusura.esci = era; chiusura.mostrata = false; chiusura.resta(); document.activeElement = null; rotto = false; aspetta = null; } };
+const pasti = () => passoAvvisi([{ id: 1, kind: "nutrition", title: "Pasti", time: "13:00", weekdays: null, enabled: 1, body: null, lead_days: null }]);
+test("chiudendo si aspetta l'ora ancora nel campo, e quella che si salva uscendo", async () => {
+  await pasti(); await chiude(async (usciti) => { const x = p.trova("Ora, Pasti"); x.scrive("12:20"); await chiusura.chiudi(); assert.deepEqual(usciti, ["12:20"]); });
+  await pasti(); await chiude(async (usciti) => { const x = p.trova("Ora, Pasti"); document.activeElement = { blur: () => x.gesto("blur") }; aspetta = new Promise((f) => setTimeout(f, 60)); x.scrive("12:30"); await chiusura.chiudi(); assert.deepEqual(usciti, ["12:30"]); assert.equal(p.quante("settings.reminders.save"), 1); });
+});
+test("se l'ora non si salva la finestra resta, e «Riprova» la salva prima di chiudere", async () => {
+  await pasti(); await chiude(async (usciti) => {
+    const x = p.trova("Ora, Pasti"); document.activeElement = { blur: () => x.gesto("blur") }; rotto = true; x.scrive("12:40"); await chiusura.chiudi(); await p.quieto(); assert.deepEqual(usciti, []); assert.ok(chiusura.domanda?.riprova); assert.equal(p.trova("Ora, Pasti").value, "12:40");
+    rotto = false; await chiusura.riprova(); assert.deepEqual(usciti, ["12:40"]);
+  });
 });

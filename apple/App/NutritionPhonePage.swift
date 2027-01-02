@@ -95,7 +95,7 @@ struct NutritionPhonePage: View {
 
     private func saveWaterGoal() {
         let text = waterText.trimmingCharacters(in: .whitespaces)
-        guard let ml = text.isEmpty ? 0 : Double(text) else { waterWrong = true; return }
+        guard let ml = text.isEmpty ? 0 : Fmt.plain(text) else { waterWrong = true; return }
         core.perform("nutrition.water.set_goal", ["ml": ml])
     }
 
@@ -201,7 +201,7 @@ private struct NutritionWeightSheet: View {
                 Text(today == nil ? L10n.s("Peso di oggi") : L10n.s("Correggi il peso di oggi")).todayFont(22, .semibold).tracking(-0.4)
                     .fixedSize(horizontal: false, vertical: true).accessibilityAddTraits(.isHeader)
                 Spacer()
-                Button("Chiudi", action: close).buttonStyle(.plain).todayFont(15, .semibold).frame(minHeight: 44)
+                LeaveButton(close: close).buttonStyle(.plain).todayFont(15, .semibold).frame(minHeight: 44)
             }
             HStack(spacing: 10) {
                 TextField("Peso in chilogrammi", text: $text, prompt: Text(verbatim: "")).textFieldStyle(.plain).todayFont(17).keyboardType(.decimalPad).focused($typing)
@@ -216,7 +216,7 @@ private struct NutritionWeightSheet: View {
             Spacer(minLength: 0)
         }
         .padding(24).foregroundStyle(t.ink).background(t.surface.ignoresSafeArea())
-        .presentationDetents([.medium, .large])
+        .presentationDetents([.medium, .large]).leaveAsks(text)
         .onAppear { if let today { text = Fmt.typed(today.kg, digits: 1) }; typing = true }
     }
     private var empty: Bool { text.trimmingCharacters(in: .whitespaces).isEmpty }

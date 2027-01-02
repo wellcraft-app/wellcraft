@@ -3,13 +3,14 @@ import { html, useEffect, useRef, useState } from "../terze/preact-htm.js";
 import { get, scrivi, prova, sistema, nellApp, accesa, mostraErrore } from "../nucleo.js";
 import { ritorno } from "../nav.js";
 import { s, f } from "../lingua.js";
-import { oggi, dataAnno, dataBreve, formatta, n, numero } from "../formati.js";
+import { oggi, dataAnno, dataBreve, formatta, n, numero, dubbio } from "../formati.js";
 import { Menu, Data, Tasto, Icona, Scheda, Apribile } from "../componenti.js";
 import { apertura } from "../apertura.js";
 import { elimina } from "../annulla.js";
 import { Presenza } from "../movimento.js";
 import { Grafico, punti, stessaUnita } from "../grafico.js";
 import { GraficiCorpo, inRiga } from "./salute-registri.js";
+import { Chiarisci } from "./salute-moduli.js";
 import { Cerchio } from "./pesistica-comune.js";
 import { PaginaPiena, TabellaScelta } from "./attivita-tabella.js";
 
@@ -19,15 +20,15 @@ const COLONNE = [{ id: "data", titolo: "Data", peso: 110, testo: (r) => dataAnno
 
 export function Misure() {
   const letta = get("training.body.list"), tutte = letta ?? [], [quale, setQuale] = useState("weight"), [giorno, setData] = useState(null), data = giorno ?? oggi(), [testo, setTesto] = useState(""), [scelte, setScelte] = useState(new Set()), [chiede, setChiede] = useState(false), d = useRef();
-  const unita = MISURE.find((x) => x[0] === quale)[2], v = numero(testo, undefined, 3), puo = v > 0 && !(quale === "body_fat" && v > 100) && data && data <= oggi(), { righe, unita: scritta, miste } = stessaUnita(tutte.filter((x) => x.kind === quale).reverse()), p = punti(righe, { valore: "value" });
-  const aggiungi = async () => { if (puo && (await scrivi("training.body.save", { date: data, kind: quale, value: v, unit: unita }))) setTesto(""); };
+  const unita = MISURE.find((x) => x[0] === quale)[2], v = numero(testo, undefined, 3), incerta = !!dubbio(testo), buona = !incerta && v > 0 && !(quale === "body_fat" && v > 100), puo = buona && data && data <= oggi(), { righe, unita: scritta, miste } = stessaUnita(tutte.filter((x) => x.kind === quale).reverse()), p = punti(righe, { valore: "value" });
+  const aggiungi = async () => { if (puo && (await scrivi("training.body.save", { date: data, kind: quale, value: v, unit: unita }))) setTesto((t) => (t === testo ? "" : t)); };
   const scegli = (id, piu) => { setChiede(false); setScelte((o) => { if (!piu) return new Set([id]); const q = new Set(o); if (q.has(id)) q.delete(id); else q.add(id); return q; }); };
   const togli = async () => { setChiede(false); for (const id of scelte) if (!(await scrivi("training.body.delete", { id }))) break; setScelte(new Set()); };
   useEffect(() => { if (chiede) d.current?.querySelector("button")?.focus(); }, [chiede]);
   const domanda = f("Eliminare %@?", scelte.size === 1 ? s("la misura") : f("%lld misure", scelte.size));
   return html`<${PaginaPiena} titolo="Misure del corpo" indietro=${ritorno("trainMeasures")}><section class="pagina-misure">
-    <form class="nuova-misura" onSubmit=${(e) => { e.preventDefault(); aggiungi(); }}><${Menu} valore=${quale} cambia=${setQuale} voci=${MISURE} aria-label=${s("Misura")} /><${Data} valore=${data} cambia=${setData} max=${oggi()} aria-label=${s("Data")} /><input type="text" inputmode="decimal" class="destra" placeholder=${s("Valore")} aria-label=${`${s("Valore")} (${unita})`} value=${testo} onInput=${(e) => setTesto(e.currentTarget.value)} /><span class="sub">${unita}</span><${Tasto} disabled=${!puo} onClick=${aggiungi}>Aggiungi<//><span class="spazio" />
-      <${Tasto} pericolo disabled=${!scelte.size} onClick=${() => setChiede(true)}><${Icona} nome="trash" lato=${17} />${s("Elimina")}<//></form>
+    <form class="nuova-misura" onSubmit=${(e) => { e.preventDefault(); aggiungi(); }}><${Menu} valore=${quale} cambia=${setQuale} voci=${MISURE} aria-label=${s("Misura")} /><${Data} valore=${data} cambia=${setData} max=${oggi()} aria-label=${s("Data")} /><input type="text" inputmode="decimal" class="destra" placeholder=${s("Valore")} aria-label=${`${s("Valore")} (${unita})`} aria-invalid=${testo.trim() !== "" && !buona && !incerta ? "true" : null} value=${testo} onInput=${(e) => setTesto(e.currentTarget.value)} /><span class="sub">${unita}</span><${Tasto} disabled=${!puo} onClick=${aggiungi}>Aggiungi<//><span class="spazio" />
+      <${Tasto} pericolo disabled=${!scelte.size} onClick=${() => setChiede(true)}><${Icona} nome="trash" lato=${17} />${s("Elimina")}<//></form>${incerta && html`<div class="misura-incerta"><${Chiarisci} testo=${testo} cambia=${setTesto} /></div>`}
     <${Presenza} su=${chiede} tipo="pop" classe="chiede-misure"><div role="alertdialog" aria-label=${domanda} ref=${d} onKeyDown=${(e) => { if (e.key === "Escape") { e.preventDefault(); e.stopPropagation(); setChiede(false); } }}><b>${domanda}</b><${Tasto} onClick=${() => setChiede(false)}>Annulla<//><${Tasto} pericolo onClick=${togli}>Elimina<//></div><//>
     ${p.length > 1 && html`<div class="grafico-misura"><${Grafico} key=${quale} punti=${p} nome=${nome(quale)} unita=${scritta} cifre=${2} alto=${170} /></div>`}${p.length > 1 && miste && html`<small class="nota-unita">${f("Nel grafico solo le misure in %@.", scritta)}</small>`}
     <${Foto} />${accesa("areas.health") && html`<${DaSalute} />`}

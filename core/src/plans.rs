@@ -10,6 +10,7 @@ use crate::{dispatch, week, Area, CoreError, CoreResult};
 use chrono::{Duration, Local, NaiveDate, NaiveDateTime};
 use rusqlite::{Connection, OptionalExtension};
 use serde_json::{json, Value};
+use sha2::{Digest, Sha256};
 use std::collections::HashSet;
 
 pub const AREA: Area = Area {
@@ -103,6 +104,31 @@ fn sessions_of(conn: &Connection, plan: i64) -> CoreResult<Vec<Value>> {
     Ok(list)
 }
 
+/// L'impronta di ciò che un salvataggio riscrive: nome e sedute, con il loro ordine. Chi salva la rimanda in `expected`.
+pub(crate) fn revision(name: &Value, sessions: &Value) -> String {
+    let keys = ["id", "name", "sport", "intent", "target_m", "target_s", "note", "items", "weekdays"];
+    let list: Vec<Vec<&Value>> = sessions.as_array().into_iter().flatten().map(|x| keys.iter().map(|k| &x[*k]).collect()).collect();
+    Sha256::digest(json!([name, list]).to_string().as_bytes())[..8].iter().map(|b| format!("{b:02x}")).collect()
+}
+
+/// Da chiamare dentro la scrittura: se intanto è cambiato, non si tocca niente. Senza `expected` non si controlla.
+pub(crate) fn unchanged(a: &Value, now: impl FnOnce() -> CoreResult<String>) -> CoreResult<()> {
+    match a["expected"].as_str() {
+        Some(x) if x != now()? => Err(CoreError::new("changed", "Questa programmazione è cambiata altrove dopo che l’hai aperta: non è stato salvato nulla. Chiudi e riaprila per vedere com’è ora.")),
+        Some(_) => Ok(()),
+        None if a["expected"].is_null() => Ok(()),
+        None => Err(CoreError::arg("expected")),
+    }
+}
+
+fn revised(conn: &Connection, id: i64) -> CoreResult<Value> {
+    let mut p = plan(conn, id)?;
+    if id != 0 {
+        p["revision"] = json!(revision(&p["name"], &p["sessions"]));
+    }
+    Ok(p)
+}
+
 /// Il piano di corsa nella forma di un programma: {id: 0, legacy: true, …}. `None` se non ha sedute.
 fn run_plan(conn: &Connection) -> CoreResult<Option<Value>> {
     let p = dispatch(conn, "training.run.plan.get", &json!({}))?;
@@ -113,7 +139,7 @@ fn run_plan(conn: &Connection) -> CoreResult<Option<Value>> {
     let sessions: Vec<Value> = list.iter().map(|x| json!({ "id": x["id"], "name": x["name"], "sport": "run", "intent": null, "target_m": x["target_m"], "target_s": x["target_s"],
         "note": x["note"], "items": null, "weekdays": [], "done_count": x["done_count"] })).collect();
     Ok(Some(json!({ "id": 0, "legacy": true, "area": "cardio", "name": RUN_PLAN, "active": active(conn, "cardio")?.is_none(), "created_at": null, "activated_at": null,
-        "written_by": null, "answers": null, "sessions": sessions, "next_id": p["next_id"] })))
+        "written_by": null, "answers": null, "sessions": sessions, "next_id": p["next_id"], "revision": p["revision"] })))
 }
 
 pub(crate) fn plan(conn: &Connection, id: i64) -> CoreResult<Value> {
@@ -297,16 +323,21 @@ fn write(conn: &Connection, p: &Value, by: Option<&str>) -> CoreResult<i64> {
     Ok(id)
 }
 
-/// `save {id?, area, name, sessions, answers?, activate?, strength_days?, date?}`: il salvataggio delle schermate.
+/// `save {id?, area, name, sessions, answers?, activate?, strength_days?, date?, expected?}` → {id, saved, revision, …}: il salvataggio delle schermate.
+/// `expected` è la `revision` letta con `get`: se intanto il programma è cambiato risponde `changed` e non scrive niente.
 /// `strength_days` [{id, weekdays}] scrive nella stessa volta i giorni scelti per la scheda di pesistica.
 fn save(conn: &Connection, a: &Value) -> CoreResult<Value> {
-    let p = clean(conn, a)?;
     let tx = begin(conn)?;
+    // Il confronto e la scrittura stanno insieme: in mezzo non può scrivere nessuno.
+    if let Some(id) = opt_i(a, "id").filter(|x| *x != 0) {
+        unchanged(a, || Ok(revised(&tx, id)?["revision"].as_str().unwrap_or("").into()))?;
+    }
+    let p = clean(&tx, a)?;
     let id = write(&tx, &p, None)?;
     if let Some(days) = a["strength_days"].as_array() {
         week::write_days(&tx, days)?;
     }
-    let mut out = json!({ "id": id, "saved": true });
+    let mut out = json!({ "id": id, "saved": true, "revision": revised(&tx, id)?["revision"] });
     if a["activate"] == true {
         let done = activate(&tx, &json!({ "id": id, "date": a["date"] }))?;
         out["undo"] = done["undo"].clone();
@@ -316,9 +347,14 @@ fn save(conn: &Connection, a: &Value) -> CoreResult<Value> {
     Ok(out)
 }
 
-/// `apply {plan, preview?, date?}`: per l'IA. Senza `preview: false` mostra che cosa cambierebbe; non attiva mai.
+/// `apply {plan, preview?, expected?, date?}`: per l'IA. Senza `preview: false` mostra che cosa cambierebbe; non attiva mai.
+/// Per scrivere su un programma che c'è già serve in `expected` la `revision` dell'anteprima: si conferma ciò che si è visto.
 fn apply(conn: &Connection, a: &Value) -> CoreResult<Value> {
+    // Confronto e scrittura stanno nella stessa transazione.
+    let tx = begin(conn)?;
+    let conn: &Connection = &tx;
     let p = clean(conn, &a["plan"])?;
+    let mut version = Value::Null;
     let date = date_of(a)?;
     let mut changes = Vec::new();
     let name = p["name"].as_str().unwrap_or("");
@@ -326,7 +362,12 @@ fn apply(conn: &Connection, a: &Value) -> CoreResult<Value> {
     match p["id"].as_i64() {
         None => changes.push(format!("Crea il programma «{name}» con {} sedute.", list.len())),
         Some(id) => {
-            let old = plan(conn, id)?;
+            let old = revised(conn, id)?;
+            version = old["revision"].clone();
+            if a["preview"] == false && a["expected"].is_null() {
+                return Err(CoreError::new("invalid_argument", "Per modificare un programma che c’è già serve «expected»: è la «revision» dell’anteprima. Mostra l’anteprima, poi salva."));
+            }
+            unchanged(a, || Ok(version.as_str().unwrap_or("").to_string()))?;
             if old["name"] != p["name"] {
                 changes.push(format!("Rinomina «{}» in «{name}».", old["name"].as_str().unwrap_or("")));
             }
@@ -352,10 +393,12 @@ fn apply(conn: &Connection, a: &Value) -> CoreResult<Value> {
     let over = week::Over { plan: Some(p.clone()), ..Default::default() };
     let conflicts = week::open(conn, date, &over)?;
     if a["preview"] != false {
-        return Ok(json!({ "preview": true, "saved": false, "changes": changes, "plan": p, "conflicts": conflicts }));
+        return Ok(json!({ "preview": true, "saved": false, "changes": changes, "plan": p, "revision": version, "conflicts": conflicts }));
     }
     let id = write(conn, &p, opt_s(a, "written_by").as_deref())?;
-    Ok(json!({ "preview": false, "saved": true, "id": id, "changes": changes, "conflicts": conflicts }))
+    let out = json!({ "preview": false, "saved": true, "id": id, "revision": revised(conn, id)?["revision"], "changes": changes, "conflicts": conflicts });
+    tx.commit()?;
+    Ok(out)
 }
 
 // ---------- Attivare e annullare ----------
@@ -428,7 +471,7 @@ pub(crate) fn activate(conn: &Connection, a: &Value) -> CoreResult<Value> {
     Ok(json!({ "active": id, "name": name, "message": message, "previous": was, "undo": undo, "conflicts": conflicts }))
 }
 
-/// `undo_activate {area, items, created?}` (o `{area: "strength", now, program_id}`): ciò che `activate` ha dato in `undo`.
+/// `undo_activate {area, items, created?, created_revision?}` (o `{area: "strength", now, program_id}`): ciò che `activate` ha dato in `undo`.
 /// Se intanto è cambiato ancora, non tocca nulla.
 fn undo_activate(conn: &Connection, a: &Value) -> CoreResult<Value> {
     let changed = || CoreError::new("changed", "Intanto hai cambiato programma: non ho toccato nulla.");
@@ -456,8 +499,9 @@ fn undo_activate(conn: &Connection, a: &Value) -> CoreResult<Value> {
                 return Err(changed());
             }
         }
-        // «Ricomincia» aveva creato la copia del piano di corsa: se nessuno l'ha usata, va via anche lei.
-        if let Some(id) = opt_i(a, "created") {
+        // «Ricomincia» aveva creato la copia del piano di corsa: se nessuno l'ha usata né cambiata, va via anche lei.
+        let same = |id: i64| -> CoreResult<bool> { Ok(a["created_revision"].is_string() && revised(&tx, id)?["revision"] == a["created_revision"]) };
+        if let Some(id) = opt_i(a, "created").map(|id| same(id).map(|s| s.then_some(id))).transpose()?.flatten() {
             tx.execute("DELETE FROM activity_plans WHERE id = ?1 AND NOT EXISTS (SELECT 1 FROM workouts w JOIN activity_plan_sessions x ON x.id = w.plan_session_id WHERE x.plan_id = ?1)", [id])?;
         }
     }
@@ -516,6 +560,7 @@ fn restart_run(conn: &Connection, a: &Value) -> CoreResult<Value> {
     let id = write(&tx, &p, None)?;
     let mut out = activate(&tx, &json!({ "id": id, "date": a["date"] }))?;
     out["undo"]["created"] = json!(id);
+    out["undo"]["created_revision"] = revised(&tx, id)?["revision"].clone();
     tx.commit()?;
     Ok(out)
 }
@@ -667,11 +712,11 @@ fn handle(conn: &Connection, cmd: &str, a: &Value) -> CoreResult<Value> {
         "list" => list(conn, a),
         // { id } oppure { area }: il programma attivo dell'area, `null` se non c'è.
         "get" => match opt_i(a, "id") {
-            Some(id) => plan(conn, id),
+            Some(id) => revised(conn, id),
             None => {
                 let area = area_of(a)?;
                 match active(conn, area)? {
-                    Some(id) => plan(conn, id),
+                    Some(id) => revised(conn, id),
                     None if area == "cardio" => Ok(run_plan(conn)?.unwrap_or(Value::Null)),
                     None => Ok(Value::Null),
                 }

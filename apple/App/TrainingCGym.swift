@@ -53,7 +53,9 @@ struct TAGymSheet: View {
         .presentationDetents([.medium, .large])
         .sheet(item: $editing) { e in CKGymSheet(gym: e.gym) { _ in }.environmentObject(core) }
         .undoBar(bottom: 24, sheet: true)
+        .modifier(TADoubled(act: .replace, name: doubled?.name, asking: Binding(get: { doubled != nil }, set: { if !$0 { doubled = nil } })) { [doubled] in doubled?.go() })
     }
+    @State private var doubled: CGymSwap?
     /// I giorni che la usano tornano alla palestra in uso; «Annulla» rimette anche quelli.
     private func remove(_ g: J) { UndoCenter.shared.remove(core, "training.gyms.delete", ["id": g["id"].int ?? 0], name: L10n.s(g["name"].str)) }
 
@@ -67,7 +69,8 @@ struct TAGymSheet: View {
                     let alt = e["alternative"]
                     guard let from = e["exercise_id"].int, let to = alt["exercise_id"].int else { return TARow(title: e["name"].str, small: "Nessuna alternativa con questi attrezzi") }
                     return TARow(title: e["name"].str, small: String(localized: "Sostituisci con \(L10n.s(alt["name"].str))"), value: "Sostituisci") {
-                        core.perform("training.workout.replace_exercise", ["workout_id": workout, "from_exercise_id": from, "to_exercise_id": to])
+                        let go = { _ = core.perform("training.workout.replace_exercise", ["workout_id": workout, "from_exercise_id": from, "to_exercise_id": to]) }
+                        if TADoubled.twice(core, from) { doubled = CGymSwap(name: e["name"].str, go: go) } else { go() }
                     }
                 })
             }
@@ -75,4 +78,5 @@ struct TAGymSheet: View {
     }
 }
 
+struct CGymSwap { let name: String; let go: () -> Void }
 struct CGymEdit: Identifiable { let gym: J; var id: String { gym.isNull ? "nuova" : gym.id } }

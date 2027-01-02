@@ -1,9 +1,9 @@
 // Totali importati (mac/App/MacTotals.swift): il totale di un giorno senza i suoi pasti e lo storico di allenamento senza le singole serie.
 // Si mostra ciò che la fonte dichiara: nessuna serie inventata, nessun massimale stimato. Se nello stesso giorno ci sono i pasti o la seduta, valgono quelli.
 import { html, useState } from "../terze/preact-htm.js";
-import { get, scrivi } from "../nucleo.js";
+import { get, calcola, scrivi, aggiorna, mostraErrore } from "../nucleo.js";
 import { nav, titoloDi, ritorno } from "../nav.js";
-import { s, f } from "../lingua.js";
+import { s, f, specie } from "../lingua.js";
 import { oggi, dataPiena, dataCorta, durata, n, kg, quanti, scritto, numero } from "../formati.js";
 import { Scheda, Tasto, Segmenti, Apribile, Modulo, Campo, Data, MenuTasto, Gettone, useBozza } from "../componenti.js";
 import { Pagina } from "../bacheca.js";
@@ -26,11 +26,13 @@ const Riga = ({ titolo, dettaglio, prima, children }) => html`<div class=${"riga
 const Comando = ({ testo, di, fai, pericolo }) => html`<${Tasto} tipo="collega" pericolo=${pericolo} aria-label=${`${s(testo)}, ${di}`} onClick=${fai}>${testo}<//>`;
 const PaginaTotali = ({ vista, children }) => html`<${Pagina} area=${vista === "nutTotals" ? "nutrition" : "training"} titolo=${titoloDi(vista)} indietro=${ritorno(vista)} larga=${900}><div class="pila-larga">${children}</div><//>`;
 
+/** Vero se in archivio non c'è ancora un totale scritto a mano: salvare lo sostituirebbe. Si chiede al momento di salvare, perché l'elenco può non essere ancora arrivato. */
+const libero = async (cmd, a) => { const r = await calcola(cmd, a); if (!r.ok) { mostraErrore(r.error); return false; } if (!r.data?.some((y) => y.source === "manual")) return true; aggiorna(); return false; };
 /** Un campo facoltativo: vuoto è assente, non zero. */
-const casella = (v) => ({ testo: scritto(v, 3), era: v ?? null });
-const letto = (c) => { if (c.testo.trim() === "") return null; const v = numero(c.testo, c.era, 3); return v !== null && Number.isFinite(v) && v >= 0 ? v : undefined; };
+const casella = (v, intero) => ({ testo: scritto(v, 3), era: v ?? null, intero });
+const letto = (c) => { if (c.testo.trim() === "") return null; const v = numero(c.testo, c.era, 3); return v !== null && Number.isFinite(v) && v >= 0 && (!c.intero || Number.isInteger(v)) ? v : undefined; };
 const buono = (c) => letto(c) !== undefined;
-const Cifra = ({ titolo, unita, c, cambia }) => html`<${Campo} titolo=${titolo}><input type="text" inputmode="decimal" class="destra" style=${{ width: "110px" }} aria-label=${unita ? `${s(titolo)} (${unita})` : s(titolo)} value=${c.testo} onInput=${(e) => cambia({ ...c, testo: e.currentTarget.value })} /><small class="unita-larga">${unita}</small><//>`;
+const Cifra = ({ titolo, unita, c, cambia }) => html`<${Campo} titolo=${titolo}><input type="text" inputmode="decimal" class="destra" style=${{ width: "110px" }} aria-label=${unita ? `${s(titolo)} (${unita})` : s(titolo)} aria-invalid=${buono(c) ? null : "true"} value=${c.testo} onInput=${(e) => cambia({ ...c, testo: e.currentTarget.value })} /><small class="unita-larga">${unita}</small><//>`;
 const Foglietto = ({ titolo, puo, salva, chiudi, children }) => html`<div class="foglietto"><h2 class="grande">${s(titolo)}</h2><${Modulo}>${children}<//><footer class="comandi senza-margine"><span class="spazio" /><${Tasto} onClick=${chiudi}>Annulla<//><${Tasto} tipo="primario" disabled=${!puo} onClick=${salva}>Salva<//></footer></div>`;
 const Nota = ({ valore, cambia }) => html`<${Campo} titolo="Nota"><textarea rows="1" class="cresce" value=${valore} onInput=${(e) => cambia(e.currentTarget.value)} /><//>`;
 
@@ -50,7 +52,7 @@ function ModuloGiorno({ voce, chiudi }) {
   const preso = !voce && data && (get("nutrition.totals.list", { from: data, to: data }) ?? []).some((y) => y.source === "manual"), metti = (k) => (v) => setX({ ...x, [k]: v });
   useBozza([altra, x.kcal.testo, x.protein.testo, x.carbs.testo, x.fat.testo, x.nota]);
   const puo = letto(x.kcal) != null && [x.protein, x.carbs, x.fat].every(buono) && !preso && (voce || (data && data <= oggi()));
-  const salva = async () => { if (puo && (await scrivi("nutrition.totals.save", { date: voce?.date ?? data, source: voce?.source ?? "manual", kcal: letto(x.kcal), protein: letto(x.protein), carbs: letto(x.carbs), fat: letto(x.fat), note: x.nota }))) chiudi(); };
+  const salva = async () => { if (puo && (voce || (await libero("nutrition.totals.list", { from: data, to: data }))) && (await scrivi("nutrition.totals.save", { date: voce?.date ?? data, source: voce?.source ?? "manual", kcal: letto(x.kcal), protein: letto(x.protein), carbs: letto(x.carbs), fat: letto(x.fat), note: x.nota }))) chiudi(); };
   return html`<${Foglietto} titolo=${voce ? "Modifica il totale" : "Totale di un giorno"} puo=${puo} salva=${salva} chiudi=${chiudi}>${voce ? html`<b class="riga-modulo">${dataPiena(voce.date)}</b>` : html`<${Campo} titolo="Data"><${Data} valore=${data} cambia=${setData} max=${oggi()} /><//>`}
     <${Cifra} titolo="Calorie" unita="kcal" c=${x.kcal} cambia=${metti("kcal")} />${MACRO.map(([t, k]) => html`<${Cifra} key=${k} titolo=${t} unita="g" c=${x[k]} cambia=${metti(k)} />`)}<${Nota} valore=${x.nota} cambia=${metti("nota")} />
     <small>${s(preso ? "Questo giorno ha già un totale: modificalo dall’elenco." : "Proteine, carboidrati e grassi possono mancare: restano vuoti, non diventano zero.")}</small><//>`;
@@ -83,11 +85,11 @@ function NomiFonte() {
 }
 function ModuloEsercizio({ voce, chiudi }) {
   const [altra, setData] = useState(null), data = altra ?? oggi(), [nome, setNome] = useState(voce?.name ?? ""), [esercizio, setEsercizio] = useState(null), [cerca, setCerca] = useState(false), [nota, setNota] = useState(voce?.note ?? "");
-  const [x, setX] = useState(() => ({ sets: casella(voce?.sets), reps: casella(voce?.reps), max_kg: casella(voce?.max_kg), volume_kg: casella(voce?.volume_kg), min: casella(voce?.seconds == null ? null : voce.seconds / 60) }));
+  const [x, setX] = useState(() => ({ sets: casella(voce?.sets, true), reps: casella(voce?.reps, true), max_kg: casella(voce?.max_kg), volume_kg: casella(voce?.volume_kg), min: casella(voce?.seconds == null ? null : voce.seconds / 60) }));
   const tutte = Object.values(x), pulito = nome.split(/\s+/).filter(Boolean).join(" "), preso = !voce && pulito && data && (get("training.totals.list", { from: data, to: data, name: pulito }) ?? []).some((y) => y.source === "manual");
   useBozza([altra, nome, nota, ...tutte.map((c) => c.testo)]);
   const puo = pulito && tutte.every(buono) && tutte.some((c) => c.testo.trim() !== "") && !preso && (voce || (data && data <= oggi())), cifra = (titolo, unita, k) => html`<${Cifra} titolo=${titolo} unita=${unita} c=${x[k]} cambia=${(v) => setX({ ...x, [k]: v })} />`;
-  const salva = async () => { if (!puo) return; const m = letto(x.min), a = { date: voce?.date ?? data, source: voce?.source ?? "manual", name: voce?.name ?? pulito, sets: letto(x.sets), reps: letto(x.reps), max_kg: letto(x.max_kg), volume_kg: letto(x.volume_kg), seconds: m === null ? null : Math.round(m * 60), note: nota }; if (!voce && esercizio !== null) a.exercise_id = esercizio; if (await scrivi("training.totals.save", a)) chiudi(); };
+  const salva = async () => { if (!puo) return; const m = letto(x.min), a = { date: voce?.date ?? data, source: voce?.source ?? "manual", name: voce?.name ?? pulito, sets: letto(x.sets), reps: letto(x.reps), max_kg: letto(x.max_kg), volume_kg: letto(x.volume_kg), seconds: m === null ? null : Math.round(m * 60), note: nota }; if (!voce && esercizio !== null) a.exercise_id = esercizio; if (!voce && !(await libero("training.totals.list", { from: data, to: data, name: pulito }))) return; if (await scrivi("training.totals.save", a)) chiudi(); };
   return html`<${Foglietto} titolo=${voce ? "Modifica il totale" : "Totale di un esercizio"} puo=${puo} salva=${salva} chiudi=${chiudi}>
     ${voce ? html`<b class="riga-modulo">${voce.name} · ${dataPiena(voce.date)}</b>` : [html`<${Campo} key="data" titolo="Data"><${Data} valore=${data} cambia=${setData} max=${oggi()} /><//>`, html`<${Campo} key="nome" titolo="Esercizio"><input type="text" value=${nome} onInput=${(e) => { setNome(e.currentTarget.value); setEsercizio(null); }} /><//>`,
       html`<${Apribile} key="scegli" sotto aperto=${cerca || null} titolo="Scegli un esercizio" chiudi=${() => setCerca(false)} pannello=${() => html`<${ScegliEsercizio} chiudi=${() => setCerca(false)} scegli=${(e) => { setNome(s(e.name)); setEsercizio(e.id); setCerca(false); }} />`}><${Tasto} tipo="collega" onClick=${() => setCerca(true)}>Scegli dalla libreria<//><//>`]}
@@ -101,7 +103,7 @@ export function ScegliEsercizio({ scegli, chiudi }) {
   const LATI = [["", "Uno o due lati"], ["one", "Un lato alla volta"], ["two", "Due lati insieme"]], nomeA = (x) => (x === "Altro" ? "Altri accessori" : x), attrezzi = get("training.exercises.facets")?.equipment ?? [];
   return html`<div class="scegli-totali area-training"><input type="text" autofocus placeholder=${s("Cerca un esercizio o un muscolo")} aria-label=${s("Cerca un esercizio o un muscolo")} value=${q} onInput=${(e) => setQ(e.currentTarget.value)} />
     <div class="gettoni"><${MenuTasto} classe=${"gettone" + (attrezzo ? " su" : "")} testo=${attrezzo ? nomeA(attrezzo) : "Attrezzo"} voci=${[["", "Tutti gli attrezzi"], ...attrezzi.map((x) => [x, nomeA(x)])].map(([v, t]) => ({ testo: t, scelto: v === attrezzo, fai: () => setAttrezzo(v) }))} /><${MenuTasto} classe=${"gettone" + (lato ? " su" : "")} testo=${lato ? LATI.find((x) => x[0] === lato)[1] : "Lato"} voci=${LATI.map(([v, t]) => ({ testo: t, scelto: v === lato, fai: () => setLato(v) }))} /><${Gettone} su=${mia} onClick=${() => setMia(!mia)}>La mia palestra<//></div>
-    <ul>${visti.map((e) => html`<li key=${e.id}><button type="button" onClick=${() => scegli(e)}><span>${s(e.name)}</span><small>${s(e.muscle)}</small></button></li>`)}</ul><small class="centro">${tutti.length > 80 && !testo ? f("Primi 80 di %lld: scrivi per cercare.", tutti.length) : quanti(visti.length, "1 esercizio", "%lld esercizi")}</small>${chiudi && html`<p class="destra-riga"><${Tasto} onClick=${chiudi}>Annulla<//></p>`}</div>`;
+    <ul>${visti.map((e) => html`<li key=${e.id}><button type="button" onClick=${() => scegli(e)}><span>${s(e.name)}</span><small>${specie(e.muscle)}</small></button></li>`)}</ul><small class="centro">${tutti.length > 80 && !testo ? f("Primi 80 di %lld: scrivi per cercare.", tutti.length) : quanti(visti.length, "1 esercizio", "%lld esercizi")}</small>${chiudi && html`<p class="destra-riga"><${Tasto} onClick=${chiudi}>Annulla<//></p>`}</div>`;
 }
 /** «Totali importati» nello Storico: quanti giorni, e il collegamento alla pagina. Senza dati non c'è. */
 export const NotaTotali = ({ giorni: gg }) => (gg?.length ? html`<p class="fila nota-totali"><small>${s("Totali importati")}: ${giorni(new Set(gg.map((x) => x.date)).size)}</small><${Tasto} tipo="collega" etichetta="Apri i totali importati" onClick=${() => nav.mostra("trainTotals")}>Apri<//></p>` : null);

@@ -19,6 +19,16 @@ struct MedicineAlert: Equatable {
     /// Di quale voce, e per quali orari: più di uno se il silenzio li porta allo stesso momento.
     var medicine = 0
     var slots: [Slot] = []
+    /// L'ora scritta dalla persona, anche se il silenzio lo fa suonare dopo. Mai che cos'è.
+    var title: String {
+        if slots.isEmpty { return L10n.s("Alcuni promemoria stanno per fermarsi") }
+        return Self.title(slots.map(\.time))
+    }
+    static func title(_ times: [String]) -> String {
+        let f = ListFormatter(); f.locale = L10n.locale
+        let said = L10n.isItalian ? times.map { $0.hasPrefix("01:") ? "dell’\($0.dropFirst())" : "delle \($0)" } : times
+        return String(localized: "Promemoria \(f.string(from: said) ?? said.joined(separator: ", "))")
+    }
 
     /// Ogni avviso suona su un dispositivo solo, a meno che la persona non li abbia scelti tutti e due: il nucleo restituisce quelli di qui.
     static var device: String {
@@ -31,15 +41,17 @@ struct MedicineAlert: Equatable {
     /// iOS tiene al massimo 64 avvisi per app: qui se ne usano meno, il resto è per visite, scadenze e promemoria generali.
     static let most = 40
 
+    /// L'archivio scrive i giorni col calendario gregoriano: con un altro calendario nelle impostazioni del dispositivo l'anno non tornerebbe.
+    static var civil: Calendar { var c = Calendar(identifier: .gregorian); c.timeZone = .current; return c }
     /// - Parameter list: `health.medicines.reminders`.
     /// - Parameter marked: ciò che è già segnato «Preso»: il suo avviso non suona.
     /// Senza una fine si ripete da solo. Con una data «dal» futura o una «al» ogni avviso ha il suo giorno: così dopo l'ultimo non suona più, anche
     /// se WellCraft non si apre. Se i giorni sono più di quelli che ci stanno, l'ultimo avviso lo dice: aprendo l'app si rimettono.
-    static func plan(_ list: [J], now: Date, from: String, to: String, room: Int = most, marked: Set<MedicineDose> = [], cal: Calendar = .current, oneByOne: Bool = false) -> [MedicineAlert] {
+    static func plan(_ list: [J], now: Date, from: String, to: String, room: Int = most, marked: Set<MedicineDose> = [], cal: Calendar = civil, oneByOne: Bool = false) -> [MedicineAlert] {
         var always: [MedicineAlert] = [], dated: [(at: Date, alert: MedicineAlert)] = []
         let today = iso(now, cal)
         for m in list {
-            let id = m["id"].int ?? 0, body = m["name"].string ?? L10n.s("Hai un promemoria in WellCraft")
+            let id = m["id"].int ?? 0, body = m["name"].string ?? L10n.s("Apri WellCraft per vederlo.")
             let days = Set(m["days"].array.compactMap(\.int)), daily = days.isEmpty || days.count == 7, starts = m["starts"].str, ends = m["ends"].str
             // `late`: chiesto alle 23, arriva quando il silenzio finisce, cioè il giorno dopo.
             let times = m["times"].array.compactMap { t -> (h: Int, min: Int, slot: Slot)? in
@@ -55,7 +67,12 @@ struct MedicineAlert: Equatable {
                 guard d.id == id, let t = times.first(where: { $0.slot.time == d.time }), let at = date(d.day, cal).flatMap({ fire($0, t) }) else { return false }
                 return at > now
             }
-            if !oneByOne, !early, ends.isEmpty && (starts.isEmpty || starts <= today) {
+            // Comincia oggi, e un orario della sera suona la mattina dopo: uno che si ripete suonerebbe già stamattina, per una dose di ieri.
+            let before = starts == today && times.contains { t in
+                guard t.slot.late == 1, let eve = cal.date(byAdding: .day, value: -1, to: cal.startOfDay(for: now)), let at = fire(eve, t) else { return false }
+                return at > now && (daily || days.contains((cal.component(.weekday, from: eve) + 5) % 7 + 1))
+            }
+            if !oneByOne, !early, !before, ends.isEmpty && (starts.isEmpty || starts <= today) {
                 // Orari che il silenzio porta allo stesso momento fanno un avviso solo. Lunedì è 1 nell'archivio e 2 nel calendario del sistema; 0 è ogni giorno.
                 var at: [[Int]: [Slot]] = [:]
                 for t in times { for d in daily ? [0] : days.map({ ($0 + t.slot.late) % 7 + 1 }) { at[[t.h * 60 + t.min, d], default: []].append(t.slot) } }
@@ -65,14 +82,15 @@ struct MedicineAlert: Equatable {
                 }
                 continue
             }
-            // Da ieri: un orario che il silenzio ha portato a stamattina appartiene al giorno prima.
+            // Da ieri: un orario che il silenzio ha portato a stamattina appartiene al giorno prima. La data «al» vale per il giorno della dose:
+            // l'ultima, chiesta alle 23, suona anche se il silenzio la porta al mattino dopo.
             var day = max(cal.date(byAdding: .day, value: -1, to: cal.startOfDay(for: now)) ?? now, date(starts, cal) ?? .distantPast), n = 0
             var at: [Date: [Slot]] = [:]
             // Più di quelli che ci stanno non servono: basta sapere che ce n'è almeno uno in più.
             while n < 400, at.count <= room, ends.isEmpty || iso(day, cal) <= ends {
                 if daily || days.contains((cal.component(.weekday, from: day) + 5) % 7 + 1) {
                     for t in times where !marked.contains(MedicineDose(id: id, day: iso(day, cal), time: t.slot.time)) {
-                        guard let f = fire(day, t), f > now, ends.isEmpty || iso(f, cal) <= ends else { continue }
+                        guard let f = fire(day, t), f > now else { continue }
                         at[f, default: []].append(t.slot)
                     }
                 }
@@ -86,14 +104,16 @@ struct MedicineAlert: Equatable {
             }
         }
         // Troppi avvisi che si ripetono: uno per uno, dal più vicino, così nessuno sparisce senza dirlo.
-        if always.count > room { return plan(list, now: now, from: from, to: to, room: room, marked: marked, cal: cal, oneByOne: true) }
+        // Anche quando riempiono tutti i posti e ce ne sono altri con una data, o ne lasciano uno solo per più di uno: lì «Apri WellCraft»
+        // prenderebbe il posto del più vicino, che ha «Preso».
+        if always.count > room || (!oneByOne && always.count >= room - 1 && dated.count > room - always.count) { return plan(list, now: now, from: from, to: to, room: room, marked: marked, cal: cal, oneByOne: true) }
         let left = room - always.count
         dated.sort { $0.at == $1.at ? $0.alert.id < $1.alert.id : $0.at < $1.at }
         var out = always + dated.prefix(left).map(\.alert)
         // Non si smette in silenzio: l'ultimo posto serve a dirlo. Non è di una voce sola, quindi non ha «Preso».
         if dated.count > left, left > 0 {
             let last = out.count - 1
-            out[last].id = "med.more"; out[last].body = L10n.s("Apri WellCraft per continuare a ricevere i tuoi promemoria"); out[last].medicine = 0; out[last].slots = []
+            out[last].id = "med.more"; out[last].body = L10n.s("Apri WellCraft per continuare a riceverli."); out[last].medicine = 0; out[last].slots = []
         }
         return out
     }
@@ -106,7 +126,7 @@ struct MedicineAlert: Equatable {
         return ["medicine": medicine, "at": (when.hour ?? 0) * 60 + (when.minute ?? 0), "weekday": when.weekday ?? 0, "day": day, "times": slots.map(\.time), "late": slots.map(\.late)]
     }
     /// Le dosi di una notifica consegnata in quel momento, con il giorno per cui erano scritte: non conta quando la si tocca.
-    static func doses(_ info: [AnyHashable: Any], delivered: Date, cal: Calendar = .current) -> [MedicineDose] {
+    static func doses(_ info: [AnyHashable: Any], delivered: Date, cal: Calendar = civil) -> [MedicineDose] {
         guard let id = info["medicine"] as? Int, let at = info["at"] as? Int, let times = info["times"] as? [String], let late = info["late"] as? [Int], times.count == late.count else { return [] }
         var day = date(info["day"] as? String ?? "", cal)
         if day == nil {
@@ -174,9 +194,9 @@ enum DoseAction {
         UNUserNotificationCenter.current().removeAllDeliveredNotifications()
     }
     /// Segnate negli ultimi giorni: bastano per gli avvisi ancora da suonare e per quelli già sullo schermo.
-    @MainActor static func marked(_ core: CoreStore, _ now: Date) -> Set<MedicineDose> {
-        let from = HealthFmt.day(Calendar.current.date(byAdding: .day, value: -30, to: now) ?? now)
-        return Set(core.get("health.medicines.history", ["from": from]).array.filter { !$0["time"].str.isEmpty }.map { MedicineDose(id: $0["medicine_id"].int ?? 0, day: $0["date"].str, time: $0["time"].str) })
+    @MainActor static func marked(_ core: CoreStore, _ now: Date) throws -> Set<MedicineDose> {
+        let from = HealthFmt.day(MedicineAlert.civil.date(byAdding: .day, value: -30, to: now) ?? now)
+        return Set(try core.read("health.medicines.history", ["from": from]).array.filter { !$0["time"].str.isEmpty }.map { MedicineDose(id: $0["medicine_id"].int ?? 0, day: $0["date"].str, time: $0["time"].str) })
     }
     #if os(iOS)
     /// Con l'app chiusa lo scambio con il Mac non gira: gli si danno pochi secondi, così anche là l'avviso si toglie. Se non bastano, parte alla prossima apertura.

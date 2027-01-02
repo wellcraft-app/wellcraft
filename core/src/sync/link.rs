@@ -178,10 +178,17 @@ pub(super) fn skip_seq(conn: &Connection, n: i64) -> CoreResult<()> {
 
 // ---------- Blocchi in entrata ----------
 
+/// Nelle prove: un blocco senza il posto di chi lo manda.
+#[cfg(test)]
+pub(super) fn receive_block(conn: &Connection, key: &GroupKey, blob: &[u8], pos: Option<i64>) -> CoreResult<Value> {
+    receive_from(conn, key, blob, pos, None)
+}
+
 /// Apre, controlla e applica un blocco ricevuto. `pos` è il numero d'arrivo sulla casella: dopo l'applicazione
 /// diventa il punto da cui riprendere. Un blocco alterato, di un'altra chiave, di questo stesso dispositivo o con
 /// l'orologio troppo avanti viene rifiutato e `pos` non avanza.
-pub(super) fn receive_block(conn: &Connection, key: &GroupKey, blob: &[u8], pos: Option<i64>) -> CoreResult<Value> {
+/// `slot` è il posto sulla casella da cui viene il blocco.
+pub(super) fn receive_from(conn: &Connection, key: &GroupKey, blob: &[u8], pos: Option<i64>, slot: Option<&str>) -> CoreResult<Value> {
     let l = active(conn, key)?;
     let plain = seal::open(key, l.group.as_deref().unwrap_or(""), blob)?;
     let packet: Value = serde_json::from_slice(&plain).map_err(|_| CoreError::new("bad_block", "Contenuto del blocco non leggibile"))?;
@@ -201,9 +208,9 @@ pub(super) fn receive_block(conn: &Connection, key: &GroupKey, blob: &[u8], pos:
     // chiedo di rimandare tutto. Lo stato è completo a ogni invio, quindi rimandare non fa danni.
     let gap = since > known.unwrap_or(0);
     conn.execute(
-        "INSERT INTO _sync_peers (device, last_cursor, first_at, last_at, blocks) VALUES (?1, ?2, ?3, ?3, 1)
-         ON CONFLICT(device) DO UPDATE SET last_cursor = MAX(last_cursor, ?2), last_at = ?3, blocks = blocks + 1",
-        (sender, cursor, now_label()),
+        "INSERT INTO _sync_peers (device, last_cursor, first_at, last_at, blocks, slot) VALUES (?1, ?2, ?3, ?3, 1, ?4)
+         ON CONFLICT(device) DO UPDATE SET last_cursor = MAX(last_cursor, ?2), last_at = ?3, blocks = blocks + 1, slot = COALESCE(?4, slot)",
+        (sender, cursor, now_label(), slot),
     )?;
     if gap {
         conn.execute("UPDATE _sync_link SET want_full = 1 WHERE id = 1", [])?;
@@ -481,11 +488,12 @@ fn label_ms(t: &str) -> Option<i64> {
 
 pub(super) fn link_status(conn: &Connection) -> CoreResult<Value> {
     let r = crate::store::row(conn, "SELECT state, group_id, relay, slot, key_id, paused_reason, linked_at, last_sync_at, last_error, last_error_code, want_full, erase FROM _sync_link WHERE id = 1", [], "collegamento")?;
-    let peers = rows(conn, "SELECT device, last_cursor, blocks, first_at, last_at FROM _sync_peers ORDER BY first_at", [])?;
+    let peers = rows(conn, "SELECT device, last_cursor, blocks, first_at, last_at, slot FROM _sync_peers ORDER BY first_at", [])?;
     let log: i64 = conn.query_row("SELECT COALESCE(MAX(seq), 0) FROM _sync_log", [], |r| r.get(0))?;
     let out: i64 = conn.query_row("SELECT out_cursor FROM _sync_link WHERE id = 1", [], |r| r.get(0))?;
     let mut v = r;
     v["peers"] = json!(peers);
+    v["phone"] = json!(super::phone_linked(conn)?);
     // Voci del registro non ancora spedite (anche quelle che restano qui: serve solo come indicatore).
     let back: i64 = conn.query_row("SELECT COUNT(*) FROM _sync_return", [], |r| r.get(0))?;
     v["to_send"] = json!((log - out).max(0) + back);

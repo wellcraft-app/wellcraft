@@ -3,7 +3,7 @@
 import { html, useEffect, useRef, useState } from "../terze/preact-htm.js";
 import { get, leggi, scrivi, prova, sistema, impostazione, imposta, notifica } from "../nucleo.js";
 import { s, f, italiano, locale } from "../lingua.js";
-import { oggi, quanti, spostaMesi, dataAnno } from "../formati.js";
+import { oggi, quanti, spostaMesi, dataAnno, dubbio } from "../formati.js";
 import { Campo, Comandi, Data, Icona, Interruttore, MenuTasto, Menu, Riquadro, Segmenti, Tasto, Testo, useBozza, Attesa } from "../componenti.js";
 import { Colonne } from "../colonne.js";
 import { Nuvola } from "../nuvola.js";
@@ -118,8 +118,6 @@ function Andamento({ x, chiedi, rinominato }) {
 }
 
 // ── Il modulo
-/** Un numero che può voler dire due cose: «1.234» in italiano, «1,234» in inglese. */
-export function dubbio(v) { const t = String(v).trim(), sep = italiano ? "." : ","; if (!new RegExp(`^[<>≤≥]?=?-?[1-9][0-9]{0,2}[${sep}][0-9]{3}$`).test(t)) return null; return [t.replace(sep, ""), t.replace(sep, italiano ? "," : ".")]; }
 const Dubbio = ({ v }) => { const d = dubbio(v); return d && html`<${NotaModulo}>${html`${f("«%@» può voler dire migliaia o decimali. Per vederlo nel grafico scrivi %@ oppure %@.", v.trim(), d[0], d[1])}`}<//>`; };
 let conta = 0; const rigaVuota = (x = {}) => ({ k: ++conta, nome: "", valore: "", unita: "", ...x });
 export function ModuloEsame({ id, serie: gia, chiudi }) { const l = id ? get("labs.list") : []; if (id && l === undefined) return html`<${Attesa} />`; return html`<${EsamePieno} r=${id ? (l ?? []).find((x) => x.id === id) : null} gia=${gia} chiudi=${chiudi} />`; }

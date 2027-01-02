@@ -110,11 +110,14 @@ fn text_of(v: &Value) -> CoreResult<String> {
 ///   `delete {key}`; `all` → {chiave: valore}.
 /// - `reminders.list` → [righe]; `reminders.get {id}`; `reminders.save {id?, kind, title, time?, weekdays?, enabled?, body?, lead_days?}`;
 ///   `reminders.set_enabled {id, enabled}`; `reminders.delete {id}`; `reminders.summary` → {enabled, active, total}.
+/// - `reminders.on_computer` → {rings, others}: se su un computer suonano i promemoria che non sono del Diario. Suonano quando non c'è un
+///   telefono collegato, che altrimenti li darebbe anche lui. Il telefono non lo chiede: lì suonano sempre.
+///   `others`: c'è un altro computer collegato. Senza un telefono suonano tutti e due.
 /// - `mcp_log.list {limit?}`; `mcp_log.add {client, command, summary}`; `mcp_log.clear`.
 /// - `storage` → {total_bytes, areas:[{area, bytes, rows, tables:[{name, rows}]}]} (stima dalle righe).
 /// - `export.csv {table}` → {file, csv, rows}.
 /// - `import.csv_preview {csv}` e `import.csv_apply {csv}` (allenamenti: data, esercizio, carico, unità, ripetizioni);
-///   `import.last` e `import.undo` (annulla l'ultima importazione).
+///   `import.last` e `import.undo {id?}` (annulla l'ultima importazione; con l'`id` di `import.last`, solo se è ancora quella).
 /// - `sync.fingerprint {dump?}` → {fingerprint} (dei dati attuali, o di un'esportazione data);
 ///   `sync.mark {fingerprint?, at?}` registra l'ultima copia nota (`sync.base`, `sync.base_at`);
 ///   `sync.compare {copy?}` → {state, local, copy, base, base_at}, con `state` come in `sync_state`.
@@ -183,6 +186,7 @@ fn handle(conn: &Connection, cmd: &str, args: &Value) -> CoreResult<Value> {
             let total: i64 = conn.query_row("SELECT COUNT(*) FROM reminders", [], |r| r.get(0))?;
             Ok(json!({ "enabled": enabled, "active": if enabled { active } else { 0 }, "total": total }))
         }
+        "reminders.on_computer" => Ok(json!({ "rings": !crate::sync::phone_linked(conn)?, "others": crate::sync::computer_linked(conn)? })),
         "mcp_log.list" => {
             let limit = args["limit"].as_i64().unwrap_or(-1);
             let mut list = rows(conn, "SELECT * FROM mcp_log ORDER BY at DESC, id DESC LIMIT ?1", [limit])?;
@@ -213,10 +217,10 @@ fn handle(conn: &Connection, cmd: &str, args: &Value) -> CoreResult<Value> {
         "import.last" => {
             let v: Option<String> = conn.query_row("SELECT value FROM settings WHERE key = 'import.last'", [], |r| r.get(0)).optional()?;
             let mut last = v.and_then(|t| serde_json::from_str::<Value>(&t).ok()).unwrap_or(Value::Null);
-            last.as_object_mut().map(|m| m.remove("added"));
+            if let Some(m) = last.as_object_mut() { m.retain(|k, _| k != "added" && k != "made" && k != "named"); }
             Ok(last)
         }
-        "import.undo" => csv_undo(conn),
+        "import.undo" => csv_undo(conn, args["id"].as_str()),
         "sync.fingerprint" => {
             let f = match args.get("dump") {
                 Some(d) if !d.is_null() => fingerprint(d),
@@ -514,9 +518,15 @@ fn parse_csv(text: &str) -> Vec<Vec<String>> {
 
 struct ParsedSet {
     date: String,
+    /// Il nome nella colonna «Seduta»; vuoto se la colonna non c'è o non dice niente.
+    session: String,
     exercise: String,
-    load_kg: f64,
+    /// Vuoto solo nell'esportazione di WellCraft: a corpo libero.
+    load_kg: Option<f64>,
     reps: i64,
+    set_type: &'static str,
+    rir: Option<i64>,
+    per_side: bool,
 }
 struct BadRow {
     line: usize,
@@ -531,7 +541,7 @@ struct Preview {
 
 impl Preview {
     fn sessions(&self) -> usize {
-        let mut d: Vec<&str> = self.sets.iter().map(|s| s.date.as_str()).collect();
+        let mut d: Vec<(&str, &str)> = self.sets.iter().map(|s| (s.date.as_str(), s.session.as_str())).collect();
         d.sort_unstable();
         d.dedup();
         d.len()
@@ -546,17 +556,30 @@ impl Preview {
     }
 }
 
-/// «2026-12-04» o «04/12/2026» → «2026-12-04».
+/// «10:00», «10:00:00», «10:00:00.000Z», «10:00:00+01:00»: l'ora che può seguire la data.
+fn iso_time(t: &str) -> bool {
+    t.get(..5).is_some_and(|h| chrono::NaiveTime::parse_from_str(h, "%H:%M").is_ok() && t[5..].chars().all(|c| c.is_ascii_digit() || ":.+-Z".contains(c)))
+}
+
+/// «2026-12-04», anche con l'ora dopo, o «04/12/2026» → «2026-12-04».
 fn parse_date(t: &str) -> Option<String> {
     let t = t.trim();
     let (y, m, d) = if let Some((y, rest)) = t.split_once('-') {
         let (m, d) = rest.split_once('-')?;
-        (y.parse::<i32>().ok()?, m.parse::<u32>().ok()?, d.split(|c: char| !c.is_ascii_digit()).next().filter(|x| x.len() <= 2)?.parse::<u32>().ok()?)
+        let d = match d.split_once(['T', ' ']) {
+            Some((d, time)) if iso_time(time) => d,
+            Some(_) => return None,
+            None => d,
+        };
+        (y.parse::<i32>().ok()?, m.parse::<u32>().ok()?, Some(d).filter(|x| x.len() <= 2)?.parse::<u32>().ok()?)
     } else {
         let mut p = t.split('/');
         let d = p.next()?.parse::<u32>().ok()?;
         let m = p.next()?.parse::<u32>().ok()?;
         let y = p.next()?.parse::<i32>().ok()?;
+        if p.next().is_some() {
+            return None;
+        }
         (y, m, d)
     };
     chrono::NaiveDate::from_ymd_opt(y, m, d).map(|x| x.format("%Y-%m-%d").to_string())
@@ -570,9 +593,12 @@ fn csv_preview(conn: &Connection, csv: &str) -> CoreResult<Preview> {
     };
     let norm = |x: &str| x.trim().to_lowercase().replace('à', "a");
     let col = |names: &[&str]| head.iter().position(|h| names.contains(&norm(h).as_str()));
-    let missing: Vec<&str> = [("data", &["data", "date"][..]), ("esercizio", &["esercizio", "exercise"]), ("carico", &["carico", "load"]), ("unita", &["unita", "unit"]), ("ripetizioni", &["ripetizioni", "reps"])]
+    // «Carico (kg)» è l'intestazione della nostra esportazione: l'unità è già scritta lì.
+    const LOAD: &[&str] = &["carico", "load", "carico (kg)"];
+    let in_kg = col(LOAD).is_some_and(|c| norm(&head[c]) == "carico (kg)");
+    let missing: Vec<&str> = [("data", &["data", "date"][..]), ("esercizio", &["esercizio", "exercise"]), ("carico", LOAD), ("unita", &["unita", "unit"]), ("ripetizioni", &["ripetizioni", "reps"])]
         .iter()
-        .filter(|(_, n)| col(n).is_none())
+        .filter(|(l, n)| col(n).is_none() && !(in_kg && *l == "unita"))
         .map(|(l, _)| *l)
         .collect();
     if let Some(m) = missing.first() {
@@ -580,24 +606,46 @@ fn csv_preview(conn: &Connection, csv: &str) -> CoreResult<Preview> {
         return Err(CoreError::new("invalid_file", format!("Nel file manca la colonna «{shown}». Non è stato salvato nulla.")));
     }
     let (cd, ce, cl, cu, cr) = (
-        col(&["data", "date"]).unwrap(), col(&["esercizio", "exercise"]).unwrap(), col(&["carico", "load"]).unwrap(),
-        col(&["unita", "unit"]).unwrap(), col(&["ripetizioni", "reps"]).unwrap(),
+        col(&["data", "date"]).unwrap(), col(&["esercizio", "exercise"]).unwrap(), col(LOAD).unwrap(),
+        col(&["unita", "unit"]), col(&["ripetizioni", "reps"]).unwrap(),
     );
+    let (ct, ci, cp) = (col(&["tipo serie"]), col(&["rir"]), col(&["per lato"]));
+    let (cs, ck, cm) = (col(&["seduta"]), col(&["tipo"]), col(&["distanza (km)"]));
+    let width = head.iter().rposition(|h| !h.trim().is_empty()).map_or(0, |i| i + 1);
+    let mark = crate::calc::csv_thousands(&table, &[cl]);
     let mut p = Preview { sets: vec![], bad: vec![], rows: table.len() - 1 };
     for (n, r) in table.iter().enumerate().skip(1) {
         let line = n + 1;
         let get = |c: usize| r.get(c).map(|x| x.trim()).unwrap_or("");
+        let opt = |c: Option<usize>| c.map(&get).unwrap_or("");
         let exercise = get(ce).to_string();
+        let session = opt(cs).to_string();
+        // Una virgola dei decimali in un file diviso da virgole sposta tutto di una colonna: «62,5» diventerebbe 62 kg per 5.
+        if r.iter().skip(width).any(|x| !x.trim().is_empty()) {
+            p.bad.push(BadRow { line, exercise, reason: "Più valori che colonne: un numero con la virgola va tra virgolette".into() });
+            continue;
+        }
+        if exercise.is_empty() && get(cl).is_empty() && get(cr).is_empty() {
+            // Una corsa dello storico non entra da qui, e si dice; una seduta di pesi vuota non ha niente da importare.
+            if !matches!(opt(ck), "" | "strength") || !opt(cm).is_empty() {
+                p.bad.push(BadRow { line, exercise: session, reason: "Attività senza serie: da qui si importano solo i pesi".into() });
+            } else {
+                p.rows -= 1;
+            }
+            continue;
+        }
         let mut bad = |reason: &str| p.bad.push(BadRow { line, exercise: exercise.clone(), reason: reason.into() });
         if exercise.is_empty() {
             bad("Manca l’esercizio");
             continue;
         }
         let Some(date) = parse_date(get(cd)) else { bad("Data non leggibile"); continue };
-        let raw = get(cl).replace(',', ".");
-        let Some(load) = raw.parse::<f64>().ok().filter(|v| v.is_finite()) else { bad("Carico non leggibile"); continue };
-        let unit = get(cu).to_lowercase();
+        let raw = crate::calc::join_thousands(get(cl), mark).replace(',', ".");
+        let free = in_kg && raw.is_empty();
+        let Some(load) = raw.parse::<f64>().ok().or(free.then_some(0.0)).filter(|v| v.is_finite()) else { bad("Carico non leggibile"); continue };
+        let unit = opt(cu).to_lowercase();
         let load_kg = match unit.as_str() {
+            "" if in_kg => load,
             "kg" => load,
             "lb" | "lbs" => (load * 0.45359237 * 100.0).round() / 100.0,
             "" => {
@@ -610,16 +658,19 @@ fn csv_preview(conn: &Connection, csv: &str) -> CoreResult<Preview> {
             }
         };
         let Ok(reps) = get(cr).parse::<i64>() else { bad("Ripetizioni vuote"); continue };
-        if reps <= 0 || load_kg < 0.0 {
+        let kind = match opt(ct) { "" => Some("working"), t => crate::program::set_type(&json!(t)) };
+        let rir = match opt(ci) { "" => Some(None), t => t.parse::<i64>().ok().filter(|v| (0..=10).contains(v)).map(Some) };
+        let side = match opt(cp).to_lowercase().as_str() { "" | "no" => Some(false), "sì" | "si" | "yes" => Some(true), _ => None };
+        let (Some(set_type), Some(rir), Some(per_side), true) = (kind, rir, side, reps > 0 && load_kg >= 0.0) else {
             bad("Valori non validi");
             continue;
-        }
-        p.sets.push(ParsedSet { date, exercise, load_kg, reps });
+        };
+        p.sets.push(ParsedSet { date, session, exercise, load_kg: (!free).then_some(load_kg), reps, set_type, rir, per_side });
     }
     Ok(p)
 }
 
-/// Crea sedute concluse (una per giorno) con le serie valide; le righe errate restano fuori.
+/// Crea sedute concluse con le serie valide, una per giorno, o una per giorno e nome se il file ha la colonna «Seduta»; le righe errate restano fuori.
 /// Tutto in una transazione; gli id creati restano in `import.last` per l'annullamento.
 fn csv_apply(conn: &Connection, csv: &str) -> CoreResult<Value> {
     let p = csv_preview(conn, csv)?;
@@ -628,22 +679,25 @@ fn csv_apply(conn: &Connection, csv: &str) -> CoreResult<Value> {
     }
     let tx = conn.unchecked_transaction()?;
     let (mut workouts, mut exercises): (Vec<i64>, Vec<i64>) = (vec![], vec![]);
-    // Com'era ogni serie scritta: [id, gid, esercizio, carico, ripetizioni].
-    let mut added: Vec<Value> = vec![];
-    let mut by_day: BTreeMap<String, i64> = BTreeMap::new();
+    // Com'era ogni serie scritta: [id, gid, esercizio, carico, ripetizioni, tipo, RIR, per lato, posizione]. E ogni esercizio creato: [id, gid, nome].
+    let (mut added, mut made): (Vec<Value>, Vec<Value>) = (vec![], vec![]);
+    let mut named: Vec<Value> = Vec::new();
+    let mut by_day: BTreeMap<(&str, &str), i64> = BTreeMap::new();
     let mut ex_ids: BTreeMap<String, i64> = BTreeMap::new();
     let mut position: BTreeMap<(i64, i64), i64> = BTreeMap::new();
     for st in &p.sets {
-        let wid = match by_day.get(&st.date) {
+        let wid = match by_day.get(&(st.date.as_str(), st.session.as_str())) {
             Some(w) => *w,
             None => {
                 tx.execute(
-                    "INSERT INTO workouts (name, kind, started_at, ended_at, status, note) VALUES ('Seduta importata', 'strength', ?1, ?1, 'done', 'Importata da file')",
-                    [format!("{}T12:00:00", st.date)],
+                    "INSERT INTO workouts (name, kind, started_at, ended_at, status, note) VALUES (?2, 'strength', ?1, ?1, 'done', 'Importata da file')",
+                    (format!("{}T12:00:00", st.date), if st.session.is_empty() { "Seduta importata" } else { st.session.as_str() }),
                 )?;
                 let id = tx.last_insert_rowid();
                 workouts.push(id);
-                by_day.insert(st.date.clone(), id);
+                let (gid, name): (Option<String>, String) = tx.query_row("SELECT gid, name FROM workouts WHERE id = ?1", [id], |r| Ok((r.get(0)?, r.get(1)?)))?;
+                named.push(json!([id, gid, name]));
+                by_day.insert((st.date.as_str(), st.session.as_str()), id);
                 id
             }
         };
@@ -660,6 +714,8 @@ fn csv_apply(conn: &Connection, csv: &str) -> CoreResult<Value> {
                             [&st.exercise],
                         )?;
                         let id = tx.last_insert_rowid();
+                        let gid: Option<String> = tx.query_row("SELECT gid FROM exercises WHERE id = ?1", [id], |r| r.get(0))?;
+                        made.push(json!([id, gid, st.exercise]));
                         exercises.push(id);
                         id
                     }
@@ -673,29 +729,35 @@ fn csv_apply(conn: &Connection, csv: &str) -> CoreResult<Value> {
         let pos: i64 = tx.query_row("SELECT COALESCE(MAX(position), 0) + 1 FROM workout_sets WHERE workout_id = ?1 AND exercise_id != ?2", (wid, eid), |r| r.get(0))?;
         let same: Option<i64> = tx.query_row("SELECT MIN(position) FROM workout_sets WHERE workout_id = ?1 AND exercise_id = ?2", (wid, eid), |r| r.get(0)).optional()?.flatten();
         tx.execute(
-            "INSERT INTO workout_sets (workout_id, exercise_id, position, set_index, set_type, load_kg, reps, done, done_at) VALUES (?1,?2,?3,?4,'working',?5,?6,1,?7)",
-            (wid, eid, same.unwrap_or(pos), *idx, st.load_kg, st.reps, format!("{}T12:00:00", st.date)),
+            "INSERT INTO workout_sets (workout_id, exercise_id, position, set_index, set_type, load_kg, reps, done, done_at, rir, per_side) VALUES (?1,?2,?3,?4,?5,?6,?7,1,?8,?9,?10)",
+            (wid, eid, same.unwrap_or(pos), *idx, st.set_type, st.load_kg, st.reps, format!("{}T12:00:00", st.date), st.rir, st.per_side),
         )?;
         let id = tx.last_insert_rowid();
         let gid: Option<String> = tx.query_row("SELECT gid FROM workout_sets WHERE id = ?1", [id], |r| r.get(0))?;
-        added.push(json!([id, gid, eid, st.load_kg, st.reps]));
+        added.push(json!([id, gid, eid, st.load_kg, st.reps, st.set_type, st.rir, st.per_side as i64, same.unwrap_or(pos)]));
     }
-    let last = json!({ "workouts": workouts, "exercises": exercises, "sets": p.sets.len(), "bad": p.bad.len(), "added": added });
+    // Con due finestre aperte, «Annulla» riguarda l'importazione che si è confermata, non un'altra arrivata dopo.
+    let import_id: String = tx.query_row("SELECT lower(hex(randomblob(8)))", [], |r| r.get(0))?;
+    let last = json!({ "id": import_id, "made": made, "named": named, "workouts": workouts, "exercises": exercises, "sets": p.sets.len(), "bad": p.bad.len(), "added": added });
     tx.execute(
         "INSERT INTO settings (key, value) VALUES ('import.last', ?1) ON CONFLICT(key) DO UPDATE SET value = excluded.value",
         [last.to_string()],
     )?;
     tx.commit()?;
-    Ok(json!({ "sessions": workouts.len(), "sets": p.sets.len(), "bad": p.to_json()["bad"], "exercises_created": exercises.len() }))
+    Ok(json!({ "id": import_id, "sessions": workouts.len(), "sets": p.sets.len(), "bad": p.to_json()["bad"], "exercises_created": exercises.len() }))
 }
 
 /// Toglie ciò che l'importazione ha scritto e che la persona non ha toccato: le serie aggiunte a mano restano, e così
 /// quelle importate che poi ha corretto o annotato. Una seduta va via se resta senza serie, a meno che non porti una sua nota
-/// o una sua valutazione. → {removed_sessions, removed_sets, kept_sets}
-fn csv_undo(conn: &Connection) -> CoreResult<Value> {
+/// o una sua valutazione. Un esercizio creato dal file resta se la persona lo ha rinominato o completato. → {removed_sessions, removed_sets, kept_sets}
+fn csv_undo(conn: &Connection, id: Option<&str>) -> CoreResult<Value> {
+    // Prima di leggere: un altro programma può importare proprio adesso.
+    let tx = crate::store::begin(conn)?;
     let v: Option<String> = conn.query_row("SELECT value FROM settings WHERE key = 'import.last'", [], |r| r.get(0)).optional()?;
     let last: Value = v.and_then(|t| serde_json::from_str(&t).ok()).ok_or_else(|| CoreError::not_found("importazione da annullare"))?;
-    let tx = conn.unchecked_transaction()?;
+    if id.is_some() && id != last["id"].as_str() {
+        return Err(CoreError::new("changed", "Nel frattempo c'è stata un'altra importazione. Non ho toccato nulla."));
+    }
     let ids = |k: &str| last[k].as_array().into_iter().flatten().filter_map(Value::as_i64).collect::<Vec<_>>();
     // Gli id si riusano: una seduta vale solo se è ancora quella dell'importazione.
     let mut workouts = Vec::new();
@@ -704,14 +766,15 @@ fn csv_undo(conn: &Connection) -> CoreResult<Value> {
             workouts.push(id);
         }
     }
-    const AS_WRITTEN: &str = "set_type = 'working' AND rir IS NULL AND note IS NULL AND done = 1";
     let mut removed_sets = 0;
     match last["added"].as_array() {
         Some(list) => {
             for s in list {
+                // Un'importazione di prima non dice tipo, RIR, lato e posizione: i primi tre erano sempre gli stessi, la posizione non si confronta.
                 removed_sets += tx.execute(
-                    &format!("DELETE FROM workout_sets WHERE id = ?1 AND gid IS ?2 AND exercise_id = ?3 AND load_kg IS ?4 AND reps IS ?5 AND {AS_WRITTEN}"),
-                    (s[0].as_i64(), s[1].as_str(), s[2].as_i64(), s[3].as_f64(), s[4].as_i64()),
+                    "DELETE FROM workout_sets WHERE id = ?1 AND gid IS ?2 AND exercise_id = ?3 AND load_kg IS ?4 AND reps IS ?5 AND set_type = ?6 AND rir IS ?7
+                     AND per_side = ?8 AND (?9 IS NULL OR position = ?9) AND note IS NULL AND done = 1",
+                    (s[0].as_i64(), s[1].as_str(), s[2].as_i64(), s[3].as_f64(), s[4].as_i64(), s[5].as_str().unwrap_or("working"), s[6].as_i64(), s[7].as_i64().unwrap_or(0), s[8].as_i64()),
                 )?;
             }
         }
@@ -719,7 +782,8 @@ fn csv_undo(conn: &Connection) -> CoreResult<Value> {
         None => {
             for w in &workouts {
                 removed_sets += tx.execute(
-                    &format!("DELETE FROM workout_sets WHERE workout_id = ?1 AND done_at = (SELECT started_at FROM workouts WHERE id = ?1) AND {AS_WRITTEN}"),
+                    "DELETE FROM workout_sets WHERE workout_id = ?1 AND done_at = (SELECT started_at FROM workouts WHERE id = ?1)
+                     AND set_type = 'working' AND rir IS NULL AND per_side = 0 AND note IS NULL AND done = 1",
                     [w],
                 )?;
             }
@@ -727,9 +791,12 @@ fn csv_undo(conn: &Connection) -> CoreResult<Value> {
     }
     let (mut removed_sessions, mut kept_sets) = (0, 0);
     for w in &workouts {
+        // Una seduta a cui la persona ha dato un nome resta. Un'importazione di prima non dice che nome aveva.
+        let as_made = last["named"].as_array().into_iter().flatten().find(|m| m[0].as_i64() == Some(*w));
         let gone = tx.execute(
-            "DELETE FROM workouts WHERE id = ?1 AND note IS 'Importata da file' AND feel IS NULL AND NOT EXISTS (SELECT 1 FROM workout_sets WHERE workout_id = ?1)",
-            [w],
+            "DELETE FROM workouts WHERE id = ?1 AND note IS 'Importata da file' AND feel IS NULL AND NOT EXISTS (SELECT 1 FROM workout_sets WHERE workout_id = ?1)
+             AND (?2 IS NULL OR gid = ?2) AND (?3 IS NULL OR name = ?3)",
+            (w, as_made.and_then(|m| m[1].as_str()), as_made.and_then(|m| m[2].as_str())),
         )?;
         removed_sessions += gone;
         if gone == 0 {
@@ -746,11 +813,15 @@ fn csv_undo(conn: &Connection) -> CoreResult<Value> {
         }
     }
     for id in ids("exercises") {
-        // Un esercizio creato dall'importazione si toglie solo se nessuno lo usa più: una serie, una scheda, un cambio di carico.
+        // Un esercizio creato dall'importazione si toglie solo se è com'era e nessuno lo usa più: una serie, una scheda, un cambio di carico.
+        // Un'importazione di prima non ne dice il nome: lì si guardano gli altri campi.
+        let as_made = last["made"].as_array().into_iter().flatten().find(|m| m[0].as_i64() == Some(id));
         match tx.execute(
             "DELETE FROM exercises WHERE id = ?1 AND custom = 1 AND NOT EXISTS (SELECT 1 FROM workout_sets WHERE exercise_id = ?1)
-             AND NOT EXISTS (SELECT 1 FROM program_targets WHERE exercise_id = ?1)",
-            [id],
+             AND NOT EXISTS (SELECT 1 FROM program_targets WHERE exercise_id = ?1)
+             AND (?2 IS NULL OR gid = ?2) AND (?3 IS NULL OR name = ?3) AND short = name AND muscle = 'altro' AND equipment = 'altro'
+             AND kind = 'strength' AND unilateral = 0 AND secondary IS NULL AND instructions IS NULL",
+            (id, as_made.and_then(|m| m[1].as_str()), as_made.and_then(|m| m[2].as_str())),
         ) {
             Err(rusqlite::Error::SqliteFailure(e, _)) if e.code == rusqlite::ErrorCode::ConstraintViolation => {}
             r => {
@@ -982,6 +1053,22 @@ mod tests {
         assert_eq!(call(&c, "import.csv_preview", json!({"csv": semi})).unwrap()["sets"], 1);
     }
 
+    /// Il punto è delle migliaia o dei decimali secondo il file.
+    #[test]
+    fn csv_reads_thousands_from_the_file() {
+        for (sep, one, two, want) in [(";", "56.699", "60", 56.699), (";", "56.699", "62.5", 56.699), (";", "1.250", "62,5", 1250.0), (";", "1.250,5", "60", 1250.5), (",", "1.250", "\"62,5\"", 1250.0), (",", "1.250", "62.5", 1.25), (",", "1.250", "60", 1.25)] {
+            let csv = ["data,esercizio,carico,unita,ripetizioni".replace(',', sep), ["2026-11-02", "Panca", one, "kg", "8"].join(sep), ["2026-11-02", "Panca", two, "kg", "8"].join(sep)].join("\n");
+            let p = csv_preview(&conn(), &csv).unwrap();
+            assert_eq!((p.sets.len(), p.sets[0].load_kg), (2, Some(want)), "{csv}");
+        }
+        // Nello stesso file tutti e due i segni: il punto resta decimale.
+        let both = "data;esercizio;carico;unita;ripetizioni\n2026-11-02;Panca;56.699;kg;8\n2026-11-02;Panca;62,5;kg;8\n2026-11-02;Panca;62.5;kg;8\n";
+        assert_eq!(csv_preview(&conn(), both).unwrap().sets.iter().map(|x| x.load_kg).collect::<Vec<_>>(), [Some(56.699), Some(62.5), Some(62.5)]);
+        // Una durata con la virgola non dice niente dei carichi.
+        let long = "data;esercizio;carico;unita;ripetizioni;durata\n2026-11-02;Panca;56.699;kg;8;1,5\n";
+        assert_eq!(csv_preview(&conn(), long).unwrap().sets[0].load_kg, Some(56.699));
+    }
+
     /// «nan», «inf» e un giorno di tre cifre non sono valori: si segnalano, non si salvano come altro.
     #[test]
     fn csv_refuses_numbers_and_dates_that_are_not() {
@@ -992,6 +1079,92 @@ mod tests {
         }
         let ok = "data;esercizio;carico;unita;ripetizioni\n2026-11-02T10:00:00;Panca;60;kg;8\n";
         assert_eq!(call(&c, "import.csv_preview", json!({ "csv": ok })).unwrap()["sets"], 1);
+    }
+
+    #[test]
+    fn csv_dates_end_where_they_end() {
+        for good in ["2026-12-04", "04/12/2026", "2026-12-04T10:00", "2026-12-04T10:00:00.000Z", "2026-12-04T10:00:00+01:00", "2026-12-04 10:00:00"] {
+            assert_eq!(parse_date(good).as_deref(), Some("2026-12-04"), "{good}");
+        }
+        for bad in ["2026-12-04errore", "2026-12-04Terrore", "2026-12-04T10:00 errore", "2026-12-04-05", "04/12/2026/2025", "04/12", "2026-02-29", ""] {
+            assert_eq!(parse_date(bad), None, "{bad}");
+        }
+    }
+
+    /// Lo storico esportato rientra: unità nell'intestazione, corse senza errori, tipo di serie, RIR, lato e corpo libero.
+    #[test]
+    fn exported_history_comes_back() {
+        let from = conn();
+        dispatch(&from, "system.load_demo", &json!({})).unwrap();
+        from.execute("UPDATE workout_sets SET set_type = 'warmup', per_side = 1 WHERE id = (SELECT MIN(s.id) FROM workout_sets s JOIN workouts w ON w.id = s.workout_id WHERE w.status = 'done' AND s.done = 1 AND s.reps > 0)", []).unwrap();
+        let csv = dispatch(&from, "training.export.history", &json!({ "format": "csv" })).unwrap()["text"].as_str().unwrap().to_string();
+        let sets = "SELECT substr(w.started_at, 1, 10) AS day, e.name, s.set_type, s.load_kg, s.reps, s.rir, s.per_side FROM workout_sets s
+            JOIN workouts w ON w.id = s.workout_id JOIN exercises e ON e.id = s.exercise_id WHERE w.status = 'done' AND s.done = 1 AND s.reps > 0
+            ORDER BY day, e.name, s.set_index, s.id";
+        let to = conn();
+        let p = call(&to, "import.csv_preview", json!({ "csv": csv })).unwrap();
+        // La corsa della demo non entra, e si dice.
+        let bad = p["bad"].as_array().unwrap();
+        assert_eq!(bad.iter().map(|b| (b["exercise"].as_str(), b["reason"].as_str())).collect::<Vec<_>>(), [(Some("Corsa"), Some("Attività senza serie: da qui si importano solo i pesi"))], "{csv}");
+        assert_eq!(p["rows"].as_u64().unwrap(), p["sets"].as_u64().unwrap() + 1);
+        call(&to, "import.csv_apply", json!({ "csv": csv })).unwrap();
+        let back = rows(&to, sets, []).unwrap();
+        assert!(!back.is_empty() && back.iter().any(|s| s["set_type"] == "warmup" && s["per_side"] == 1));
+        assert_eq!(back, rows(&from, sets, []).unwrap());
+        // Ciò che è rientrato com'era si annulla per intero.
+        assert_eq!(call(&to, "import.undo", json!({})).unwrap()["kept_sets"], 0);
+        assert_eq!(rows(&to, sets, []).unwrap().len(), 0);
+    }
+
+    #[test]
+    fn history_rows_without_an_exercise_are_skipped_only_when_empty() {
+        let head = "Data;Seduta;Tipo;Esercizio;Serie;Tipo serie;Carico (kg);Ripetizioni;RIR;Per lato;Durata (min);Distanza (km)";
+        let csv = format!("{head}\n2026-11-02;Corsa;run;;;;;;;;26,33;5\n2026-11-03;A;strength;Trazioni inventate;1;working;;8;2;no;;\n2026-11-03;A;strength;;1;working;50;8;2;no;;\n2026-11-03;A;strength;Panca inventata;1;boh;50;8;2;no;;\n");
+        let p = csv_preview(&conn(), &csv).unwrap();
+        assert_eq!((p.rows, p.sets.len(), p.sets[0].load_kg, p.sets[0].rir), (4, 1, None, Some(2)));
+        assert_eq!(p.bad.iter().map(|b| (b.line, b.reason.as_str())).collect::<Vec<_>>(), [(2, "Attività senza serie: da qui si importano solo i pesi"), (4, "Manca l’esercizio"), (5, "Valori non validi")]);
+        // Una seduta di pesi senza serie resta ignorata, anche con la sua durata.
+        let p = csv_preview(&conn(), &format!("{head}\n2026-11-02;Vuota inventata;strength;;;;;;;;26,33;\n")).unwrap();
+        assert_eq!((p.rows, p.sets.len(), p.bad.len()), (0, 0, 0));
+        // Fuori dalla nostra esportazione un carico vuoto resta un errore.
+        assert_eq!(csv_preview(&conn(), "data;esercizio;carico;unita;ripetizioni\n2026-11-02;Trazioni;;kg;8\n").unwrap().bad[0].reason, "Carico non leggibile");
+    }
+
+    /// «62,5» senza virgolette in un file diviso da virgole non entra come 62 kg per 5.
+    #[test]
+    fn rows_wider_than_the_header_are_refused() {
+        let head = "data,esercizio,carico (kg),ripetizioni,serie";
+        let p = csv_preview(&conn(), &format!("{head}\n2026-12-04,Panca inventata,62,5,8,1\n2026-12-04,Panca inventata,\"62,5\",8,1,,\n")).unwrap();
+        assert_eq!((p.rows, p.sets.len(), p.sets[0].load_kg, p.sets[0].reps), (2, 1, Some(62.5), 8));
+        assert_eq!((p.bad.len(), p.bad[0].line, p.bad[0].exercise.as_str()), (1, 2, "Panca inventata"));
+        assert_eq!(p.bad[0].reason, "Più valori che colonne: un numero con la virgola va tra virgolette");
+        // Una colonna senza intestazione in fondo non allarga la tabella.
+        let p = csv_preview(&conn(), "data,esercizio,carico (kg),ripetizioni,\n2026-12-04,Panca,62,5,8\n").unwrap();
+        assert_eq!((p.sets.len(), p.bad.len()), (0, 1));
+    }
+
+    /// Due sedute nello stesso giorno restano due, con il loro nome e con tutte le cifre dei carichi.
+    #[test]
+    fn sessions_and_loads_survive_export_and_import() {
+        let from = conn();
+        from.execute_batch("INSERT INTO exercises (id, name, short, muscle, equipment, kind, custom) VALUES (9001, 'Panca inventata', 'Panca', 'altro', 'altro', 'strength', 1);
+            INSERT INTO workouts (id, name, kind, started_at, ended_at, status) VALUES (9001, 'Mattina inventata', 'strength', '2026-11-02T08:00:00', '2026-11-02T09:00:00', 'done'), (9002, 'Sera inventata', 'strength', '2026-11-02T18:00:00', '2026-11-02T19:00:00', 'done');
+            INSERT INTO workout_sets (workout_id, exercise_id, position, set_index, set_type, load_kg, reps, done) VALUES (9001, 9001, 1, 1, 'working', 56.699, 8, 1), (9002, 9001, 1, 1, 'working', 1250.125, 5, 1);").unwrap();
+        let csv = dispatch(&from, "training.export.history", &json!({ "format": "csv" })).unwrap()["text"].as_str().unwrap().to_string();
+        let to = conn();
+        assert_eq!(call(&to, "import.csv_preview", json!({ "csv": csv })).unwrap()["sessions"], 2);
+        assert_eq!(call(&to, "import.csv_apply", json!({ "csv": csv })).unwrap()["sessions"], 2);
+        let back = rows(&to, "SELECT w.name, s.set_index, s.load_kg, s.reps FROM workout_sets s JOIN workouts w ON w.id = s.workout_id ORDER BY w.name", []).unwrap();
+        assert_eq!(json!(back), json!([{ "name": "Mattina inventata", "set_index": 1, "load_kg": 56.699, "reps": 8 }, { "name": "Sera inventata", "set_index": 1, "load_kg": 1250.125, "reps": 5 }]), "{csv}");
+        assert_eq!(call(&to, "import.undo", json!({})).unwrap()["removed_sessions"], 2);
+        // Un nome vuoto nella colonna vale come nessun nome; senza la colonna c'è una seduta per giorno.
+        let none = "data;seduta;esercizio;carico;unità;ripetizioni\n2026-11-02;;Panca inventata;50;kg;8\n2026-11-02;;Panca inventata;50;kg;7\n";
+        for csv in [none.to_string(), none.replace("seduta;", "").replace(";;", ";")] {
+            let c = conn();
+            assert_eq!(call(&c, "import.csv_preview", json!({ "csv": csv })).unwrap()["sessions"], 1);
+            call(&c, "import.csv_apply", json!({ "csv": csv })).unwrap();
+            assert_eq!(json!(rows(&c, "SELECT name FROM workouts", []).unwrap()), json!([{ "name": "Seduta importata" }]));
+        }
     }
 
     #[test]
@@ -1041,6 +1214,97 @@ mod tests {
             { "d": "2026-11-02", "load_kg": 60.0, "reps": 5, "set_index": 1 }, { "d": "2026-11-03", "load_kg": 50.0, "reps": 9, "set_index": 1 },
             { "d": "2026-11-04", "load_kg": null, "reps": null, "set_index": null }]));
         assert_eq!((n("SELECT COUNT(*) FROM exercises WHERE name = 'Panca inventata'"), n("SELECT COUNT(*) FROM exercises WHERE name = 'Remata inventata'")), (1, 0));
+    }
+
+    /// Anche il lato e la posizione sono correzioni della persona, e un esercizio rinominato o completato è suo.
+    #[test]
+    fn undoing_an_import_keeps_side_position_and_edited_exercises() {
+        const HEAD: &str = "data;esercizio;carico;unità;ripetizioni\n";
+        let names = ["Alfa inventato", "Beta inventato", "Gamma inventato", "Delta inventato"];
+        let csv = names.iter().fold(HEAD.to_string(), |t, n| t + &format!("2026-11-02;{n};50;kg;8\n"));
+        // `old`: un'importazione fatta prima, senza identificatore e senza i campi nuovi.
+        for old in [false, true] {
+            let c = conn();
+            let n = |sql: &str| c.query_row(sql, [], |r| r.get::<_, i64>(0)).unwrap();
+            call(&c, "import.csv_apply", json!({ "csv": csv })).unwrap();
+            if old {
+                let text: String = c.query_row("SELECT value FROM settings WHERE key = 'import.last'", [], |r| r.get(0)).unwrap();
+                let mut v: Value = serde_json::from_str(&text).unwrap();
+                v.as_object_mut().unwrap().retain(|k, _| k != "id" && k != "made");
+                for s in v["added"].as_array_mut().unwrap() { s.as_array_mut().unwrap().truncate(5); }
+                c.execute("UPDATE settings SET value = ?1 WHERE key = 'import.last'", [v.to_string()]).unwrap();
+            }
+            let set = |name: &str, what: &str| c.execute(&format!("UPDATE workout_sets SET {what} WHERE exercise_id = (SELECT id FROM exercises WHERE name = ?1)"), [name]).unwrap();
+            set(names[0], "per_side = 1");
+            if !old { set(names[1], "position = 9"); }
+            let gamma = n("SELECT id FROM exercises WHERE name = 'Gamma inventato'");
+            call_training(&c, json!({ "id": gamma, "name": "Gamma mio inventato", "muscle": "Petto", "equipment": "Manubri" }));
+            let r = call(&c, "import.undo", json!({})).unwrap();
+            let kept = if old { 1 } else { 2 };
+            assert_eq!(r, json!({ "removed_sessions": 0, "removed_sets": 4 - kept, "kept_sets": kept }), "old: {old}");
+            assert_eq!(n("SELECT COUNT(*) FROM exercises WHERE name = 'Gamma mio inventato'"), 1);
+            assert_eq!(n("SELECT COUNT(*) FROM exercises WHERE name = 'Delta inventato'"), 0);
+        }
+        // Basta il nome cambiato, con il resto com'era.
+        let c = conn();
+        call(&c, "import.csv_apply", json!({ "csv": csv })).unwrap();
+        c.execute("UPDATE exercises SET name = 'Delta mio', short = 'Delta mio' WHERE name = 'Delta inventato'", []).unwrap();
+        call(&c, "import.undo", json!({})).unwrap();
+        assert_eq!(c.query_row("SELECT COUNT(*) FROM exercises WHERE name = 'Delta mio'", [], |r| r.get::<_, i64>(0)).unwrap(), 1);
+    }
+    fn call_training(c: &Connection, a: Value) {
+        dispatch(c, "training.exercises.save", &a).unwrap();
+    }
+
+    /// Una seduta a cui la persona ha dato un nome è sua: restano il nome e il giorno.
+    #[test]
+    fn undoing_an_import_keeps_a_renamed_session() {
+        let c = conn();
+        let csv = "data;esercizio;carico;unità;ripetizioni\n2026-11-02;Panca inventata;50;kg;8\n2026-11-03;Panca inventata;50;kg;8\n";
+        call(&c, "import.csv_apply", json!({ "csv": csv })).unwrap();
+        assert!(!call(&c, "import.last", json!({})).unwrap().to_string().contains("named"));
+        let id: i64 = c.query_row("SELECT id FROM workouts WHERE started_at LIKE '2026-11-02%'", [], |r| r.get(0)).unwrap();
+        dispatch(&c, "training.workout.rename", &json!({ "id": id, "name": "Prima gara inventata" })).unwrap();
+        let r = call(&c, "import.undo", json!({})).unwrap();
+        assert_eq!((r["removed_sessions"].as_i64(), r["removed_sets"].as_i64()), (Some(1), Some(2)));
+        let left = rows(&c, "SELECT name FROM workouts", []).unwrap();
+        assert_eq!(json!(left), json!([{ "name": "Prima gara inventata" }]));
+    }
+
+    /// Un altro programma importa mentre qui si annulla: la sua importazione resta annullabile.
+    #[test]
+    fn undoing_waits_for_an_import_in_progress() {
+        let dir = std::env::temp_dir().join(format!("wc-annulla-{}", std::process::id()));
+        std::fs::create_dir_all(&dir).unwrap();
+        let db = dir.join("a.sqlite").to_str().unwrap().to_string();
+        let a = crate::store::open(&db).unwrap();
+        let csv = |d: &str| json!({ "csv": format!("data;esercizio;carico;unità;ripetizioni\n{d};Panca inventata;50;kg;8\n") });
+        let first = call(&a, "import.csv_apply", csv("2026-11-02")).unwrap()["id"].clone();
+        let b = crate::store::open(&db).unwrap();
+        a.execute_batch("BEGIN IMMEDIATE; UPDATE settings SET value = json_set(value, '$.id', 'altra') WHERE key = 'import.last'").unwrap();
+        let other = std::thread::spawn(move || {
+            call(&b, "import.undo", json!({ "id": first })).map_err(|e| e.code)
+        });
+        std::thread::sleep(std::time::Duration::from_millis(600));
+        a.execute_batch("COMMIT").unwrap();
+        assert_eq!(other.join().unwrap().unwrap_err(), "changed");
+        assert_eq!(call(&a, "import.last", json!({})).unwrap()["id"], "altra");
+        drop(a);
+        let _ = std::fs::remove_dir_all(&dir);
+    }
+
+    /// Due finestre: «Annulla» vale per l'importazione confermata, non per quella arrivata nel frattempo.
+    #[test]
+    fn undo_refuses_another_import() {
+        let c = conn();
+        let csv = |d: &str| json!({ "csv": format!("data;esercizio;carico;unità;ripetizioni\n{d};Panca inventata;50;kg;8\n") });
+        let first = call(&c, "import.csv_apply", csv("2026-11-02")).unwrap()["id"].clone();
+        assert!(first.is_string() && call(&c, "import.last", json!({})).unwrap()["id"] == first);
+        let second = call(&c, "import.csv_apply", csv("2026-11-03")).unwrap()["id"].clone();
+        assert_ne!(first, second);
+        assert_eq!(call(&c, "import.undo", json!({ "id": first })).unwrap_err().code, "changed");
+        assert_eq!(c.query_row("SELECT COUNT(*) FROM workouts", [], |r| r.get::<_, i64>(0)).unwrap(), 2);
+        assert_eq!(call(&c, "import.undo", json!({ "id": second })).unwrap()["removed_sessions"], 1);
     }
 
     /// Gli id liberati si riusano: una seduta nuova non va via al posto di quella importata, e un esercizio messo in una scheda resta.

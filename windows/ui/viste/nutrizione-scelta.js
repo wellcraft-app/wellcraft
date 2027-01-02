@@ -1,26 +1,27 @@
 // Scegliere alimenti e quantità (mac/App/MacFoodPicker.swift): più di uno, anche con ricerche diverse, poi un solo «Aggiungi».
 // La stessa scelta serve ai pasti, alle ricette e ai pasti salvati; nel piano se ne sostituisce uno solo (`uno`).
 //   <${SceltaAlimenti} verso="Pranzo" giorno=${data} aggiungi=${async (scelti) => vero se è andata} />     scelti: [{ id, name, grammi }]
-import { html, useContext, useEffect, useLayoutEffect, useRef, useState } from "../terze/preact-htm.js";
+import { html, useEffect, useLayoutEffect, useRef, useState } from "../terze/preact-htm.js";
 import { get, leggi } from "../nucleo.js";
 import { s, f, locale } from "../lingua.js";
-import { Icona, Tasto, Menu, useDomandaQui } from "../componenti.js";
-import { apertura, Pannello } from "../apertura.js";
+import { Icona, Tasto, Menu, useDomandaQui, useEsci } from "../componenti.js";
+import { aNumero } from "../formati.js";
 import { Presenza } from "../movimento.js";
 import { num, proprio } from "./nutrizione-comune.js";
 import { Online, PulsanteOnline, useOnline } from "./nutrizione-online.js";
 import { NuovoAlimento } from "./nutrizione-alimenti.js";
 
 const scrivo = (v) => new Intl.NumberFormat(locale, { minimumFractionDigits: 0, maximumFractionDigits: 2, useGrouping: false }).format(v);
-const valore = (p) => { const x = p.testo.trim().replace(",", "."); return x === "" || !Number.isFinite(+x) ? null : +x; };
-const grammi = (p) => Math.round((valore(p) ?? 0) * p.per * 100) / 100;
+const valore = (p) => aNumero(p.testo);
+/** `g`: i grammi veri, finché non si tocca il numero. Cambiando unità il numero scritto è arrotondato (0,33 porzioni), i grammi no. */
+const grammi = (p) => p.g ?? Math.round((valore(p) ?? 0) * p.per * 100) / 100;
 const pronto = (p) => grammi(p) > 0 && grammi(p) <= 10000;
 const detto = (p) => (p.unita === "g" ? `${num(grammi(p))} g` : `${scrivo(valore(p) ?? 0)} ${s(p.unita)} · ${num(grammi(p))} g`);
 /** Un alimento proprio e uno del catalogo possono avere lo stesso numero. */
 const posto = (a) => `${a.id ?? 0}|${a.catalog_id ?? 0}`;
 export const nonAggiunti = (n) => (n === 1 ? s("Non hai ancora aggiunto 1 alimento") : f("Non hai ancora aggiunto %lld alimenti", n));
 /** «Annulla» in cima a un riquadro aperto: se c'è qualcosa di non salvato lo chiede, come Esc. */
-export function Lascia() { const p = useContext(Pannello); return html`<${Tasto} onClick=${() => (p.gettone > 0 ? apertura.indietro(p.gettone) : p.chiudi())}>Annulla<//>`; }
+export function Lascia() { return html`<${Tasto} onClick=${useEsci()}>Annulla<//>`; }
 
 export function SceltaAlimenti({ verso = "", giorno, uno, aggiungi }) {
   const [cerca, setCerca] = useState(""), [scelti, setScelti] = useState([]), [attivo, setAttivo] = useState(null), [su, setSu] = useState(0), [nellaRicerca, setNellaRicerca] = useState(true);
@@ -52,8 +53,8 @@ export function SceltaAlimenti({ verso = "", giorno, uno, aggiungi }) {
 
   const quantita = (id, nome, nellElenco) => {
     const unita = get("nutrition.foods.units", { id }) ?? [], p = scelti.find((x) => x.id === id);
-    return html`<span class="quantita"><input type="text" inputmode="decimal" class="destra" data-quanto=${nellElenco ? id : null} aria-label=${f("Quantità, %@", nome)} value=${p.testo} onInput=${(e) => { const v = e.currentTarget.value.replace(/[^\d.,]/g, "").slice(0, 8); e.currentTarget.value = v; cambia(id, () => ({ testo: v })); }} onKeyDown=${(e) => { if (e.key === "Enter" && !e.ctrlKey && !e.metaKey) { e.preventDefault(); avanti(); } }} />
-      ${unita.length > 1 ? html`<${Menu} aria-label=${f("Unità, %@", nome)} valore=${p.unita} voci=${unita.map((u) => [u.unit, u.label])} cambia=${(v) => { const u = unita.find((x) => x.unit === v); if (u) cambia(id, (x) => { const per = u.grams ?? 1; return { unita: v, per, testo: scrivo(Math.round((grammi(x) / per) * 100) / 100) }; }); }} />${p.unita !== "g" && html`<small>${num(grammi(p))} g</small>`}` : html`<small>g</small>`}</span>`;
+    return html`<span class="quantita"><input type="text" inputmode="decimal" class="destra" data-quanto=${nellElenco ? id : null} aria-label=${f("Quantità, %@", nome)} aria-invalid=${p.testo.trim() !== "" && !pronto(p) ? "true" : null} value=${p.testo} onInput=${(e) => { const v = e.currentTarget.value.replace(/[^\d.,]/g, "").slice(0, 8); e.currentTarget.value = v; cambia(id, () => ({ testo: v, g: null })); }} onKeyDown=${(e) => { if (e.key === "Enter" && !e.ctrlKey && !e.metaKey) { e.preventDefault(); avanti(); } }} />
+      ${unita.length > 1 ? html`<${Menu} aria-label=${f("Unità, %@", nome)} valore=${p.unita} voci=${unita.map((u) => [u.unit, u.label])} cambia=${(v) => { const u = unita.find((x) => x.unit === v); if (u) cambia(id, (x) => { const per = u.grams ?? 1, g = grammi(x); return { unita: v, per, g, testo: scrivo(Math.round((g / per) * 100) / 100) }; }); }} />${p.unita !== "g" && html`<small>${num(grammi(p))} g</small>`}` : html`<small>g</small>`}</span>`;
   };
   const riga = (a, i) => {
     const p = Number.isInteger(a.id) ? scelti.find((x) => x.id === a.id) : null, aperta = p && attivo === a.id, nome = s(a.name), valori = p ? detto(p) : f("%@ kcal per 100 g", num(a.kcal));

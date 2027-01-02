@@ -3,6 +3,13 @@
 //! L'avviso apre l'indirizzo `wellcraft-desk:`, registrato dal programma di installazione (`installa.nsh`).
 
 use serde_json::{json, Value};
+use std::sync::atomic::{AtomicBool, Ordering};
+
+/// La lingua scelta nella pagina, che la dice all'avvio insieme agli avvisi.
+static INGLESE: AtomicBool = AtomicBool::new(false);
+pub fn italiano() -> bool {
+    !INGLESE.load(Ordering::SeqCst)
+}
 
 const SCHEME: &str = "wellcraft-desk:";
 
@@ -22,13 +29,14 @@ pub fn segna(code: &str) {
 /// Riprogramma tutti gli avvisi dall'archivio: si può chiamare quante volte si vuole. `spenti`: Windows non li lascia passare.
 #[tauri::command(async)]
 pub fn avvisi(lingua: String) -> Value {
+    INGLESE.store(lingua != "it", Ordering::SeqCst);
     if super::demo() {
         return json!({ "spenti": false, "programmati": 0 });   // i dati inventati non devono suonare
     }
     programma(&lingua)
 }
 
-/// I dati sono stati cancellati o sostituiti: via anche gli avvisi già sullo schermo e i loro codici.
+/// I dati sono stati cancellati o sostituiti: via anche gli avvisi già sullo schermo, i loro codici e il recupero in corso.
 #[tauri::command(async)]
 pub fn dimentica_avvisi() {
     if !super::demo() {
@@ -100,7 +108,7 @@ fn programma(lang: &str) -> Value {
 #[cfg(windows)]
 mod sistema {
     use std::collections::HashSet;
-    use wellcraft_ponte::avvisi::{close, millis, now, same, Alert};
+    use wellcraft_ponte::avvisi::{after, close, instant, millis, now, same, Alert};
     use windows::core::{Result, HSTRING};
     use windows::Data::Xml::Dom::XmlDocument;
     use windows::Foundation::DateTime;
@@ -140,9 +148,9 @@ mod sistema {
         }))
     }
     /// Via dal programma l'avviso del recupero, oppure tutti gli altri. Con un piano restano, e si restituiscono, quelli sul punto di suonare:
-    /// se sono ancora nel piano per le stesse dosi, o se la loro ora è appena passata e Windows non li ha ancora consegnati.
+    /// se sono ancora nel piano, uguali e per le stesse dosi, o se la loro ora è appena passata e Windows non li ha ancora consegnati.
     fn clear(n: &ToastNotifier, rest: bool, plan: Option<&[Alert]>) -> Result<HashSet<String>> {
-        let (here, mut kept) = (now(), HashSet::new());
+        let (here, mut kept) = (instant(), HashSet::new());
         for old in n.GetScheduledToastNotifications()? {
             let tag = old.Tag()?.to_string();
             if (tag == REST) != rest {
@@ -150,7 +158,7 @@ mod sistema {
             }
             let at = old.DeliveryTime()?.UniversalTime / 10_000 - 11_644_473_600_000;
             let content = || old.Content().and_then(|c| c.GetXml()).map(|x| x.to_string()).unwrap_or_default();
-            if plan.is_some_and(|p| close(at, here) && (at <= millis(here) || p.iter().any(|a| a.id == tag && same(&content(), a)))) {
+            if plan.is_some_and(|p| close(at, here) && (at <= here || p.iter().any(|a| a.id == tag && same(&content(), at, a)))) {
                 kept.insert(tag);
             } else {
                 n.RemoveFromSchedule(&old)?;
@@ -161,8 +169,8 @@ mod sistema {
     fn toast(tag: &str, title: &str, body: &str, button: &str, at: i64) -> Result<ScheduledToastNotification> {
         let doc = XmlDocument::new()?;
         doc.LoadXml(&HSTRING::from(format!(
-            r#"<toast activationType="protocol" launch="wellcraft-desk:apri"><visual><binding template="ToastGeneric"><text>{}</text><text>{}</text></binding></visual>{button}</toast>"#,
-            xml(title), xml(body)
+            r#"<toast activationType="protocol" launch="wellcraft-desk:apri"><visual><binding template="ToastGeneric"><text>{}</text>{}</binding></visual>{button}</toast>"#,
+            xml(title), if body.is_empty() { String::new() } else { format!("<text>{}</text>", xml(body)) }
         )))?;
         // Windows conta i decimi di microsecondo dal 1601.
         let at = DateTime { UniversalTime: (at + 11_644_473_600_000) * 10_000 };
@@ -176,7 +184,7 @@ mod sistema {
         clear(&n, true, None)?;
         let _ = togli(REST);
         if seconds > 0 {
-            n.AddToSchedule(&toast(REST, title, body, "", millis(now()) + i64::from(seconds) * 1000)?)?;
+            n.AddToSchedule(&toast(REST, title, body, "", after(seconds))?)?;
         }
         Ok(())
     }
@@ -184,7 +192,10 @@ mod sistema {
         ToastNotificationManager::History()?.RemoveGroupedTagWithId(&HSTRING::from(tag), &HSTRING::from(GROUP), &HSTRING::from(APP))
     }
     pub fn svuota() -> Result<()> {
-        clear(&notifier()?, false, None)?;
+        let n = notifier()?;
+        // Anche il recupero della seduta di prima; se uno dei due giri non riesce, l'altro si fa lo stesso.
+        let (alerts, rest) = (clear(&n, false, None), clear(&n, true, None));
+        alerts.and(rest)?;
         ToastNotificationManager::History()?.ClearWithId(&HSTRING::from(APP))
     }
 }

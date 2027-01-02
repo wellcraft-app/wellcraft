@@ -141,7 +141,7 @@ fn net_outgoing(conn: &Connection, args: &Value) -> CoreResult<Value> {
 fn net_incoming(conn: &Connection, args: &Value) -> CoreResult<Value> {
     let key = GroupKey::parse(args["key"].as_str().ok_or_else(|| CoreError::arg("key"))?)?;
     let blob = B64.decode(args["blob"].as_str().unwrap_or("")).map_err(|_| CoreError::new("bad_block", "Blocco non valido"))?;
-    link::receive_block(conn, &key, &blob, args["pos"].as_i64())
+    link::receive_from(conn, &key, &blob, args["pos"].as_i64(), args["slot"].as_str().filter(|s| !s.is_empty()))
 }
 
 pub(super) fn handle_net(conn: &Connection, cmd: &str, args: &Value) -> Option<CoreResult<Value>> {
@@ -152,6 +152,7 @@ pub(super) fn handle_net(conn: &Connection, cmd: &str, args: &Value) -> Option<C
         "net.sent" => link::sent(conn, args["n"].as_i64().unwrap_or(0), args["cursor"].as_i64().unwrap_or(0), args["since"].as_i64().unwrap_or(0), args["hello"] == true)
             .and_then(|_| Ok(conn.execute("DELETE FROM _sync_return WHERE id = ?1", [args["ret"].as_i64()])?))
             .map(|_| json!({})),
+        "net.finish_erase" => finish_erase(conn),
         "net.erased" => conn.execute("UPDATE _sync_link SET erase = 0 WHERE id = 1", []).map(|_| json!({})).map_err(Into::into),
         "net.proofs" => proofs::pending(conn),
         "net.proofs_sent" => proofs::sent(conn, args["mark"].as_str().unwrap_or("")),
@@ -211,6 +212,15 @@ fn run_inner(db: Db, args: &Value) -> CoreResult<Value> {
     let slot = l["slot"].as_str().unwrap_or("").to_string();
     let mut in_pos = l["in_pos"].as_i64().unwrap_or(0);
 
+    // Una cancellazione rimasta a metà si finisce prima di tutto, e si dice subito: se la rete cadesse dopo, l'app non saprebbe di
+    // dover togliere anche foto e documenti. Lo scambio lo fa il giro che segue.
+    if db("sync.net.finish_erase", &json!({}))?["erased"] == true {
+        return Ok(json!({
+            "received_blocks": 0, "discarded": 0, "erased": true, "applied": 0, "conflicts": 0, "rejected": 0, "pending": 0,
+            "sent_blocks": 0, "sent_rows": 0, "more": true,
+        }));
+    }
+
     // Il token deve essere quello del posto di questo dispositivo.
     let me = request(&relay, "GET", "/v1/me", token, b"")?;
     if me.status != 200 {
@@ -266,7 +276,7 @@ fn run_inner(db: Db, args: &Value) -> CoreResult<Value> {
             if g.status != 200 {
                 return Err(relay_error(&g, "Lettura di un blocco non riuscita"));
             }
-            let r = match db("sync.net.incoming", &json!({ "key": key, "blob": B64.encode(&g.body), "pos": seq })) {
+            let r = match db("sync.net.incoming", &json!({ "key": key, "blob": B64.encode(&g.body), "pos": seq, "slot": bslot })) {
                 Ok(r) => r,
                 // Un blocco alterato o illeggibile non deve fermare per sempre lo scambio: si scarta (nulla è applicato),
                 // si va oltre e si chiede all'altro dispositivo di rimandare tutto. `wrong_key` invece è un errore di tutto il gruppo.

@@ -1,20 +1,21 @@
 // «Preferenze» (MacSettingsView in mac/App/MacMore.swift): aspetto, lingua, aree visibili, promemoria, nome, contatti. Ogni scelta si salva subito.
 import { html, useEffect, useRef, useState } from "../terze/preact-htm.js";
-import { get, leggi, scrivi, imposta, impostazione, accesa, sistema, nellApp } from "../nucleo.js";
+import { get, calcola, mostraErrore, scrivi, imposta, impostazione, accesa, sistema, nellApp } from "../nucleo.js";
 import { ritorno, titoloDi } from "../nav.js";
-import { s, f, lingueScelte, linguaScelta, scegliLingua } from "../lingua.js";
+import { chiusura } from "../chiusura.js";
+import { s, f, lingueScelte, linguaScelta, specie } from "../lingua.js";
 import { adesso } from "../formati.js";
 import { Pagina } from "../bacheca.js";
 import { applicaTema } from "../tema.js";
 import { elimina } from "../annulla.js";
-import { avvisi } from "../avvisi.js";
+import { avvisi, doveSuonano } from "../avvisi.js";
 import { RiquadroAggiornamenti } from "../aggiornamenti.js";
 import { apertura } from "../apertura.js";
 import { Apribile, Scheda, Segmenti, Tasto, Menu, Testo, Data, Campo, Modulo, Gettone, Passo, Interruttore, Comandi, Foglio, useBozza, useChiudi, useLarga } from "../componenti.js";
 import { Avviso, Leva, NotaImp, Pulsante, Riga, copia } from "./impostazioni-parti.js";
 
 export const POSTA = "contatti@wellcraft.eu", GIORNI = ["Lun", "Mar", "Mer", "Gio", "Ven", "Sab", "Dom"];
-const TIPI = [["training", "Allenamento"], ["nutrition", "Nutrizione"], ["appointment", "Appuntamento"], ["backup", "Copia dei dati"], ["custom", "Altro"]];
+const TIPI = [["training", "Allenamento"], ["nutrition", "Nutrizione"], ["appointment", "Appuntamento"], ["backup", "Copia dei dati"], ["custom", specie("Altro")]];
 const scelti = (l) => String(l ?? "").split(",").map(Number).filter((x) => x >= 1 && x <= 7).sort((a, b) => a - b);
 /** «1,3,5» → «Lun, Mer, Ven»; tutti i giorni → «ogni giorno». */
 const giorni = (l) => { const d = scelti(l); return d.length === 7 ? s("ogni giorno") : d.map((x) => s(GIORNI[x - 1])).join(", "); };
@@ -32,9 +33,18 @@ export function TestoImpostazione({ chiave, titolo, segno, classe = "" }) {
   return html`<input type="text" class=${classe} aria-label=${s(titolo)} placeholder=${segno && s(segno)} value=${v ?? vero} onInput=${(e) => setV(e.currentTarget.value)} onBlur=${salva} onKeyDown=${(e) => { if (e.key === "Enter") salva(); }} />`;
 }
 
+const DOVE = {
+  tutti: { qui: "Questi promemoria suonano su questo Mac. Se colleghi un telefono, suonano lì.", computer: "Questi promemoria suonano su ogni computer collegato. Se colleghi un telefono, suonano lì.", telefono: "Questi promemoria suonano sul telefono collegato, non su questo Mac." },
+  uno: { qui: "Questo promemoria suona su questo Mac. Se colleghi un telefono, suona lì.", computer: "Questo promemoria suona su ogni computer collegato. Se colleghi un telefono, suona lì.", telefono: "Questo promemoria suona sul telefono collegato, non su questo Mac." },
+};
+/** Dove suonano i promemoria che non sono del Diario, o perché qui non possono (MacReminderPlace). `uno`: sotto il modulo di uno solo. */
+function DoveSuona({ uno }) {
+  const dove = doveSuonano(), su = accesa("reminders.enabled"), muto = su && dove && dove !== "telefono" && avvisi.spenti; if (su && !dove) return null;
+  return html`<div class="imp-spenti"><small>${s(!su ? "Spento, non arriva nessun avviso." : muto ? "Le notifiche di WellCraft sono spente su questo Mac: l’avviso non può arrivare." : DOVE[uno ? "uno" : "tutti"][dove])}</small>${muto && html`<${Tasto} tipo="collega" onClick=${() => avvisi.impostazioni()}>Apri le impostazioni<//>`}</div>`;
+}
 export function ModuloAvviso({ id }) {
   const chiudi = useChiudi(), [b, setB] = useState(id ? null : { kind: "custom", title: "", time: adesso(), giorni: [], body: "", lead: 0, enabled: true }), m = (x) => setB({ ...b, ...x });
-  useEffect(() => { if (id) leggi("settings.reminders.get", { id }).then((r) => r && setB({ kind: r.kind, title: r.title ?? "", time: r.time || adesso(), giorni: scelti(r.weekdays), body: r.body ?? "", lead: r.lead_days ?? 0, enabled: !!r.enabled })); }, [id]);
+  useEffect(() => { if (id) calcola("settings.reminders.get", { id }).then(({ ok, data: r, error }) => { if (!ok) { mostraErrore(error); return chiudi(); } setB({ kind: r.kind, title: r.title ?? "", time: r.time || adesso(), giorni: scelti(r.weekdays), body: r.body ?? "", lead: r.lead_days ?? 0, enabled: !!r.enabled }); }); }, [id]);
   useBozza(b, !!b); if (!b) return null;
   const anticipo = ["appointment", "backup"].includes(b.kind), salva = async () => { if ((await scrivi("settings.reminders.save", { kind: b.kind, title: b.title.trim(), time: b.time, enabled: b.enabled, weekdays: b.giorni.join(","), body: b.body, ...(anticipo ? { lead_days: b.lead } : {}), ...(id ? { id } : {}) })) !== null) chiudi(); };
   return html`<div class="imp-avviso-modulo"><h2>${s(id ? "Modifica promemoria" : "Nuovo promemoria")}</h2><${Modulo}>
@@ -44,13 +54,14 @@ export function ModuloAvviso({ id }) {
       <${Campo} titolo="Testo"><${Testo} righe=${1} segno="Testo" valore=${b.body} cambia=${(v) => m({ body: v })} /><//>
       ${anticipo && html`<div class="imp-pref"><span>${f("Anticipo: %lld giorni", b.lead)}</span><${Passo} nome="Anticipo" valore=${b.lead} min=${0} max=${30} cambia=${(v) => m({ lead: v })} /></div>`}
       <${Interruttore} titolo="Acceso" acceso=${b.enabled} cambia=${(v) => m({ enabled: v })} /><//>
+    ${b.enabled && html`<${DoveSuona} uno />`}
     <${Comandi}><${Tasto} onClick=${chiudi}>Annulla<//><${Tasto} tipo="primario" disabled=${!b.title.trim() || !b.time} onClick=${salva}>Salva<//><//></div>`;
 }
-function Avvisi() {
+export function Avvisi() {
   const [aperto, setAperto] = useState(null), lista = (get("settings.reminders.list") ?? []).filter((r) => !String(r.kind).startsWith("mind_")), apri = (id) => apertura.lascia(() => setAperto(id));
   const sotto = (id, titolo, dentro) => html`<${Apribile} sotto aperto=${aperto === id ? { id: "a" + id } : null} titolo=${titolo} chiudi=${() => setAperto(null)} pannello=${() => html`<${ModuloAvviso} id=${id} />`}>${dentro}<//>`;
   return html`<${Scheda} titolo="Promemoria" icona="bell"><${Acceso} titolo="Promemoria attivi" chiave="reminders.enabled" />
-    ${accesa("reminders.enabled") && avvisi.spenti && html`<div class="imp-spenti"><small>${s("Le notifiche di WellCraft sono bloccate. Consentile nelle impostazioni del sistema, poi riaccendi il promemoria.")}</small><${Tasto} tipo="collega" onClick=${() => avvisi.impostazioni()}>Apri le impostazioni di sistema<//></div>`}
+    <${DoveSuona} />
     ${lista.map((r) => html`<div key=${r.id}>${sotto(r.id, "Modifica promemoria", html`<div class="imp-pref avviso"><${Leva} acceso=${!!r.enabled} etichetta=${r.title} cambia=${(v) => scrivi("settings.reminders.set_enabled", { id: r.id, enabled: v })} /><span>${s(r.title)}</span><small>${[r.time, giorni(r.weekdays)].filter(Boolean).join(" · ")}</small>
       <${Tasto} tipo="tondo" icona="pencil" etichetta="Modifica il promemoria" onClick=${() => apri(r.id)} /><${Tasto} tipo="tondo" pericolo icona="meno-tondo" etichetta="Elimina il promemoria" onClick=${() => apertura.lascia(() => { setAperto(null); elimina("settings.reminders.delete", { id: r.id }, s(r.title)); })} /></div>`)}</div>`)}
     ${(aperto === null || aperto === 0) && sotto(0, "Nuovo promemoria", html`<div><${Tasto} icona="plus" onClick=${() => apri(0)}>Nuovo promemoria<//></div>`)}<//>`;
@@ -73,7 +84,7 @@ export function Preferenze() {
   const [d, larga] = useLarga(), due = larga >= 580, [scrive, setScrive] = useState(false);
   return html`<${Pagina} area="more" titolo=${titoloDi("settings")} indietro=${ritorno("settings")} larga=${1400}><div class=${"imp-preferenze" + (due ? " due" : "")} ref=${d}>
     <${Scheda} titolo="Aspetto e lingua" icona="aspect"><${Scelta} titolo="Tema" chiave="appearance.scheme" base="system" cambia=${mettiTema} voci=${[["system", "Come il sistema"], ["light", "Chiaro"], ["dark", "Scuro"]]} /><${Scelta} titolo="Distanza" chiave="units.distance" base="km" voci=${[["km", "km"], ["mi", "mi"]]} />
-      <${RigaPref} titolo="Lingua"><${Segmenti} voci=${lingueScelte} scelta=${linguaScelta()} cambia=${scegliLingua} nome="Lingua" /><//><//>
+      <${RigaPref} titolo="Lingua"><${Segmenti} voci=${lingueScelte} scelta=${linguaScelta()} cambia=${(v) => chiusura.cambiaLingua(v)} nome="Lingua" /><//><//>
     <${Scheda} titolo="Aree visibili" icona="shield"><${Acceso} titolo="Allenamento" chiave="areas.training" /><${Acceso} titolo="Nutrizione" chiave="areas.nutrition" /><${Acceso} titolo="Salute" chiave="areas.health" /><${Acceso} titolo="Diario" chiave="areas.mind" /><small>${s("Valgono anche sul telefono.")}</small><//>
     <${Avvisi} />
     <div class="imp-pila"><${Scheda} titolo="Come ti chiami" icona="person"><${RigaPref} titolo="Nome"><${TestoImpostazione} chiave="profile.name" titolo="Nome" classe="imp-nome" /><//><small>${s("Altezza e anno di nascita si cambiano in Nutrizione › Obiettivi.")}</small><//>

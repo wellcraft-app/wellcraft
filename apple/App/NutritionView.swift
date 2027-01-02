@@ -93,7 +93,7 @@ struct NutDiaryScreen: View {
             NutCalendarSheet(date: date) { picked = $0; showCalendar = false }
         }
         .confirmationDialog("Pasti", isPresented: $showMenu, titleVisibility: .hidden) {
-            Button("Copia i pasti del giorno prima") { copyYesterday(meals) }
+            Button("Copia i pasti del giorno prima") { let r = Self.copyYesterday(core, day, date: date); plannedError = r }
             Button("Vai a un giorno") { showCalendar = true }
             Button("Cosa vedere") { router.nutOpen("obiettivi") }
             Button("Annulla", role: .cancel) {}
@@ -101,13 +101,18 @@ struct NutDiaryScreen: View {
     }
 
     /// Copia dal giorno prima solo nei pasti ancora vuoti: non raddoppia ciò che c'è già.
-    private func copyYesterday(_ meals: [J]) {
+    /// Restituisce che cosa dire se non c'era niente. Un guasto si dice da sé (`core.failure`), e ferma la copia.
+    static func copyYesterday(_ core: CoreStore, _ day: J, date: String) -> String? {
+        // Un giorno che non si legge sembra vuoto: copiarci sopra raddoppierebbe i pasti.
+        guard !day.isNull else { core.failure = CoreFailure(code: "store", message: L10n.s("Non riesco a leggere i pasti.")); return nil }
+        let meals = day["meals"].array
         let before = NutFormat.shift(date, days: -1)
         var copied = 0
         for m in NutFormat.meals where meals.first(where: { $0["meal"].str == m })?["items"].array.isEmpty ?? true {
-            copied += core.perform("nutrition.diary.copy_meal", ["from": before, "to": date, "meal": m])?["copied"].int ?? 0
+            guard let r = core.perform("nutrition.diary.copy_meal", ["from": before, "to": date, "meal": m]) else { return nil }
+            copied += r["copied"].int ?? 0
         }
-        plannedError = copied == 0 ? L10n.s("Non c'era nulla da copiare nei pasti ancora vuoti.") : nil
+        return copied == 0 ? L10n.s("Non c'era nulla da copiare nei pasti ancora vuoti.") : nil
     }
 
     // MARK: Striscia dei giorni
@@ -279,7 +284,7 @@ struct NutDiaryScreen: View {
                 plannedHeader(n.meal, time: n.time, t: t)
                 if let target, target > 0 { Text("Per questo pasto circa \(NutFormat.int(target)) kcal").nutFont(13).foregroundStyle(t.sub).frame(maxWidth: .infinity, alignment: .leading).padding(.bottom, 6) }
                 plannedRows(items, vis: vis)
-                NutButton(title: String(localized: "Aggiungi a \(n.meal)")) { router.nutOpen("aggiungi", ["meal": n.meal, "date": date == core.today ? nil : date]) }.padding(.top, 4).padding(.bottom, items.isEmpty ? 10 : 0)
+                NutButton(title: String(localized: "Aggiungi a \(L10n.s(n.meal))")) { router.nutOpen("aggiungi", ["meal": n.meal, "date": date == core.today ? nil : date]) }.padding(.top, 4).padding(.bottom, items.isEmpty ? 10 : 0)
                 if !items.isEmpty { NutButton(title: "Ho mangiato questo: registra", style: .text) { register(items) } }
             }
         }
@@ -339,7 +344,7 @@ struct NutDiaryScreen: View {
                         if vis.kcal { Text(L10n.s(m["target_kcal"].double.map { String(localized: "\(NutFormat.int(m["kcal"].double)) di \(NutFormat.int($0)) kcal") } ?? Fmt.kcal(m["kcal"].double))).nutFont(13).foregroundStyle(t.sub) }
                         CraftIcon(name: "chev", size: 16).foregroundStyle(t.sub)
                     }.frame(minHeight: 50).contentShape(Rectangle())
-                }.buttonStyle(CraftPressStyle(scale: 1)).accessibilityLabel("\(L10n.s(name)), \(Fmt.kcal(m["kcal"].double)). Apre il pasto")
+                }.buttonStyle(CraftPressStyle(scale: 1)).accessibilityLabel(vis.kcal ? String(localized: "\(L10n.s(name)), \(Fmt.kcal(m["kcal"].double)). Apre il pasto") : String(localized: "\(L10n.s(name)). Apre il pasto"))
                 VStack(spacing: 0) {
                     ForEach(Array(m["items"].array.enumerated()), id: \.element.id) { i, it in
                         NutRow(title: it["name"].str, detail: itemDetail(it), value: vis.kcal ? Fmt.kcal(it["kcal"].double) : nil, minHeight: 50) { openItem(it) }.nutTopRule()
@@ -375,7 +380,7 @@ struct NutDiaryScreen: View {
                         HStack {
                             Text(L10n.s(n["label"].str)).nutFont(15)
                             Spacer()
-                            Text(L10n.s(n["grams"].isNull ? L10n.s("dato assente") : (missing > 0 ? "almeno " : "") + NutFormat.g(n["grams"].double))).nutFont(13).foregroundStyle(t.sub)
+                            Text(L10n.s(n["grams"].isNull ? L10n.s("dato assente") : (missing > 0 ? L10n.s("almeno ") : "") + NutFormat.g(n["grams"].double, digits: n["key"].str == "salt" ? 2 : 1))).nutFont(13).foregroundStyle(t.sub)
                         }.frame(minHeight: 36).nutTopRule().accessibilityElement(children: .combine)
                     }
                     if list.contains(where: { ($0["missing"].int ?? 0) > 0 }) {
@@ -439,7 +444,7 @@ struct NutDiaryScreen: View {
                 #endif
             Button("Fatto") {
                 let text = waterGoalText.trimmingCharacters(in: .whitespaces)
-                core.perform("nutrition.water.set_goal", ["ml": text.isEmpty ? 0 : (Double(text) ?? -1)])
+                core.perform("nutrition.water.set_goal", ["ml": text.isEmpty ? 0 : (Fmt.plain(text) ?? -1)])
             }
             Button("Annulla", role: .cancel) {}
         } message: { Text("Millilitri al giorno. Lascia vuoto per toglierlo.") }
@@ -589,7 +594,7 @@ struct NutMealScreen: View {
         let planned = m["planned"].bool && !items.isEmpty
         NutScreen(title: meal, trailing: NutTrail(icon: "plus", label: String(localized: "Aggiungi a \(L10n.s(meal))"), action: { router.nutOpen("aggiungi", ["meal": meal, "date": date == core.today ? nil : date]) })) {
             if items.isEmpty {
-                NutCard(pad: true) { NutEmpty(icon: "food", title: "Nessun alimento", text: String(localized: "Aggiungi quello che mangi: \(meal.lowercased()) resta in questa pagina.")) }
+                NutCard(pad: true) { NutEmpty(icon: "food", title: "Nessun alimento", text: String(localized: "Aggiungi quello che mangi: \(L10n.s(meal).lowercased()) resta in questa pagina.")) }
             } else {
                 NutCard {
                     VStack(spacing: 0) {
@@ -615,8 +620,8 @@ struct NutMealScreen: View {
                 NutLabel(String(localized: "Altro per \(L10n.s(meal))"))
                 NutCard {
                     VStack(spacing: 0) {
-                        NutRow(glyph: "calendar", title: String(localized: "Copia \(meal.lowercased()) in un altro giorno"), detail: "Duplica queste voci su domani, su oggi o da ieri", chevron: true, minHeight: 50) { copyChoices = true }
-                        NutRow(glyph: "pot", title: String(localized: "Salva \(meal.lowercased()) per riusarlo"), detail: "Lo ritrovi in «Ricette e pasti salvati»", chevron: true, minHeight: 50) { saveAsMeal(items) }.nutTopRule()
+                        NutRow(glyph: "calendar", title: String(localized: "Copia \(L10n.s(meal).lowercased()) in un altro giorno"), detail: "Duplica queste voci su domani, su oggi o da ieri", chevron: true, minHeight: 50) { copyChoices = true }
+                        NutRow(glyph: "pot", title: String(localized: "Salva \(L10n.s(meal).lowercased()) per riusarlo"), detail: "Lo ritrovi in «Ricette e pasti salvati»", chevron: true, minHeight: 50) { saveAsMeal(items) }.nutTopRule()
                         NutRow(glyph: "trash", title: String(localized: "Togli tutto da \(L10n.s(meal))"), detail: "Per qualche secondo puoi annullare", minHeight: 50) { clearAll(items) }.nutTopRule()
                     }
                 }
@@ -628,7 +633,7 @@ struct NutMealScreen: View {
                 NutDock { NutButton(title: String(localized: "Aggiungi a \(L10n.s(meal))")) { router.nutOpen("aggiungi", ["meal": meal, "date": date == core.today ? nil : date]) } }
             }
         }
-        .confirmationDialog("Copia \(meal.lowercased()) in un altro giorno", isPresented: $copyChoices, titleVisibility: .visible) {
+        .confirmationDialog("Copia \(L10n.s(meal).lowercased()) in un altro giorno", isPresented: $copyChoices, titleVisibility: .visible) {
             if NutFormat.shift(date, days: 1) != core.today { Button("Su domani (\(Fmt.date(NutFormat.shift(date, days: 1), .short)))") { copy(to: NutFormat.shift(date, days: 1)) } }
             if date != core.today { Button("Su oggi (\(Fmt.date(core.today, .short)))") { copy(to: core.today) } }
             if date == core.today { Button("Da ieri a oggi") { copyFrom(NutFormat.shift(date, days: -1)) } }
@@ -639,7 +644,7 @@ struct NutMealScreen: View {
                 HStack(spacing: 10) {
                     Text(L10n.s(undo.text)).nutFont(15).foregroundStyle(.white).lineLimit(2)
                     Spacer(minLength: 4)
-                    Button("Annulla") { restore(undo) }.nutFont(15, .semibold).foregroundStyle(Color(hex: 0xA8E0B8)).frame(minWidth: 60, minHeight: 44).contentShape(Rectangle())
+                    Button("undo.action") { restore(undo) }.nutFont(15, .semibold).foregroundStyle(Color(hex: 0xA8E0B8)).frame(minWidth: 60, minHeight: 44).contentShape(Rectangle())
                 }
                 .padding(.horizontal, 16).padding(.vertical, 4)
                 .background(Color(hex: 0x23262D), in: RoundedRectangle(cornerRadius: 16))
@@ -665,26 +670,27 @@ struct NutMealScreen: View {
     }
 
     /// Rimette le voci com'erano: alimenti con la stessa quantità, ora e stato «previsto»; le voci veloci con i loro valori.
+    /// Ciò che non torna resta nell'avviso, e «Annulla» si può premere ancora: solo per quelle voci.
     private func restore(_ u: (text: String, items: [J])) {
         undoTask?.cancel()
-        var ok = true
-        for it in u.items {
-            if it["quick"].bool {
-                var a: [String: Any] = ["date": date, "meal": meal, "label": it["label"].str]
-                if !it["status"].str.isEmpty { a["status"] = it["status"].str }
-                for k in ["kcal", "protein", "carbs", "fat", "grams", "alcohol"] { if let v = it[k].double { a[k] = v } }
-                if it["estimated"].bool { a["estimated"] = true }
-                if let tm = it["time"].string { a["time"] = tm }
-                ok = ok && core.perform("nutrition.diary.quick_save", a) != nil
-            } else {
-                var a: [String: Any] = ["date": date, "meal": meal, "items": [["food_id": it["food_id"].int ?? 0, "grams": it["grams"].double ?? 0]]]
-                if !it["status"].str.isEmpty { a["status"] = it["status"].str }
-                if let tm = it["time"].string { a["time"] = tm }
-                ok = ok && core.perform("nutrition.diary.add", a) != nil
+        let left = Self.giveBack(core, u.items, date: date, meal: meal)
+        withAnimation(reduceMotion ? nil : .easeInOut(duration: 0.28)) { undo = left.isEmpty ? nil : (L10n.s("Qualche voce non si è potuta rimettere."), left) }
+    }
+    /// Rimette le voci nel pasto una per una; restituisce quelle che non sono tornate.
+    static func giveBack(_ core: CoreStore, _ items: [J], date: String, meal: String) -> [J] {
+        items.filter { it in
+            var a: [String: Any] = ["date": date, "meal": meal]
+            if !it["status"].str.isEmpty { a["status"] = it["status"].str }
+            if let tm = it["time"].string { a["time"] = tm }
+            guard it["quick"].bool else {
+                a["items"] = [["food_id": it["food_id"].int ?? 0, "grams": it["grams"].double ?? 0]]
+                return core.perform("nutrition.diary.add", a) == nil
             }
+            a["label"] = it["label"].str
+            for k in ["kcal", "protein", "carbs", "fat", "grams", "alcohol"] { if let v = it[k].double { a[k] = v } }
+            if it["estimated"].bool { a["estimated"] = true }
+            return core.perform("nutrition.diary.quick_save", a) == nil
         }
-        withAnimation(reduceMotion ? nil : .easeInOut(duration: 0.28)) { undo = nil }
-        if !ok { info = "Qualche voce non si è potuta rimettere." }
     }
 
     private func copy(to target: String) {
@@ -693,7 +699,7 @@ struct NutMealScreen: View {
     }
     private func copyFrom(_ source: String) {
         if let r = core.perform("nutrition.diary.copy_meal", ["from": source, "to": date, "meal": meal]) {
-            info = (r["copied"].int ?? 0) == 0 ? String(localized: "Ieri non c'è nulla in \(meal.lowercased()).") : String(localized: "Copiati \(r["copied"].int ?? 0) alimenti da ieri.")
+            info = (r["copied"].int ?? 0) == 0 ? String(localized: "Ieri non c'è nulla in \(L10n.s(meal).lowercased()).") : String(localized: "Copiati \(r["copied"].int ?? 0) alimenti da ieri.")
         }
     }
     private func saveAsMeal(_ items: [J]) {

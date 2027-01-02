@@ -163,7 +163,7 @@ struct MacRecordTable: View {
 }
 
 enum MacFmt {
-    static let it = L10n.locale
+    static var it: Locale { L10n.locale }
     static func date(_ iso: String) -> String {
         guard iso.count >= 10 else { return iso }
         let f = DateFormatter(); f.locale = it; f.dateFormat = "yyyy-MM-dd"

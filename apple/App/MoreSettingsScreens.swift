@@ -22,7 +22,7 @@ struct MoreAppearanceScreen: View {
                 MoreSegments(options: [("system", "Automatico"), ("light", "Chiaro"), ("dark", "Scuro")],
                              selection: Binding(get: { p.scheme }, set: { core.setPref("appearance.scheme", $0) }))
             }
-            MoreNote(text: "Automatico segue il tema chiaro o scuro del dispositivo.")
+            MoreNote(text: "Automatico segue il tema chiaro o scuro del dispositivo.").padding(.bottom, 12)
             MoreCard(pad: true, spacing: 0) {
                 Text("Lingua").todayFont(15, .medium)
                 MoreSegments(options: L10n.choices,
@@ -75,7 +75,7 @@ struct MoreUnitsScreen: View {
                 field("Anno di nascita", text: $birthYear, prompt: "1990", key: "profile.birth_year", numeric: true)
             }
             if let error { MoreNote(text: error) }
-            MoreNote(text: "Altezza e anno di nascita sono gli stessi di Nutrizione e servono ai suoi calcoli. Il profilo resta su questo dispositivo.")
+            MoreNote(text: "Altezza e anno di nascita sono gli stessi di Nutrizione e servono ai suoi calcoli. Vanno agli altri tuoi dispositivi solo se accendi «Pasti e allenamenti sugli altri tuoi dispositivi».")
         }
         .onAppear {
             guard !loaded else { return }
@@ -130,16 +130,18 @@ struct MoreUnitsScreen: View {
         MoreProfileField(title: title, text: text, prompt: prompt, numeric: numeric) { save(key, $0) }
     }
     /// Altezza e anno di nascita stanno nel profilo di Nutrizione: si legge, si cambia solo il campo e si riscrive.
-    private func saveNutrition(_ key: String, _ t: String) {
-        var cur = core.get("nutrition.profile.get").dict.compactMapValues { $0 is NSNull ? nil : $0 }
+    private func saveNutrition(_ key: String, _ t: String) { error = Self.change(core, key, t) }
+    /// Il messaggio se non si salva. Un profilo che non si legge non si riscrive: resterebbe solo il campo cambiato.
+    static func change(_ core: CoreStore, _ key: String, _ t: String) -> String? {
+        guard let p = try? core.read("nutrition.profile.get") else { return CoreStore.unread }
+        var cur = p.dict.compactMapValues { $0 is NSNull ? nil : $0 }
         cur.removeValue(forKey: "id")
         let field = key == "profile.height_cm" ? "height_cm" : "birth_year"
         if t.isEmpty { cur.removeValue(forKey: field) }
         else if field == "height_cm", let v = Fmt.read(t, was: (cur[field] as? NSNumber)?.doubleValue, digits: 1) { cur[field] = v }
         else if field == "birth_year", let v = Int(t) { cur[field] = v }
-        else { error = "Scrivi un numero."; return }
-        do { try core.run("nutrition.profile.set", cur); error = nil }
-        catch let e as CoreFailure { error = e.message } catch {}
+        else { return "Scrivi un numero." }
+        do { try core.run("nutrition.profile.set", cur); return nil } catch { return (error as? CoreFailure)?.message ?? CoreStore.unread }
     }
     private func save(_ key: String, _ v: String) {
         let t = v.trimmingCharacters(in: .whitespaces)
@@ -251,7 +253,7 @@ struct MoreReminderEditor: View {
         MorePage(title: id == nil ? L10n.s("Nuovo promemoria") : L10n.s("Promemoria"), kind: .modal) {
             MoreCard(pad: true, spacing: 0) {
                 if id == nil {
-                    Picker("Tipo", selection: $kind) { ForEach(kinds, id: \.0) { Text(L10n.s($0.1)).tag($0.0) } }.pickerStyle(.menu).tint(t.ink).frame(minHeight: 44)
+                    Picker("Tipo", selection: $kind) { ForEach(kinds, id: \.0) { Text(L10n.kind($0.1)).tag($0.0) } }.pickerStyle(.menu).tint(t.ink).frame(minHeight: 44)
                     Divider()
                 }
                 TextField("Titolo", text: $title).todayFont(15).frame(minHeight: 44)
@@ -275,7 +277,7 @@ struct MoreReminderEditor: View {
                             ForEach(1...7, id: \.self) { d in
                                 let on = days.contains(d)
                                 Button { if on { days.remove(d) } else { days.insert(d) } } label: {
-                                    Text(L10n.s(String(MoreReminder.dayNames[d - 1].prefix(1)))).todayFont(15, on ? .semibold : .regular)
+                                    Text(L10n.weekdayInitials[d - 1]).todayFont(15, on ? .semibold : .regular)
                                         .frame(maxWidth: .infinity, minHeight: 44)
                                         .background(on ? t.action : .clear, in: Circle()).foregroundStyle(on ? t.onAction : t.ink)
                                         .overlay(Circle().strokeBorder(on ? .clear : t.edge))
@@ -290,7 +292,7 @@ struct MoreReminderEditor: View {
             MoreButton(title: "Salva", action: save)
             if id != nil { MoreButton(title: "Elimina promemoria", style: .danger) { confirmDelete = true } }
         }
-        .onAppear(perform: load)
+        .onAppear(perform: load).leaveAsks([kind, title, bodyText, "\(time)", "\(days.sorted())", "\(lead)\(sameAsVisit)"])
         .alert("Eliminare il promemoria?", isPresented: $confirmDelete) {
             Button("Elimina", role: .destructive) { delete() }
             Button("Annulla", role: .cancel) {}
@@ -360,7 +362,7 @@ struct MoreQuietHoursSheet: View {
                 return Calendar.current.date(bySettingHour: hh, minute: mm, second: 0, of: Date()) ?? Date()
             }
             from = d(p.str("reminders.quiet_from", "22:00"), 22); to = d(p.str("reminders.quiet_to", "08:00"), 8)
-        }
+        }.leaveAsks([from, to])
     }
 }
 

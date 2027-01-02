@@ -24,6 +24,16 @@ import SwiftUI
 /// Quanto vale un giorno: i pasti, oppure il totale importato quando pasti non ce ne sono. Mai la somma.
 enum DayTotals { static func of(_ day: J) -> J { day["imported"]["counts"].bool ? day["imported"] : day["totals"] } }
 
+extension CoreStore {
+    /// Se c'è già un totale scritto a mano; nulla se non si legge, e allora il modulo non salva.
+    func writtenTotal(_ cmd: String, _ args: [String: Any]) -> Bool? { try? read(cmd, args).array.contains { $0["source"].str == "manual" } }
+    static var unreadTotals: String { L10n.s("Non riesco a leggere i totali di questo giorno. Per non sostituirne uno, non si può salvare.") }
+    /// Il giorno ha già un totale scritto a mano? Salvarne un altro lo sostituirebbe: se non si riesce a leggere non si salva, e si dice.
+    func handTotal(_ cmd: String, _ args: [String: Any]) -> Bool {
+        do { return try read(cmd, args).array.contains { $0["source"].str == "manual" } } catch { failure = error as? CoreFailure; return true }
+    }
+}
+
 /// Una riga con i comandi a destra; dove non ci stanno vanno sotto.
 private struct TotalLine<Trail: View>: View {
     let title: String, detail: String
@@ -122,27 +132,31 @@ private struct DayTotalForm: View {
     @State private var fat = NumberBox()
     @State private var note = ""
     @State private var loaded = false
-    /// Il giorno ha già un totale scritto a mano: salvando si sostituisce, e va detto.
-    private var taken: Bool { let d = healthDay.string(from: date); return pick == nil && core.get("nutrition.totals.list", ["from": d, "to": d]).array.contains { $0["source"].str == "manual" } }
+    @State private var unread = false
+    /// Il giorno ha già un totale scritto a mano: salvando si sostituisce, e va detto. Nulla se non si legge.
+    private var taken: Bool? { let d = healthDay.string(from: date); return pick != nil ? false : core.writtenTotal("nutrition.totals.list", ["from": d, "to": d]) }
     var body: some View {
-        FormSheet(title: L10n.s(pick == nil ? "Totale di un giorno" : "Modifica il totale"), canSave: kcal.value != nil && [protein, carbs, fat].allSatisfy(\.ok) && !taken, save: save, cancel: close) {
+        let taken = self.taken
+        FormSheet(title: L10n.s(pick == nil ? "Totale di un giorno" : "Modifica il totale"), canSave: kcal.value != nil && [protein, carbs, fat].allSatisfy(\.ok) && taken == false, unread: unread, save: save, cancel: close) {
             if let pick { Text(verbatim: Fmt.date(pick.date, .full)).deskType(.body, .semibold).frame(minHeight: 36) } else { DatePicker("Data", selection: $date, in: ...Date(), displayedComponents: .date).deskRow("Data") }
             NumberRow(title: "Calorie", unit: "kcal", text: $kcal.text)
             NumberRow(title: "Proteine", unit: "g", text: $protein.text)
             NumberRow(title: "Carboidrati", unit: "g", text: $carbs.text)
             NumberRow(title: "Grassi", unit: "g", text: $fat.text)
             TextField("Nota", text: $note, prompt: Text(""), axis: .vertical).lineLimit(1...4).deskRow("Nota", multiline: true)
-            Text(taken ? "Questo giorno ha già un totale: modificalo dall’elenco." : "Proteine, carboidrati e grassi possono mancare: restano vuoti, non diventano zero.").deskType(.note).foregroundStyle(DeskSub()).fixedSize(horizontal: false, vertical: true)
+            Text(verbatim: taken == nil ? CoreStore.unreadTotals : L10n.s(taken == true ? "Questo giorno ha già un totale: modificalo dall’elenco." : "Proteine, carboidrati e grassi possono mancare: restano vuoti, non diventano zero.")).deskType(.note).foregroundStyle(DeskSub()).fixedSize(horizontal: false, vertical: true)
         }.onAppear(perform: load).deskDraft([pick == nil ? healthDay.string(from: date) : "", kcal.text, protein.text, carbs.text, fat.text, note])
     }
     private func load() {
         guard !loaded else { return }
         loaded = true
         date = min(healthDay.date(from: core.today) ?? Date(), Date())
-        guard let pick, let x = core.get("nutrition.totals.list", ["from": pick.date, "to": pick.date]).array.first(where: { $0["source"].str == pick.source }) else { return }
+        guard let pick else { return }
+        guard let x = core.opened("nutrition.totals.list", ["from": pick.date, "to": pick.date])?.array.first(where: { $0["source"].str == pick.source }) else { unread = true; return }
         kcal = NumberBox(x["kcal"].double); protein = NumberBox(x["protein"].double); carbs = NumberBox(x["carbs"].double); fat = NumberBox(x["fat"].double); note = x["note"].str
     }
     private func save() {
+        let d = healthDay.string(from: date); if pick == nil, core.handTotal("nutrition.totals.list", ["from": d, "to": d]) { return }
         let a: [String: Any] = ["date": pick?.date ?? healthDay.string(from: date), "source": pick?.source ?? "manual", "kcal": kcal.arg, "protein": protein.arg, "carbs": carbs.arg, "fat": fat.arg, "note": note]
         if core.perform("nutrition.totals.save", a) != nil { close() }
     }
@@ -258,11 +272,13 @@ private struct ExerciseTotalForm: View {
     @State private var minutes = NumberBox()
     @State private var note = ""
     @State private var loaded = false
+    @State private var unread = false
     private var all: [NumberBox] { [sets, reps, top, volume, minutes] }
     private var clean: String { name.split(whereSeparator: \.isWhitespace).joined(separator: " ") }
-    private var taken: Bool { let d = healthDay.string(from: date); return pick == nil && !clean.isEmpty && core.get("training.totals.list", ["from": d, "to": d, "name": clean]).array.contains { $0["source"].str == "manual" } }
+    private var taken: Bool? { let d = healthDay.string(from: date); return pick != nil || clean.isEmpty ? false : core.writtenTotal("training.totals.list", ["from": d, "to": d, "name": clean]) }
     var body: some View {
-        FormSheet(title: L10n.s(pick == nil ? "Totale di un esercizio" : "Modifica il totale"), canSave: !clean.isEmpty && all.allSatisfy(\.ok) && all.contains { !$0.blank } && !taken, save: save, cancel: close) {
+        let taken = self.taken
+        FormSheet(title: L10n.s(pick == nil ? "Totale di un esercizio" : "Modifica il totale"), canSave: !clean.isEmpty && all.allSatisfy(\.ok) && all.contains { !$0.blank } && taken == false, unread: unread, save: save, cancel: close) {
             if let pick { Text(verbatim: "\(pick.name) · \(Fmt.date(pick.date, .full))").deskType(.body, .semibold).fixedSize(horizontal: false, vertical: true).frame(minHeight: 36) } else {
                 DatePicker("Data", selection: $date, in: ...Date(), displayedComponents: .date).deskRow("Data")
                 TextField("Esercizio", text: Binding(get: { name }, set: { name = $0; exercise = nil }), prompt: Text("")).deskRow("Esercizio")
@@ -275,18 +291,20 @@ private struct ExerciseTotalForm: View {
             NumberRow(title: "Volume", unit: "kg", text: $volume.text)
             NumberRow(title: "Durata", unit: "min", text: $minutes.text)
             TextField("Nota", text: $note, prompt: Text(""), axis: .vertical).lineLimit(1...4).deskRow("Nota", multiline: true)
-            Text(taken ? "Questo esercizio ha già un totale in quel giorno: modificalo dall’elenco." : "Scrivi solo ciò che sai: il resto resta vuoto.").deskType(.note).foregroundStyle(DeskSub()).fixedSize(horizontal: false, vertical: true)
+            Text(verbatim: taken == nil ? CoreStore.unreadTotals : L10n.s(taken == true ? "Questo esercizio ha già un totale in quel giorno: modificalo dall’elenco." : "Scrivi solo ciò che sai: il resto resta vuoto.")).deskType(.note).foregroundStyle(DeskSub()).fixedSize(horizontal: false, vertical: true)
         }.onAppear(perform: load).deskDraft([pick == nil ? healthDay.string(from: date) : "", name, note] + all.map(\.text))
     }
     private func load() {
         guard !loaded else { return }
         loaded = true
         date = min(healthDay.date(from: core.today) ?? Date(), Date())
-        guard let pick, let x = core.get("training.totals.list", ["from": pick.date, "to": pick.date, "name": pick.name]).array.first(where: { $0["source"].str == pick.source }) else { return }
+        guard let pick else { return }
+        guard let x = core.opened("training.totals.list", ["from": pick.date, "to": pick.date, "name": pick.name])?.array.first(where: { $0["source"].str == pick.source }) else { unread = true; return }
         name = pick.name; note = x["note"].str
         sets = NumberBox(x["sets"].double); reps = NumberBox(x["reps"].double); top = NumberBox(x["max_kg"].double); volume = NumberBox(x["volume_kg"].double); minutes = NumberBox(x["seconds"].double.map { $0 / 60 })
     }
     private func save() {
+        let d = healthDay.string(from: date); if pick == nil, core.handTotal("training.totals.list", ["from": d, "to": d, "name": clean]) { return }
         var a: [String: Any] = ["date": pick?.date ?? healthDay.string(from: date), "source": pick?.source ?? "manual", "name": pick?.name ?? clean, "sets": sets.arg, "reps": reps.arg, "max_kg": top.arg, "volume_kg": volume.arg,
                                 "seconds": minutes.value.map { ($0 * 60).rounded() as Any } ?? NSNull(), "note": note]
         if pick == nil, let exercise { a["exercise_id"] = exercise }

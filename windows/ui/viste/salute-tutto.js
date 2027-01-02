@@ -2,7 +2,7 @@
 import { html, useState } from "../terze/preact-htm.js";
 import { get } from "../nucleo.js";
 import { nav } from "../nav.js";
-import { s, f } from "../lingua.js";
+import { s, f, specie } from "../lingua.js";
 import { n } from "../formati.js";
 import { Icona } from "../componenti.js";
 import { serie, valore, intero, agenda, aperte, dettaglio, giorno, mese, unisci, Elenco, Linea, Comando } from "./salute-comune.js";
@@ -19,7 +19,7 @@ export function Tutto({ chiedi, elenco }) {
     ["Misure", [...serie().map((x) => riga(x.id, s(x.tipo.nome), x.righe[0].at, intero(x.righe[0]), x.righe.length, () => elenco("measures", x.id), () => chiedi({ cosa: "measure", kind: x.id }))), ...(peso.length ? [{ ...riga("peso", s("Peso"), peso[0].date, `${n(peso[0].value, 2)} ${peso[0].unit ?? "kg"}`, peso.length, () => nav.mostra("nutHome"), () => nav.chiedi("weight")), parola: "Aggiorna in Nutrizione" }] : [])]],
     ["Esami del sangue", serieEsami().map((x) => riga(x.key, x.name, x.rows.at(-1).date, scrittoIntero(x.rows.at(-1)), x.rows.length, () => elenco("labs", x.key), () => chiedi({ cosa: "lab", serie: { name: x.name, unit: x.unit ?? "" } })))],
     ["Visite", inAgenda(true)], ["Scadenze", inAgenda(false)],
-    ["Documenti", (get("health.documents.list") ?? []).map((d) => riga(d.id, d.title, d.date, unisci(s(d.kind ?? ""), d.facility), 0, () => elenco("documents"), () => chiedi({ cosa: "document", id: d.id }), "Modifica"))],
+    ["Documenti", (get("health.documents.list") ?? []).map((d) => riga(d.id, d.title, d.date, unisci(specie(d.kind ?? ""), d.facility), 0, () => elenco("documents"), () => chiedi({ cosa: "document", id: d.id }), "Modifica"))],
     ["Note", (get("health.journal.list") ?? []).map((x) => riga(x.id, x.text.split("\n")[0].slice(0, 90), x.at, "", 0, () => elenco("notes"), () => chiedi({ cosa: "note", voce: x }), "Modifica"))],
     ["Farmaci e integratori", farmaci().map((m) => riga(m.id, m.name, m.starts, dose(m), 0, () => elenco("medicines"), () => chiedi({ cosa: "medicine", id: m.id }), "Modifica", periodo(m)))],
     ["Su di te", (get("health.about.list") ?? []).map((x) => riga(x.id, x.text, x.date?.length === 10 ? x.date : "", voceTipo(x.kind)[0], 0, () => elenco("about"), () => chiedi({ cosa: "aboutItem", voce: x }), "Modifica", x.date && x.date.length < 10 ? quandoVoce(x.date) : ""))],

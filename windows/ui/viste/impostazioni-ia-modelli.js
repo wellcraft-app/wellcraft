@@ -45,12 +45,18 @@ export const NOMI_IMPEGNO = { none: "Minimo", minimal: "Minimo", low: "Basso", m
 export const impegno = (e) => (NOMI_IMPEGNO[e] ? s(NOMI_IMPEGNO[e]) : maiuscolo(e));
 
 // ── Chi risponde.
+const seguono = [];
+/** Avvisa appena la persona cambia programma o dice «Non usarla più qui»: ciò che è in corso si ferma subito, senza aspettare un cambio nei dati. */
+export const alCambioIA = (fn) => seguono.push(fn);
+globalThis.addEventListener?.("storage", (e) => { if (e.key === "assistant.kind") for (const x of seguono) x(); });   // da un'altra finestra
 export const ia = {
   /** Il programma scelto; null finché la persona non collega la sua IA. */
   get scelta() { const k = ricordo.leggi("assistant.kind"); return programma(k) ? k : null; },
   /** I programmi installati, collegati all'account e con «Ho controllato». Quello in uso c'è sempre. */
   pronti: new Set(),
   controllato: (k) => ricordo.leggi("assistant.checked." + k) === "sì",
+  /** Gli si può mandare qualcosa: è il programma in uso, oppure un altro con «Ho controllato». Senza una IA in uso, a nessuno. */
+  ammesso(k) { return this.scelta !== null && (k === this.scelta || this.controllato(k)); },
   segnaControllato(k, v) { ricordo.scrivi("assistant.checked." + k, v ? "sì" : null); notifica(); },
   /** missing | loggedOut | ready */
   async stato(k) {
@@ -73,7 +79,7 @@ export const ia = {
   },
   /** Claude Code si aggiorna anche mentre WellCraft è aperta. */
   async rileggi() { const r = await calcola("assistente.versione", { programma: "claude" }), v = String(r.data ?? "").split(" ")[0]; if (r.ok && /^\d/.test(v) && v !== versione) { versione = v; notifica(); } },
-  usa(k) { if (k === this.scelta) return; ricordo.scrivi("assistant.kind", k); if (k) { this.pronti = new Set([...this.pronti, k]); this.carica(k).then(notifica); } notifica(); },
+  usa(k) { if (k === this.scelta) return; ricordo.scrivi("assistant.kind", k); if (k) { this.pronti = new Set([...this.pronti, k]); this.carica(k).then(notifica); } for (const x of seguono) x(); notifica(); },
   /** Il predefinito di ogni programma, con il suo impegno. */
   ricordata(k) { const l = modelli(k), m = salvato(k); return scelta(k, l.find((x) => x.id === m) ?? l[0]); },
   /** Il modello voluto per una sola sezione; senza, vale quello di tutte. */

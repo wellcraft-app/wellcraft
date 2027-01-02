@@ -68,7 +68,7 @@ struct MoreAboutScreen: View {
                 MoreBody(text: String(localized: "Prodotti con codice a barre: Open Food Facts (openfoodfacts.org), dati dei contributori sotto licenza ODbL. Si consulta solo se accendi «Cerca alimenti online» in \(MoreFmt.dataPage): esce soltanto il codice o il testo cercato. I prodotti che salvi riportano la fonte. Le schede possono contenere errori."), sub: false)
                 MoreBody(text: "Valori indicativi, possono contenere errori; non per uso medico.", sub: false)
                 MoreBody(text: "Esercizi: i fatti di base (nome inglese, muscoli, attrezzo) vengono da free-exercise-db, di pubblico dominio (Unlicense). Nomi italiani, istruzioni e programmi sono scritti da WellCraft.", sub: false)
-                MoreBody(text: (CraftStore.noHealth ? L10n.s("Misure: solo quelle che inserisci tu. ") : L10n.s("Salute e misure: solo quelli che inserisci tu o che scegli di leggere da Apple Salute. ")) + L10n.s("I calcoli (per esempio la stima del massimale) sono formule dichiarate nelle schermate."), sub: false)
+                MoreBody(text: (CraftStore.noHealth ? L10n.s("Misure: solo quelle che inserisci tu. ") : L10n.s("Salute e misure: solo quelli che inserisci tu, che scegli di leggere da Apple Salute su iPhone o che la tua IA scrive con il tuo permesso. ")) + L10n.s("I calcoli (per esempio la stima del massimale) sono formule dichiarate nelle schermate."), sub: false)
                 MoreBody(text: "WellCraft non è un dispositivo medico e non dà consigli clinici.")
             }
             }

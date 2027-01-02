@@ -117,6 +117,10 @@ enum HealthConsentText {
         if parts.count <= 1 { return parts.first ?? "nulla" }
         return parts.dropLast().joined(separator: ", ") + " e " + parts.last!
     }
+    /// Un invio senza destinatario: si salva nella lingua che l'app aveva allora.
+    static func nobody(_ who: String) -> Bool { ["", "Copia inviata", "Copy sent"].contains(who) }
+    /// Il destinatario com'è da leggere: «Copia inviata» nella lingua di adesso, i nomi come sono scritti.
+    static func recipient(_ who: String) -> String { nobody(who) ? L10n.s("Copia inviata") : who }
     /// Voce del registro degli accessi (health.access_log): titolo e riga con data e ora.
     /// `withWho` per il registro completo, dove le voci di più destinatari stanno insieme.
     static func access(_ e: J, withWho: Bool) -> (String, String) {
@@ -133,11 +137,9 @@ enum HealthConsentText {
         case "consent_revoked":
             return (withWho ? String(localized: "Hai revocato l’accesso a \(who)") : L10n.s("Hai revocato l’accesso"), line(when, withWho ? what : ""))
         case "document_shared":
-            let to = who.isEmpty || who == "Copia inviata" ? "" : " a \(who)"
-            return (String(localized: "Hai inviato «\(what)»\(to)"), line(when, detail))
+            return (nobody(who) ? String(localized: "Hai inviato «\(what)»") : String(localized: "Hai inviato «\(what)» a \(who)"), line(when, L10n.s(detail)))
         case "share_revoked":
-            let to = who.isEmpty || who == "Copia inviata" ? "" : " a \(who)"
-            return (String(localized: "Hai revocato «\(what)»\(to)"), when)
+            return (nobody(who) ? String(localized: "Hai revocato «\(what)»") : String(localized: "Hai revocato «\(what)» a \(who)"), when)
         case "pdf_exported":
             return (String(localized: "Hai esportato «\(what)»"), line(when, detail))
         default:
@@ -583,7 +585,7 @@ struct HealthConsentFormScreen: View {
                 }
                 HealthFoot(text: "Non invia nulla: crea la scheda da firmare. Vale solo dopo la tua firma.")
             }
-        }
+        }.leaveAsks([who, role])
     }
 }
 #endif

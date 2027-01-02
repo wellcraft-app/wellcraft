@@ -44,7 +44,9 @@ struct MacFoodsView: View {
                     DeskColumn("Carb.", value: \.carbs) { r in Text(L10n.s(MacFmt.number(r.carbs, 1))).monospacedDigit() }.width(min: 50, ideal: 60)
                     DeskColumn("Grassi", value: \.fat) { r in Text(L10n.s(MacFmt.number(r.fat, 1))).monospacedDigit() }.width(min: 50, ideal: 60)
                 }
-                .overlay { if rows.isEmpty { MacEmptyState(icon: "carrot", title: "Nessun alimento", text: "Cambia la ricerca o l'elenco.") } }
+                .overlay { if rows.isEmpty { ViewThatFits(in: .vertical) { MacEmptyState(icon: "carrot", title: "Nessun alimento", text: "Cambia la ricerca o l'elenco."); Color.clear } } }
+                let typed = query.trimmingCharacters(in: .whitespaces)
+                if scope == "all", !typed.isEmpty { MacFoodOnline(text: typed) { selection = $0["id"].str }.padding(12) }
             }.frame(minWidth: 520, idealWidth: 680)
             MacFoodPanel(id: selection, item: list.first { $0["id"].str == selection } ?? J(nil)) { selection = nil }
                 .deskBelow(isPresented: $creating, title: "Nuovo alimento", instead: true) { MacFoodForm { id in creating = false; if let id { selection = String(id) } } }
@@ -80,7 +82,7 @@ struct MacFoodPanel: View {
                     }
                     MacCard(title: "Per 100 g", icon: "scalemass", area: .nutrition) {
                         row("Energia", "\(MacFmt.number(f["kcal"].double)) kcal", t); row("Proteine", g(f["protein"]), t); row("Carboidrati", g(f["carbs"]), t); row("Grassi", g(f["fat"]), t)
-                        row("Fibre", g(f["fiber"]), t); row("Zuccheri", g(f["sugar"]), t); row("Grassi saturi", g(f["saturated"]), t); row("Sale", g(f["salt"]), t)
+                        row("Fibre", g(f["fiber"]), t); row("Zuccheri", g(f["sugar"]), t); row("Grassi saturi", g(f["saturated"]), t); row("Sale", g(f["salt"], 2), t)
                         if let p = f["portion_g"].double { Divider(); row("Porzione", "\(MacFmt.number(p)) g" + (f["portion_name"].str.isEmpty ? "" : " (\(L10n.s(f["portion_name"].str)))"), t) }
                     }
                     MacCard(title: NutDay.meals(core.today, nav.dayOffset), icon: "plus.circle", area: .nutrition) {
@@ -106,25 +108,37 @@ struct MacFoodPanel: View {
     }
     /// L'alimento proprio: per una voce del catalogo lo crea (`catalog.adopt`), come fa l'iPhone quando la si sceglie.
     private func own() -> Int? { id.flatMap(Int.init) ?? core.ownFood(item)?["id"].int }
-    private func g(_ v: J) -> String { v.double.map { "\(MacFmt.number($0, 1)) g" } ?? "—" }
+    private func g(_ v: J, _ digits: Int = 1) -> String { v.double.map { "\(MacFmt.number($0, digits)) g" } ?? "—" }
     private func row(_ name: String, _ value: String, _ t: CraftTheme) -> some View {
         HStack { Text(L10n.s(name)).deskType(.note).foregroundStyle(t.sub); Spacer(); Text(L10n.s(value)).deskType(.note).monospacedDigit() }
     }
 }
 
 struct MacFoodForm: View {
+    /// Un prodotto di Open Food Facts senza tutti i valori: quelli che c'erano sono già scritti, gli altri si completano dall'etichetta.
+    var draft: J?
     let done: (Int?) -> Void
     @EnvironmentObject private var core: CoreStore
     @State private var name = ""
     @State private var brand = ""
-    @State private var kcal = 0.0
-    @State private var protein = 0.0
-    @State private var carbs = 0.0
-    @State private var fat = 0.0
+    @State private var kcal: Double? = 0
+    @State private var protein: Double? = 0
+    @State private var carbs: Double? = 0
+    @State private var fat: Double? = 0
     @State private var portion = 0.0
+    init(draft: J? = nil, done: @escaping (Int?) -> Void) {
+        self.draft = draft; self.done = done
+        guard let d = draft else { return }
+        _name = State(initialValue: d["name"].str); _brand = State(initialValue: d["brand"].str)
+        _kcal = State(initialValue: d["kcal"].double); _protein = State(initialValue: d["protein"].double); _carbs = State(initialValue: d["carbs"].double); _fat = State(initialValue: d["fat"].double)
+    }
     var body: some View {
         VStack(alignment: .leading, spacing: 12) {
             Text("Nuovo alimento").deskType(.big, .semibold)
+            if draft != nil {
+                Text("Trovato su Open Food Facts, ma mancano dei valori. Completali dall’etichetta prima di salvare.").deskType(.note).foregroundStyle(DeskSub()).fixedSize(horizontal: false, vertical: true)
+                Text(L10n.s(NutOnline.attribution)).deskType(.note).foregroundStyle(DeskSub()).fixedSize(horizontal: false, vertical: true)
+            }
             DeskForm {
                 TextField("Nome", text: $name, prompt: Text("")).deskRow("Nome")
                 TextField("Marca", text: $brand, prompt: Text("")).deskRow("Marca")
@@ -138,12 +152,13 @@ struct MacFoodForm: View {
                 Spacer()
                 Button("Annulla") { done(nil) }.deskCancel()
                 Button("Salva") {
-                    var a: [String: Any] = ["name": name, "kcal": kcal, "protein": protein, "carbs": carbs, "fat": fat]
+                    var a: [String: Any] = ["name": name, "kcal": kcal ?? 0, "protein": protein ?? 0, "carbs": carbs ?? 0, "fat": fat ?? 0]
+                    if let d = draft { a["barcode"] = d["barcode"].str; for k in ["fiber", "sugar", "saturated", "salt"] { if let v = d[k].double { a[k] = v } } }
                     if !brand.isEmpty { a["brand"] = brand }
                     if portion > 0 { a["portion_g"] = portion }
                     if let r = core.perform("nutrition.foods.save", a) { done(r["id"].int) }
-                }.buttonStyle(.deskPrimary).keyboardShortcut(.defaultAction).disabled(name.trimmingCharacters(in: .whitespaces).isEmpty || kcal < 0)
+                }.buttonStyle(.deskPrimary).keyboardShortcut(.defaultAction).disabled(name.trimmingCharacters(in: .whitespaces).isEmpty || (kcal ?? 0) < 0 || draft != nil && [kcal, protein, carbs, fat].contains(nil))
             }
-        }.deskDraft([name, brand, "\(kcal)", "\(protein)", "\(carbs)", "\(fat)", "\(portion)"]).deskSheet(width: 420, pad: 24)
+        }.deskDraft([name, brand, "\(kcal ?? 0)", "\(protein ?? 0)", "\(carbs ?? 0)", "\(fat ?? 0)", "\(portion)"]).deskSheet(width: 420, pad: 24)
     }
 }

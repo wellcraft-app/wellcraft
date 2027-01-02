@@ -25,7 +25,7 @@ struct TodayEntry {
         default: return String(localized: "Adesso: \(title)")
         }
     }
-    var detail: String {
+    @MainActor var detail: String {
         switch kind {
         case "session":
             let n = j["exercises"].int ?? 0, s = j["sets"].int ?? 0
@@ -34,7 +34,7 @@ struct TodayEntry {
         case "resume": return L10n.s("La seduta è rimasta aperta")
         case "meal":
             if j["planned"].bool { return L10n.s("È nel tuo piano: conferma quello che mangi") }
-            if let left = j["left_kcal"].double, let goal = j["goal_kcal"].double { return NutritionWords.amount(goal - left, of: goal) }
+            if let left = j["left_kcal"].double, let goal = j["goal_kcal"].double, NutVisibility(CoreStore.shared.get("nutrition.diary.day", ["date": CoreStore.shared.today])["goal"]).kcal { return NutritionWords.amount(goal - left, of: goal) }
             return L10n.s("Scrivi che cosa mangi")
         case "checkin": return L10n.s("Cinque domande, meno di un minuto")
         case "appointment": return j["place"].str

@@ -112,6 +112,37 @@ fn blocks_on_the_relay_disk_contain_no_readable_text() {
     assert!(!state.contains(&n.ta) && !state.contains(&n.tb) && !state.contains(&n.key));
 }
 
+/// Le app guardano `peers[].blocks` dopo un errore: il giro fallito non dice che cosa ha applicato, e quello dopo non lo ripete.
+#[test]
+fn a_round_that_fails_after_receiving_still_counts_the_block() {
+    let mut n = net(|_| {});
+    n.round();
+    run(&n.b, "nutrition.foods.save", json!({ "name": "Pera inventata", "kcal": 57 }));
+    n.sync(&n.b, &n.tb);
+    let blocks = |c: &Connection| -> i64 {
+        let st = run(c, "sync.status", json!({}));
+        st["link"]["peers"].as_array().unwrap().iter().map(|p| p["blocks"].as_i64().unwrap()).sum()
+    };
+    let before = blocks(&n.a);
+    // La casella si spegne appena il blocco è applicato: la conferma non arriva.
+    let h = std::cell::RefCell::new(n.h.take());
+    let a = &n.a;
+    let db = |c: &str, v: &Value| {
+        let r = dispatch(a, c, v);
+        if c == "sync.net.incoming" && r.is_ok() {
+            if let Some(h) = h.borrow_mut().take() {
+                h.stop();
+            }
+        }
+        r
+    };
+    let e = run_with(&db, &json!({ "key": n.key, "token": n.ta })).unwrap_err();
+    assert_eq!(e.code, "network");
+    assert_eq!(a.query_row("SELECT COUNT(*) FROM foods WHERE name = 'Pera inventata'", [], |r| r.get::<_, i64>(0)).unwrap(), 1);
+    assert!(blocks(a) > before, "il blocco arrivato si conta anche se il giro non riesce");
+    assert_eq!(run(a, "sync.status", json!({}))["link"]["last_error_code"], "network");
+}
+
 #[test]
 fn an_interrupted_exchange_resumes_where_it_stopped() {
     let mut n = net(|_| {});
@@ -457,6 +488,44 @@ fn an_erase_everywhere_travels_through_the_relay_and_reports_it() {
     assert_eq!(n.sync(&n.a, &n.ta)["erased"], false);
 }
 
+/// Una versione di prima si è chiusa dopo avere scritto la richiesta e prima di cancellare: il giro dopo finisce il lavoro.
+#[test]
+fn a_half_done_erase_is_finished_by_the_next_round() {
+    let mut n = net(|_| {});
+    let has = |c: &Connection, name: &str| -> bool { c.query_row("SELECT EXISTS(SELECT 1 FROM foods WHERE name = ?1)", [name], |r| r.get(0)).unwrap() };
+    let erase = |c: &Connection| run(c, "sync.status", json!({}))["link"]["erase"].clone();
+    run(&n.a, "nutrition.foods.save", json!({ "name": "Mela inventata", "kcal": 50 }));
+    n.round();
+    assert_eq!(erase(&n.a), 0);
+    n.a.execute("INSERT INTO privacy_choices (purpose, granted, at, version, text_hash) VALUES (?1, 1, '2026-12-31T10:00:00', ?2, '')", (ERASE_ALL, crate::privacy::VERSION)).unwrap();
+    run(&n.a, "nutrition.foods.save", json!({ "name": "Kiwi inventato", "kcal": 60 }));
+    for (at, what) in [("2026-12-31T09:00:00", "prima"), ("2026-12-31T11:00:00", "dopo")] {
+        n.a.execute("INSERT INTO mcp_log (at, client, command, summary) VALUES (?1, 'claude', 'system.ping', ?2)", [at, what]).unwrap();
+    }
+    // Con la casella spenta: si finisce e si dice lo stesso, e l'errore di rete arriva al giro dopo.
+    let (h, dir) = (n.h.take().unwrap(), n.dir.path().join("relay"));
+    let addr = h.addr;
+    h.stop();
+    let r = n.sync(&n.a, &n.ta);
+    assert_eq!((&r["erased"], &r["more"]), (&json!(true), &json!(true)));
+    assert!(!has(&n.a, "Mela inventata"));
+    assert!(has(&n.a, "Kiwi inventato"), "ciò che è stato scritto dopo la richiesta resta");
+    assert_eq!(n.a.query_row("SELECT group_concat(summary) FROM mcp_log", [], |r| r.get::<_, String>(0)).unwrap(), "dopo");
+    assert_eq!(erase(&n.a), 2);
+    assert_eq!(fails(&n.a, "sync.run", json!({ "key": n.key, "token": n.ta })).code, "network");
+    // La casella torna: i blocchi vanno via e la richiesta parte. L'altro dispositivo aspetta la sua persona.
+    let mut cfg = relay::Config::new(dir, addr);
+    cfg.max_blocks = 4096;
+    n.h = Some(relay::start(&cfg).unwrap());
+    assert_eq!(n.sync(&n.a, &n.ta)["erased"], false);
+    assert_eq!(erase(&n.a), 0);
+    for _ in 0..2 {
+        assert_eq!(n.sync(&n.b, &n.tb)["erased"], false);
+    }
+    assert!(has(&n.b, "Mela inventata"));
+    assert_eq!(run(&n.b, "sync.erase.asked", json!({}))["asked"], true);
+}
+
 /// Una posizione più avanti di tutto ciò che la casella ha mai avuto non è vera: si riparte da ciò che la casella sa confermato.
 #[test]
 fn a_position_beyond_the_relay_does_not_hide_new_blocks() {
@@ -740,4 +809,70 @@ fn what_waits_to_leave_counts_only_what_will_leave() {
     n.a.execute_batch("UPDATE _sync_log SET hlc = printf('%015d', 1000) || substr(hlc, 16); UPDATE _sync_link SET out_cursor = 0;").unwrap();
     assert!(out(&n.a)["count"].as_i64().unwrap() >= 1);
     assert!((now_ms() - out(&n.a)["since"].as_i64().unwrap()).abs() < 60_000);
+}
+
+/// I promemoria suonano sul computer solo se non c'è un telefono: il codice non ancora usato e l'IA non contano.
+#[test]
+fn reminders_ring_on_the_computer_only_without_a_phone() {
+    let n = net(|_| {});
+    let rings = |c: &Connection| run(c, "settings.reminders.on_computer", json!({}))["rings"].as_bool().unwrap();
+    assert!(rings(&dev()), "mai collegato");
+    n.sync(&n.a, &n.ta);
+    assert!(rings(&n.a), "codice fatto, telefono non ancora arrivato");
+    // L'IA sul server è un altro dispositivo, non un telefono.
+    let ts = run(&n.a, "sync.relay.add_device", json!({ "relay": n.url, "token": n.ta, "label": "server" }))["token"].as_str().unwrap().to_string();
+    let s = dev();
+    consent_for_tests(&s);
+    run(&s, "sync.link", json!({ "key": n.key, "group": link_of(&n.a)["group_id"], "relay": n.url, "slot": "server" }));
+    n.sync(&s, &ts);
+    n.sync(&n.a, &n.ta);
+    assert_eq!((link_of(&n.a)["peers"][0]["slot"].as_str(), link_of(&n.a)["phone"].as_bool()), (Some("server"), Some(false)));
+    assert!(rings(&n.a));
+    // Il telefono arriva: basta il primo blocco.
+    n.sync(&n.b, &n.tb);
+    n.sync(&n.a, &n.ta);
+    assert!(!rings(&n.a) && link_of(&n.a)["phone"] == true);
+    // Un telefono che ha preso un posto rinnovato, o collegato con una versione che il posto non lo scriveva.
+    for slot in ["'iphone-2'", "NULL"] {
+        n.a.execute(&format!("UPDATE _sync_peers SET slot = {slot} WHERE slot IS NOT 'server'"), []).unwrap();
+        assert!(!rings(&n.a), "{slot}");
+    }
+    // Il blocco dopo scrive il posto che mancava.
+    run(&n.b, "nutrition.foods.save", json!({ "name": "Pera inventata", "kcal": 57 }));
+    n.sync(&n.b, &n.tb);
+    n.sync(&n.a, &n.ta);
+    assert!(link_of(&n.a)["peers"].as_array().unwrap().iter().any(|p| p["slot"] == "iphone"));
+    // In pausa è ancora collegato.
+    n.a.execute("UPDATE _sync_link SET state = 'paused'", []).unwrap();
+    assert!(!rings(&n.a), "in pausa");
+    n.a.execute("UPDATE _sync_link SET state = 'linked'", []).unwrap();
+    // Due computer e nessun telefono: suonano tutti e due, e si può dire.
+    let others = |c: &Connection| run(c, "settings.reminders.on_computer", json!({}))["others"].as_bool().unwrap();
+    assert!(!others(&n.a));
+    n.a.execute("UPDATE _sync_peers SET slot = 'mac-2' WHERE slot = 'iphone'", []).unwrap();
+    assert!(rings(&n.a) && others(&n.a));
+    run(&n.a, "sync.unlink", json!({}));
+    assert!(rings(&n.a) && !others(&n.a), "scollegato");
+}
+
+/// Un computer già collegato prima dell'aggiornamento: finché non sa chi c'è dall'altra parte tace, e lo chiede una volta.
+#[test]
+fn a_computer_linked_before_learns_who_is_on_the_other_side() {
+    let n = net(|_| {});
+    n.round();
+    let last = AREA.migrations.last().unwrap();
+    for (c, asks) in [(&n.a, 1), (&n.b, 0)] {
+        c.execute_batch("ALTER TABLE _sync_peers DROP COLUMN slot; UPDATE _sync_link SET want_full = 0;").unwrap();
+        c.execute_batch(last).unwrap();
+        assert_eq!(c.query_row("SELECT want_full FROM _sync_link", [], |r| r.get::<_, i64>(0)).unwrap(), asks, "il telefono non chiede niente");
+    }
+    // Un computer che non sa nemmeno il proprio posto lo chiede lo stesso.
+    let c = dev();
+    c.execute_batch("ALTER TABLE _sync_peers DROP COLUMN slot; UPDATE _sync_link SET state = 'linked', slot = NULL, want_full = 0;").unwrap();
+    c.execute_batch(last).unwrap();
+    assert_eq!(c.query_row("SELECT want_full FROM _sync_link", [], |r| r.get::<_, i64>(0)).unwrap(), 1);
+    let slot = || link_of(&n.a)["peers"][0]["slot"].clone();
+    assert!(slot().is_null() && link_of(&n.a)["phone"] == true);
+    n.round();
+    assert_eq!(slot(), "iphone");
 }

@@ -37,6 +37,8 @@ struct MacDataCard: View {
     @State private var csvPreview: (text: String, name: String, r: J)?
     @State private var archive: (obj: [String: Any], name: String, rows: Int, folder: URL?)?
     @State private var confirmUndo = false
+    /// L'importazione che si sta confermando: se intanto ne arriva un'altra, il nucleo si ferma.
+    @State private var undoId: String?
 
     var body: some View {
         let t = CraftTheme(dark: scheme == .dark)
@@ -64,7 +66,7 @@ struct MacDataCard: View {
             }
             HStack {
                 Button("Importa da un file…") { importFile() }.help("File .json esportato da WellCraft, oppure .csv di sedute")
-                if !last.isNull { Button("Annulla l'ultima importazione") { confirmUndo = true } }
+                if !last.isNull { Button("Annulla l'ultima importazione") { undoId = last["id"].string; confirmUndo = true } }
             }
             Color.clear.frame(height: 0).deskBelow(isPresented: Binding(get: { csvPreview != nil }, set: { if !$0 { csvPreview = nil } }), title: "Importa") { csvSheet }
             if let message { Text(L10n.s(message)).deskType(.note).foregroundStyle(t.sub) }
@@ -73,7 +75,7 @@ struct MacDataCard: View {
         }
         .onAppear { FileKeeper.shared.check(core, root: LooseFiles.trialRoot) } // anche subito dopo un'importazione
         .confirmationDialog("Annullare l'ultima importazione?", isPresented: $confirmUndo) {
-            Button("Annulla l'importazione", role: .destructive) { if let r = core.perform("settings.import.undo") { message = MoreData.undone(r) } }
+            Button("Annulla l'importazione", role: .destructive) { if let r = core.perform("settings.import.undo", undoId.map { ["id": $0] } ?? [:]) { message = MoreData.undone(r) } }
         } message: { Text("Le serie importate dal file vengono tolte. Quelle che hai aggiunto o cambiato tu restano.") }
         // Sostituisce tutto: resta una finestra, come le altre conferme senza ritorno.
         .sheet(isPresented: Binding(get: { archive != nil }, set: { if !$0 { archive = nil } })) { archiveSheet }
@@ -92,16 +94,23 @@ struct MacDataCard: View {
             let url = FileManager.default.temporaryDirectory.appendingPathComponent("wellcraft-\(stamp())", isDirectory: true)
 #endif
             do {
-                try DataFiles.package(dump: data, root: root, only: MoreData.ownedFiles(core)).write(to: url, options: .atomic, originalContentsURL: nil)
+                let (wrapper, missing) = try DataFiles.package(dump: data, root: root, only: MoreData.ownedFiles(core)), lacking = MoreData.lacking(missing, in: data)
+                try wrapper.write(to: url, options: .atomic, originalContentsURL: nil)
 #if os(macOS)
-                message = String(localized: "Dati, foto e documenti esportati in \(url.lastPathComponent).")
+                message = String(localized: "Dati, foto e documenti esportati in \(url.lastPathComponent).") + (lacking.isEmpty ? "" : " " + lacking)
 #else
+                if !lacking.isEmpty { message = lacking }
                 HealthSharing.present([url]) { _, _ in try? FileManager.default.removeItem(at: url) }
 #endif
             } catch { message = String(localized: "L'esportazione non è riuscita: \(error.localizedDescription)") }
             return
         }
-        if let url = macSave(data, name: "wellcraft-\(stamp()).json", type: .json) { message = String(localized: "Esportato in \(url.lastPathComponent).") }
+        // Nessun file da mettere accanto ai dati: se i dati ne nominano, si dice quali restano fuori. Se non si sa, non si esporta.
+        let lacking: String
+        do { lacking = MoreData.lacking(try MoreData.ownedFiles(core), in: data) } catch { message = String(localized: "L'esportazione non è riuscita: \(error.localizedDescription)"); return }
+        if let url = macSave(data, name: "wellcraft-\(stamp()).json", type: .json) {
+            message = String(localized: "Esportato in \(url.lastPathComponent).") + (lacking.isEmpty ? "" : " " + lacking)
+        }
     }
     private func exportCSV(_ table: String) {
         guard let r = core.perform("settings.export.csv", ["table": table]) else { return }
@@ -156,7 +165,7 @@ struct MacDataCard: View {
             if !bad.isEmpty {
                 Text("\(bad.count) righe non valide, saltate:").deskType(.note, .semibold)
                 ScrollView { VStack(alignment: .leading, spacing: 3) { ForEach(Array(bad.prefix(30).enumerated()), id: \.offset) { _, b in
-                    Text("Riga \(b["line"].int ?? 0) · \(L10n.s(b["exercise"].str)): \(b["reason"].str)").deskType(.note) } } }.frame(maxHeight: 140)
+                    Text("Riga \(b["line"].int ?? 0) · \(L10n.s(b["exercise"].str)): \(L10n.core(b["reason"].str))").deskType(.note) } } }.frame(maxHeight: 140)
             }
             HStack { Spacer()
                 Button("Annulla") { csvPreview = nil }.deskCancel()
@@ -177,13 +186,9 @@ struct MacDataCard: View {
                 Button("Annulla") { archive = nil }.keyboardShortcut(.cancelAction)
                 Button("Sostituisci i miei dati", role: .destructive) {
                     guard let obj = archive?.obj else { return }
-                    do { try MoreData.replace(core, label: "prima-dell-importazione") { try core.run("system.replace_all", ["dump": obj, "copy": $0]) } }
+                    do { message = MoreData.imported(try MoreData.importAll(core, obj, from: archive?.folder), folder: archive?.folder != nil) }
                     catch { archive = nil; message = (error as? CoreFailure)?.message ?? L10n.s("La copia dei dati attuali non è riuscita: non è stato importato nulla."); return }
-                    message = "Importazione completata."
-                    if let folder = archive?.folder, let root = MoreData.filesRoot(core) {
-                        do { try DataFiles.restore(from: folder, to: root, only: MoreData.ownedFiles(core)) } catch { message = String(localized: "Dati importati, ma non tutte le foto e i documenti: \(error.localizedDescription)") }
-                    }
-                    archive = nil; MoreData.remind(core)
+                    archive = nil
                 }
             }
         }.padding(20).frame(width: 460)

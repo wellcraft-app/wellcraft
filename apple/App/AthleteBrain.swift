@@ -93,7 +93,7 @@ struct AthleteBrainScreen: View {
                     .todayFont(15)
                     .frame(minHeight: 88)
                     // Dentro un riquadro del Mac non c'è la scheda attorno: il campo si vede dal suo fondo.
-                    .scrollContentBackground(inline == nil ? .automatic : .hidden)
+                    .scrollContentBackground(.hidden)
                     .padding(inline == nil ? 0 : 8)
                     .background(inline == nil ? .clear : CraftTheme(dark: scheme == .dark).ink.opacity(scheme == .dark ? 0.09 : 0.05), in: RoundedRectangle(cornerRadius: 12))
                     .accessibilityLabel(L10n.s(title))

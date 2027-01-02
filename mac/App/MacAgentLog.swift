@@ -100,9 +100,9 @@ struct MacAILogView: View {
         return MacCard {
             HStack(alignment: .top, spacing: 32) {
                 stat("\(today.count)", today.count == 1 ? L10n.s("chiamata oggi") : L10n.s("chiamate oggi"), t)
-                stat("\(n(.read))", "letture", t)
-                stat("\(n(.preview))", "anteprime", t)
-                stat("\(n(.write))", "modifiche", t)
+                stat("\(n(.read))", n(.read) == 1 ? "lettura" : "letture", t)
+                stat("\(n(.preview))", n(.preview) == 1 ? "anteprima" : "anteprime", t)
+                stat("\(n(.write))", n(.write) == 1 ? "modifica" : "modifiche", t)
                 Spacer(minLength: 0)
             }
             Text("In tutto il registro: \(rows.count) \(rows.count == 1 ? L10n.s("chiamata") : L10n.s("chiamate")).").deskType(.note).foregroundStyle(t.sub)

@@ -220,7 +220,7 @@ struct TrainChoices: View {
                 HStack(spacing: 12) {
                     Text(first ? String(localized: "\(last.name): spento. Lo riaccendi quando vuoi da Allenamento, in «Personalizza».") : String(localized: "\(last.name): spento. Si riaccende da qui.")).deskType(.body).fixedSize(horizontal: false, vertical: true)
                     Spacer(minLength: 0)
-                    Button("Annulla") { core.put(last.key, "true"); withAnimation(DeskMotion.pop) { self.last = nil } }.buttonStyle(.deskLink)
+                    Button("undo.action") { core.put(last.key, "true"); withAnimation(DeskMotion.pop) { self.last = nil } }.buttonStyle(.deskLink)
                 }.padding(12).background(t.background, in: RoundedRectangle(cornerRadius: 14)).transition(.opacity)
             }
         }.foregroundStyle(t.ink).environment(\.deskArea, .training)

@@ -334,10 +334,15 @@ fn quiet(which: impl Fn(&Turn) -> bool) {
 /// Per «Cancella tutto»: ferma ogni turno e torna ciò che resta da fare dopo aver tolto la cartella, cioè chiedere a Claude e ChatGPT di
 /// togliere le loro copie. Le conversazioni si leggono prima: dopo non si saprebbe più quali sono.
 pub fn wiping() -> impl FnOnce() {
+    wiping_only(|_| true)
+}
+/// Solo le conversazioni il cui file (`Conversazioni/<id>.json`) è fra questi: una cancellazione interrotta, all'avvio dopo.
+pub fn wiping_only(mine: impl Fn(&str) -> bool) -> impl FnOnce() {
     quiet(|_| true);
     let mut copies = vec![];
     if let Some(root) = file::root().filter(|r| r.is_dir()) {
         for c in file::load(&root) {
+            if !mine(&format!("Conversazioni/{}.json", c["id"].as_str().unwrap_or(""))) { continue }
             let folder = file::real(&root).join(c["id"].as_str().unwrap_or(""));
             for (k, v) in c["known"].as_object().into_iter().flatten() {
                 if let (Ok(kind), Some(s)) = (Kind::of(&json!(k)), v["session"].as_str()) {

@@ -29,6 +29,8 @@ struct MoreHealthLinkScreen: View {
     @EnvironmentObject private var core: CoreStore
     @Environment(\.scenePhase) private var phase
     @State private var snapshot = HealthSnapshot()
+    /// Quando è finita l'ultima lettura: nullo finché non si è letto.
+    @State private var readAt: Date?
     @State private var message: String?
     @State private var loaded = false
     @State private var manualWeight = false
@@ -50,7 +52,7 @@ struct MoreHealthLinkScreen: View {
                 MoreButton(title: "Va bene così") { router.back() }
             } else {
                 MoreButton(title: "Gestisci in Salute di Apple", style: .ghost) { openHealthApp() }
-                MoreButton(title: "Smetti di usare Apple Salute", style: .danger) { core.setPref("health.linked", "false"); snapshot = HealthSnapshot(); loaded = false }
+                MoreButton(title: "Smetti di usare Apple Salute", style: .danger) { core.setPref("health.linked", "false"); snapshot = HealthSnapshot(); readAt = nil; loaded = false }
                 MoreNote(text: "I dati già letti restano in WellCraft.")
             }
         }
@@ -117,7 +119,7 @@ struct MoreHealthLinkScreen: View {
 
     private func connected(_ s: HealthSnapshot) -> some View {
         Group {
-            MoreNote(text: String(localized: "Collegata · ultima lettura \(lastRead(s))")).padding(.top, 0)
+            MoreNote(text: lastRead.map { String(localized: "Collegata · ultima lettura \($0)") } ?? L10n.s("Collegata")).padding(.top, 0)
             MoreLabel(text: "WellCraft legge")
             MoreCard(spacing: 8) {
                 MoreInfoRow(icon: "health", area: .health, title: "Peso", value: s.weight ?? L10n.s("Nessun dato"))
@@ -129,10 +131,11 @@ struct MoreHealthLinkScreen: View {
         }
     }
 
-    private func lastRead(_ s: HealthSnapshot) -> String {
-        if forced == .linked { return "oggi, 17:10" }
-        let f = DateFormatter(); f.locale = L10n.locale; f.dateFormat = "HH:mm"
-        return String(localized: "oggi, \(f.string(from: Date()))")
+    private var lastRead: String? { forced == .linked ? "oggi, 17:10" : readAt.map { Self.when($0) } }
+    static func when(_ at: Date, now: Date = Date()) -> String {
+        let f = DateFormatter(); f.locale = L10n.locale
+        if Calendar.current.isDate(at, inSameDayAs: now) { f.dateFormat = "HH:mm"; return String(localized: "oggi, \(f.string(from: at))") }
+        f.dateFormat = "d MMM, HH:mm"; return f.string(from: at)
     }
 
     private func connect() {
@@ -148,7 +151,7 @@ struct MoreHealthLinkScreen: View {
     }
     private func refresh() async {
         let s = await MoreServices.health.read()
-        snapshot = s; loaded = true
+        snapshot = s; readAt = Date(); loaded = true
         var items: [[String: Any]] = []
         if let w = s.weightKg, let at = s.weightAt { items.append(["kind": "weight", "value": w, "unit": "kg", "at": at]) }
         if let b = s.bpm, let at = s.bpmAt { items.append(["kind": "heart_rate", "value": b, "unit": "bpm", "at": at]) }
@@ -182,15 +185,16 @@ struct MoreManualWeightSheet: View {
                     Text("kg").todayFont(17).foregroundStyle(MoreStyle(.light).t.sub)
                 }.frame(minHeight: 52)
             }
+            HealthNumberAsk(text: $text)
             if let error { MoreNote(text: error) }
             MoreNote(text: "Si salva nelle misure di Salute, con la data di adesso.")
         } foot: {
             MoreButton(title: "Salva") {
-                guard let v = Double(text.replacingOccurrences(of: ",", with: ".")) else { error = "Scrivi il peso come numero, per esempio 78,0."; return }
+                guard let v = Fmt.plain(text) else { error = "Scrivi il peso come numero, per esempio 78,0."; return }
                 do { try core.run("health.measurements.save", ["kind": "weight", "value": v, "unit": "kg", "at": String(localized: "\(core.today)T\(core.nowTime):00")]); dismiss() }
                 catch let e as CoreFailure { error = e.message } catch {}
-            }
-        }
+            }.disabled(HealthNumberAsk.open(text))
+        }.leaveAsks(text)
     }
 }
 #endif
@@ -327,8 +331,10 @@ struct MoreSyncScreen: View {
     }
 
     private func upload(_ key: String) async throws {
-        lastCopy = try await MoreServices.sync.upload(MoreData.exportAll(core), recoveryKey: key)
-        try core.run("settings.sync.mark")
+        let data = try MoreData.exportAll(core), print = try MoreData.fingerprint(core, data)
+        lastCopy = try await MoreServices.sync.upload(data, recoveryKey: key)
+        // L'impronta è della copia: ciò che si scrive mentre si salva resta da copiare.
+        try core.run("settings.sync.mark", ["fingerprint": print])
         message = "Copia cifrata salvata su questo dispositivo."
     }
     private func restore(_ data: Data, key: String) throws {

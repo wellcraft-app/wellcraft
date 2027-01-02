@@ -15,8 +15,17 @@ import AppKit
 @MainActor extension CoreStore {
     /// Valore salvato con `training.state.set` (nessun ricaricamento delle viste).
     func taGet(_ key: String) -> J { ((try? read("training.state.get", ["key": key]))?["value"]) ?? J(nil) }
-    func taSet(_ key: String, _ value: Any) { _ = try? call("training.state.set", ["key": key, "value": value]) }
-    func taClear(_ key: String) { _ = try? call("training.state.clear", ["key": key]) }
+    /// L'errore, se non ha scritto. Chi non lo guarda perde al più un dato di passaggio; per il resto c'è `taSave`.
+    @discardableResult func taSet(_ key: String, _ value: Any) -> CoreFailure? { taWrite("training.state.set", ["key": key, "value": value]) }
+    @discardableResult func taClear(_ key: String) -> CoreFailure? { taWrite("training.state.clear", ["key": key]) }
+    private func taWrite(_ cmd: String, _ args: [String: Any]) -> CoreFailure? {
+        do { try call(cmd, args); return nil } catch let e as CoreFailure { return e } catch { return CoreFailure(code: "core", message: error.localizedDescription) }
+    }
+    /// Come `taSet`, e se non riesce lo dice a schermo. `nil` toglie il valore.
+    @discardableResult func taSave(_ key: String, _ value: Any?) -> Bool {
+        guard let e = value.map({ taSet(key, $0) }) ?? taClear(key) else { return true }
+        failure = e; return false
+    }
 }
 
 func taISO(_ d: Date) -> String {
@@ -33,9 +42,12 @@ struct TASettings: Equatable {
     var barKg = 20.0            // bilanciere per il calcolo dei dischi
     var rirDefault = 2          // RIR scritto quando si spunta una serie senza RIR
     var hideWarmDone = false    // il riscaldamento fatto si nasconde dalla tabella
+    /// Perché non si sono lette: allora questi sono i valori di partenza, e salvarli cancellerebbe quelli scelti.
+    var unread: String?
 
     @MainActor static func load(_ core: CoreStore) -> TASettings {
-        let v = core.taGet("settings"); var s = TASettings()
+        var s = TASettings(), v = J(nil)
+        do { v = try core.read("training.state.get", ["key": "settings"])["value"] } catch { s.unread = error.localizedDescription }
         if let x = v["rest_default"].int { s.restDefault = x }
         if !v["auto_rest"].isNull { s.autoRest = v["auto_rest"].bool }
         if !v["sound"].isNull { s.sound = v["sound"].bool }
@@ -45,7 +57,8 @@ struct TASettings: Equatable {
         return s
     }
     @MainActor func save(_ core: CoreStore) {
-        core.taSet("settings", ["rest_default": restDefault, "auto_rest": autoRest, "sound": sound, "bar_kg": barKg, "rir_default": rirDefault, "hide_warm_done": hideWarmDone])
+        if let unread { core.failure = CoreFailure(code: "read", message: unread); return }
+        core.taSave("settings", ["rest_default": restDefault, "auto_rest": autoRest, "sound": sound, "bar_kg": barKg, "rir_default": rirDefault, "hide_warm_done": hideWarmDone])
         core.refresh()
     }
 }
@@ -76,7 +89,31 @@ enum TrainingNotifier {
         UNUserNotificationCenter.current().add(req)
     }
 
+    struct Notice: Equatable { let title, body: String; let after: TimeInterval; var end = false }
+    /// iOS tiene al massimo 64 avvisi per app.
+    static let most = 64
+    /// Quelli che ci stanno: la fine c'è sempre, ed è la prima a essere messa; poi i cambi di fase più vicini.
+    static func fit(_ all: [Notice], room: Int) -> [Notice] {
+        let ends = all.filter(\.end).suffix(1)
+        return Array(ends) + Array(all.filter { !$0.end }.prefix(max(0, room - ends.count)))
+    }
+    /// Gli avvisi di un timer, al posto di quelli di prima, nello spazio lasciato dagli altri promemoria.
+    static func follow(_ ids: [String], _ all: [Notice]) {
+        cancel(ids)
+        guard !off, !all.isEmpty else { return }
+        let mine = UUID(); turn = mine
+        Task { @MainActor in
+            guard await authorize(), turn == mine else { return }
+            let others = await UNUserNotificationCenter.current().pendingNotificationRequests().filter { !ids.contains($0.identifier) }.count
+            guard turn == mine else { return }
+            for (id, n) in zip(ids, fit(all, room: min(ids.count, most - others))) { schedule(id: id, title: n.title, body: n.body, after: n.after) }
+        }
+    }
+    /// Cambia a ogni avvio e a ogni fine: un permesso arrivato tardi non accende gli avvisi vecchi.
+    private static var turn = UUID()
+
     static func cancel(_ ids: [String]) {
+        if ids.count > 1 { turn = UUID() } // un timer; il recupero ha un avviso solo
         if off { return }
         UNUserNotificationCenter.current().removePendingNotificationRequests(withIdentifiers: ids)
     }
@@ -206,7 +243,7 @@ final class TrainingRuntime: ObservableObject {
     }
     func pressRest(idle: Int, next: String) {
         if restPaused != nil { resumeRest() } else if remaining() > 0 { pauseRest() }
-        else { startRest(total: max(idle, 1), body: next.replacingOccurrences(of: "Poi: ", with: "")) }
+        else { startRest(total: max(idle, 1), body: TASessionData.bare(next)) }
     }
 
     func adjustRest(_ delta: Int) {
@@ -236,7 +273,7 @@ final class TrainingRuntime: ObservableObject {
     private func scheduleNotification() {
         guard let restEnd else { return }
         TrainingNotifier.cancel([Self.restNotification])
-        TrainingNotifier.schedule(id: Self.restNotification, title: "Recupero finito", body: restBody, after: restEnd.timeIntervalSinceNow)
+        TrainingNotifier.schedule(id: Self.restNotification, title: restBody == TASessionData.complete ? "Recupero finito" : "Recupero finito, tocca a te", body: restBody, after: restEnd.timeIntervalSinceNow)
     }
 
     /// A fine recupero, con l'app aperta: suono e vibrazione. Lo stato salvato si toglie: a recupero finito non serve più.
@@ -262,6 +299,13 @@ enum TrainingDemoPrep {
     /// Una seduta a metà, come nel design: Spinta A (serie 3 della panca) o Tirata A (rematore a un lato).
     @MainActor static func session(_ core: CoreStore, unilateral: Bool) {
         guard active, core.get("training.workout.active").isNull else { return }
+        // `--esercizi 6,7`: una seduta con questi, per le foto.
+        if let ids = CraftLaunch.value("--esercizi")?.split(separator: ",").compactMap({ Int($0) }) {
+            guard let w = core.perform("training.workout.start", ["name": L10n.s("Prova")])?["id"].int else { return }
+            core.perform("training.workout.add_exercises", ["workout_id": w, "exercise_ids": ids, "sets": 3])
+            for s in core.get("training.workout.get", ["id": w])["exercises"].array.flatMap({ $0["sets"].array }) { core.perform("training.set.update", ["id": s["id"].int ?? 0, "load_kg": 60, "reps": 8]) }
+            return
+        }
         // `--noload`: seduta senza alcun peso conosciuto, con il riscaldamento già chiesto.
         if has("--noload") {
             guard let w = core.perform("training.workout.start", ["name": L10n.s("Prova")])?["id"].int else { return }

@@ -5,7 +5,7 @@ import SwiftUI
 /// Condizioni d'uso al primo avvio, su un archivio inventato che ha già dei dati.
 extension MacDeskCheck {
     static func terms() async {
-        let w = DeskTerms.words, record = DeskTermsRecord.shared
+        var w = DeskTerms.words; let record = DeskTermsRecord.shared
         func rows() -> Int { (try? core.call("system.export_all"))?["tables"].dict.values.reduce(0) { $0 + (($1 as? [Any])?.count ?? 0) } ?? -1 }
         // Una casella vera espone 0 o 1, non «Sì» e «No».
         func on(_ s: String) -> Bool { ((elements().first { $0.label == s }?.node.accessibilityValue() as? NSNumber)?.intValue ?? 0) == 1 }
@@ -13,6 +13,13 @@ extension MacDeskCheck {
         let before = rows()
         main?.setContentSize(NSSize(width: 1280, height: 800)); await wait(1)
         if CraftLaunch.args.contains("--desk-benvenuto") {
+            // Prima ancora, la lingua: vale subito, anche se il Mac è nell'altra.
+            let to = CraftLaunch.args.contains("--desk-in-inglese") ? "en" : "it"
+            snap("lingua"); check("lingua: per prima, English già scelto", has("Choose your language") && has("Scegli la lingua") && has("Continue") && !has(WelcomeWords.what) && nav == nil)
+            if to == "it" { await press("Italiano"); check("lingua: con Italiano anche il pulsante cambia", has("Continua") && !has("Continue")); snap("lingua-italiano") }
+            await type("\r", 36); await wait(1)
+            check("lingua: vale subito, senza riaprire", L10n.code == to && L10n.locale.identifier.hasPrefix(to) && L10n.s("Continua") == (to == "it" ? "Continua" : "Continue") && String(localized: "Passo \(1) di \(2)") == (to == "it" ? "Passo 1 di 2" : "Step 1 of 2") && !has("Choose your language"))
+            w = DeskTerms.words
             // Il benvenuto prima delle condizioni: due frasi e un pulsante, solo con la tastiera.
             let start = L10n.s("Inizia"), back = L10n.s("Indietro"); snap("benvenuto")
             check("benvenuto: nome, due frasi e un pulsante", has("WellCraft") && has(WelcomeWords.what) && has(WelcomeWords.yours) && has(start))
@@ -22,7 +29,7 @@ extension MacDeskCheck {
             await type("\u{1b}", 53); await wait(1); check("benvenuto: Esc dalle condizioni ci torna", has(WelcomeWords.what) && !has(w.accept))
             await press(start); await wait(1); check("benvenuto: «Inizia» porta alle condizioni", has(w.accept) && has(back))
             await press(back); await wait(1); check("benvenuto: «Indietro» ci torna", has(WelcomeWords.what)); await press(start); await wait(1)
-        } else { check("condizioni: chi ha già dei dati non vede il benvenuto", !has(WelcomeWords.what)) }
+        } else { check("condizioni: chi ha già dei dati non vede né la lingua né il benvenuto", !has("Choose your language") && !has(WelcomeWords.what)) }
         snap("condizioni")
         check("condizioni: l'app non si apre prima", nav == nil && !has(L10n.s("Impostazioni")))
         check("condizioni: si legge tutto", (w.points.flatMap { [$0.0, $0.1] } + [w.limits, w.limitsText]).allSatisfy(has))

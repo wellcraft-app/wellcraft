@@ -84,7 +84,7 @@ struct NutLabelScreen: View {
                     if v.sugar != nil { line("di cui zuccheri", v.sugar, "g") }
                     if v.saturated != nil { line("di cui saturi", v.saturated, "g") }
                     if v.fiber != nil { line("Fibre", v.fiber, "g") }
-                    if v.salt != nil { line("Sale", v.salt, "g") }
+                    if v.salt != nil { line("Sale", v.salt, "g", digits: 2) }
                 }
             }
             ForEach(v.warnings, id: \.self) { NutWarn(text: $0) }
@@ -93,8 +93,8 @@ struct NutLabelScreen: View {
         }
     }
 
-    private func line(_ title: String, _ v: Double?, _ unit: String, first: Bool = false) -> some View {
-        let row = NutRow(title: title, value: v.map { Fmt.n($0, digits: 1) + " " + unit } ?? L10n.s("da scrivere"), minHeight: 50)
+    private func line(_ title: String, _ v: Double?, _ unit: String, first: Bool = false, digits: Int = 1) -> some View {
+        let row = NutRow(title: title, value: v.map { Fmt.n($0, digits: digits) + " " + unit } ?? L10n.s("da scrivere"), minHeight: 50)
         return Group { if first { row } else { row.nutTopRule() } }
             .accessibilityElement(children: .combine)
     }
@@ -137,7 +137,7 @@ struct NutLabelScreen: View {
     private func open(_ v: NutLabelValues, read: Bool) {
         func s(_ d: Double?) -> String? { d.map { String($0) } }
         router.nutPop(1)
-        router.nutOpen("nuovo", ["barcode": route["barcode"], "meal": meal, "date": route["date"], "then": "scheda", "label": read ? "1" : nil,
+        router.nutOpen("nuovo", ["barcode": route["barcode"], "meal": meal, "date": route["date"], "then": "scheda", "scelti": route["scelti"], "label": read ? "1" : nil,
             "kcal": s(v.kcal), "protein": s(v.protein), "carbs": s(v.carbs), "fat": s(v.fat), "sugar": s(v.sugar), "saturated": s(v.saturated),
             "fiber": s(v.fiber), "salt": s(v.salt), "portion": s(v.portion)])
     }

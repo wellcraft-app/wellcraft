@@ -371,8 +371,13 @@ extension CoreStore {
         // Una bozza vecchia di un altro programma passa al suo posto, prima di scrivere sopra quello comune.
         let old = taGet("program.draft")
         if let other = old["id"].int {
-            if other != id, taGet(taDraftKey(other)).isNull { taSet(taDraftKey(other), old.dict) }
-            taClear("program.draft")
+            // Se non si è potuta spostare resta dov'è: la nuova non le scrive sopra.
+            if other != id, taGet(taDraftKey(other)).isNull, taSet(taDraftKey(other), old.dict) != nil {
+                if id != nil { taSet(taDraftKey(id), draft) }
+                return
+            }
+            if taSet(taDraftKey(id), draft) == nil, id != nil { taClear("program.draft") }
+            return
         }
         taSet(taDraftKey(id), draft)
     }

@@ -33,6 +33,7 @@ export function SchedaSincro() {
   useEffect(() => { rileggi(); fai("indirizzi").then((r) => { if (vivo.current && r.ok) { setReti(r.data); setRete((x) => x || r.data[0]?.ip || ""); } }); return () => { vivo.current = false; }; }, []);
   const adulto = get("privacy.get")?.choices?.some((c) => c.purpose === "adult" && c.granted), l = sincro.dati.link ?? {}, casella = sincro.dati.host ?? {}, prova_ = sincro.dati.summary?.demo_present, altrove = dove !== "mac", numero = Number(porta), portaOk = Number.isInteger(numero) && numero > 0 && numero < 65536;
   const lancia = async (cmd, args, server) => { setLavora(true); setGuasto(null); const r = await fai(cmd, args); if (r.ok) { setCodice({ testo: r.data.codice, server }); setToken(""); } else setGuasto(errore(r)); setLavora(false); };
+  const scambia = async (cmd) => { setGuasto(null); const r = await fai(cmd); if (!r.ok) setGuasto(errore(r)); };
   const crea = async () => {
     // L'età si chiede una volta sola, prima del primo collegamento.
     if (!adulto) { const r = await prova("privacy.set", { purpose: "adult", granted: true }); if (!r.ok) return setGuasto(errore(r)); }
@@ -56,8 +57,8 @@ export function SchedaSincro() {
     ${l.last_error && !sincro.inPausa && !sincro.guasto && html`<${Nota} male>${html`${f("Avviso dell'ultimo scambio: %@", nucleo(l.last_error))}`}<//>`}
     ${l.waiting > 0 && !sincro.inPausa && html`<${Nota} male>${html`${l.waiting === 1 ? s("Una voce ricevuta non si può ancora mostrare.") : f("%lld voci ricevute non si possono ancora mostrare.", l.waiting)}`}<//>`}
     ${casella.running && html`<${Nota}>${html`${f("Casella accesa su %@. Altri dispositivi: %lld.", casella.listen ?? "", altri)}`}<//>`}${!sincro.inPausa && demo}
-    <div class="fila">${sincro.inPausa ? html`<${Tasto} tipo="primario" disabled=${sincro.inCorso} onClick=${() => fai("riprendi")}>Ricollega e ricevi i dati<//>`
-      : html`<${Tasto} tipo="primario" disabled=${sincro.inCorso} onClick=${() => fai("ora")}>${sincro.inCorso ? "Sto sincronizzando…" : "Sincronizza"}<//><${Tasto} disabled=${lavora} onClick=${() => nuovo(false)}>Codice per l'iPhone<//><${Tasto} disabled=${lavora} onClick=${() => setChiede("ia")}>Codice per il server<//>`}</div>
+    <div class="fila">${sincro.inPausa ? html`<${Tasto} tipo="primario" disabled=${sincro.inCorso} onClick=${() => scambia("riprendi")}>Ricollega e ricevi i dati<//>`
+      : html`<${Tasto} tipo="primario" disabled=${sincro.inCorso} onClick=${() => scambia("ora")}>${sincro.inCorso ? "Sto sincronizzando…" : "Sincronizza"}<//><${Tasto} disabled=${lavora} onClick=${() => nuovo(false)}>Codice per l'iPhone<//><${Tasto} disabled=${lavora} onClick=${() => setChiede("ia")}>Codice per il server<//>`}</div>
     <${Condivisi} /><div><${Tasto} tipo="collega" pericolo onClick=${() => setChiede("scollega")}>Scollega questo Mac<//></div>`;
 
   const versioni = () => html`<hr /><b>${f("Versioni diverse da rivedere (%lld)", aperte.length)}</b><${Nota}>Quando la stessa voce è cambiata in modo diverso su due dispositivi, vince la modifica più recente. L'altra versione resta qui.<//>

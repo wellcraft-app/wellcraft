@@ -23,7 +23,7 @@
 //! porzioni; mangiare una porzione scala il batch, mai di nuovo gli ingredienti.
 
 use crate::store::{f, i, opt_f, opt_i, opt_s, row, rows, s};
-use crate::{dispatch, Area, CoreError, CoreResult};
+use crate::{calc, dispatch, Area, CoreError, CoreResult};
 use rusqlite::Connection;
 use serde_json::{json, Value};
 use std::collections::HashMap;
@@ -202,11 +202,11 @@ fn handle(conn: &Connection, cmd: &str, a: &Value) -> CoreResult<Value> {
         "parse" => {
             let t = s(a, "text")?;
             let day = a["date"].as_str().map(check_date).transpose()?.unwrap_or_else(|| chrono::Local::now().date_naive());
-            Ok(json!({ "items": parse_text(t, opt_s(a, "place").as_deref(), day)? }))
+            Ok(json!({ "items": parse_text(t, opt_s(a, "place").as_deref(), day, calc::thousands_mark(a))? }))
         }
         "add_text" => {
             let day = a["date"].as_str().map(check_date).transpose()?.unwrap_or_else(|| chrono::Local::now().date_naive());
-            let parsed = parse_text(s(a, "text")?, opt_s(a, "place").as_deref(), day)?;
+            let parsed = parse_text(s(a, "text")?, opt_s(a, "place").as_deref(), day, calc::thousands_mark(a))?;
             if parsed.is_empty() {
                 return Err(bad("Non ho trovato nessun alimento nel testo."));
             }
@@ -218,12 +218,7 @@ fn handle(conn: &Connection, cmd: &str, a: &Value) -> CoreResult<Value> {
         "set" => set_item(conn, a),
         "remove" => {
             // Ciò che si vede è la somma delle righe uguali: si toglie tutta, o la quantità delle altre resterebbe.
-            let id = i(a, "id")?;
-            let ids: Vec<i64> = grouped(conn)?
-                .iter()
-                .map(|g| g["ids"].as_array().into_iter().flatten().filter_map(Value::as_i64).collect::<Vec<_>>())
-                .find(|l| l.contains(&id))
-                .ok_or_else(|| CoreError::not_found("alimento della credenza"))?;
+            let ids = same_item(conn, i(a, "id")?)?;
             // Un'istruzione sola: il cestino chiama questo comando già dentro la sua transazione.
             conn.execute("DELETE FROM pantry_items WHERE id IN (SELECT value FROM json_each(?1))", [json!(ids).to_string()])?;
             Ok(json!({ "removed": true }))
@@ -315,6 +310,17 @@ fn grouped(conn: &Connection) -> CoreResult<Vec<Value>> {
         }
     }
     Ok(out)
+}
+
+/// Tutte le righe che si vedono come una sola con `id`; `id` è la prima.
+fn same_item(conn: &Connection, id: i64) -> CoreResult<Vec<i64>> {
+    let mut ids: Vec<i64> = grouped(conn)?
+        .iter()
+        .map(|g| g["ids"].as_array().into_iter().flatten().filter_map(Value::as_i64).collect::<Vec<_>>())
+        .find(|l| l.contains(&id))
+        .ok_or_else(|| CoreError::not_found("alimento della credenza"))?;
+    ids.sort_by_key(|x| *x != id);
+    Ok(ids)
 }
 
 fn list(conn: &Connection, a: &Value) -> CoreResult<Value> {
@@ -553,15 +559,20 @@ fn adjust(conn: &Connection, a: &Value) -> CoreResult<Value> {
                 "correzione".into()
             }
         });
-        move_row(
-            conn,
-            id,
-            delta,
-            &reason,
-            &today(),
-            a["ref"].as_str(),
-            "available",
-        )?;
+        // Una parte per riga: nessuna scende sotto zero, o i movimenti direbbero che mancava del cibo che c'era.
+        let mut left = delta;
+        if delta < 0.0 {
+            for row in same_item(conn, id)? {
+                let take = (-left).min(buckets_of(conn, row)?.0);
+                if take > 1e-9 {
+                    move_row(conn, row, -take, &reason, &today(), a["ref"].as_str(), "available")?;
+                    left += take;
+                }
+            }
+        }
+        if left.abs() > 1e-9 {
+            move_row(conn, id, left, &reason, &today(), a["ref"].as_str(), "available")?;
+        }
     }
     let after = round3(shown + delta);
     finish(tx, preview)?;
@@ -579,40 +590,49 @@ fn is_preview_adjust(a: &Value) -> bool {
 fn set_item(conn: &Connection, a: &Value) -> CoreResult<Value> {
     let id = i(a, "id")?;
     row(conn, "SELECT id FROM pantry_items WHERE id = ?1", [id], "alimento della credenza")?;
+    // Ciò che si vede è la somma delle righe uguali: la modifica vale per tutte, e tutta insieme.
+    let ids = same_item(conn, id)?;
+    let tx = crate::store::begin(conn)?;
+    let all = json!(ids).to_string();
     if let Some(p) = a["place"].as_str() {
-        conn.execute("UPDATE pantry_items SET place = ?1 WHERE id = ?2", (canon_place(p)?, id))?;
+        conn.execute("UPDATE pantry_items SET place = ?1 WHERE id IN (SELECT value FROM json_each(?2))", (canon_place(p)?, &all))?;
     }
     if let Some(n) = a["name"].as_str() {
         let n = capitalize(n);
         if n.is_empty() {
             return Err(bad("Il nome non può essere vuoto."));
         }
-        conn.execute("UPDATE pantry_items SET name = ?1 WHERE id = ?2", (n, id))?;
+        conn.execute("UPDATE pantry_items SET name = ?1 WHERE id IN (SELECT value FROM json_each(?2))", (n, &all))?;
     }
     if a.get("expires").is_some() {
         match a["expires"].as_str().filter(|e| !e.is_empty()) {
             Some(e) => {
                 check_date(e)?;
-                conn.execute("UPDATE pantry_items SET expires = ?1 WHERE id = ?2", (e, id))?;
+                conn.execute("UPDATE pantry_items SET expires = ?1 WHERE id IN (SELECT value FROM json_each(?2))", (e, &all))?;
             }
             None => {
-                conn.execute("UPDATE pantry_items SET expires = NULL WHERE id = ?1", [id])?;
+                conn.execute("UPDATE pantry_items SET expires = NULL WHERE id IN (SELECT value FROM json_each(?1))", [&all])?;
             }
         }
     }
     if let Some(n) = a.get("note").filter(|n| n.is_string() || n.is_null()) {
         let t = n.as_str().map(str::trim).filter(|t| !t.is_empty());
-        conn.execute("UPDATE pantry_items SET note = ?1 WHERE id = ?2", (t, id))?;
+        conn.execute("UPDATE pantry_items SET note = ?1 WHERE id IN (SELECT value FROM json_each(?2))", (t, &all))?;
     }
     if let Some(fid) = opt_i(a, "food_id") {
-        conn.execute("UPDATE pantry_items SET food_id = ?1 WHERE id = ?2", (fid, id))?;
+        conn.execute("UPDATE pantry_items SET food_id = ?1 WHERE id IN (SELECT value FROM json_each(?2))", (fid, &all))?;
     }
+    tx.commit()?;
     let mut out = row(conn, "SELECT id, place, name, unit, food_id, expires, note FROM pantry_items WHERE id = ?1", [id], "alimento")?;
-    out["qty"] = json!(qty_of(conn, id)?);
-    let (available, reserved, cooked) = buckets_of(conn, id)?;
-    out["available"] = json!(available);
-    out["reserved"] = json!(reserved);
-    out["cooked"] = json!(cooked);
+    let (mut available, mut reserved, mut cooked) = (0.0, 0.0, 0.0);
+    for row in &ids {
+        let b = buckets_of(conn, *row)?;
+        (available, reserved, cooked) = (available + b.0, reserved + b.1, cooked + b.2);
+    }
+    out["qty"] = json!(round3(available + reserved + cooked));
+    out["available"] = json!(round3(available));
+    out["reserved"] = json!(round3(reserved));
+    out["cooked"] = json!(round3(cooked));
     Ok(out)
 }
 
@@ -677,11 +697,9 @@ fn parse_expiry(t: &str, today: chrono::NaiveDate) -> Option<String> {
     let p: Vec<i32> = t.split(sep).map(|x| x.parse().ok()).collect::<Option<_>>()?;
     match p.as_slice() {
         [d, m] => {
-            let mut d1 = NaiveDate::from_ymd_opt(today.year(), *m as u32, *d as u32)?;
-            if d1 < today {
-                d1 = NaiveDate::from_ymd_opt(today.year() + 1, *m as u32, *d as u32)?;
-            }
-            Some(d1.to_string())
+            // «29/02» può non esistere quest'anno ed esistere il prossimo.
+            let on = |y: i32| NaiveDate::from_ymd_opt(y, *m as u32, *d as u32);
+            Some([today.year(), today.year() + 1].into_iter().filter_map(on).find(|d| *d >= today)?.to_string())
         }
         [d, m, y] => {
             let y = if *y < 100 { 2000 + *y } else { *y };
@@ -719,8 +737,8 @@ fn alias_place(l: &str) -> Option<&'static str> {
 }
 
 /// Più righe di testo, una per alimento («500 g riso», «6 uova», «latte 1 l», «yogurt 2 scade 20/12»).
-/// Una riga «Frigo:» cambia il luogo delle righe che seguono. Restituisce ciò che ha capito; non scrive.
-pub fn parse_text(text: &str, default_place: Option<&str>, today: chrono::NaiveDate) -> CoreResult<Vec<Value>> {
+/// `mark` è il segno delle migliaia (`calc::thousands_mark`). Una riga «Frigo:» cambia il luogo delle righe che seguono. Restituisce ciò che ha capito; non scrive.
+pub fn parse_text(text: &str, default_place: Option<&str>, today: chrono::NaiveDate, mark: Option<char>) -> CoreResult<Vec<Value>> {
     let mut current: Option<&'static str> = default_place.map(canon_place).transpose()?;
     let mut out = Vec::new();
     for raw in text.lines().flat_map(|l| l.split(';')) {
@@ -738,7 +756,7 @@ pub fn parse_text(text: &str, default_place: Option<&str>, today: chrono::NaiveD
                 line = rest.trim().to_string();
             }
         }
-        let mut toks = tokens(&line);
+        let mut toks = tokens(&calc::join_thousands(&line, mark));
         // scadenza: «scade 20/12», «scad. 2026-12-20» o «expires 20/12»
         let mut expires = None;
         if let Some(p) = toks.iter().position(|t| {
@@ -1134,10 +1152,11 @@ fn consume_cmd(conn: &Connection, a: &Value) -> CoreResult<Value> {
     let list = a["items"].as_array().filter(|l| !l.is_empty()).ok_or_else(|| bad("Serve almeno un alimento."))?;
     let wants = wants_from(list)?;
     let preview = is_preview(a);
+    // Chi scrive conta dentro la sua transazione: un altro programma non può usare intanto la stessa quantità.
+    let tx = if preview { None } else { Some(crate::store::begin(conn)?) };
     let plan = plan_consume(conn, &wants)?;
     let mut written = 0;
-    if !preview {
-        let tx = conn.unchecked_transaction()?;
+    if let Some(tx) = tx {
         written = apply_plan(conn, &plan, a["reason"].as_str().unwrap_or("pasto"), a["ref"].as_str())?;
         tx.commit()?;
     }
@@ -1190,15 +1209,15 @@ fn log_meal(conn: &Connection, a: &Value) -> CoreResult<Value> {
         }
         wants.push(w);
     }
-    let plan = if scale { plan_consume(conn, &wants_from(&wants)?)? } else { Vec::new() };
     let ready = diary["ready"] == true;
+    // Come in `consume_cmd`; il pasto e ciò che toglie dalla credenza si salvano insieme.
+    let tx = if !preview && ready { Some(crate::store::begin(conn)?) } else { None };
+    let plan = if scale { plan_consume(conn, &wants_from(&wants)?)? } else { Vec::new() };
     let mut saved = false;
-    if !preview && ready {
+    if let Some(tx) = tx {
         let mut args = preview_args.clone();
         args["preview"] = json!(false);
-        // Il diario ha già la sua transazione: prima il pasto, poi i movimenti (inserimenti semplici).
         dispatch(conn, "nutrition.diary.log_text", &args)?;
-        let tx = conn.unchecked_transaction()?;
         apply_plan(conn, &plan, "pasto", a["ref"].as_str())?;
         tx.commit()?;
         saved = true;
@@ -1232,7 +1251,7 @@ fn from_shopping(conn: &Connection, a: &Value) -> CoreResult<Value> {
         let name = it["name"].as_str().unwrap_or("").to_string();
         let key = format!("spesa:{}", name.to_lowercase());
         let already: i64 = conn.query_row("SELECT COUNT(*) FROM pantry_moves WHERE ref = ?1 AND at >= ?2", (&key, shift(day, -7)), |r| r.get(0))?;
-        let (qty, unit) = if it["manual"] == true { shop_quantity(it["quantity"].as_str().unwrap_or("")) } else { (it["grams"].as_f64().unwrap_or(1.0), "g") };
+        let (qty, unit) = if it["manual"] == true { shop_quantity(&calc::join_thousands(it["quantity"].as_str().unwrap_or(""), calc::thousands_mark(a))) } else { (it["grams"].as_f64().unwrap_or(1.0), "g") };
         let place = default_place.unwrap_or_else(|| guess_place(&name));
         let include = match &chosen {
             Some(list) => list.contains(&name.to_lowercase()),

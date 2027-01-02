@@ -2,7 +2,7 @@
 // la scheda la compone il nucleo (`training.programs.generate`). Niente si salva finché nell'editor non si preme «Salva».
 import { html, useEffect, useRef, useState } from "../terze/preact-htm.js";
 import { get, calcola, prova } from "../nucleo.js";
-import { s, f, nucleo } from "../lingua.js";
+import { s, f, nucleo, specie } from "../lingua.js";
 import { Icona, Tasto, Testo, Menu, Spunta, Segmenti, Interruttore, Campo, Modulo, useLarga, useNonSalvato } from "../componenti.js";
 import { useCambio } from "../movimento.js";
 import { Corpo } from "../figura.js";
@@ -25,7 +25,7 @@ const uguali = (a, b) => JSON.stringify(a) === JSON.stringify(b);
 const sempre = () => true, scritta = (a) => a.pick.mode !== "import", guidata = (a) => a.pick.mode === "guided", forza = (a) => ["Forza", "Entrambi"].includes(a.pick.goal), forte = (a) => guidata(a) && forza(a), fine = (a) => guidata(a) && a.pick.advanced === "yes";
 /** [passo, nome breve, domanda, aiuto, quando c'è, scelte [valore, titolo, spiegazione]] */
 const PASSI = [
-  ["mode", "Inizio", "Come vuoi cominciare?", "", sempre, [["guided", "Con la guida", "Rispondi a qualche domanda e la scheda si compone da sola."], ["zero", "Da zero", "Giorni vuoti, scegli tu ogni esercizio."], ["import", "Da un file", "Excel, CSV o JSON."]]],
+  ["mode", "Inizio", "Come vuoi cominciare?", "", sempre, [["guided", "Con la guida", "Rispondi a qualche domanda e la scheda si compone da sola."], ["zero", "Da zero", "Giorni vuoti, scegli tu ogni esercizio."], ["import", "Da un file", "CSV o JSON."]]],
   ["goal", "Obiettivo", "Qual è l’obiettivo?", "", scritta, [["Massa", "Massa muscolare"], ["Forza", "Forza"], ["Entrambi", "Entrambi"]]],
   ["style", "Tipo di forza", "Con che cosa vuoi diventare più forte?", "La forza cresce di più negli esercizi che alleni.", forte, [["barbell", "Bilanciere e pesi liberi", "Squat, panca, stacco o simili aprono le sedute."], ["machines", "Macchine", "Soprattutto macchine e cavi, quando ci sono."], ["any", "Nessuna preferenza", "Si comincia dal bilanciere, dove si può; il resto lo sceglie la guida."]]],
   ["sessions", "Sedute a settimana", "Quante sedute a settimana?", "Le sedute vanno in sequenza, senza un giorno fisso.", scritta, []],
@@ -158,7 +158,7 @@ function Sedute({ a, cambia, nome }) {
   const metti = (n) => cambia({ sessions: n, pick: { ...a.pick, split: "auto" } }), tasti = (e) => { const d = { ArrowRight: 1, ArrowLeft: -1 }[e.key]; if (!d) return; e.preventDefault(); const n = Math.min(7, Math.max(1, a.sessions + d)); metti(n); e.currentTarget.querySelectorAll("button")[n - 1]?.focus(); };
   return html`<div class="sedute-guida" role="radiogroup" aria-label=${s(nome)} onKeyDown=${tasti}>${[1, 2, 3, 4, 5, 6, 7].map((n) => html`<button type="button" role="radio" key=${n} aria-checked=${n === a.sessions} tabindex=${n === a.sessions ? 0 : -1} class=${n === a.sessions ? "su" : ""} aria-label=${n === 1 ? s("1 seduta") : f("%lld sedute", n)} onClick=${() => metti(n)}>${n}</button>`)}</div>`;
 }
-function Incluso({ id, via }) { const e = get("training.exercises.get", { id }), n = s(e?.name ?? ""); return html`<p><b>${n}</b><small>${s(e?.muscle ?? "")}</small><button type="button" class="tasto-icona" aria-label=${f("Togli %@", n)} onClick=${via}><${Icona} nome="x" lato=${15} /></button></p>`; }
+function Incluso({ id, via }) { const e = get("training.exercises.get", { id }), n = s(e?.name ?? ""); return html`<p><b>${n}</b><small>${specie(e?.muscle ?? "")}</small><button type="button" class="tasto-icona" aria-label=${f("Togli %@", n)} onClick=${via}><${Icona} nome="x" lato=${15} /></button></p>`; }
 
 function Palestre({ a, cambia, scegli, indietro, nome, dire }) {
   const [nuova, setNuova] = useState(null), mie = get("training.gyms.list") ?? [], generi = get("training.programs.gear") ?? [], attrezzi = get("training.gym.list") ?? [];

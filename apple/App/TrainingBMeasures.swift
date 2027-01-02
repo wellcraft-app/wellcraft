@@ -13,6 +13,17 @@ private let kindLabels = ["weight": L10n.s("Peso"), "waist": L10n.s("Vita"), "ar
 func kindLabel(_ k: String) -> String { kindLabels[k] ?? k.replacingOccurrences(of: "_", with: " ").capitalizedFirst }
 private func unitFor(_ k: String) -> String { k == "weight" ? "kg" : k == "body_fat" ? "%" : "cm" }
 
+/// Le misure salvate in un'altra unità: un peso in libbre si legge e si corregge in chili; le altre tengono la loro unità.
+enum LibBody {
+    static func value(_ m: J) -> Double? { m["value"].double.map { m["unit"].str == "lb" ? $0 * 0.45359237 : $0 } }
+    static func unit(_ m: J?, _ kind: String) -> String { m.map { $0["unit"].str }.flatMap { $0.isEmpty || $0 == "lb" ? nil : $0 } ?? unitFor(kind) }
+    /// Ciò che si salva: se il valore non è stato toccato, numero e unità restano quelli scritti.
+    static func saved(_ v: Double, _ m: J?, _ kind: String) -> [String: Any] {
+        if let m, let was = m["value"].double, !m["unit"].str.isEmpty, v == value(m) { return ["value": was, "unit": m["unit"].str] }
+        return ["value": v, "unit": unit(m, kind)]
+    }
+}
+
 // MARK: - Foto: file in Application Support, percorso relativo nel nucleo
 
 enum LibPhotoStore {
@@ -124,7 +135,7 @@ struct LibMeasures: View {
         let series = b["weight"]["series"].array
         let measures = b["measures"].array
         let photos = core.get("training.photos.list").array
-        let model = LibChartModel.make(values: series.map { $0["value"].double ?? 0 }, dates: series.map { $0["date"].str }, steps: [0.5, 1, 2, 5, 10, 25],
+        let model = LibChartModel.make(values: series.map { LibBody.value($0) ?? 0 }, dates: series.map { $0["date"].str }, steps: [0.5, 1, 2, 5, 10, 25],
                                        format: { LibNum.fixed($0, 1) + " kg" }, name: "Peso")
         LibPage(title: "Peso e misure", trailingIcon: "plus", trailingLabel: "Registra una misura", trailingAction: { adding = true }) {
             QuickWeightCard(latest: latest, today: core.today).padding(.top, 4)
@@ -134,7 +145,7 @@ struct LibMeasures: View {
             }
             if !latest.isNull {
                 LibCard {
-                    Text(L10n.s(LibNum.fixed(latest["value"].double ?? 0, 1) + " kg")).taFont(32, .semibold).tracking(-1.28).padding(.top, 4)
+                    Text(L10n.s(LibNum.fixed(LibBody.value(latest) ?? 0, 1) + " kg")).taFont(32, .semibold).tracking(-1.28).padding(.top, 4)
                     Text(L10n.s(Fmt.date(latest["date"].str, .medium) + (CraftStore.noHealth || latest["source"].str == "manual" || latest["source"].isNull ? "" : L10n.s(" · da Apple Salute"))))
                         .taFont(15).foregroundStyle(t.sub).padding(.top, 2)
                     if series.count > 1 { LibChart(model: model).padding(.top, 8) }
@@ -144,7 +155,7 @@ struct LibMeasures: View {
             if !latest.isNull || !measures.isEmpty {
                 LibCard(pad: libTight) {
                     LibRows(items: ([latest.isNull ? nil : LibRowItem(id: "weight", lead: AnyView(LibGlyph(icon: "scale")), title: "Peso", sub: "Tutte le misure",
-                                                                      value: LibNum.fixed(latest["value"].double ?? 0, 1) + " kg", chev: true, action: { history = "weight" })]
+                                                                      value: LibNum.fixed(LibBody.value(latest) ?? 0, 1) + " kg", chev: true, action: { history = "weight" })]
                                     + measures.map { m in
                         LibRowItem(id: m["kind"].str, lead: AnyView(LibGlyph(icon: "tape")), title: kindLabel(m["kind"].str), sub: Fmt.date(m["date"].str, .medium),
                                    value: "\(Fmt.n(m["value"].double, digits: 1)) \(m["unit"].str)", chev: true, action: { history = m["kind"].str })
@@ -236,9 +247,9 @@ private struct QuickWeightCard: View {
     @State private var error: String?
 
     /// Il peso già salvato e non toccato resta com'è, senza arrotondarlo a ciò che si vede.
-    private var value: Double? { latest["value"].double.flatMap { text == shown($0) ? $0 : nil } ?? taParse(text) }
+    private var value: Double? { LibBody.value(latest).flatMap { text == shown($0) ? $0 : nil } ?? taParse(text) }
     private func shown(_ v: Double) -> String { LibNum.fixed(v, 1) }
-    private func nudge(_ d: Double) { text = shown(max(0, ((value ?? latest["value"].double ?? 70) + d) * 10).rounded() / 10) }
+    private func nudge(_ d: Double) { text = shown(max(0, ((value ?? LibBody.value(latest) ?? 70) + d) * 10).rounded() / 10) }
 
     var body: some View {
         let t = CraftTheme(dark: scheme == .dark)
@@ -261,12 +272,13 @@ private struct QuickWeightCard: View {
             if let error { TAInlineError(title: "Non salvato", message: error) { self.error = nil }.padding(.top, 6) }
             TAPrimary(title: doneToday ? L10n.s("Aggiorna il peso di oggi") : L10n.s("Salva il peso")) { save(update: doneToday) }
         }
-        .onAppear { if !seeded, let v = latest["value"].double { text = shown(v); seeded = true } }
+        .onAppear { if !seeded, let v = LibBody.value(latest) { text = shown(v); seeded = true } }
     }
 
     private func save(update: Bool) {
         guard let v = value, v > 20, v < 400 else { error = "Scrivi il peso in chilogrammi, per esempio 78,3."; return }
-        var a: [String: Any] = ["date": today, "kind": "weight", "value": v, "unit": "kg", "source": "manual"]
+        var a: [String: Any] = ["date": today, "kind": "weight", "source": "manual"]
+        a.merge(LibBody.saved(v, latest, "weight")) { $1 }
         if update, let id = latest["id"].int { a["id"] = id }
         switch core.taTry("training.body.save", a) {
         case .success: error = nil; taDismissKeyboard()
@@ -294,7 +306,7 @@ struct LibPhotoViewer: View {
         }
         .confirmationDialog("Eliminare la foto?", isPresented: $confirm, titleVisibility: .visible) {
             Button("Elimina", role: .destructive) {
-                if core.perform("training.photos.delete", ["id": photo["id"].int ?? 0]) != nil { LibPhotoStore.remove(photo["path"].str); dismiss() }
+                if core.perform("training.photos.delete", ["id": photo["id"].int ?? 0]) != nil { FileKeeper.shared.released(core); dismiss() }
             }
             Button("Annulla", role: .cancel) {}
         } message: { Text("La foto viene cancellata da questo dispositivo e non si può recuperare.") }
@@ -335,7 +347,7 @@ struct LibMeasureEditor: View {
                 }
                 DatePicker("Data", selection: $date, in: ...Date(), displayedComponents: .date).taFont(15, .semibold).frame(minHeight: 52)
                 Rectangle().fill(t.rule).frame(height: 1)
-                LibField(label: String(localized: "Valore (\(unitFor(effectiveKind)))"), text: $value, prompt: "0", numeric: true)
+                LibField(label: String(localized: "Valore (\(LibBody.unit(entry, effectiveKind)))"), text: $value, prompt: "0", numeric: true)
             }
             if let error { Text(L10n.s(error)).taFont(15).foregroundStyle(Color(hex: scheme == .dark ? 0xFFB4AB : 0xB3261E)).padding(.horizontal, 5) }
             if entry != nil { LibButton(title: "Elimina la misura", style: .secondary, icon: "trash") { confirm = true } }
@@ -346,7 +358,7 @@ struct LibMeasureEditor: View {
         }
         .onAppear {
             if let e = entry {
-                type = e["kind"].str; value = LibNum.text(e["value"].double)
+                type = e["kind"].str; value = LibNum.text(LibBody.value(e))
                 date = CoreStore.dayFormatter.date(from: e["date"].str) ?? Date()
             } else {
                 if let kind { type = kind }
@@ -356,9 +368,10 @@ struct LibMeasureEditor: View {
     }
 
     private func save() {
-        guard let v = LibNum.parse(value, was: entry?["value"].double), v > 0 else { error = "Inserisci un valore maggiore di zero."; return }
+        guard let v = LibNum.parse(value, was: entry.flatMap(LibBody.value)), v > 0 else { error = "Inserisci un valore maggiore di zero."; return }
         let k = entry?["kind"].str ?? effectiveKind
-        var a: [String: Any] = ["date": CoreStore.dayFormatter.string(from: date), "kind": k, "value": v, "unit": unitFor(k)]
+        var a: [String: Any] = ["date": CoreStore.dayFormatter.string(from: date), "kind": k]
+        a.merge(LibBody.saved(v, entry, k)) { $1 }
         if let id = entry?["id"].int { a["id"] = id }
         do { try core.run("training.body.save", a); dismiss() } catch let e as CoreFailure { error = e.message } catch {}
     }
@@ -378,7 +391,7 @@ struct LibMeasureHistory: View {
         let list = core.get("training.body.list", ["kind": kind]).array
         let asc = Array(list.reversed().suffix(12))
         let isWeight = kind == "weight" || kind == "body_fat"   // si leggono con un decimale
-        let model = LibChartModel.make(values: asc.map { $0["value"].double ?? 0 }, dates: asc.map { $0["date"].str }, steps: isWeight ? [0.5, 1, 2, 5, 10] : [1, 2, 5, 10, 25],
+        let model = LibChartModel.make(values: asc.map { LibBody.value($0) ?? 0 }, dates: asc.map { $0["date"].str }, steps: isWeight ? [0.5, 1, 2, 5, 10] : [1, 2, 5, 10, 25],
                                        format: { LibNum.fixed($0, isWeight ? 1 : 0) + " " + unitFor(kind) }, name: kindLabel(kind))
         LibSheet(title: kindLabel(kind), confirm: "Registra", onConfirm: { adding = true }, onCancel: { dismiss() }) {
             if list.isEmpty {

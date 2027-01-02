@@ -18,9 +18,11 @@ struct MacImportSheet: View {
     @State private var text = ""
     @State private var format = "csv"
     @State private var fileName = ""
-    @State private var name = "Scheda importata"
+    @State private var name = String(localized: "Scheda importata (nome)")
     @State private var createMissing = false
     @State private var parsed: J?
+    /// Le righe da non importare, per posizione: «giorno-riga».
+    @State private var skipped: Set<String> = []
     @State private var error: String?
 
     var body: some View {
@@ -37,14 +39,20 @@ struct MacImportSheet: View {
                 Text(verbatim: ok == 1 ? String(localized: "1 riga riconosciuta, \(bad) con problemi") : String(localized: "\(ok) righe riconosciute, \(bad) con problemi")).deskType(.note, .medium).monospacedDigit()
                 ScrollView {
                     VStack(alignment: .leading, spacing: 8) {
-                        ForEach(p["days"].array) { d in
+                        ForEach(Array(p["days"].array.enumerated()), id: \.offset) { di, d in
                             Text(L10n.s(d["name"].str)).deskType(.note, .semibold)
-                            ForEach(Array(d["exercises"].array.enumerated()), id: \.offset) { _, r in
+                            ForEach(Array(d["exercises"].array.enumerated()), id: \.offset) { ri, r in
+                                let key = "\(di)-\(ri)", off = skipped.contains(key)
                                 HStack {
                                     Image(systemName: r["ok"].bool ? "checkmark.circle" : "exclamationmark.triangle").foregroundStyle(r["ok"].bool ? .green : .orange)
                                     Text("\(r["exercise_name"].str) · \(r["sets"].int ?? 0) × \(r["reps_min"].int ?? 0)–\(r["reps_max"].int ?? 0)").deskType(.note).monospacedDigit()
                                     if r["exercise_id"].isNull { Text("non in catalogo").deskType(.note).foregroundStyle(DeskSub()) }
-                                    if !r["errors"].array.isEmpty { Text(L10n.s(r["errors"].array.map { $0.str }.joined(separator: ", "))).deskType(.note).foregroundStyle(DeskSub()) }
+                                    if !r["errors"].array.isEmpty { Text(verbatim: r["errors"].array.map { L10n.core($0.str) }.joined(separator: ", ")).deskType(.note).foregroundStyle(DeskSub()) }
+                                    if off { Text("Riga saltata").deskType(.note).foregroundStyle(DeskSub()) }
+                                    if off || !r["ok"].bool {
+                                        Button(off ? "Ripristina la riga" : "Salta la riga") { skipped.formSymmetricDifference([key]) }
+                                            .buttonStyle(.borderless).accessibilityLabel(Text(verbatim: "\(off ? L10n.s("Ripristina la riga") : L10n.s("Salta la riga")): \(r["exercise_name"].str)"))
+                                    }
                                 }
                             }
                         }
@@ -81,7 +89,7 @@ struct MacImportSheet: View {
         parse()
     }
     private func parse() {
-        error = nil
+        error = nil; skipped = []
         do {
             var a: [String: Any] = ["format": format, "name": name]
             if let rows { a["rows"] = rows } else { a["text"] = text }
@@ -91,9 +99,19 @@ struct MacImportSheet: View {
     }
     private func commit() {
         guard let p = parsed else { return }
+        let days = p["days"].array.enumerated().map { di, d -> [String: Any] in
+            var day = d.dict
+            day["exercises"] = d["exercises"].array.enumerated().map { ri, r -> [String: Any] in
+                var row = r.dict
+                if skipped.contains("\(di)-\(ri)") { row["skip"] = true }
+                return row
+            }
+            return day
+        }
         do {
-            var a: [String: Any] = ["name": name, "goal": p["goal"].raw ?? NSNull(), "days": p["days"].raw ?? [], "create_missing": createMissing]
+            var a: [String: Any] = ["name": name, "goal": p["goal"].raw ?? NSNull(), "days": days, "create_missing": createMissing]
             for k in ["rep_scheme", "deload", "deload_at", "cycles", "rir_weeks", "rir_sets"] { if let v = p[k].raw { a[k] = v } }
+            LibDraft.keepLook(p, in: &a)
             let r = try core.run("training.import.commit", a)
             done(r["id"].int)
         } catch let e as CoreFailure { error = e.message } catch {}

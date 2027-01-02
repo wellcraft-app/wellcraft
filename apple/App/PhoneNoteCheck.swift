@@ -3,10 +3,10 @@ import SwiftUI
 
 /// Solo nelle prove: `--prova-nota <file>` apre ogni sezione e misura dove stanno «Nota +» e il suo campo. Devono stare nello stesso punto ovunque.
 @MainActor enum PhoneNoteCheck {
-    /// `--largo 375`: la finestra stretta come l'iPhone più piccolo che regge iOS 17, senza un secondo simulatore.
+    /// `--largo 375`: la finestra stretta come l'iPhone più piccolo che regge iOS 17, senza un secondo simulatore. `--alto 706`: anche bassa (667 punti, più i 39 che qui porta via in più la barra in alto).
     private static func narrow() {
         guard let w = CraftLaunch.value("--largo").flatMap(Double.init) else { return }
-        for s in UIApplication.shared.connectedScenes.compactMap({ $0 as? UIWindowScene }) { for v in s.windows { v.frame.size.width = w } }
+        for s in UIApplication.shared.connectedScenes.compactMap({ $0 as? UIWindowScene }) { for v in s.windows { v.frame.size.width = w; if let h = CraftLaunch.value("--alto").flatMap(Double.init) { v.frame.size.height = h } } }
     }
     static func start() {
         if CraftLaunch.value("--largo") != nil { Task { @MainActor in for _ in 0..<20 { narrow(); try? await Task.sleep(nanoseconds: 100_000_000) } } }

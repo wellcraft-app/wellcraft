@@ -405,9 +405,13 @@ fn run(conn: &Connection, cmd: &str, a: &Value) -> CoreResult<Value> {
                 let old = rows(conn, "SELECT file_path FROM documents WHERE id = ?1", [id])?;
                 touched(conn.execute("UPDATE documents SET title=?1, kind=?2, date=?3, facility=?4, tags=?5, file_path=COALESCE(?6, file_path), file_type=COALESCE(?7, file_type), note=?8 WHERE id=?9",
                     (&v.0, v.1, v.2, &v.3, &v.4, &v.5, &v.6, &v.7, id))?, "documento")?;
-                // Un file nuovo, o nessuno, al posto di quello di prima.
+                // Un file nuovo al posto di quello di prima, o nessuno: tolto, è chiesto.
                 if let Some(before) = old.first().and_then(|o| o["file_path"].as_str()).filter(|o| v.5.as_deref().is_some_and(|new| new != *o)) {
-                    crate::files::ask(conn, "documents", Some(before))?;
+                    if v.5.as_deref() == Some("") {
+                        crate::files::ask(conn, "documents", Some(before))?;
+                    } else {
+                        crate::files::replaced(conn, "documents", before)?;
+                    }
                 }
                 Ok(json!({ "id": id }))
             } else {
@@ -653,14 +657,25 @@ fn run(conn: &Connection, cmd: &str, a: &Value) -> CoreResult<Value> {
                 Ok(json!({ "id": conn.last_insert_rowid() }))
             }
         }
-        // Importazione da Apple Salute senza doppioni: { items: [{ kind, value, value2?, unit?, at }] } → { added, skipped }
+        // Importazione da Apple Salute senza doppioni: { items: [{ kind, value, value2?, unit?, at, same_at? }] } → { added, skipped, refused }
+        // `same_at`: la stessa ora scritta negli altri fusi da cui si è già importato. Dopo un viaggio la misura già entrata si riconosce da lì.
+        // `refused`: valori non validi, saltati senza fermare gli altri.
         "measurements.import" => {
-            let (mut added, mut skipped) = (0, 0);
+            let (mut added, mut skipped, mut refused) = (0, 0, 0);
+            // Gli altri fusi si cercano solo fra le misure che c'erano già: due misure di questo giro non sono mai la stessa.
+            let last: i64 = conn.query_row("SELECT COALESCE(MAX(id), 0) FROM measurements", [], |r| r.get(0))?;
             for it in a["items"].as_array().ok_or_else(|| CoreError::arg("items"))? {
                 let kind = s(it, "kind")?;
                 let (value, when) = (crate::store::f(it, "value")?, s(it, "at")?);
-                check_measure(kind, value, opt_f(it, "value2"), when)?;
-                let dup: i64 = conn.query_row("SELECT COUNT(*) FROM measurements WHERE kind = ?1 AND at = ?2 AND value = ?3 AND value2 IS ?4", (kind, when, value, opt_f(it, "value2")), |r| r.get(0))?;
+                if check_measure(kind, value, opt_f(it, "value2"), when).is_err() {
+                    refused += 1;
+                    continue;
+                }
+                let mut dup: i64 = conn.query_row("SELECT COUNT(*) FROM measurements WHERE kind = ?1 AND at = ?2 AND value = ?3 AND value2 IS ?4", (kind, when, value, opt_f(it, "value2")), |r| r.get(0))?;
+                for other in it["same_at"].as_array().into_iter().flatten().filter_map(Value::as_str) {
+                    dup += conn.query_row("SELECT COUNT(*) FROM measurements WHERE kind = ?1 AND at = ?2 AND value = ?3 AND value2 IS ?4 AND source = 'apple_health' AND id <= ?5",
+                        (kind, other, value, opt_f(it, "value2"), last), |r| r.get::<_, i64>(0))?;
+                }
                 if dup > 0 {
                     skipped += 1;
                     continue;
@@ -669,7 +684,7 @@ fn run(conn: &Connection, cmd: &str, a: &Value) -> CoreResult<Value> {
                     (kind, value, opt_f(it, "value2"), opt_s(it, "unit").unwrap_or_else(|| units(kind).to_string()), when))?;
                 added += 1;
             }
-            Ok(json!({ "added": added, "skipped": skipped }))
+            Ok(json!({ "added": added, "skipped": skipped, "refused": refused }))
         }
         "measurements.delete" => {
             touched(conn.execute("DELETE FROM measurements WHERE id = ?1", [i(a, "id")?])?, "misura")?;
@@ -725,7 +740,7 @@ fn run(conn: &Connection, cmd: &str, a: &Value) -> CoreResult<Value> {
                 Ok(json!({ "id": conn.last_insert_rowid() }))
             }
         }
-        // Segna fatta; se si ripete (e ha una data) crea la successiva: { id, date }
+        // Segna fatta; se si ripete (e ha una data) crea la successiva, se non ce n'è già una uguale, aperta o fatta: { id, date }
         "deadlines.done" => {
             let id = i(a, "id")?;
             let d = row(conn, "SELECT * FROM deadlines WHERE id = ?1", [id], "scadenza")?;
@@ -741,7 +756,9 @@ fn run(conn: &Connection, cmd: &str, a: &Value) -> CoreResult<Value> {
                 let due = chrono::NaiveDate::parse_from_str(due_s, "%Y-%m-%d").map_err(|_| CoreError::arg("due"))?;
                 let next = due.checked_add_months(chrono::Months::new(m as u32)).unwrap_or(due);
                 // La successiva è la stessa voce che si ripete: tiene chi l'ha scritta e il suo stato.
-                conn.execute("INSERT INTO deadlines (title, kind, due, repeat_months, remind_days, note, precision, written_by, review) VALUES (?1,?2,?3,?4,?5,?6,?7,?8,?9)",
+                // Dopo «Riapri» la successiva c'è già, aperta o fatta: non se ne crea una seconda.
+                conn.execute("INSERT INTO deadlines (title, kind, due, repeat_months, remind_days, note, precision, written_by, review) SELECT ?1,?2,?3,?4,?5,?6,?7,?8,?9
+                    WHERE NOT EXISTS (SELECT 1 FROM deadlines WHERE title = ?1 AND kind = ?2 AND due = ?3 AND repeat_months = ?4)",
                     (d["title"].as_str(), d["kind"].as_str(), next.to_string(), m, d["remind_days"].as_i64(), d["note"].as_str(), d["precision"].as_str(),
                      d["written_by"].as_str(), d["review"].as_str().unwrap_or("unreviewed")))?;
             }
@@ -1291,6 +1308,23 @@ mod tests {
     }
 
     #[test]
+    fn apple_health_import_after_a_trip_and_with_a_bad_value() {
+        let c = demo();
+        let go = |items: Value| { let r = run(&c, "health.measurements.import", json!({ "items": items })); [&r["added"], &r["skipped"], &r["refused"]].map(|n| n.as_i64().unwrap()) };
+        assert_eq!(go(json!([{ "kind": "heart_rate", "value": 61.0, "at": "2026-12-05T13:00:00" }])), [1, 0, 0]);
+        // La stessa misura, letta sei ore più a ovest.
+        assert_eq!(go(json!([{ "kind": "heart_rate", "value": 61.0, "at": "2026-12-05T07:00:00", "same_at": ["2026-12-05T13:00:00"] }])), [0, 1, 0]);
+        // Un valore diverso è un'altra misura, e così una scritta a mano alla stessa ora.
+        assert_eq!(go(json!([{ "kind": "heart_rate", "value": 62.0, "at": "2026-12-05T07:00:00", "same_at": ["2026-12-05T13:00:00"] }])), [1, 0, 0]);
+        run(&c, "health.measurements.save", json!({ "kind": "glucose", "value": 92.0, "at": "2026-12-05T13:00:00" }));
+        assert_eq!(go(json!([{ "kind": "glucose", "value": 92.0, "at": "2026-12-05T07:00:00", "same_at": ["2026-12-05T13:00:00"] }])), [1, 0, 0]);
+        // Due misure uguali dello stesso giro entrano tutte e due, anche a sei ore esatte.
+        assert_eq!(go(json!([{ "kind": "spo2", "value": 98.0, "at": "2026-12-06T13:00:00" }, { "kind": "spo2", "value": 98.0, "at": "2026-12-06T07:00:00", "same_at": ["2026-12-06T13:00:00"] }])), [2, 0, 0]);
+        // Un valore a zero si salta e si conta: gli altri entrano.
+        assert_eq!(go(json!([{ "kind": "weight", "value": 0.0, "at": "2026-12-07T07:00:00" }, { "kind": "weight", "value": 77.5, "at": "2026-12-07T07:10:00" }])), [1, 0, 1]);
+    }
+
+    #[test]
     fn journal_crud() {
         let c = demo();
         assert_eq!(run(&c, "health.journal.list", json!({})).as_array().unwrap().len(), 2);
@@ -1330,6 +1364,16 @@ mod tests {
         // Riaprirla la rimette in elenco.
         run(&c, "health.deadlines.reopen", json!({ "id": id }));
         assert!(run(&c, "health.deadlines.list", json!({})).as_array().unwrap().iter().filter(|d| d["done_at"].is_null()).count() >= 4);
+        // Segnata fatta di nuovo, la successiva resta una sola.
+        let next = || run(&c, "health.deadlines.list", json!({})).as_array().unwrap().iter().filter(|d| d["due"] == "2028-03-12").count();
+        run(&c, "health.deadlines.done", json!({ "id": id, "date": "2027-03-11" }));
+        assert_eq!(next(), 1);
+        // Nemmeno se la successiva è già stata fatta.
+        let second = run(&c, "health.deadlines.list", json!({})).as_array().unwrap().iter().find(|d| d["due"] == "2028-03-12").unwrap()["id"].clone();
+        run(&c, "health.deadlines.done", json!({ "id": second, "date": "2028-03-10" }));
+        run(&c, "health.deadlines.reopen", json!({ "id": id }));
+        run(&c, "health.deadlines.done", json!({ "id": id, "date": "2028-03-11" }));
+        assert_eq!(next(), 1);
     }
 
     #[test]
@@ -1530,9 +1574,9 @@ mod tests {
         fails(&c, "health.measurements.save", json!({ "kind": "altro", "value": 1.0, "at": "2026-12-04T10:00:00" }));
         fails(&c, "health.deadlines.save", json!({ "title": "X", "kind": "Altro", "due": "2026-12-04", "repeat_months": 0 }));
         fails(&c, "health.consents.sign", json!({ "id": 1, "scopes": "documents", "doc_ids": "999" }));
-        // Un'importazione sbagliata a metà non lascia nulla.
+        // Un'importazione a cui manca un campo non lascia nulla.
         let before = run(&c, "health.measurements.list", json!({})).as_array().unwrap().len();
-        fails(&c, "health.measurements.import", json!({ "items": [{ "kind": "weight", "value": 70.0, "at": "2026-12-01T08:00:00" }, { "kind": "weight", "value": 70.0, "at": "ieri" }] }));
+        fails(&c, "health.measurements.import", json!({ "items": [{ "kind": "weight", "value": 70.0, "at": "2026-12-01T08:00:00" }, { "kind": "weight", "at": "2026-12-01T09:00:00" }] }));
         assert_eq!(run(&c, "health.measurements.list", json!({})).as_array().unwrap().len(), before);
         run(&c, "health.consents.sign", json!({ "id": 1, "scopes": "measures" }));
         fails(&c, "health.consents.sign", json!({ "id": 1, "scopes": "measures" }));

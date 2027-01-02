@@ -284,8 +284,8 @@ struct IntervalTimerScreen: View {
         case .success(let b):
             error = nil
             let segs = b["segments"].raw ?? []
-            core.taSet("timer2", ["name": name, "mode": mode, "segments": segs, "total_s": b["total_s"].int as Any? ?? NSNull(),
-                                  "start": Date().timeIntervalSince1970 - Double(offset), "paused_total": 0, "laps": [Int]()])
+            if let e = core.taSet("timer2", ["name": name, "mode": mode, "segments": segs, "total_s": b["total_s"].int as Any? ?? NSNull(),
+                                  "start": Date().timeIntervalSince1970 - Double(offset), "paused_total": 0, "laps": [Int]()]) { error = e.message }
             core.refresh()
         }
     }
@@ -310,7 +310,7 @@ struct IntervalTimerScreen: View {
             var name = st["name"].str
             if mode == "amrap" { name += String(localized: " · \(laps.count) giri") }
             let splits = mode == "fortime" ? zip(laps, [0] + laps).map { $0 - $1 } : []
-            switch ttSaveActivity(core, kind: "timer", name: name, start: sw.start, seconds: seconds, splits: splits) {
+            switch ttSaveActivity(core, kind: "timer", name: name, start: sw.started, seconds: seconds, splits: splits) {
             case .success: failure = nil; clear(); then()
             case .failure(let e): failure = TTSaveFailure(message: e.message) { save(seconds: seconds, then: then) }
             }
@@ -353,27 +353,24 @@ struct IntervalTimerScreen: View {
 
     private func clear() {
         TrainingNotifier.cancel(Self.ids)
-        core.taClear("timer2"); core.refresh()
+        core.taSave("timer2", nil); core.refresh()
     }
 
     /// Notifiche ai cambi di segmento (con l'app in background o lo schermo bloccato). `from` nil = in pausa o finito.
     private func reschedule(_ segs: Any, from elapsed: Int?) {
         TrainingNotifier.cancel(Self.ids)
         guard let elapsed, let list = segs as? [[String: Any]] else { return }
-        Task {
-            guard await TrainingNotifier.authorize() else { return }
-            var at = 0, n = 0
-            for (k, x) in list.enumerated() {
-                guard let len = (x["seconds"] as? NSNumber)?.intValue else { break }
-                at += len
-                guard at > elapsed, n < Self.ids.count else { continue }
-                let last = k == list.count - 1
-                let next = last ? nil : list[k + 1]
-                TrainingNotifier.schedule(id: Self.ids[n], title: last ? L10n.s("Timer finito") : ((next?["label"] as? String) ?? L10n.s("Avanti")),
-                                          body: last ? L10n.s("Tutto fatto") : (((next?["rounds"] as? NSNumber)?.intValue ?? 0) > 1 ? String(localized: "Giro \((next?["round"] as? NSNumber)?.intValue ?? 1) di \((next?["rounds"] as? NSNumber)?.intValue ?? 1)") : ""),
-                                          after: TimeInterval(at - elapsed)); n += 1
-            }
+        var at = 0, all: [TrainingNotifier.Notice] = []
+        for (k, x) in list.enumerated() {
+            guard let len = (x["seconds"] as? NSNumber)?.intValue else { break }
+            at += len
+            guard at > elapsed else { continue }
+            let last = k == list.count - 1
+            let next = last ? nil : list[k + 1]
+            let text = last ? NoticeText.timerEnd : NoticeText.phase((next?["label"] as? String) ?? "", round: (next?["round"] as? NSNumber)?.intValue ?? 1, of: (next?["rounds"] as? NSNumber)?.intValue ?? 0)
+            all.append(.init(title: text.title, body: text.body, after: TimeInterval(at - elapsed), end: last))
         }
+        TrainingNotifier.follow(Self.ids, all)
     }
 }
 

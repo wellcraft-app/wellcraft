@@ -7,13 +7,13 @@
         "en" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "WellCraft uses the camera to read food barcodes and to photograph documents and progress. Images stay on the device."
+            "value" : "WellCraft uses the camera to read food barcodes and labels and to photograph documents and progress. Images stay on the device."
           }
         },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "WellCraft usa la fotocamera per leggere i codici a barre degli alimenti e fotografare documenti e progressi. Le immagini restano sul dispositivo."
+            "value" : "WellCraft usa la fotocamera per leggere codici a barre ed etichette degli alimenti e fotografare documenti e progressi. Le immagini restano sul dispositivo."
           }
         }
       }
@@ -92,13 +92,13 @@
         "en" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "WellCraft uses your location only while you record a run, to measure distance and pace and draw the route. The route stays on the device."
+            "value" : "WellCraft uses your location only while you record a run, to measure distance and pace and draw the route. The route stays on the device unless you turn on sync."
           }
         },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "WellCraft usa la posizione solo durante la registrazione di una corsa, per misurare distanza e passo e disegnare il percorso. Il percorso resta sul dispositivo."
+            "value" : "WellCraft usa la posizione solo durante la registrazione di una corsa, per misurare distanza e passo e disegnare il percorso. Il percorso resta sul dispositivo, a meno che tu non attivi la sincronizzazione."
           }
         }
       }

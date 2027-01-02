@@ -288,7 +288,7 @@ fn dashboard(conn: &Connection, a: &Value) -> CoreResult<Value> {
     workouts.reverse();
 
     // Peso: i valori registrati e la media delle ultime sette pesate.
-    let mut w = rows(conn, "SELECT date, value FROM body_metrics WHERE kind = 'weight' AND date <= ?1 ORDER BY date DESC, id DESC LIMIT 36", [&day])?;
+    let mut w = rows(conn, "SELECT date, CASE WHEN unit = 'lb' THEN value * 0.45359237 ELSE value END AS value FROM body_metrics WHERE kind = 'weight' AND date <= ?1 ORDER BY date DESC, id DESC LIMIT 36", [&day])?;
     w.reverse();
     let val: Vec<f64> = w.iter().map(|x| x["value"].as_f64().unwrap_or(0.0)).collect();
     let points: Vec<Value> = w.iter().enumerate().map(|(k, x)| {

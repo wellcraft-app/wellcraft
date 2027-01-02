@@ -28,6 +28,10 @@ extension MacDeskCheck {
         // I giorni dell'avviso restano quando si cambia l'ora.
         check("tempo per te: avviso nei giorni scelti", JournalReminders.save(core, .time, time: "20:00", on: true, weekdays: "2,5") && JournalReminders.row(core, .time)?["weekdays"].str == "2,5")
         JournalReminders.save(core, .time, time: "20:30", on: false); check("tempo per te: cambiando l'ora i giorni restano", JournalReminders.row(core, .time)?["weekdays"].str == "2,5" && JournalReminders.row(core, .time)?["time"].str == "20:30")
+        func said(_ days: String, _ on: Bool) -> J { J(["weekdays": days, "enabled": on] as [String: Any]) }
+        check("promemoria: «ogni giorno» si dice solo se è vero", JournalReminders.ask(.time, nil) == L10n.s("Ricordamelo") && JournalReminders.ask(.evening, nil) == L10n.s("Ricordamelo ogni giorno")
+            && JournalReminders.hint(.time, said("2,5", true)) != L10n.s("Promemoria di ogni giorno") && JournalReminders.hint(.time, said("1,2,3,4,5,6,7", true)) == L10n.s("Promemoria di ogni giorno")
+            && JournalReminders.hint(.time, said("", false)) == L10n.s("Ricordamelo") && JournalReminders.hint(.evening, said("", true)) == L10n.s("Promemoria di ogni giorno"))
         if let r = JournalReminders.row(core, .time)?["id"].int { core.perform("settings.reminders.delete", ["id": r]) }
         if let id { core.perform("mind.entries.delete", ["id": id]) }
         // Medita: dall'elenco dei percorsi alla seduta e ritorno, sempre nello stesso riquadro.
@@ -180,12 +184,22 @@ extension MacDeskCheck {
         JournalReminders.save(core, .evening, time: "21:30", on: true); await wait()
         let r = JournalReminders.row(core, .evening) ?? .init(nil)
         check("diario: il promemoria non dice di che cosa parla", r["title"].str == "WellCraft" && !["diario", "chiusura", "scriv"].contains { (r["title"].str + r["body"].str).lowercased().contains($0) })
-        check("diario: avvisa questo Mac e non l'altro dispositivo", JournalReminders.fires(MoreReminder(raw: r), core) && r["lead_days"].int == 1)
+        check("diario: avvisa questo Mac e non l'altro dispositivo", JournalReminders.fires(MoreReminder(raw: r), core, rings: false) && r["lead_days"].int == 1)
         check("diario: la campanella dice l'ora", elements().contains { $0.label == "Promemoria, Prima di dormire" && $0.node.accessibilityValue() as? String == "Ogni giorno alle 21:30" })
         check("diario: di notte si dice l'ora vera", JournalReminders.moved(core, "23:10") != nil && JournalReminders.moved(core, "21:30") == nil)
         let w = panel(JournalReminderForm(practice: .evening)); await wait(); snap("diario-promemoria")
         await press("Ricordamelo ogni giorno"); check("diario: si spegne", JournalReminders.row(core, .evening)?["enabled"].bool == false)
-        main?.endSheet(w); await wait(); core.perform("settings.reminders.delete", ["id": r["id"].int ?? 0])
+        // Da spento si cambia l'ora, e «acceso» la salva; cambiata poi altrove, spegnere non riporta quella di qui.
+        func picker(_ v: NSView) -> NSDatePicker? { v as? NSDatePicker ?? v.subviews.lazy.compactMap(picker).first }
+        if let p = w.contentView.flatMap(picker), let at = CoreStore.timeFormatter.date(from: "20:10") {
+            p.dateValue = at; p.sendAction(p.action, to: p.target); await wait(1); await press("Ricordamelo ogni giorno"); await wait(); let mine = JournalReminders.row(core, .evening)
+            JournalReminders.save(core, .evening, time: "19:45", on: true); await wait(); await press("Ricordamelo ogni giorno"); await wait(); let after = JournalReminders.row(core, .evening)
+            check("diario: salvata con l'interruttore, l'ora di qui non copre quella cambiata altrove (\(mine?["time"].str ?? ""), \(after?["time"].str ?? ""))", mine?["time"].str == "20:10" && mine?["enabled"].bool == true && after?["time"].str == "19:45" && after?["enabled"].bool == false)
+        } else { check("diario: trovo l'ora del promemoria", false) }
+        // Cambiata altrove a modulo aperto: chiudendolo non torna quella di prima.
+        JournalReminders.save(core, .evening, time: "22:15", on: true)
+        main?.endSheet(w); await wait(); check("diario: un'ora non toccata non si riscrive chiudendo il modulo", JournalReminders.row(core, .evening)?["time"].str == "22:15")
+        core.perform("settings.reminders.delete", ["id": r["id"].int ?? 0])
 
         // Ciò che c'era nel piano e fra le persone: in fondo al foglio del giorno, e da «Altro».
         core.perform("mind.plan.save", ["what_helps": "Camminare fino al fiume", "early_signals": "Dormo meno"]); core.perform("mind.contacts.save", ["name": "Persona Inventata", "role": "Amica", "phone": "000"]); await wait(); await day()

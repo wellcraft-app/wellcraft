@@ -152,11 +152,11 @@ struct NutProgramGrid: View {
                             part(d["fat"].double ?? 0, 9, total, h, 0.55, t, dark: false)
                             part(d["carbs"].double ?? 0, 4, total, h, 0.25, t, dark: false)
                         }.frame(height: h).clipShape(RoundedRectangle(cornerRadius: 8))
-                        Text(L10n.s(String(weekdayNames[i].prefix(1)))).nutFont(13, on ? .semibold : .regular).foregroundStyle(on ? t.ink : t.sub)
+                        Text(L10n.weekdayInitials[i]).nutFont(13, on ? .semibold : .regular).foregroundStyle(on ? t.ink : t.sub)
                             .frame(width: 24, height: 24).overlay(RoundedRectangle(cornerRadius: 8).strokeBorder(on ? t.ink : .clear, lineWidth: 1.5))
                     }.frame(maxWidth: .infinity)
                 }.buttonStyle(CraftPressStyle(scale: 1)).disabled(tap == nil)
-                    .accessibilityLabel("\(weekdayNames[i]): \(NutFormat.int(d["kcal"].double)) kcal, proteine \(NutFormat.int(d["protein"].double)), grassi \(NutFormat.int(d["fat"].double)), carboidrati \(NutFormat.int(d["carbs"].double)) grammi")
+                    .accessibilityLabel("\(L10n.s(weekdayNames[i])): \(NutFormat.int(d["kcal"].double)) kcal, proteine \(NutFormat.int(d["protein"].double)), grassi \(NutFormat.int(d["fat"].double)), carboidrati \(NutFormat.int(d["carbs"].double)) grammi")
             }
         }.dynamicTypeSize(...DynamicTypeSize.xLarge)
         HStack(spacing: 12) {
@@ -212,28 +212,46 @@ struct NutCheckinScreen: View {
 
 // MARK: - Programma per giorno
 
+/// Il programma che si sta scrivendo. «Uguale» e «Per giorno» hanno i loro numeri: passando dall'uno all'altro, e fino a quando si salva, non si perde niente.
+struct NutProgramDraft: Equatable {
+    struct Day: Equatable { var kcal = "", protein = "", carbs = "", fat = "" }
+    private(set) var uniform: Bool
+    var one: Day, days: [Day]
+    /// Il lunedì da cui è partito «Uguale», e se i sette giorni hanno numeri propri.
+    private var seed: Day, own: Bool
+    init(_ l: [Day] = [], uniform: Bool = true) {
+        days = (0..<7).map { l.indices.contains($0) ? l[$0] : Day() }
+        one = days[0]; seed = days[0]; own = !uniform; self.uniform = uniform
+    }
+    mutating func show(uniform x: Bool) {
+        guard x != uniform else { return }
+        uniform = x
+        if x {
+            own = days.contains { $0 != days[0] }
+            if !own || one == seed { one = days[0]; seed = one }
+        } else if !own { days = Array(repeating: one, count: 7) }
+    }
+    func day(_ k: Int) -> Day { uniform ? one : days[k] }
+}
+
 struct NutProgramScreen: View {
     @EnvironmentObject private var core: CoreStore
     @EnvironmentObject private var router: CraftRouter
     @Environment(\.colorScheme) private var scheme
-    private struct Day: Equatable { var kcal = "", protein = "", carbs = "", fat = "" }
-    @State private var days = Array(repeating: Day(), count: 7)
+    private typealias Day = NutProgramDraft.Day
+    @State private var draft = NutProgramDraft()
     /// I numeri di partenza, con tutte le cifre: chi salva senza toccarli non li arrotonda.
     @State private var was: [J] = []
-    @State private var uniform = true
     @State private var pick = 0
+    private var uniform: Bool { draft.uniform }
     @State private var loaded = false
     @State private var message: String?
 
     var body: some View {
         let t = CraftTheme(dark: scheme == .dark)
-        let i = uniform ? 0 : pick
+        let day = uniform ? $draft.one : $draft.days[pick]
         NutScreen(title: "Programma", lead: .close) {
-            NutChips(items: ["Uguale", "Per giorno"], selection: Binding(get: { uniform ? 0 : 1 }, set: { x in
-                // Da «uguale» a «per giorno» i sette partono dagli stessi numeri.
-                if x == 1 && uniform { for k in 1..<7 { days[k] = days[0] } }
-                uniform = x == 0
-            }))
+            NutChips(items: ["Uguale", "Per giorno"], selection: Binding(get: { uniform ? 0 : 1 }, set: { draft.show(uniform: $0 == 0) }))
             if !uniform {
                 HStack(spacing: 4) {
                     ForEach(0..<7, id: \.self) { k in
@@ -241,7 +259,7 @@ struct NutProgramScreen: View {
                         Button { pick = k } label: {
                             VStack(spacing: 2) {
                                 Text(L10n.s(String(weekdayNames[k].prefix(3)).lowercased())).nutFont(13).foregroundStyle(on ? t.nutFood : t.sub)
-                                Text(L10n.s(days[k].kcal.isEmpty ? "—" : days[k].kcal)).nutFont(13, .semibold).foregroundStyle(t.ink).lineLimit(1).minimumScaleFactor(0.7)
+                                Text(L10n.s(draft.days[k].kcal.isEmpty ? "—" : draft.days[k].kcal)).nutFont(13, .semibold).foregroundStyle(t.ink).lineLimit(1).minimumScaleFactor(0.7)
                             }.frame(maxWidth: .infinity, minHeight: 52).background(RoundedRectangle(cornerRadius: 16).fill(t.surface))
                                 .overlay(RoundedRectangle(cornerRadius: 16).stroke(on ? t.nutFood : .clear, lineWidth: 1))
                         }.buttonStyle(CraftPressStyle(scale: 1)).accessibilityLabel(L10n.s(weekdayNames[k])).accessibilityAddTraits(on ? [.isSelected] : [])
@@ -251,18 +269,18 @@ struct NutProgramScreen: View {
             NutLabel(uniform ? L10n.s("Tutti i giorni") : L10n.s(weekdayNames[pick]))
             NutCard {
                 VStack(spacing: 0) {
-                    row("Energia", $days[i].kcal, "kcal")
-                    row("Proteine", $days[i].protein, "g").nutTopRule()
-                    row("Carboidrati", $days[i].carbs, "g").nutTopRule()
-                    row("Grassi", $days[i].fat, "g").nutTopRule()
+                    row("Energia", day.kcal, "kcal")
+                    row("Proteine", day.protein, "g").nutTopRule()
+                    row("Carboidrati", day.carbs, "g").nutTopRule()
+                    row("Grassi", day.fat, "g").nutTopRule()
                 }
             }
-            let sum = energy(days[i])
+            let sum = energy(day.wrappedValue)
             if sum > 0 { NutNote(String(localized: "La somma dei macro è \(NutFormat.int(sum)) kcal.")) }
             if let message { NutWarn(text: message) }
             NutNote("Vale da oggi in avanti: i giorni passati tengono l'obiettivo che avevano.")
         } dock: { NutDock(solid: true) { NutButton(title: "Salva il programma") { save() } } }
-        .onAppear(perform: load)
+        .onAppear(perform: load).leaveAsks(draft)
     }
     private func row(_ title: String, _ b: Binding<String>, _ unit: String) -> some View {
         HStack { Text(L10n.s(title)).nutFont(15, .medium); Spacer(); NutInput(text: b, unit: unit, placeholder: "0", label: title) }.frame(minHeight: 50)
@@ -278,13 +296,13 @@ struct NutProgramScreen: View {
         loaded = true
         let p = core.nutGet("nutrition.strategy.get", ["date": core.today])["program"]
         was = p["days"].array
-        for (k, d) in p["days"].array.enumerated() where k < 7 { days[k] = Day(kcal: text(d["kcal"].double), protein: text(d["protein"].double), carbs: text(d["carbs"].double), fat: text(d["fat"].double)) }
-        uniform = p["uniform"].isNull || p["uniform"].bool
+        draft = NutProgramDraft(was.map { d in Day(kcal: text(d["kcal"].double), protein: text(d["protein"].double), carbs: text(d["carbs"].double), fat: text(d["fat"].double)) },
+                                uniform: p["uniform"].isNull || p["uniform"].bool)
     }
     private func save() {
         var list: [[String: Any]] = []
         for k in 0..<7 {
-            let i = uniform ? 0 : k, d = days[i], old = was.indices.contains(i) ? was[i] : J(nil)
+            let i = uniform ? 0 : k, d = draft.day(k), old = was.indices.contains(i) ? was[i] : J(nil)
             // Un campo vuoto non vale zero (A-11).
             guard let kcal = n(d.kcal, old["kcal"].double), kcal > 0, let p = n(d.protein, old["protein"].double), let c = n(d.carbs, old["carbs"].double), let f = n(d.fat, old["fat"].double) else {
                 if !uniform { pick = k }
@@ -346,7 +364,7 @@ struct NutWeightGoalScreen: View {
             NutNote("Puoi cambiarli quando vuoi.")
             if route.int("id") != nil { NutButton(title: "Chiudi l'obiettivo", style: .ghost) { confirmClose = true } }
         } dock: { NutDock(solid: true) { NutButton(title: "Salva", enabled: n("target", target) != nil) { save() } } }
-        .onAppear(perform: load)
+        .onAppear(perform: load).leaveAsks([start, target, weekly])
         .confirmationDialog("Chiudere l'obiettivo?", isPresented: $confirmClose, titleVisibility: .visible) {
             Button("Chiudi l'obiettivo") { if let id = route.int("id"), core.perform("nutrition.weight_goals.close", ["id": id, "date": core.today]) != nil { router.nutBack() } }
             Button("Annulla", role: .cancel) {}

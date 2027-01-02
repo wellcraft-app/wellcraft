@@ -6,16 +6,18 @@
 //   sincronizza()          il pulsante della barra: scambia, o apre Sincronizzazione
 import { motore } from "./assistente-motore.js";
 import { controllaResti } from "./resti.js";
+import { custode } from "./custode.js";
+import { avvisi } from "./avvisi.js";
 import { html } from "./terze/preact-htm.js";
 import { Presenza } from "./movimento.js";
 import { nav } from "./nav.js";
-import { aggiorna, calcola, get, impostazione, leggi, notifica, ricordo, alCambio } from "./nucleo.js";
+import { aggiorna, calcola, get, impostazione, leggi, mostraErrore, notifica, ricordo, alCambio } from "./nucleo.js";
 import { s, f, nucleo } from "./lingua.js";
 import { oggi, iso, dataBreve, n, quanti } from "./formati.js";
 import { disposizioni, agganci } from "./bacheca.js";
 import { Icona, Tasto } from "./componenti.js";
 
-let dati = {}, arrivati, cancellati;
+let dati = {}, arrivati, cancellati, telefoni;
 const l = () => dati.link ?? {}, collegata = () => l().state === "linked", inPausa = () => l().state === "paused";
 const orario = (d) => d.toLocaleTimeString("it-IT", { hour: "2-digit", minute: "2-digit" }), giorno = (x) => String(x).slice(0, 10), ore = (x) => String(x).slice(11, 16);
 const daQuando = (ms) => { const d = new Date(ms), i = iso(d), t = orario(d), ieri = new Date(); ieri.setDate(ieri.getDate() - 1); return i === iso(new Date()) ? f("dalle %@", t) : i === iso(ieri) ? f("da ieri alle %@", t) : f("dal %@ alle %@", dataBreve(i), t); };
@@ -67,7 +69,7 @@ export const sincro = {
   get nota() { return guasto() && dati.message?.testo === dati.stop?.message ? null : messaggio(dati.message); },
   get codice() { return dati.code_note ? dati.code_note.map(messaggio).join(" ") : null; },
   get versioni() { return (dati.review ?? []).map(versione); },
-  trattenuti: (inOggi) => (collegata() ? (l().held ?? []).filter((h) => !inOggi || h.renew || (h.purpose === "daily" && !h.revoked)) : []),
+  trattenuti: (inOggi) => (collegata() ? (l().held ?? []).filter((h) => !inOggi || h.renew || ((h.elsewhere || h.purpose === "daily") && !h.revoked)) : []),
 };
 export const TRATTENUTO = (h) => s({ daily: "Pasti e allenamenti non partono da questo Mac.", journal: "Il Diario non parte da questo Mac." }[h.purpose] ?? "Salute e misure del corpo non partono da questo Mac.");
 
@@ -77,17 +79,20 @@ const dopoLoScambio = []; export const alloScambio = (fn) => dopoLoScambio.push(
 function prendi(d) {
   const t = JSON.stringify(d); if (t === testo) return; testo = t; dati = d;
   const finito = scambio && !d.busy; scambio = !!d.busy; if (finito) for (const x of dopoLoScambio) x();
-  if (arrivati !== undefined && d.arrived !== arrivati) aggiorna(); arrivati = d.arrived;
-  // Un altro dispositivo ha chiesto di cancellare tutto: via anche disposizioni e bozze di questo.
-  if (cancellati !== undefined && d.erased !== cancellati) { condivise.cancellate(); controllaResti(); } cancellati = d.erased;
+  // Un telefono arrivato o scollegato cambia dove suonano i promemoria: si rileggono, e con loro gli avvisi.
+  const telefono = !!d.link?.phone;
+  if ((arrivati !== undefined && d.arrived !== arrivati) || (telefoni !== undefined && telefono !== telefoni)) aggiorna(); arrivati = d.arrived; telefoni = telefono;
+  // Un altro dispositivo ha chiesto di cancellare tutto: via anche disposizioni, bozze e avvisi di questo.
+  if (cancellati !== undefined && d.erased !== cancellati) { ripulisci(); aggiorna(); controllaResti(); } cancellati = d.erased;
   condivise.controlla(); notifica();
 }
 export async function rileggi() { const r = await calcola("sincro.stato"); if (r.ok) prendi(r.data); }
 export async function fai(cmd, args = {}) {
-  if (cmd === "ora" || cmd === "riprendi") { dati = { ...dati, busy: true, message: null }; notifica(); }
+  // Lo stato provvisorio non è quello letto: se la risposta è uguale a prima va ripreso lo stesso, o il pulsante resta spento.
+  if (cmd === "ora" || cmd === "riprendi") { testo = ""; dati = { ...dati, busy: true, message: null }; notifica(); }
   const r = await calcola("sincro." + cmd, args); if (r.ok && r.data?.link !== undefined) prendi(r.data); else await rileggi(); return r;
 }
-export function sincronizza() { if (dati.busy) return; if (collegata() && !guasto()?.respinto) fai("ora"); else nav.chiedi("impostazione", "sync"); }
+export function sincronizza() { if (dati.busy) return; if (collegata() && !guasto()?.respinto) fai("ora").then((r) => { if (!r.ok) mostraErrore(r.error); }); else nav.chiedi("impostazione", "sync"); }
 /** All'avvio: riaccende la casella ospitata e tiene la linea; poi segue lo stato. */
 export function avviaSincro() {
   fai("avvia"); let attesa;
@@ -143,7 +148,11 @@ export const condivise = {
   scollegate() { tutte().forEach((p) => tieni(p, null)); this.domande = new Set(); },
   cancellate() { clearTimeout(attesa); this.scollegate(); disposizioni.dimentica(tutte()); motore.azzera(); },
 };
+/** I dati non ci sono più: via ciò che tiene la pagina (riquadri, bozze, avvisi). Detto al ponte solo alla fine: se il programma si chiude prima, lo si
+ *  rifà all'avvio (windows/ponte/src/interrotta.rs). */
+export async function ripulisci() { condivise.cancellate(); await avvisi.dimentica(); await calcola("archivio.finita"); }
 disposizioni.cambiata = () => condivise.cambiata();
+custode.occupato = () => sincro.inCorso;
 
 /** Due dispositivi hanno riquadri diversi e nessuno dei due può decidere da solo. */
 export const DomandaRiquadri = ({ scheda = true }) => html`<${Presenza} su=${condivise.domande.size > 0} ritmo="pop">${condivise.domande.size > 0 && html`<section class=${"domanda-riquadri" + (scheda ? " scheda" : "")}><h3>${s("I tuoi dispositivi hanno riquadri diversi")}</h3><p>${s("Scegli quali tenere: poi saranno uguali ovunque. I dati non cambiano.")}</p>
@@ -158,6 +167,7 @@ export function NotaFermo({ inOggi }) {
 /** Dati che non partono perché manca un permesso. */
 export function NotaTrattenuti({ inOggi }) {
   const h = sincro.trattenuti(inOggi); if (!h.length) return null;
-  const perche = h.some((x) => x.renew) ? "Il testo del permesso è cambiato: serve di nuovo il tuo sì." : h.every((x) => x.revoked) ? "Hai tolto il permesso. Puoi ridarlo quando vuoi." : "Manca il tuo permesso.";
+  // Motivi diversi in un avviso solo: si dice ciò che è vero per tutti.
+  const perche = h.every((x) => x.elsewhere) ? "L'hai acceso su un altro dispositivo. Per farlo valere anche qui, accendilo." : h.some((x) => x.elsewhere) ? "Manca il tuo permesso." : h.some((x) => x.renew) ? "Il testo del permesso è cambiato: serve di nuovo il tuo sì." : h.every((x) => x.revoked) ? "Hai tolto il permesso. Puoi ridarlo quando vuoi." : "Manca il tuo permesso.";
   return html`<${Avviso}>${h.map((x) => html`<b>${TRATTENUTO(x)}</b>`)}<small>${s(perche)}</small><${Tasto} tipo="collega" onClick=${() => nav.chiedi("impostazione", "privacy")}>${s("Apri i permessi")}<//><//>`;
 }

@@ -139,10 +139,10 @@ export function LevaMappa() {
     ${chiede && html`<${Chiede} titolo="Accendere la mappa?" testo="Per mostrare la mappa, Apple riceve la zona che guardi, cioè dove hai corso. Il percorso resta salvato qui; va agli altri tuoi dispositivi solo se accendi «Pasti e allenamenti sugli altri tuoi dispositivi»." fatto="Accendi" pericolo=${false} fai=${() => { setChiede(false); metti(true); }} chiudi=${() => setChiede(false)} />`}</div>`;
 }
 function PercorsoVisto({ tratti }) {
-  const si = mappaAccesa(), [guasta, setGuasta] = useState(false), d = useRef(), m = useRef(), scuro = document.documentElement.dataset.tema === "scuro";
+  const si = mappaAccesa(), [guasta, setGuasta] = useState(false), d = useRef(), m = useRef(), scuro = document.documentElement.dataset.tema === "scuro", forma = JSON.stringify(tratti);   // a ogni disegno l'elenco è nuovo: conta ciò che contiene
   useEffect(() => { if (!si) return setGuasta(false); if (guasta) return; let via = false;
     apriMappa(d.current, tratti, { scuro, colore: getComputedStyle(d.current).getPropertyValue("--tono").trim(), guasta: () => !via && setGuasta(true) }).then((x) => { if (via) x?.via(); else m.current = x; });
-    return () => { via = true; m.current?.via(); m.current = null; }; }, [si, guasta, scuro]);
+    return () => { via = true; m.current?.via(); m.current = null; }; }, [si, guasta, scuro, forma]);
   if (!si || guasta) return html`<${Percorso} tratti=${tratti} />${guasta && html`<p class="mappa-guasta" role="status"><small>${s("La mappa non si carica: resta la forma del percorso.")}</small><${Tasto} tipo="collega" onClick=${() => setGuasta(false)}>Riprova<//></p>`}`;
   const tasto = (nome, segno, fai) => html`<button type="button" aria-label=${s(nome)} title=${s(nome)} onClick=${() => m.current?.[fai]()}>${segno}</button>`;
   return html`<div class="percorso con-mappa" role="group" aria-label=${s("Percorso sulla mappa")}><div class="mappa" ref=${d} /><div class="mappa-tasti">${tasto("Avvicina", "+", "piu")}${tasto("Allontana", "−", "meno")}${tasto("Tutto il percorso", html`<${Icona} nome="run" lato=${15} />`, "tutta")}</div></div>

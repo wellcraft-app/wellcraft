@@ -124,12 +124,12 @@ struct NutBarcodeScreen: View {
         case .ask: NutDock(solid: true) { NutButton(title: "Consenti la fotocamera") { requestCamera() } }
         case .found(let id): NutDock(solid: true) { NutButton(title: "Scegli la quantità") { router.nutOpen("scheda", ["food": id, "meal": meal, "date": route["date"], "pop": "2"]) } }
         case .missing(let code): NutDock(solid: true) { VStack(spacing: 4) {
-            NutButton(title: "Fotografa l’etichetta") { router.nutOpen("etichetta", ["barcode": code, "meal": meal, "date": route["date"]]) }
-            NutButton(title: "Scrivi i valori a mano", style: .text) { router.nutOpen("nuovo", ["barcode": code, "meal": meal, "date": route["date"], "then": "scheda"]) }
+            NutButton(title: "Fotografa l’etichetta") { router.nutOpen("etichetta", ["barcode": code, "meal": meal, "date": route["date"], "scelti": route["scelti"]]) }
+            NutButton(title: "Scrivi i valori a mano", style: .text) { router.nutOpen("nuovo", ["barcode": code, "meal": meal, "date": route["date"], "then": "scheda", "scelti": route["scelti"]]) }
         } }
         case .incomplete(let code): NutDock(solid: true) { VStack(spacing: 4) {
             NutButton(title: "Completa i valori") { router.nutOpen("nuovo", draftRoute(code)) }
-            NutButton(title: "Fotografa l’etichetta", style: .text) { router.nutOpen("etichetta", ["barcode": code, "meal": meal, "date": route["date"]]) }
+            NutButton(title: "Fotografa l’etichetta", style: .text) { router.nutOpen("etichetta", ["barcode": code, "meal": meal, "date": route["date"], "scelti": route["scelti"]]) }
         } }
         case .asking, .online: EmptyView()
         case .manual, .denied: NutDock(solid: true) { NutButton(title: "Cerca il codice", enabled: digits(typed).count >= 8) { lookup(typed) } }
@@ -163,7 +163,7 @@ struct NutBarcodeScreen: View {
             Text(L10n.s(Fmt.kcal(v["kcal"].double))).nutFont(34, .semibold).tracking(-1.3)
             NutTrio(items: [("Proteine", NutFormat.g(v["protein"].double)), ("Carboidrati", NutFormat.g(v["carbs"].double)), ("Grassi", NutFormat.g(v["fat"].double))]).padding(.top, 12)
             if !food["brand"].str.isEmpty { Text(L10n.s(food["brand"].str)).nutFont(15).foregroundStyle(t.sub).padding(.top, 2) }
-            Text(L10n.s("Valori indicativi · ") + (food["source"].str.hasPrefix("Open Food Facts") ? food["source"].str : "banca dati sul telefono")).nutFont(13).foregroundStyle(t.sub).padding(.top, 10)
+            Text(L10n.s("Valori indicativi · ") + (food["source"].str.hasPrefix("Open Food Facts") ? food["source"].str : L10n.s("banca dati sul telefono"))).nutFont(13).foregroundStyle(t.sub).padding(.top, 10)
             if food["source"].str.hasPrefix("Open Food Facts") { Text(L10n.s(NutOnline.attribution)).nutFont(13).foregroundStyle(t.sub).padding(.top, 2) }
             NutButton(title: "Leggi un altro codice", style: .ghost) { again() }.padding(.top, 4)
         }
@@ -274,7 +274,7 @@ struct NutBarcodeScreen: View {
 
     /// I valori trovati online, passati al modulo «Nuovo alimento» per completarli.
     private func draftRoute(_ code: String) -> [String: String?] {
-        var r: [String: String?] = ["barcode": code, "meal": meal, "date": route["date"], "then": "scheda", "name": draft["name"].string, "brand": draft["brand"].string]
+        var r: [String: String?] = ["barcode": code, "meal": meal, "date": route["date"], "then": "scheda", "scelti": route["scelti"], "name": draft["name"].string, "brand": draft["brand"].string]
         for k in ["kcal", "protein", "carbs", "fat", "fiber", "sugar", "saturated", "salt"] { r[k] = draft[k].double.map { String($0) } }
         return r
     }

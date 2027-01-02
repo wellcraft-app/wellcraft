@@ -102,9 +102,11 @@ extension MacDeskCheck {
         ai.use(nil); nav.show(.todayDay); await wait()
         check("IA: senza un programma «Chiedi» non compare", !ai.available)
         AssistantPrograms.fakes = [.claude: fake, .chatgpt: fake]
-        if CraftLaunch.value("--solo") == "testo" { await talks() } else {
+        // «--solo aree», «parlano» e «altre» insieme fanno la prova intera, in tre giri più leggeri.
+        let solo = CraftLaunch.value("--solo") ?? ""
+        if ["testo", "fila", "documenti", "parlano", "altre"].contains(solo) { await talks(); if solo == "altre" { await connect() } } else {
             for kind in AssistantKind.allCases { await conversation(kind) }
-            await areas(); await talks(); await connect()
+            await areas(); if solo != "aree" { await talks(); await connect() }
         }
         ai.wipe(); await wait()
         check("IA: «Cancella tutto» toglie le conversazioni", !FileManager.default.fileExists(atPath: AssistantStore.root(core.openedPath).path))

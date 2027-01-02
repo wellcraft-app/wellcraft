@@ -297,9 +297,10 @@ private struct MacDocForm: View {
     @State private var date = Date()
     @State private var dated = false
     @State private var loaded = false
+    @State private var unread = false
 
     var body: some View {
-        FormSheet(title: "Modifica documento", canSave: !title.trimmingCharacters(in: .whitespaces).isEmpty, save: save, cancel: close) {
+        FormSheet(title: "Modifica documento", canSave: !title.trimmingCharacters(in: .whitespaces).isEmpty, unread: unread, save: save, cancel: close) {
             TextField("Nome", text: $title, prompt: Text("")).deskRow("Nome")
             Toggle("Ha una data", isOn: $dated)
             if dated { DatePicker("Data del documento", selection: $date, in: ...Date(), displayedComponents: .date).deskRow("Data del documento") }
@@ -308,7 +309,8 @@ private struct MacDocForm: View {
         }
         .onAppear {
             guard !loaded else { return }
-            let d = core.get("docs.get", ["id": id]); loaded = true
+            loaded = true
+            guard let d = core.opened("docs.get", ["id": id]) else { unread = true; return }
             title = d["title"].str; author = d["author"].str; note = d["note"].str
             if let x = healthDay.date(from: d["date"].str) { date = x; dated = true }
         }

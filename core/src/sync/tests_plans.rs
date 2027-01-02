@@ -164,3 +164,46 @@ fn a_choice_on_the_week_travels_without_a_conflict() {
     assert_eq!(open(&a), 0);
     assert_eq!(open(&b), 0);
 }
+
+/// Il modulo è aperto su un dispositivo e la modifica arriva dall'altro.
+#[test]
+fn a_form_does_not_cover_a_change_that_arrives_from_another_device() {
+    let (a, b) = (dev(), dev());
+    let id = run(&a, "plans.save", plan("Corsa inventata"))["id"].clone();
+    run(&a, "training.run.plan.save", json!({ "sessions": [{ "name": "Facile", "target_m": 5000 }] }));
+    swap(&a, &b);
+    let (opened, runs) = (run(&a, "plans.get", json!({ "id": id })), run(&a, "training.run.plan.get", json!({})));
+    let other = run(&b, "plans.get", json!({ "area": "cardio" }));
+    let mut l = other["sessions"].as_array().unwrap().clone();
+    l.push(json!({ "name": "Aggiunta altrove", "sport": "run" }));
+    run(&b, "plans.save", json!({ "id": other["id"], "area": "cardio", "name": other["name"], "sessions": l, "expected": other["revision"] }));
+    let mut r = run(&b, "training.run.plan.get", json!({}))["sessions"].as_array().unwrap().clone();
+    r[0]["target_m"] = json!(6000);
+    run(&b, "training.run.plan.save", json!({ "sessions": r }));
+    give(&a, &export(&b));
+    let no = |cmd: &str, x: Value| dispatch(&a, cmd, &x).unwrap_err().code;
+    assert_eq!(no("plans.save", json!({ "id": id, "area": "cardio", "name": "Modulo", "sessions": opened["sessions"], "expected": opened["revision"] })), "changed");
+    assert_eq!(no("training.run.plan.save", json!({ "sessions": runs["sessions"], "expected": runs["revision"] })), "changed");
+    assert_eq!(run(&a, "plans.get", json!({ "id": id }))["sessions"].as_array().unwrap().len(), 3);
+    assert_eq!(run(&a, "training.run.plan.get", json!({}))["sessions"][0]["target_m"], 6000.0);
+    same(&a, &b);
+}
+
+#[test]
+fn a_program_editor_does_not_cover_a_change_from_another_device() {
+    let (a, b) = (dev(), dev());
+    let day = |n: &str| json!({ "name": n, "exercises": [] });
+    let id = run(&a, "training.programs.save", json!({ "name": "Scheda inventata", "days": [day("Uno")] }))["id"].clone();
+    swap(&a, &b);
+    let opened = run(&a, "training.programs.get", json!({ "id": id }));
+    let list = run(&b, "training.programs.list", json!({}));
+    let mut other = run(&b, "training.programs.get", json!({ "id": list[0]["id"] }));
+    assert_eq!(other["name"], "Scheda inventata");
+    other["days"].as_array_mut().unwrap().push(day("Aggiunto altrove"));
+    run(&b, "training.programs.save", other);
+    give(&a, &export(&b));
+    let mut mine = opened.clone();
+    mine["expected"] = opened["revision"].clone();
+    assert_eq!(dispatch(&a, "training.programs.save", &mine).unwrap_err().code, "changed");
+    assert_eq!(run(&a, "training.programs.get", json!({ "id": id }))["days"].as_array().unwrap().len(), 2);
+}

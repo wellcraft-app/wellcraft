@@ -189,7 +189,8 @@ struct DocPlanPanel: View {
     }
     var body: some View {
         let t = CraftTheme(dark: scheme == .dark), p = DocTable.plan(table, monday: monday, weeks: weeks)
-        let now = core.get("nutrition.plan.get", ["date": core.today]), look = p.items.isEmpty ? J(nil) : core.get("nutrition.plan.import", args(p.items, preview: true))
+        // Un piano che non si legge lo dice il pannello: l'avviso generale tornerebbe a ogni ridisegno, sopra «Riprova».
+        let now = (try? core.read("nutrition.plan.get", ["date": core.today])) ?? J(nil), look = p.items.isEmpty || now.isNull ? J(nil) : core.get("nutrition.plan.import", args(p.items, preview: true))
         VStack(alignment: .leading, spacing: 12) {
             Text("Usa come piano").deskType(.big, .semibold).accessibilityAddTraits(.isHeader)
             HStack(spacing: 16) {
@@ -198,15 +199,17 @@ struct DocPlanPanel: View {
             }
             Grid(alignment: .leading, horizontalSpacing: 24, verticalSpacing: 6) {
                 GridRow { Text(""); Text("Adesso").deskType(.note, .semibold); Text("Dopo").deskType(.note, .semibold) }
-                GridRow { Text("Piano").foregroundStyle(t.sub); Text(verbatim: now["has_plan"].bool ? now["author"].string ?? L10n.s("Senza autore") : L10n.s("Nessuno")); Text(verbatim: doc["title"].str) }
-                GridRow { Text("Voci").foregroundStyle(t.sub); Text(verbatim: "\(look["replaced"].int ?? 0)"); Text(verbatim: "\(p.items.count)") }
-                GridRow { Text("In uso").foregroundStyle(t.sub); Text(L10n.s(now["enabled"].bool ? "Sì" : "No")); Text("Sì") }
+                GridRow { Text("Piano").foregroundStyle(t.sub); Text(verbatim: now.isNull ? "—" : now["has_plan"].bool ? now["author"].string ?? L10n.s("Senza autore") : L10n.s("Nessuno")); Text(verbatim: doc["title"].str) }
+                GridRow { Text("Voci").foregroundStyle(t.sub); Text(verbatim: look.isNull ? "—" : "\(look["replaced"].int ?? 0)"); Text(verbatim: "\(p.items.count)") }
+                GridRow { Text("In uso").foregroundStyle(t.sub); Text(now.isNull ? "—" : L10n.s(now["enabled"].bool ? "Sì" : "No")); Text("Sì") }
             }.deskType(.body).monospacedDigit()
+            // Se non si legge non è «Nessuno»: prima di sostituirlo bisogna sapere che cosa c'è.
+            if now.isNull { HStack { Text("Non riesco a leggere il piano.").deskType(.note); Button("Riprova") { core.refresh() } } }
             if now["has_plan"].bool { Text("Il piano di adesso si sostituisce e non si recupera da qui. I pasti già registrati restano.").deskType(.note).fixedSize(horizontal: false, vertical: true) }
             let unknown = look["unknown"].array.map(\.str)
             if !unknown.isEmpty { list("Non sono fra gli alimenti, quindi non contano nelle calorie:", unknown, t) }
             if !p.left.isEmpty { list("Restano fuori, perché manca il giorno, il pasto o i grammi:", p.left, t) }
-            HStack { Spacer(); Button("Annulla", action: close).deskCancel(); Button(L10n.s(now["has_plan"].bool ? "Sostituisci il piano" : "Usa questo piano")) { use(p.items) }.buttonStyle(.deskPrimary).disabled(look.isNull) }
+            HStack { Spacer(); Button("Annulla", action: close).deskCancel(); Button(L10n.s(now["has_plan"].bool ? "Sostituisci il piano" : "Usa questo piano")) { use(p.items) }.buttonStyle(.deskPrimary).disabled(look.isNull || now.isNull) }
         }.deskSheet(width: 560, pad: 20)
     }
     private func list(_ title: String, _ all: [String], _ t: CraftTheme) -> some View {

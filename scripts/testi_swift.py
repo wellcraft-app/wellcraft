@@ -36,6 +36,7 @@ def _catalog_vocabulary():
             continue
         it |= {w.lower().strip("'’") for w in re.findall(r"[A-Za-zÀ-ÿ’']{4,}", k)}
         vals = [loc["stringUnit"]["value"]] if "stringUnit" in loc else [v["stringUnit"]["value"] for v in loc["variations"]["plural"].values()]
+        vals += [v["stringUnit"]["value"] for x in loc.get("substitutions", {}).values() for v in x["variations"]["plural"].values()]
         for v in vals:
             en |= {w.lower().strip("'’") for w in re.findall(r"[A-Za-zÀ-ÿ’']{4,}", v)}
     return it - en

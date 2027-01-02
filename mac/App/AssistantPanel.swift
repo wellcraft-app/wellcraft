@@ -452,7 +452,7 @@ private struct AssistantCardView: View {
         case .editing: return L10n.s(card.allGone ? "Non eliminato: dimmi quali togliere e quali tenere" : "Non scritto: dimmi che cosa cambiare")
         case .expired: return L10n.s("Non scritto: la richiesta è scaduta. Chiedilo di nuovo.")
         case .failed: return L10n.s("Non è riuscito")
-        case .undone: return L10n.s("Annullato")
+        case .undone: return L10n.s("undo.done")
         }
     }
     /// La pagina dove quella voce si vede e si corregge.
@@ -486,7 +486,7 @@ private struct AssistantCardView: View {
             if card.stale == true, let r = card.rows.first { HStack { Spacer(minLength: 0); Button("Apri") { open(r) }.buttonStyle(.desk).accessibilityLabel(String(localized: "Apri \(r.title)")) } }
             else if card.flip != nil || !card.undo.isEmpty || card.program != nil { HStack(spacing: 10) { Spacer(minLength: 0)
                 if let p = card.program { Button("Apri la scheda") { nav.openProgram = String(p); nav.show(.trainPrograms) }.buttonStyle(.desk) }
-                if card.flip != nil || !card.undo.isEmpty { Button("Annulla") { talk.undo(id) }.buttonStyle(.desk).disabled(talk.running).accessibilityLabel("Annulla queste modifiche") } } }
+                if card.flip != nil || !card.undo.isEmpty { Button("undo.action") { talk.undo(id) }.buttonStyle(.desk).disabled(talk.running).accessibilityLabel("Annulla queste modifiche") } } }
         case .undone:
             if card.stale == true, let r = card.rows.first { HStack { Spacer(minLength: 0); Button("Apri") { open(r) }.buttonStyle(.desk).accessibilityLabel(String(localized: "Apri \(r.title)")) } }
             else if card.flip != nil { HStack { Spacer(minLength: 0); Button("Ripristina") { talk.redo(id) }.buttonStyle(.desk).disabled(talk.running).accessibilityLabel("Ripristina queste modifiche") } }
@@ -743,7 +743,7 @@ private struct AssistantPast: View {
         let q = search.trimmingCharacters(in: .whitespaces)
         guard !q.isEmpty else { return all }
         func has(_ s: String) -> Bool { s.range(of: q, options: [.caseInsensitive, .diacriticInsensitive]) != nil }
-        return all.filter { c in has(c.title) || c.messages.contains { has($0.text) } }
+        return all.filter { c in has(c.title) || has(c.draft ?? "") || c.messages.contains { has($0.text) } }
     }
     var body: some View {
         let t = CraftTheme(dark: scheme == .dark)
@@ -774,14 +774,14 @@ private struct AssistantPast: View {
             } else {
                 Button { withAnimation(DeskMotion.page) { ai.open(c) }; done() } label: {
                     VStack(alignment: .leading, spacing: 2) {
-                        Text(c.title.isEmpty ? L10n.s("Solo allegati") : c.title).todayFont(15, .medium).lineLimit(2).multilineTextAlignment(.leading)
+                        Text(c.label).todayFont(15, .medium).lineLimit(2).multilineTextAlignment(.leading)
                         Text(verbatim: [when, state].compactMap { $0 }.joined(separator: ", ")).todayFont(14).foregroundStyle(t.sub)
                     }.frame(maxWidth: .infinity, alignment: .leading).contentShape(Rectangle())
                 }.buttonStyle(CraftPressStyle(scale: 1)).accessibilityAddTraits(ai.current.id == c.id ? .isSelected : [])
                 Button { name = c.title; renaming = c.id; naming = true } label: { CraftIcon(name: "pencil", size: 16) }.buttonStyle(.deskIcon)
-                    .accessibilityLabel(String(localized: "Rinomina la conversazione «\(c.title)»")).help(L10n.s("Rinomina"))
+                    .accessibilityLabel(String(localized: "Rinomina la conversazione «\(c.label)»")).help(L10n.s("Rinomina"))
                 Button { asked = c } label: { CraftIcon(name: "trash", size: 17) }.buttonStyle(.deskIcon)
-                    .accessibilityLabel(String(localized: "Elimina la conversazione «\(c.title)»")).help(L10n.s("Elimina"))
+                    .accessibilityLabel(String(localized: "Elimina la conversazione «\(c.label)»")).help(L10n.s("Elimina"))
             }
         }.padding(.leading, 14).padding(.trailing, 8).padding(.vertical, 10).background(t.surface, in: RoundedRectangle(cornerRadius: 14))
     }

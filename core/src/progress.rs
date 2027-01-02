@@ -280,7 +280,7 @@ pub(crate) fn facts(conn: &Connection, today: NaiveDate) -> CoreResult<Vec<Value
             "planned": (pairs.iter().map(|p| p.1).sum::<f64>() / n).round(), "days": pairs.len() }));
     }
     let goal = rows(conn, "SELECT target_kg FROM weight_goals WHERE ended_on IS NULL AND start_date <= ?1 ORDER BY start_date DESC, id DESC LIMIT 1", [&day])?;
-    let weight = rows(conn, "SELECT value, date FROM body_metrics WHERE kind = 'weight' AND unit = 'kg' AND date <= ?1 ORDER BY date DESC, id DESC LIMIT 1", [&day])?;
+    let weight = rows(conn, "SELECT CASE WHEN unit = 'lb' THEN value * 0.45359237 ELSE value END AS value, date FROM body_metrics WHERE kind = 'weight' AND date <= ?1 ORDER BY date DESC, id DESC LIMIT 1", [&day])?;
     if let (Some(g), Some(w)) = (goal.first(), weight.first()) {
         out.push(json!({ "key": "weight", "area": "health", "done": w["value"], "planned": g["target_kg"], "date": w["date"] }));
     }

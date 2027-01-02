@@ -26,6 +26,8 @@ VARIABILI = {
     ("MoreDataCopy.swift", "key"): ["copy.wipe"], ("MoreDataCopy.swift", "r"): [],   # la chiave di collegamento, non un'impostazione
     ("MoreDataCopy.swift", "Self.wipeKey"): ["copy.wipe"],
     ("TrainingFocusPhone.swift", "Self.seenKey"): ["seduta.concentrata.kg.letto"],
+    ("MacWorkout.swift", "key"): [],   # il campo di una serie non salvata, non un'impostazione
+    ("MacPrograms.swift", "key"): [], ("MacPrograms.swift", "Self.deskList"): [],   # bozze delle schede e il loro elenco (training_state)
     ("TrainingARuntime.swift", "key"): [], ("TrainingStretch.swift", "key"): [],   # training_state: sotto, da TASettings
     ("MedicineAlerts.swift", "waiting"): [],                     # tocchi su «Preso» in attesa di essere segnati, non un'impostazione
     ("MacLabs.swift", "s.id"): [],                               # nome di un esame, non di un'impostazione
@@ -35,6 +37,7 @@ VARIABILI = {
     ("DeskBoard.swift", "key*"): ["desk.board.*"], ("PhoneBoard.swift", "key*"): ["desk.board.*"], ("DeskNote.swift", "key"): ["desk.note"],
     ("DocQueue.swift", "key(a*"): ["docs.folder.*"], ("MacSignals.swift", "key"): ["desk.sidebar.collapsed"], ("LaunchSplash.swift", "key"): ["wc.splash.seen.3"],
     ("Meditation.swift", "key"): ["meditation.*"],
+    ("*", "AssistantStore.unsaved"): ["assistant.unsaved"], ("AssistantSession.swift", "unsaved"): ["assistant.unsaved"],
     ("L10n.swift", "*"): [],                                     # traduzioni; la lingua è AppleLanguages, scritta per intero
     ("MacArchiveCopy.swift", "*"): [],                           # segno di una copia già fatta
     ("TrainingLibrary.swift", "key"): [],                        # impronta del catalogo già caricato
@@ -80,7 +83,7 @@ def raccogli(sorgenti, settings_rs, privacy_rs, runtime):
         for m in re.finditer(r'(?:\.flag|\.setPref|\.put|\.setting|\.macBool)\(\s*"([^"]+)"|\b(?:picker|toggle|text|field)\([^)\n]*?"([a-z]\w*\.[\w.]+)"', t):
             k = m[1] or m[2]
             if "." in k: metti(k, f)
-        for m in re.finditer(r'"key":\s*"([^"]+)"', t): metti(m[1], f)
+        for m in re.finditer(r'(?<!training\.state\.get", \[)"key":\s*"([^"]+)"', t): metti(m[1], f)
         for m in re.finditer(r'"key":\s*([A-Za-z.][\w.]*(?:\([^,\]]*)?)', t): variabile(m[1], f)
         for m in re.finditer(r'(?:\.flag|\.setPref|\.put|\.setting|\.macBool)\(\s*([A-Za-z.][\w.]*(?:\([^,)]*)?)\s*[,)]', t):
             if ":" not in m[0]: variabile(m[1], f)
@@ -96,7 +99,7 @@ def raccogli(sorgenti, settings_rs, privacy_rs, runtime):
         blocco = re.search(rf"const {nome}:.*?=\s*&\[(.*?)\n\];", settings_rs, re.S)
         for k in re.findall(r'\(\s*"([a-z.]+\.[a-z_]+)"' if nome == "ENUMS" else r'"([a-z]+\.[a-z_.]+)"', blocco[1]): metti(k, "settings.rs")
     for k in re.findall(r'^    \("([a-z_]+)",', privacy_rs[:privacy_rs.index("];")], re.M): metti("consenso." + k, "privacy.rs")
-    blocco = re.search(r"func save\(_ core: CoreStore\).*?core\.taSet\(\"settings\", \[(.*?)\]\)", runtime, re.S)
+    blocco = re.search(r"func save\(_ core: CoreStore\).*?core\.taSave\(\"settings\", \[(.*?)\]\)", runtime, re.S)
     for k in re.findall(r'"(\w+)":', blocco[1]): metti("seduta." + k, "TrainingARuntime.swift")
     return trovate, errori, set(VARIABILI) - usate
 

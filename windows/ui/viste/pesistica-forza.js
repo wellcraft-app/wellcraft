@@ -2,7 +2,7 @@
 import { html, useRef, useState } from "../terze/preact-htm.js";
 import { get, scrivi, impostazione, ricordo, notifica, erroreDi, aggiorna } from "../nucleo.js";
 import { nav, useRichiesta } from "../nav.js";
-import { s, f } from "../lingua.js";
+import { s, f, specie } from "../lingua.js";
 import { oggi, sposta, lunedi, durata, n, quanti } from "../formati.js";
 import { Riquadro, Tasto, Icona, Glifo, Menu, Segmenti, Vuoto, Apribile, useLarga } from "../componenti.js";
 import { riquadro, aggiungi, nascosti } from "../griglia.js";
@@ -143,12 +143,12 @@ export function Muscoli({ c, tutto }) {
   const largo = c.dentro > 560, lista = get("training.muscles", { from: sposta(oggi(), -28), to: oggi() }), l = lista ?? [];
   // Accanto alla figura ci stanno tante righe quante l'altezza; sotto, quelle che le lasciano almeno 180 punti.
   const posto = c.interno - 22, q = Math.max(1, Math.floor((largo ? posto : posto - 180) / 36)), vedi = l.slice(0, q), figura = largo ? c.interno : posto - Math.max(1, vedi.length) * 36, mappa = Math.max(60, Math.min(largo ? 300 : c.dentro, (figura - 28) / 1.08)), massimo = Math.max(1, ...vedi.map((m) => m.sets));
-  return html`<${Riquadro} icona="body" titolo="Muscoli allenati" area="training" azione=${["Dettagli", "Serie per muscolo", tutto]}>${lista && html`<div class=${"muscoli" + (largo ? " larga" : "")}><${Mappa} lista=${l} largo=${mappa} /><div><small class="periodo">${s("Ultime 4 settimane")}</small>${!l.length ? html`<p class="sub">${s("Nessuna serie nel periodo.")}</p>` : html`<ul>${vedi.map((m) => html`<${BarraSerie} key=${m.muscle} m=${m} massimo=${massimo}><span>${s(m.muscle)}</span><b>${largo ? f("%lld serie · %@ a settimana", m.sets, n(m.per_week, 1)) : quanti(m.sets, "1 serie", "%lld serie")}</b><//>`)}</ul>`}</div></div>`}<//>`;
+  return html`<${Riquadro} icona="body" titolo="Muscoli allenati" area="training" azione=${["Dettagli", "Serie per muscolo", tutto]}>${lista && html`<div class=${"muscoli" + (largo ? " larga" : "")}><${Mappa} lista=${l} largo=${mappa} /><div><small class="periodo">${s("Ultime 4 settimane")}</small>${!l.length ? html`<p class="sub">${s("Nessuna serie nel periodo.")}</p>` : html`<ul>${vedi.map((m) => html`<${BarraSerie} key=${m.muscle} m=${m} massimo=${massimo}><span>${specie(m.muscle)}</span><b>${largo ? f("%lld serie · %@ a settimana", m.sets, n(m.per_week, 1)) : quanti(m.sets, "1 serie", "%lld serie")}</b><//>`)}</ul>`}</div></div>`}<//>`;
 }
 export function FoglioMuscoli({ chiudi }) {
   const [giorni, set] = useState(28), [d, w] = useLarga(), l = get("training.muscles", { from: sposta(oggi(), -giorni), to: oggi() }), massimo = Math.max(1, ...(l ?? []).map((m) => m.sets)), fianco = w >= 740;
   return html`<div class="foglio-muscoli area-training" ref=${d}><header><${Glifo} nome="body" /><h2>${s("Serie per muscolo")}</h2><${Tasto} tipo="collega" onClick=${chiudi}>Chiudi<//></header><div><${Segmenti} nome="Periodo" scelta=${giorni} cambia=${set} voci=${[[28, "4 settimane"], [84, "12 settimane"], [182, "6 mesi"]]} /></div>
-    ${l && w > 0 && (!l.length ? html`<p class="sub">${s("Nessuna serie nel periodo.")}</p>` : html`<div class=${"muscoli-larghi" + (fianco ? "" : " in-colonna")}><${Mappa} lista=${l} largo=${fianco ? 340 : 280} /><ul>${l.map((m) => html`<${BarraSerie} key=${m.muscle} m=${m} massimo=${massimo}><span>${s(m.muscle)}</span><small>${f("%lld serie · %@ a settimana", m.sets, n(m.per_week, 1))}</small><//>`)}</ul></div>`)}</div>`;
+    ${l && w > 0 && (!l.length ? html`<p class="sub">${s("Nessuna serie nel periodo.")}</p>` : html`<div class=${"muscoli-larghi" + (fianco ? "" : " in-colonna")}><${Mappa} lista=${l} largo=${fianco ? 340 : 280} /><ul>${l.map((m) => html`<${BarraSerie} key=${m.muscle} m=${m} massimo=${massimo}><span>${specie(m.muscle)}</span><small>${f("%lld serie · %@ a settimana", m.sets, n(m.per_week, 1))}</small><//>`)}</ul></div>`)}</div>`;
 }
 
 // ── I tuoi esercizi

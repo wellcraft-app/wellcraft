@@ -178,12 +178,44 @@ extension MacDeskCheck {
 
     private static func conversations() {
         let fm = FileManager.default, root = fm.temporaryDirectory.appendingPathComponent("conversazioni-\(UUID().uuidString)", isDirectory: true); defer { try? fm.removeItem(at: root) }
+        // Le aree entrate rileggendo un'altra conversazione restano segnate anche dopo il riavvio: chi rilegge questa deve poterle leggere.
+        var far = AssistantChat(page: .training, pick: AssistantModels.remembered(.claude)); far.messages = [AssistantMessage(author: .person, text: "inventato")]; far.carried = ["health", "mind"]
+        AssistantStore.save(far, root); let back = AssistantStore.load(root).first { $0.id == far.id }
+        check("conversazione riaperta: le aree già entrate restano segnate", back?.carried == ["health", "mind"])
+        if let back { AssistantStore.save(back, root) }
+        check("conversazione riaperta e salvata di nuovo: restano ancora", AssistantStore.load(root).first { $0.id == far.id }?.carried == ["health", "mind"])
+        try? AssistantStore.remove(far.id, root)
         let id = UUID(), lost = UUID()
         for i in [id, lost] { let f = AssistantFile.folder(root.appendingPathComponent(i.uuidString)); try? fm.createDirectory(at: f, withIntermediateDirectories: true); try? Data("inventato".utf8).write(to: f.appendingPathComponent("allegato.csv")) }
         try? Data("{ rovinata".utf8).write(to: root.appendingPathComponent(id.uuidString + ".json"))
         AssistantStore.tidy(root, AssistantStore.load(root))
         check("conversazione rovinata: i suoi allegati restano", fm.fileExists(atPath: AssistantFile.folder(root.appendingPathComponent(id.uuidString)).appendingPathComponent("allegato.csv").path))
         check("conversazione che non c'è più: la cartella va via", !fm.fileExists(atPath: root.appendingPathComponent(lost.uuidString).path))
+        // Il messaggio con l'allegato non si riesce a scrivere: al riavvio l'allegato è tutto ciò che resta, e non si toglie.
+        var c = AssistantChat(page: .training, pick: AssistantModels.remembered(.claude)); c.messages = [AssistantMessage(author: .person, text: "prima")]
+        AssistantStore.save(c, root)
+        let talk = root.appendingPathComponent(c.id.uuidString), u = fm.temporaryDirectory.appendingPathComponent("non-salvato.csv"); try? Data("inventato".utf8).write(to: u); defer { try? fm.removeItem(at: u) }
+        guard let f = try? AssistantFile.take(u, talk, named: nil) else { return check("conversazione non salvata: premessa", false) }
+        let kept = AssistantFile.folder(talk).appendingPathComponent(f.stored)
+        c.messages.append(AssistantMessage(author: .person, text: "dopo", files: [f]))
+        // La cartella del documento si crea prima di scrivere: qui si rende fissa la sola radice.
+        try? fm.setAttributes([.immutable: true], ofItemAtPath: root.path); AssistantStore.save(c, root); try? fm.setAttributes([.immutable: false], ofItemAtPath: root.path)
+        let stale = AssistantStore.load(root).first { $0.id == c.id }?.messages.count == 1
+        AssistantStore.tidy(root, AssistantStore.load(root))
+        check("conversazione non salvata: l'allegato resta", stale && fm.fileExists(atPath: kept.path))
+        AssistantStore.save(c, root); AssistantStore.tidy(root, AssistantStore.load(root)); check("conversazione salvata: l'allegato resta", fm.fileExists(atPath: kept.path))
+        c.messages.removeLast(); AssistantStore.save(c, root); AssistantStore.tidy(root, AssistantStore.load(root)); check("conversazione salvata: un allegato mai mandato va via", !fm.fileExists(atPath: kept.path))
+        // Due copie dello stesso file, come dopo un ripristino: non si chiude, e vale la più recente.
+        let json = root.appendingPathComponent(c.id.uuidString + ".json"), copy = root.appendingPathComponent(c.id.uuidString + " copia.json")
+        try? fm.copyItem(at: json, to: copy); c.messages.append(AssistantMessage(author: .person, text: "più recente")); c.updated = Date().addingTimeInterval(60); AssistantStore.save(c, root)
+        // Un allegato che nomina solo la copia più vecchia.
+        let only = fm.temporaryDirectory.appendingPathComponent("solo-nella-vecchia.csv"); try? Data("inventato".utf8).write(to: only); defer { try? fm.removeItem(at: only) }
+        guard let g = try? AssistantFile.take(only, talk, named: nil) else { return check("conversazione in due copie: premessa", false) }
+        var old = c; old.messages[old.messages.count - 1].files = [g]; old.updated = c.updated.addingTimeInterval(-120); try? JSONEncoder().encode(old).write(to: copy)
+        let all = AssistantStore.load(root); AssistantStore.tidy(root, all)
+        check("conversazione in due copie: l'allegato della più vecchia resta", all.first { $0.id == c.id }?.messages.last?.files == nil && fm.fileExists(atPath: AssistantFile.folder(talk).appendingPathComponent(g.stored).path))
+        check("conversazione in due copie: se ne vede una, la più recente", all.filter { $0.id == c.id }.map(\.messages.count) == [2])
+        try? AssistantStore.remove(c.id, root); check("conversazione in due copie: eliminata, non torna", !AssistantStore.load(root).contains { $0.id == c.id })
     }
 
     // MARK: Le bozze del Diario dopo «Cancella tutto»

@@ -10,7 +10,8 @@
 //!   non riesce.
 //! - **scollegato**: la voce l'ha tolta, o cambiata, un altro dispositivo. Si toglie se è ancora senza voce dopo 24 ore, e solo
 //!   se nessuna copia dei dati lo nomina (`unless_copied`): con quella copia si torna indietro. Le copie le guarda l'app.
-//! - **confermato**: non aveva un segno, la persona l'ha visto nell'elenco e ha detto di toglierlo. Vale anche qui `unless_copied`.
+//! - **confermato**: non aveva un segno, la persona l'ha visto nell'elenco e ha detto di toglierlo; oppure nel modulo ha messo un altro
+//!   file al suo posto. Vale anche qui `unless_copied`.
 //!
 //! Un file senza voce e **senza segno** non si toglie mai: c'era prima di questo controllo, o prima di un'importazione, o non si
 //! sa da dove viene. Si mostra (`held`) e decide la persona. Non serve un elenco di «quelli di prima», che si potrebbe perdere:
@@ -100,6 +101,12 @@ fn kept(conn: &Connection) -> CoreResult<Option<BTreeSet<String>>> {
 pub(crate) fn ask(conn: &Connection, table: &str, value: Option<&str>) -> CoreResult<()> {
     let Some(p) = folder_of(table).and_then(|(_, folder)| path(folder, value?)) else { return Ok(()) };
     conn.execute("INSERT INTO _files_loose (path, seen, asked) VALUES (?1, ?2, ?3) ON CONFLICT(path) DO UPDATE SET asked = excluded.asked", (p, now(), ASKED))?;
+    Ok(())
+}
+/// La persona ha messo un altro file al posto di questo: se ne va, ma non finché una copia dei dati lo nomina (`unless_copied`).
+pub(crate) fn replaced(conn: &Connection, table: &str, before: &str) -> CoreResult<()> {
+    let Some(p) = folder_of(table).and_then(|(_, folder)| path(folder, before)) else { return Ok(()) };
+    conn.execute("INSERT INTO _files_loose (path, seen, asked) VALUES (?1, ?2, ?3) ON CONFLICT(path) DO UPDATE SET asked = excluded.asked WHERE asked <> ?4", (p, now(), CONFIRMED, ASKED))?;
     Ok(())
 }
 /// Un altro dispositivo ha tolto questa voce (`after` vuoto), o le ha cambiato il file. `before` è com'era.
@@ -398,6 +405,28 @@ mod tests {
         let old = paper(&c, "prima.pdf");
         run(&c, "health.documents.save", json!({ "id": old, "title": "x", "kind": "Referto", "date": "2026-12-01", "file_path": "dopo.pdf", "file_type": "pdf" }));
         assert_eq!(check(&c, &["Salute/Documenti/prima.pdf", "Salute/Documenti/dopo.pdf"])["remove"], json!(["Salute/Documenti/prima.pdf"]));
+    }
+
+    /// Sostituito nel modulo: va via solo se nessuna copia lo nomina. Tolto, o eliminato con il documento: va via e basta.
+    #[test]
+    fn a_file_replaced_in_the_form_waits_for_the_copies() {
+        let c = dev();
+        let save = |id: i64, file: &str| run(&c, "health.documents.save", json!({ "id": id, "title": "x", "kind": "Referto", "date": "2026-12-01", "file_path": file, "file_type": "pdf" }));
+        let lists = |p: &str| {
+            let r = run(&c, "files.check", json!({ "present": [p] }));
+            (r["remove"].clone(), r["unless_copied"].clone())
+        };
+        let (none, one) = (json!([]), |p: &str| json!([p]));
+        let id = paper(&c, "prima.pdf");
+        save(id, "dopo.pdf");
+        for _ in 0..2 {
+            assert_eq!(lists("Salute/Documenti/prima.pdf"), (none.clone(), one("Salute/Documenti/prima.pdf")));
+        }
+        save(id, "");
+        assert_eq!(lists("Salute/Documenti/dopo.pdf"), (one("Salute/Documenti/dopo.pdf"), none.clone()), "tolto dalla persona");
+        let id = paper(&c, "altro.pdf");
+        run(&c, "health.documents.delete", json!({ "id": id }));
+        assert_eq!(lists("Salute/Documenti/altro.pdf"), (one("Salute/Documenti/altro.pdf"), none), "eliminato con il documento");
     }
 
     /// Un altro dispositivo mette un file nuovo nella stessa voce: quello di prima è scollegato. Due versioni in contrasto no:

@@ -57,7 +57,7 @@ const Riga = ({ children }) => html`<div class="ia-giorno"><i /><span>${children
 
 // ── Il filo.
 export function Filo({ c }) {
-  const sc = useRef(), dentro = useRef(), segue = useRef(c.inFondo), prima = useRef(0), [lontano, setLontano] = useState(false), [corregge, setCorregge] = useState(null);
+  const sc = useRef(), dentro = useRef(), segue = useRef(c.inFondo), prima = useRef(0), [lontano, setLontano] = useState(false);
   const m = c.chat.messages, giu = () => { const e = sc.current; if (e) { e.scrollTop = e.scrollHeight; prima.current = e.scrollTop; } }, metti = (si) => { segue.current = si; setLontano(!si); };
   useLayoutEffect(() => {
     const e = sc.current, r = !c.inFondo && c.leggeva && e.querySelector(`[data-id="${c.leggeva}"]`);
@@ -78,10 +78,10 @@ export function Filo({ c }) {
   const risposta = m.findLast((x) => x.author === "ai" && !x.card && !x.work)?.id, lavoro = m.findLast((x) => x.work)?.id;
   const giornoDi = (i) => { const at = m[i].at; if (!at) return null; const g = iso(new Date(at)), b = m.slice(0, i).findLast((x) => x.at)?.at; return b && iso(new Date(b)) === g ? null : g === oggi() ? s("Oggi") : dataLunga(g); };
   const attivo = c.corre && !c.aspetta && !m.at(-1)?.pair && !c.scrive && (c.riprova || c.strumento === PROPONI || !m.at(-1)?.work?.steps.length);
-  const rimanda = () => { if (!corregge?.trim()) return; const x = corregge; setCorregge(null); c.rimanda(x); };
+  const corregge = c.corregge, correggi = (t) => c.correggi(t), rimanda = () => { if (corregge?.trim()) c.rimanda(corregge); };   // sta nella conversazione: cambiando sezione resta
   const riga = (x) => x.card ? html`<${SchedaConferma} c=${c} m=${x} />` : x.pair ? html`<${Pareri} c=${c} m=${x} />` : x.author === "line" ? html`<${Riga}>${x.text}<//>`
-    : x.author === "person" ? (x.id === mio && corregge !== null ? html`<${Correggi} x=${corregge} cambia=${setCorregge} manda=${rimanda} />`
-      : html`<div class="ia-mio"><div class="ia-bolla" role="group" aria-label=${s("Tu")}>${x.files?.map((a) => html`<${Allegato} key=${a.id} x=${a} />`)}${x.text && html`<p>${x.text}</p>`}</div>${x.id === mio && c.siRifa && x.text && html`<${Comando} icona="pencil" nome="Modifica il messaggio" fai=${() => setCorregge(x.text)} />`}</div>`)
+    : x.author === "person" ? (x.id === mio && corregge !== null ? html`<${Correggi} x=${corregge} cambia=${correggi} manda=${rimanda} />`
+      : html`<div class="ia-mio"><div class="ia-bolla" role="group" aria-label=${s("Tu")}>${x.files?.map((a) => html`<${Allegato} key=${a.id} x=${a} />`)}${x.text && html`<p>${x.text}</p>`}</div>${x.id === mio && c.siRifa && x.text && html`<${Comando} icona="pencil" nome="Modifica il messaggio" fai=${() => correggi(x.text)} />`}</div>`)
     : x.work ? x.work.steps.length > 0 && html`<${Lavoro} w=${x.work} flusso=${c.flusso} preso=${c.corre && x.id === lavoro && !c.scrive && !c.aspetta && !x.work.over} />`
     : (x.text || x.id === c.flusso.id) && html`<${Risposta} c=${c} m=${x} ultima=${x.id === risposta} />`;
   return html`<div class="ia-filo"><div class="ia-scorre" ref=${sc} onScroll=${scorre} tabindex="-1"><div class="ia-messaggi" ref=${dentro}>
@@ -110,7 +110,7 @@ function Correggi({ x, cambia, manda }) {
 export const invio = (e) => e.key === "Enter" && !e.shiftKey && !e.isComposing;
 export function cresce(e, righe) { if (!e) return; const c = getComputedStyle(e), h = parseFloat(c.lineHeight) * righe + parseFloat(c.paddingTop) + parseFloat(c.paddingBottom); e.style.height = "auto"; const x = e.scrollHeight; e.style.height = Math.min(x, h) + "px"; e.style.overflowY = x > h + 1 ? "auto" : "hidden"; }
 /** Pagina vuota: le domande pronte dicono da sole che cosa si può chiedere. */
-const Idee = ({ c }) => html`<div class="ia-idee"><h3>${s("Per cominciare")}</h3>${PAGINE[c.chat.page].idee.map((x) => html`<button type="button" class="premi" key=${x} onClick=${() => c.manda(s(x))}>${s(x)}</button>`)}
+const Idee = ({ c }) => html`<div class="ia-idee"><h3>${s("Per cominciare")}</h3>${PAGINE[c.chat.page].idee.map((x) => html`<button type="button" class="premi" key=${x} disabled=${c.prepara > 0} onClick=${() => c.manda(s(x))}>${s(x)}</button>`)}
   <p>${s("Ciò che legge per risponderti arriva al suo fornitore. Prima di scrivere ti mostra sempre che cosa cambia.")}</p></div>`;
 
 /** Come ci è arrivata: i passi e, dove si può, il riassunto del ragionamento. */
@@ -140,7 +140,7 @@ function SchedaConferma({ c, m }) {
   const k = m.card, d = useRef(), stato = useRef(k.state); useEffect(() => { if (stato.current === k.state) return; stato.current = k.state; anima(d.current, [{ opacity: 0.4 }, { opacity: 1 }], "content"); }, [k.state]);
   const via = k.rows.filter((r) => r.kind === "remove").length, tutte = via > 0 && via === k.rows.length, segni = k.rows.some((r) => r.kind);
   const titolo = ["waiting", "writing"].includes(k.state) ? (tutte ? (via === 1 ? s("Elimino questa voce?") : f("Elimino queste %lld voci?", via)) : s(k.rows.length === 1 ? "Confermi questa modifica?" : "Confermi queste modifiche?"))
-    : s({ done: "Fatto", declined: "Non scritto", editing: tutte ? "Non eliminato: dimmi quali togliere e quali tenere" : "Non scritto: dimmi che cosa cambiare", expired: "Non scritto: la richiesta è scaduta. Chiedilo di nuovo.", failed: "Non è riuscito", undone: "Annullato" }[k.state]);
+    : s({ done: "Fatto", declined: "Non scritto", editing: tutte ? "Non eliminato: dimmi quali togliere e quali tenere" : "Non scritto: dimmi che cosa cambiare", expired: "Non scritto: la richiesta è scaduta. Chiedilo di nuovo.", failed: "Non è riuscito", undone: "undo.done" }[k.state]);
   const programmi = () => nav.chiedi("scheda", k.program), apri = (r) => (k.program ? programmi() : nav.mostra(VISTE[r.page] ? r.page : CASA[r.area] ?? CASA.today));
   const vai = k.stale && k.rows[0] && html`<${Tasto} etichetta=${f("Apri %@", k.rows[0].title)} onClick=${() => apri(k.rows[0])}>Apri<//>`;
   return html`<section class="ia-scheda" role="group" aria-label=${titolo}><h3>${titolo}</h3>
@@ -154,7 +154,7 @@ function SchedaConferma({ c, m }) {
       ${k.canActivate && html`<label class="ia-attiva"><input type="checkbox" checked=${k.activate === true} onChange=${(e) => c.attiva(m.id, e.currentTarget.checked)} /><span><b>${s("Rendila la scheda attiva")}</b><small>${s("Quella di adesso resta fra le tue schede.")}</small></span></label>`}
       <div class="ia-scelte-scheda"><${Tasto} tipo="collega" title=${s("Non scrive niente")} onClick=${() => c.lascia()}>Lascia stare<//>${(!tutte || via > 1) && html`<${Tasto} title=${s("Non scrive niente e torna al messaggio")} onClick=${() => c.modifica()}>${tutte ? "Scegli quali" : "Modifica"}<//>`}<${Tasto} tipo="primario" title=${s("Scrive queste modifiche in WellCraft")} onClick=${() => c.conferma()}>Conferma<//></div>`
     : k.state === "writing" ? html`<div class="ia-attivita"><${Gira} /><span>${s("Scrivo…")}</span></div>`
-    : ["done", "failed"].includes(k.state) ? (vai || k.flip || k.program) && html`<div class="ia-scelte-scheda">${vai || html`${k.program && html`<${Tasto} onClick=${programmi}>Apri la scheda<//>`}${k.flip && html`<${Tasto} etichetta="Annulla queste modifiche" disabled=${c.corre} onClick=${() => c.annulla(m.id)}>Annulla<//>`}`}</div>`
+    : ["done", "failed"].includes(k.state) ? (vai || k.flip || k.program) && html`<div class="ia-scelte-scheda">${vai || html`${k.program && html`<${Tasto} onClick=${programmi}>Apri la scheda<//>`}${k.flip && html`<${Tasto} etichetta="Annulla queste modifiche" disabled=${c.corre} onClick=${() => c.annulla(m.id)}>undo.action<//>`}`}</div>`
     : k.state === "undone" && (vai || k.flip) && html`<div class="ia-scelte-scheda">${vai || html`<${Tasto} etichetta="Ripristina queste modifiche" disabled=${c.corre} onClick=${() => c.ripristina(m.id)}>Ripristina<//>`}</div>`}</div></section>`;
 }
 

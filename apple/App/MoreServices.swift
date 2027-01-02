@@ -123,6 +123,11 @@ enum MoreData {
         return try JSONSerialization.data(withJSONObject: obj, options: [.prettyPrinted, .sortedKeys])
     }
 
+    /// L'impronta di una copia già esportata.
+    static func fingerprint(_ core: CoreStore, _ data: Data) throws -> String {
+        try core.call("settings.sync.fingerprint", ["dump": try JSONSerialization.jsonObject(with: data)])["fingerprint"].str
+    }
+
     /// Dove stanno foto, documenti e copie dell'archivio aperto. `nil` con i dati di prova e con un archivio scelto a mano
     /// (`--db`): lì le cartelle sono di qualcun altro e non si leggono né si cancellano.
     static func filesRoot(_ core: CoreStore) -> URL? {
@@ -140,7 +145,15 @@ enum MoreData {
     static func ownedFiles(_ core: CoreStore) throws -> Set<String> { Set(try core.read("files.owned")["files"].array.map(\.str)) }
     static func attachmentCount(_ core: CoreStore) -> Int {
         guard let root = filesRoot(core), let own = try? ownedFiles(core), !own.isEmpty else { return 0 }
-        return DataFiles.attachments(in: root).filter { own.contains(DataFiles.path($0)) }.count
+        // Una cartella che non si legge conta: si esporta una cartella, e lì si dice che cosa manca.
+        let here = Set(DataFiles.attachments(in: root).map(DataFiles.path)), closed = DataFiles.closed(in: root)
+        return own.filter { p in here.contains(p) || closed.contains { p.hasPrefix($0 + "/") } }.count
+    }
+    /// Che cosa manca in un'esportazione, da dire alla persona. Vuoto se non manca niente.
+    static func lacking(_ missing: Set<String>, in dump: Data) -> String {
+        guard !missing.isEmpty else { return "" }
+        let names = DataFiles.named((try? JSONSerialization.jsonObject(with: dump)) as? [String: Any] ?? [:])
+        return String(localized: "Mancano questi file, che qui non ci sono o non si leggono: \(DataFiles.list(missing.map { names[$0] ?? $0 })).")
     }
 
     static func summarize(_ data: Data, core: CoreStore) throws -> MoreDumpSummary {
@@ -158,7 +171,9 @@ enum MoreData {
         var counts: [String: Int] = [:]
         for (name, rows) in tables { counts[tableArea[name] ?? (CraftStore.noHealth ? "other" : "settings"), default: 0] += (rows as? [Any])?.count ?? 0 }
         let order = ["training", "nutrition", "health", "today", "settings", "other"]
-        let areas = order.compactMap { k in counts[k].map { (k, $0) } }
+        // In coda le altre, se hanno righe: la somma dell'elenco è il totale.
+        let rest = counts.filter { !order.contains($0.key) && $0.value > 0 }.map { ($0.key, $0.value) }.sorted { $0.0 < $1.0 }
+        let areas = order.compactMap { k in counts[k].map { (k, $0) } } + rest
         return MoreDumpSummary(areas: areas, totalRows: counts.values.reduce(0, +), exportedAt: obj["exported_at"] as? String)
     }
 
@@ -175,7 +190,8 @@ enum MoreData {
         guard let data = try? exportAll(core) else { return nil }
         let dir = core.databaseURL.deletingLastPathComponent().appendingPathComponent("Copie", isDirectory: true)
         try? FileManager.default.createDirectory(at: dir, withIntermediateDirectories: true)
-        let url = dir.appendingPathComponent("\(label)-\(MoreFmt.stamp(Date()))-\(Int(Date().timeIntervalSince1970)).json")
+        // Due copie nello stesso secondo: la seconda non prende il posto della prima.
+        let url = dir.appendingPathComponent("\(label)-\(MoreFmt.stamp(Date()))-\(Int(Date().timeIntervalSince1970))-\(UUID().uuidString.prefix(8)).json")
         guard (try? data.write(to: url)) != nil else { return nil }
         DataFiles.protect(url)
         return url
@@ -194,17 +210,36 @@ enum MoreData {
             guard let url = safetyCopy(core, label: label), let copy = (try? Data(contentsOf: url)).flatMap({ try? JSONSerialization.jsonObject(with: $0) }) as? [String: Any] else {
                 throw CoreFailure(code: "no_copy", message: "La copia dei dati attuali non è riuscita: non è stato importato nulla.")
             }
-            do { try run(copy); OpenDrafts.forget(); return }
+            do { try run(copy); stopRecording(); OpenDrafts.forget(); return }
             catch let e as CoreFailure where e.code == "changed" && turn < 3 { try? FileManager.default.removeItem(at: url) }
         }
     }
 
-    static func importAll(_ core: CoreStore, data: Data) throws {
+    /// `folder`: la cartella esportata, con foto e documenti; nessuna, un solo .json. Restituisce i titoli dei file che non ci sono.
+    @discardableResult
+    static func importAll(_ core: CoreStore, data: Data, from folder: URL? = nil, root: URL? = nil) throws -> [String] {
         guard let obj = try? JSONSerialization.jsonObject(with: data) as? [String: Any] else {
             throw CoreFailure(code: "invalid_file", message: "Il file non si legge come JSON. Non è stato salvato nulla.")
         }
-        try replace(core, label: "prima-dell-importazione") { try core.run("system.replace_all", ["dump": obj, "copy": $0]) }
+        return try importAll(core, obj, from: folder, root: root)
+    }
+    /// Prima gli allegati, poi i dati: se i dati non si sostituiscono, gli allegati appena messi si tolgono. `root` lo passa solo il collaudo.
+    static func importAll(_ core: CoreStore, _ obj: [String: Any], from folder: URL?, root: URL? = nil) throws -> [String] {
+        var dump = obj, put: [URL] = [], missing: [String] = []
+        if let folder, let root = root ?? filesRoot(core) { (put, missing) = try DataFiles.bring(from: folder, to: root, dump: &dump, own: (try? core.call("system.export_all")).map { DataFiles.named($0.dict) } ?? [:]) }
+        do { try replace(core, label: "prima-dell-importazione") { try core.run("system.replace_all", ["dump": dump, "copy": $0]) } }
+        catch { DataFiles.takeBack(put); throw error }
         remind(core)
+        // Il solo .json non porta file: mancano quelli che i dati nominano e che qui non ci sono già.
+        if folder == nil, let root = root ?? filesRoot(core) {
+            let here = Set(DataFiles.attachments(in: root).map(DataFiles.path))
+            missing = DataFiles.named(dump).filter { !here.contains($0.key) }.map(\.value)
+        }
+        return missing
+    }
+    /// L'esito di un'importazione, con i file che nella cartella non c'erano o, da un solo .json, che qui non ci sono.
+    static func imported(_ missing: [String], folder: Bool = true) -> String {
+        L10n.s("Importazione completata.") + (missing.isEmpty ? "" : " " + (folder ? String(localized: "Nella cartella non c’erano questi file: \(DataFiles.list(missing)).") : String(localized: "Mancano questi file, che qui non ci sono o non si leggono: \(DataFiles.list(missing)).")))
     }
 
     static func loadDemo(_ core: CoreStore) throws {
@@ -212,12 +247,15 @@ enum MoreData {
         remind(core)
     }
 
-    /// La corsa e il recupero in corso si fermano: la posizione non si legge più, e il recupero non si riscrive nell'archivio svuotato.
+    /// La corsa, il recupero e il timer in corso si fermano: la posizione non si legge più, e niente di prima si riscrive nell'archivio svuotato o sostituito.
     private static func stopRecording() {
         #if os(iOS)
         RunGPS.shared.stop()
         #endif
-        TrainingRuntime.shared.skipRest()
+        let r = TrainingRuntime.shared
+        r.skipRest(); r.chosenDay = nil; r.runSession = nil; r.previousOrder = nil
+        DeskTimer.shared.forget()
+        TrainingLiveActivity.end() // la seduta di prima sulla schermata di blocco
     }
 
     #if DEBUG
@@ -242,13 +280,18 @@ enum MoreData {
         }
     }
 
-    static func resetAll(_ core: CoreStore) throws {
+    /// I dati sono tornati dalla copia sul server, al posto di quelli che c'erano: niente di prima resta in corso.
+    static func recovered(_ core: CoreStore) { stopRecording(); OpenDrafts.forget(); remind(core) }
+
+    /// `erased`: appena i dati non ci sono più, prima di riscrivere qualunque cosa.
+    static func resetAll(_ core: CoreStore, erased: () -> Void = {}) throws {
         SyncModel.shared.sendProofs()
         stopRecording()
         try core.run("system.reset_all")
+        erased()
         OpenDrafts.forget()
-        // Si resta dentro l'app: il primo avvio non riparte da solo.
-        try core.run("settings.set", ["key": "onboarding.done", "value": "true"])
+        // Si resta dentro l'app: il primo avvio non riparte da solo. I dati non ci sono già più: se non riesce, il resto si fa comunque.
+        _ = try? core.run("settings.set", ["key": "onboarding.done", "value": "true"])
         remind(core)
     }
 
@@ -257,44 +300,138 @@ enum MoreData {
     /// `everywhere`: la richiesta di cancellare viaggia agli altri dispositivi e al server, e il collegamento resta.
     /// Altrimenti si cancella solo qui e, se c'era, il collegamento si toglie: così i dati non tornano dagli altri.
     static func wipeEverything(_ core: CoreStore, everywhere: Bool = false) throws {
-        let sync = SyncModel.shared
+        let sync = SyncModel.shared, root = filesRoot(core)
         sync.reload()
         let (relay, token) = (sync.link["relay"].str, SyncKeychain.get("token"))
+        var off = true
+        var mark = startWipe(core, everywhere ? .everywhere : .here, root: root)
         if everywhere {
             sync.sendProofs()
             stopRecording()
-            try core.run("system.erase_everywhere")
+            do { try core.run("system.erase_everywhere") } catch { dropWipe(core, mark, root: root); throw error }
+            step(&mark, .erased, root: root)
             OpenDrafts.forget()
-            try core.run("settings.set", ["key": "onboarding.done", "value": "true"])
+            _ = try? core.run("settings.set", ["key": "onboarding.done", "value": "true"])
             remind(core)
         } else {
-            try resetAll(core)
-            if sync.state != "unlinked" { sync.unlink(); sync.message = nil }
+            sync.stopFollowing()
+            do { try resetAll(core) { step(&mark, .erased, root: root) } } catch { dropWipe(core, mark, root: root); sync.follow(restart: true); throw error }
+            if sync.state != "unlinked" { off = sync.unlink(anyway: true); if off { sync.message = nil } }
         }
-        sync.wipeCopy(relay: relay, token: token)
-        try wipeFiles(core)
+        sync.wipeCopy(relay: relay, token: token, say: true)
+        step(&mark, .files, root: root)
+        try wipeFiles(core, root: root)
+        if !off { throw CoreFailure(code: "unlink", message: L10n.s("I dati sono cancellati, ma questo dispositivo risulta ancora collegato agli altri. La sincronizzazione è ferma: apri le sue impostazioni e scollegalo.")) }
     }
 
     /// Un altro dispositivo ha chiesto di cancellare tutto e il nucleo l'ha fatto: qui vanno via anche foto, documenti e copie.
     /// `root` lo passa solo il collaudo: con un archivio di prova `filesRoot` è vuoto e non si tocca nessun file.
     static func erasedElsewhere(_ core: CoreStore, root: URL? = nil) {
+        let root = root ?? filesRoot(core)
+        SyncModel.shared.reload()
+        erasedElsewhere(core, startWipe(core, .asked, step: .erased, root: root), root: root)
+    }
+
+    /// La persona ha detto sì alla richiesta di un altro dispositivo.
+    static func eraseAsked(_ core: CoreStore) {
+        let root = filesRoot(core)
+        SyncModel.shared.reload()
+        // Il segno solo se la richiesta aspetta davvero: altrimenti all'avvio dopo sembrerebbe già eseguita.
+        let waiting = (try? core.call("sync.erase.asked"))?["asked"].bool == true
+        var mark = waiting ? startWipe(core, .asked, root: root) : nil
+        guard let r = core.perform("sync.erase.confirm") else { return dropWipe(core, mark, root: root) }
+        guard r["erased"].bool else { if mark != nil, let root { DataFiles.endWipe(in: root) }; return }
+        step(&mark, .erased, root: root)
+        erasedElsewhere(core, mark, root: root)
+    }
+
+    private static func erasedElsewhere(_ core: CoreStore, _ mark: DataFiles.Wipe?, root: URL?) {
+        var mark = mark
         stopRecording()
         _ = try? core.run("settings.set", ["key": "onboarding.done", "value": "true"])
         OpenDrafts.forget()
-        do { try wipeFiles(core, root: root) } catch let e as CoreFailure { core.failure = e } catch {}
+        // Con la scelta è andata via anche quella sulla copia per il recupero: dopo, il nucleo non la toglierebbe più dal server.
+        let sync = SyncModel.shared
+        sync.wipeCopy(relay: sync.link["relay"].str, token: SyncKeychain.get("token"), say: true)
+        step(&mark, .files, root: root)
+        do { try wipeFiles(core, root: root, asked: true) } catch let e as CoreFailure { core.failure = e } catch {}
         remind(core)
     }
 
-    private static func wipeFiles(_ core: CoreStore, root: URL? = nil) throws {
+    // Il segno della cancellazione (`DataFiles.Wipe`). Dopo una chiusura, che i dati non ci siano più lo dice l'archivio:
+    // `onboarding.done` va via con ogni cancellazione decisa qui, e una richiesta di altri non aspetta più risposta.
+
+    private static func startWipe(_ core: CoreStore, _ how: DataFiles.Wipe.How, step: DataFiles.Wipe.Step = .begun, root: URL?) -> DataFiles.Wipe? {
+        guard let root else { return nil }
+        if how != .asked, (try? core.run("settings.set", ["key": "onboarding.done", "value": "true"])) == nil { return nil }
+        return DataFiles.startWipe(how, step: step, relay: SyncModel.shared.link["relay"].str, in: root)
+    }
+
+    private static func step(_ mark: inout DataFiles.Wipe?, _ to: DataFiles.Wipe.Step, root: URL?) {
+        guard mark != nil, let root else { return }
+        mark?.step = to
+        if let m = mark { DataFiles.saveWipe(m, in: root) }
+    }
+
+    /// `nil` se l'archivio non risponde.
+    private static func erased(_ core: CoreStore, _ mark: DataFiles.Wipe) -> Bool? {
+        if mark.how == .asked { return (try? core.call("sync.erase.asked")).map { !$0["asked"].bool } }
+        return (try? core.call("settings.get", ["key": "onboarding.done"])).map { $0["value"].string == nil }
+    }
+
+    /// La cancellazione non è riuscita. Se però i dati sono già andati via il segno resta: il resto si fa al prossimo avvio.
+    private static func dropWipe(_ core: CoreStore, _ mark: DataFiles.Wipe?, root: URL?) {
+        guard let mark, let root, erased(core, mark) == false else { return }
+        DataFiles.endWipe(in: root)
+    }
+
+    /// All'avvio, prima di tutto il resto: finisce una cancellazione interrotta. Se i dati ci sono ancora non tocca niente.
+    /// `root` lo passa solo il collaudo.
+    static func finishWipe(_ core: CoreStore, root: URL? = nil) {
+        guard let root = root ?? filesRoot(core), let found = DataFiles.pendingWipe(in: root) else { return }
+        var mark: DataFiles.Wipe? = found
+        if found.step == .begun {
+            guard let gone = erased(core, found) else { return }
+            guard gone else { return DataFiles.endWipe(in: root) }
+            step(&mark, .erased, root: root)
+        }
+        // Una volta sola: dopo, la persona può essersi ricollegata.
+        if found.step != .files {
+            let sync = SyncModel.shared
+            sync.reload()
+            let token = SyncKeychain.get("token")
+            stopRecording()
+            _ = try? core.run("settings.set", ["key": "onboarding.done", "value": "true"])
+            OpenDrafts.forget()
+            DeskShared.shared.wiped()
+            if found.how == .here, sync.state != "unlinked", sync.unlink(anyway: true) { sync.message = nil }
+            sync.wipeCopy(relay: found.relay, token: token, say: true)
+            step(&mark, .files, root: root)
+            remind(core)
+        }
+        #if os(macOS)
+        Assistant.shared.wipe(only: Set(DataFiles.remaining(found, in: root)))
+        #endif
+        var keep: Set<String> = []
+        if found.how == .asked { guard let k = try? ownedFiles(core) else { return }; keep = k }
+        let left = DataFiles.finishWipe(found, in: root, keep: keep)
+        if left.isEmpty { DataFiles.endWipe(in: root) } else { core.failure = filesLeft(left) }
+    }
+
+    private static func filesLeft(_ left: [String]) -> CoreFailure {
+        CoreFailure(code: "files", message: String(localized: "I dati sono cancellati, ma non riesco a togliere: \(left.joined(separator: ", ")). Riprova."))
+    }
+
+    /// `asked`: la richiesta è di un altro dispositivo. Ciò che è stato scritto dopo resta, con i suoi file; se non si sa quali sono si riprova all'avvio.
+    private static func wipeFiles(_ core: CoreStore, root: URL?, asked: Bool = false) throws {
         DeskShared.shared.wiped()
         #if os(macOS)
         Assistant.shared.wipe() // le conversazioni stanno in file accanto all'archivio
         #endif
-        guard let root = root ?? filesRoot(core) else { return }
-        let left = DataFiles.wipe(in: root)
-        if !left.isEmpty {
-            throw CoreFailure(code: "files", message: String(localized: "I dati sono cancellati, ma non riesco a togliere: \(left.joined(separator: ", ")). Riprova."))
-        }
+        guard let root else { return }
+        let left = DataFiles.wipe(in: root, keep: asked ? try ownedFiles(core) : [])
+        if !left.isEmpty { throw filesLeft(left) }
+        DataFiles.endWipe(in: root)
     }
 }
 
@@ -322,14 +459,17 @@ struct MoreReminder: Identifiable, Hashable {
     /// Sottotitolo come nel design; `nextAppointment` è «starts_at» della prossima visita, se c'è.
     func subtitle(nextAppointment: String?) -> String {
         switch kind {
-        case "training": return body.isEmpty ? String(localized: "\(daysText) alle \(time)") : body
+        case "training": return body.isEmpty ? String(localized: "\(daysText) alle \(time)") : L10n.s(body)
         case "nutrition": return weekdays.isEmpty || weekdays.count == 7 ? String(localized: "Ogni giorno alle \(time)") : String(localized: "\(daysText) alle \(time)")
         case "appointment":
             let lead = leadDays == 1 ? L10n.s("Il giorno prima") : String(localized: "\(leadDays) giorni prima")
-            guard let n = nextAppointment, let d = Self.parse(n), let f = Calendar.current.date(byAdding: .day, value: -leadDays, to: d) else { return String(localized: "\(L10n.s(lead)) di ogni appuntamento") }
+            guard let n = nextAppointment, let d = Self.parse(n), var f = Calendar.current.date(byAdding: .day, value: -leadDays, to: d) else { return String(localized: "\(L10n.s(lead)) di ogni appuntamento") }
+            // Con un'ora sua suona a quella, non all'ora della visita: la stessa regola di `visitDate`.
+            let t = time.split(separator: ":").compactMap { Int($0) }
+            if t.count == 2 { f = Calendar.current.date(bySettingHour: t[0], minute: t[1], second: 0, of: f) ?? f }
             let df = DateFormatter(); df.locale = L10n.locale; df.dateFormat = "d MMM, HH:mm"
             return "\(lead): \(df.string(from: f).replacingOccurrences(of: ".", with: ""))"
-        case "backup": return "Una volta al mese"
+        case "backup": return L10n.s("Una volta al mese")
         default: return body.isEmpty ? String(localized: "\(daysText) alle \(time)") : String(localized: "\(L10n.s(body)) · \(daysText) alle \(time)")
         }
     }
@@ -355,6 +495,44 @@ final class NotificationPresenter: NSObject, UNUserNotificationCenterDelegate {
 }
 
 enum NotificationAccess { case undetermined, allowed, denied }
+
+/// Le parole delle notifiche: il titolo dice che cosa succede, il testo aggiunge qualcosa e non lo ripete mai.
+enum NoticeText {
+    /// I titoli che WellCraft dà da sé, nelle due lingue: senza un testo della persona, qui valgono le parole nuove.
+    private static let starting = ["training": ["Allenamento", "Training"], "nutrition": ["Pasti", "Meals"]]
+
+    /// Un promemoria. Ciò che ha scritto la persona resta suo; se manca il testo c'è solo il titolo. Il Diario non dice mai che cos'è.
+    static func reminder(kind: String, title: String, body: String) -> (title: String, body: String) {
+        if kind.hasPrefix("mind_") { return (L10n.s("Un momento per te"), L10n.s("Prenditi qualche minuto, quando vuoi.")) }
+        let said = body.trimmingCharacters(in: CharacterSet(charactersIn: "«»"))
+        guard said.isEmpty, starting[kind]?.contains(title) == true else { return (L10n.s(title), said == title ? "" : L10n.s(said)) }
+        return kind == "training" ? (L10n.s("È ora di allenarsi"), L10n.s("Apri WellCraft e scegli da dove partire.")) : (L10n.s("Che cosa hai mangiato?"), L10n.s("Segnalo adesso, finché te lo ricordi."))
+    }
+    /// «alle 20:00», ma «all’1:00».
+    static func at(_ time: String) -> String { L10n.isItalian && time.hasPrefix("01:") ? "all’\(time.dropFirst())" : String(localized: "alle \(time)") }
+    static var backup: (title: String, body: String) { (L10n.s("Fai una copia dei tuoi dati"), L10n.s("Impostazioni › Importa ed esporta.")) }
+    static var encourage: [(title: String, body: String)] {
+        [(L10n.s("Anche poco conta"), L10n.s("Una seduta breve conta più di nessuna seduta.")), (L10n.s("Oggi basta poco"), L10n.s("Scegli una cosa piccola e comincia da lì."))]
+    }
+    /// Una visita. I giorni si contano da quando l'avviso suona davvero: il silenzio può averlo spostato.
+    static func visit(_ name: String, place: String, start: Date, time: String, fires: Date) -> (title: String, body: String) {
+        let cal = Calendar.current, days = cal.dateComponents([.day], from: cal.startOfDay(for: fires), to: cal.startOfDay(for: start)).day ?? 0
+        let when = days <= 0 ? L10n.s("Oggi") : days == 1 ? L10n.s("Domani") : String(localized: "Tra \(days) giorni")
+        return ("\(when) \(at(time))", place.isEmpty ? name : "\(name) · \(place)")
+    }
+    /// Il timer passa a un'altra fase.
+    static func phase(_ label: String, round: Int, of rounds: Int) -> (title: String, body: String) {
+        (label.isEmpty ? L10n.s("Avanti") : String(localized: "Adesso: \(L10n.s(label))"), rounds > 1 ? String(localized: "Giro \(round) di \(rounds)") : "")
+    }
+    static var timerEnd: (title: String, body: String) { (L10n.s("Timer finito"), L10n.s("Apri WellCraft per salvarlo.")) }
+    /// `side`: la posizione è la stessa, cambia il lato.
+    static func stretch(_ name: String, side: Bool = false) -> (title: String, body: String) { (side ? L10n.s("Cambia lato") : L10n.s("Cambia posizione"), name.isEmpty ? "" : String(localized: "Adesso: \(L10n.s(name))")) }
+    static var stretchEnd: (title: String, body: String) { (L10n.s("Stretching finito"), L10n.s("Apri WellCraft per salvarlo.")) }
+    /// La finestra dei pasti si apre, o si chiude: il testo dice l'ora dell'altro momento.
+    static func fast(opens: Bool, other: String) -> (title: String, body: String) {
+        opens ? (L10n.s("La finestra dei pasti è aperta"), String(localized: "Si chiude \(at(other)).")) : (L10n.s("La finestra dei pasti si chiude"), String(localized: "Riapre \(at(other))."))
+    }
+}
 
 @MainActor
 enum MoreReminders {
@@ -388,8 +566,13 @@ enum MoreReminders {
 
     /// Ripianifica tutte le notifiche dall'archivio (si può chiamare quante volte si vuole).
     static func resync(_ core: CoreStore) {
-        task?.cancel()
-        task = Task { await reschedule(core) }
+        task = after(task) { await reschedule(core) }
+    }
+
+    /// Un giro alla volta: quello di prima si ferma, e il nuovo comincia quando è finito. Insieme si toglierebbero gli avvisi a vicenda.
+    static func after(_ old: Task<Void, Never>?, _ work: @escaping @MainActor () async -> Void) -> Task<Void, Never> {
+        old?.cancel()
+        return Task { await old?.value; if !Task.isCancelled { await work() } }
     }
 
     /// Come `resync`, e aspetta che sia fatto.
@@ -401,56 +584,115 @@ enum MoreReminders {
     static func reschedule(_ core: CoreStore) async {
         let center = UNUserNotificationCenter.current()
         center.delegate = NotificationPresenter.shared
+        let allowed = await access() == .allowed
+        guard !Task.isCancelled else { return }
+        // Si legge tutto prima di togliere gli avvisi di prima: una lettura non riuscita non vuol dire «niente da ricordare».
+        guard let here = try? rings({ try core.read($0, $1) }),
+              let requests = try? allowed ? plan({ try core.read($0, $1) }, now: Date(), fires: { JournalReminders.fires($0, core, rings: here) }) : [] else { return }
         let pending = await center.pendingNotificationRequests().map(\.identifier).filter { $0.hasPrefix(prefix) }
+        guard !Task.isCancelled else { return }
         center.removePendingNotificationRequests(withIdentifiers: pending)
         scheduled = 0
-        guard await access() == .allowed, !Task.isCancelled else { return }
-        let prefs = core.prefs
-        guard prefs.bool("reminders.enabled", true) else { return }
+        guard !Task.isCancelled else { return }
+        scheduled = await deliver(requests) { try await center.add($0) }
+    }
+
+    /// Consegna gli avvisi: un rifiuto non ferma gli altri, e i rifiutati si riprovano una volta. Restituisce quanti ne ha accettati il sistema.
+    @discardableResult
+    static func deliver(_ requests: [UNNotificationRequest], pause: UInt64 = 1_000_000_000, add: (UNNotificationRequest) async throws -> Void) async -> Int {
+        var left = requests, done = 0
+        for turn in 0..<2 where !left.isEmpty {
+            if turn > 0 { try? await Task.sleep(nanoseconds: pause) }
+            if Task.isCancelled { break }
+            var refused: [UNNotificationRequest] = []
+            for r in left where !Task.isCancelled { do { try await add(r); done += 1 } catch { refused.append(r) } }
+            left = refused
+        }
+        return done
+    }
+
+    /// Se su questo dispositivo suonano i promemoria che non sono del Diario. Sul telefono sempre; su un computer solo quando non c'è un
+    /// telefono collegato, che li dà lui: lo decide il nucleo, per tutti i computer. Lancia se l'archivio non risponde.
+    static func rings(_ read: (String, [String: Any]) throws -> J) throws -> Bool {
+        #if os(macOS)
+        return try read("settings.reminders.on_computer", [:])["rings"].bool
+        #else
+        return true
+        #endif
+    }
+
+    /// Ciò che deve suonare. Lancia se l'archivio non risponde.
+    static func plan(_ read: (String, [String: Any]) throws -> J, now: Date, fires: (MoreReminder) -> Bool) throws -> [UNNotificationRequest] {
+        let prefs = MorePrefs(raw: try read("settings.all", [:]))
+        guard prefs.bool("reminders.enabled", true) else { return [] }
         let quietFrom = prefs.str("reminders.quiet_from", "22:00"), quietTo = prefs.str("reminders.quiet_to", "08:00")
-        let reminders = core.get("settings.reminders.list").array.map(MoreReminder.init).filter { !(CraftStore.noHealth && $0.kind == "appointment") && JournalReminders.fires($0, core) }
+        let reminders = try read("settings.reminders.list", [:]).array.map(MoreReminder.init).filter { !(CraftStore.noHealth && $0.kind == "appointment") && fires($0) }
         var requests: [UNNotificationRequest] = []
 
-        func make(_ id: String, _ title: String, _ body: String, _ comps: DateComponents, repeats: Bool) -> UNNotificationRequest {
-            let c = UNMutableNotificationContent(); c.title = L10n.s(title); c.body = L10n.s(body); c.sound = .default
+        func make(_ id: String, _ text: (title: String, body: String), _ comps: DateComponents, repeats: Bool) -> UNNotificationRequest {
+            let c = UNMutableNotificationContent(); c.title = text.title; c.body = text.body; c.sound = .default
             return UNNotificationRequest(identifier: prefix + id, content: c, trigger: UNCalendarNotificationTrigger(dateMatching: comps, repeats: repeats))
         }
         for r in reminders where r.enabled {
-            let (h, m) = shiftOutOfQuiet(r.time, from: quietFrom, to: quietTo)
+            let (h, m) = shiftOutOfQuiet(r.time, from: quietFrom, to: quietTo), late = lateDays(r.time, h, m)
             switch r.kind {
             case "appointment":
-                let appts = core.get("health.appointments.list", ["when": "future"]).array
+                let appts = try read("health.appointments.list", ["when": "future"]).array
                 for a in appts.prefix(20) {
-                    guard let start = MoreReminder.parse(a["starts_at"].str), let fire = Calendar.current.date(byAdding: .day, value: -r.leadDays, to: start), fire > Date() else { continue }
-                    var c = Calendar.current.dateComponents([.year, .month, .day, .hour, .minute], from: fire)
-                    if !r.time.isEmpty { (c.hour, c.minute) = shiftOutOfQuiet(r.time, from: quietFrom, to: quietTo) }
-                    else if let hh = c.hour, let mm = c.minute { (c.hour, c.minute) = shiftOutOfQuiet(String(format: "%02d:%02d", hh, mm), from: quietFrom, to: quietTo) }
-                    let when = r.leadDays == 1 ? L10n.s("Domani") : String(localized: "Tra \(r.leadDays) giorni")
-                    requests.append(make("appt.\(a["id"].int ?? 0).\(r.id)", "\(when): \(a["title"].str)", "\(Fmt.date(a["starts_at"].str, .weekday)), \(Fmt.time(a["starts_at"].str))", c, repeats: false))
+                    guard let start = MoreReminder.parse(a["starts_at"].str), let at = visitDate(r, start: start, now: now, from: quietFrom, to: quietTo) else { continue }
+                    let cal = Calendar.current, c = cal.dateComponents([.year, .month, .day, .hour, .minute], from: at)
+                    requests.append(make("appt.\(a["id"].int ?? 0).\(r.id)", NoticeText.visit(a["title"].str, place: a["place"].str, start: start, time: Fmt.time(a["starts_at"].str), fires: at), c, repeats: false))
                 }
             case "backup":
-                var c = DateComponents(); c.day = 1; c.hour = h; c.minute = m
-                requests.append(make("backup.\(r.id)", "Copia dei dati", "Esporta una copia: Impostazioni › Importa ed esporta.", c, repeats: true))
+                var c = DateComponents(); c.day = 1 + late; c.hour = h; c.minute = m
+                requests.append(make("backup.\(r.id)", NoticeText.backup, c, repeats: true))
             default:
-                let body = r.body.isEmpty ? r.title : r.body.trimmingCharacters(in: CharacterSet(charactersIn: "«»"))
-                let days = r.weekdays.isEmpty ? [nil] : r.weekdays.map { Optional($0 % 7 + 1) }
+                let text = NoticeText.reminder(kind: r.kind, title: r.title, body: r.body)
+                let days = r.weekdays.isEmpty ? [nil] : r.weekdays.map { Optional(($0 + late) % 7 + 1) }
                 for d in days {
                     var c = DateComponents(); c.hour = h; c.minute = m; c.weekday = d
-                    requests.append(make("r.\(r.id).\(d ?? 0)", r.title, body, c, repeats: true))
+                    requests.append(make("r.\(r.id).\(d ?? 0)", text, c, repeats: true))
                 }
             }
         }
         if prefs.bool("reminders.encourage") {
             // Al massimo due a settimana: martedì e sabato, fuori dalle ore di silenzio.
-            let lines = ["Una seduta breve conta più di nessuna seduta.", "Hai costruito una buona abitudine: oggi basta poco per tenerla."]
             for (i, wd) in [3, 7].enumerated() {
                 let (h, m) = shiftOutOfQuiet("18:00", from: quietFrom, to: quietTo)
-                var c = DateComponents(); c.hour = h; c.minute = m; c.weekday = wd
-                requests.append(make("enc.\(i)", "WellCraft", lines[i], c, repeats: true))
+                var c = DateComponents(); c.hour = h; c.minute = m; c.weekday = (wd - 1 + lateDays("18:00", h, m)) % 7 + 1
+                requests.append(make("enc.\(i)", NoticeText.encourage[i], c, repeats: true))
             }
         }
-        for r in requests { try? await center.add(r) }
-        scheduled = requests.count
+        return requests
+    }
+
+    /// Quando suona il promemoria di una visita; nessuna data se è già passata.
+    static func visitDate(_ r: MoreReminder, start: Date, now: Date, from: String, to: String) -> Date? {
+        let cal = Calendar.current, t = r.time.split(separator: ":").compactMap { Int($0) }
+        guard var fire = cal.date(byAdding: .day, value: -r.leadDays, to: start) else { return nil }
+        if t.count == 2 { fire = cal.date(bySettingHour: t[0], minute: t[1], second: 0, of: fire) ?? fire }
+        let at = outOfQuiet(fire, limit: start, now: now, from: from, to: to)
+        return at > now ? at : nil
+    }
+
+    /// Un avviso che cade nelle ore di silenzio arriva quando finiscono. Se a quel punto mancasse meno di mezz'ora, arriva un minuto
+    /// prima che comincino; se quel momento è già passato, meglio tardi che mai.
+    static func outOfQuiet(_ at: Date, limit: Date, now: Date, from: String, to: String) -> Date {
+        let cal = Calendar.current, c = cal.dateComponents([.hour, .minute], from: at)
+        let (h, m) = shiftOutOfQuiet(String(format: "%02d:%02d", c.hour ?? 0, c.minute ?? 0), from: from, to: to)
+        guard h != c.hour || m != c.minute, let end = cal.nextDate(after: at, matching: DateComponents(hour: h, minute: m), matchingPolicy: .nextTime) else { return at }
+        if end <= limit.addingTimeInterval(-1800) { return end }
+        let p = from.split(separator: ":").compactMap { Int($0) }
+        guard p.count == 2, let begin = cal.nextDate(after: at.addingTimeInterval(1), matching: DateComponents(hour: p[0], minute: p[1]), matchingPolicy: .nextTime, direction: .backward) else { return end }
+        let early = begin.addingTimeInterval(-60)
+        return early > now || end >= limit ? early : end
+    }
+
+    /// Quanti giorni dopo suona un'ora spostata dal silenzio: chiesto lunedì alle 23, arriva martedì alle 8.
+    nonisolated static func lateDays(_ time: String, _ h: Int?, _ m: Int?) -> Int {
+        let t = time.split(separator: ":").compactMap { Int($0) }
+        guard t.count == 2, let h, let m else { return 0 }
+        return h * 60 + m < t[0] * 60 + t[1] ? 1 : 0
     }
 
     /// Se l'ora cade nelle ore di silenzio, la notifica slitta alla fine.

@@ -196,10 +196,10 @@ prossima() {
 # Nucleo, server MCP, casella e finestra vera. Al primo errore ci si ferma: niente etichetta, niente rilascio.
 prove() {
   local d="${DERIVATI_PROVE:-$PWD/build/DerivedDataProve}"
-  echo "Prove del nucleo e del server MCP…";  cargo test --locked --manifest-path core/Cargo.toml -- --skip search_stays_under_20_ms || errore "prove del nucleo non superate: niente rilascio."
+  echo "Prove del nucleo e del server MCP…";  cargo test --release --locked --manifest-path core/Cargo.toml -- --skip search_stays_under_20_ms || errore "prove del nucleo non superate: niente rilascio."
   # Misura un tempo: insieme alle altre 500 prove misurerebbe loro. Da sola, con lo stesso limite.
-  echo "Velocità della ricerca…";             cargo test --locked --manifest-path core/Cargo.toml --lib search_stays_under_20_ms || errore "ricerca degli alimenti troppo lenta: niente rilascio."
-  echo "Prove della casella…";                cargo test --locked --manifest-path relay/Cargo.toml || errore "prove della casella non superate: niente rilascio."
+  echo "Velocità della ricerca…";             cargo test --release --locked --manifest-path core/Cargo.toml --lib search_stays_under_20_ms || errore "ricerca degli alimenti troppo lenta: niente rilascio."
+  echo "Prove della casella…";                cargo test --release --locked --manifest-path relay/Cargo.toml || errore "prove della casella non superate: niente rilascio."
   echo "Collaudo della Desk…";                scripts/build-mac-native.sh --derived "$d" || errore "la Desk non compila: niente rilascio."
   scripts/prova-desk.sh "$d/Build/Products/Debug/WellCraft Desk.app" || errore "collaudo della Desk non superato: niente rilascio."
 }

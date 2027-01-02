@@ -1,7 +1,7 @@
 // Tutti gli esercizi fatti dalla persona (MacExercisesView, in mac/App/MacExercises.swift): l'elenco e, accanto, l'esercizio scelto.
 import { html, useState } from "../terze/preact-htm.js";
 import { get } from "../nucleo.js";
-import { s, f } from "../lingua.js";
+import { s, f, specie } from "../lingua.js";
 import { kg, n, quanti, durata } from "../formati.js";
 import { nav, ritorno, useRichiesta } from "../nav.js";
 import { Apribile, Menu, Segmenti } from "../componenti.js";
@@ -19,7 +19,7 @@ export function TuttiGliEsercizi() {
   const [q, setQ] = useState(""), [muscolo, setMuscolo] = useState(""), [ordine, setOrdine] = useState("sessions"), [giorni, setGiorni] = useState(0), [misura, setMisura] = useState("load_kg"), [scelto, setScelto] = useState(ultimo);
   const scegli = (id) => { ultimo = id; setScelto(id); };
   useRichiesta({ esercizio: scegli });
-  const dati = get("training.exercises.mine", daGiorni(giorni)), tutti = dati ?? [], muscoli = [...new Set(tutti.map((e) => e.muscle).filter(Boolean))].sort((a, b) => s(a).localeCompare(s(b)));
+  const dati = get("training.exercises.mine", daGiorni(giorni)), tutti = dati ?? [], muscoli = [...new Set(tutti.map((e) => e.muscle).filter(Boolean))].sort((a, b) => specie(a).localeCompare(specie(b)));
   const lista = tutti.filter((e) => (!muscolo || e.muscle === muscolo) && (!q || trova(nomeEsercizio(e), q)));
   if (ordine === "date") lista.sort((a, b) => (b.last?.date ?? "").localeCompare(a.last?.date ?? "")); else if (ordine === "name") lista.sort((a, b) => nomeEsercizio(a).localeCompare(nomeEsercizio(b), undefined, { numeric: true }));
   const ora = lista.find((e) => e.id === scelto) ?? lista[0];
@@ -37,7 +37,7 @@ function Dettaglio({ e, misura, setMisura }) {
   const massimo = (l, v) => l.reduce((a, b) => (a === null || v(b) >= v(a) ? b : a), null);
   const vere = punti.filter((p) => !p.imported), dichiarato = massimo(punti.filter((p) => p.imported && p.load_kg != null), (p) => p.load_kg), cima = massimo(vere, (p) => (carico ? p.e1rm : p.reps) ?? 0);
   return html`<div class="dettaglio-esercizio"><${Apribile} sotto aperto=${peso} titolo="Aggiorna il peso in scheda" chiudi=${() => setPeso(null)} pannello=${(x) => html`<${FoglioPeso} esercizio=${x} chiudi=${() => setPeso(null)} />`}>
-      <header><div><h2 class="grande">${nomeEsercizio(e)}</h2><small>${[s(e.muscle ?? ""), e.equipment && attrezzo(e.equipment), volte(e)].filter(Boolean).join(" · ")}</small></div><${TastoPeso} tipo="normale" id=${e.id} fai=${setPeso} /></header><//>
+      <header><div><h2 class="grande">${nomeEsercizio(e)}</h2><small>${[specie(e.muscle ?? ""), e.equipment && attrezzo(e.equipment), volte(e)].filter(Boolean).join(" · ")}</small></div><${TastoPeso} tipo="normale" id=${e.id} fai=${setPeso} /></header><//>
     <section class="pannello"><div class="misura-esercizio">${scelte.length > 1 ? html`<${Segmenti} nome="Misura" voci=${scelte.map((x) => [x[0], x[1]])} scelta=${m[0]} cambia=${setMisura} />` : html`<b>${s("Ripetizioni")}</b>`}
       <div class="grafico-alto"><${GraficoEsercizio} e=${e} m=${m} alto=${240} /></div>${m[0] === "e1rm" && html`<small>${s("È una stima dalla serie migliore di ogni seduta, non un carico provato.")}</small>`}</div></section>
     ${cima && html`<section class="pannello righe-testo"><h3>${s("La serie migliore")}</h3><p class="cifre">${migliore(cima)} · ${data(cima.date)}</p>${cima.e1rm != null && html`<small class="cifre">${f("Massimale stimato: %@ kg", n(cima.e1rm, 1))}</small>`}</section>`}

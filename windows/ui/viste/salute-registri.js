@@ -2,7 +2,8 @@
 // Si mostra ciò che la persona ha scritto: nessun controllo su dosi o interazioni, nessun intervallo di riferimento.
 import { html, useRef, useState } from "../terze/preact-htm.js";
 import { get, scrivi, impostazione, accesa, attende } from "../nucleo.js";
-import { s, f } from "../lingua.js";
+import { s, f, italiano, specie } from "../lingua.js";
+import { avvisi } from "../avvisi.js";
 import { dataAnno, dataCorta, oggi, adesso, ora, n, numero, scritto, sposta, formatta, maiuscola, dueCifre } from "../formati.js";
 import { Data, Gettone, Icona, Interruttore, Menu, Riquadro, Segmenti, Tasto, Testo, useBozza, Attesa, Guasto } from "../componenti.js";
 import { Presenza, useTrapasso } from "../movimento.js";
@@ -70,6 +71,8 @@ export function StoricoDosi({ id, chiudi }) {
 
 // ── Modulo di un farmaco
 export function ModuloFarmaco({ id, chiudi }) { const m = id ? get("health.medicines.get", { id, today: oggi() }) : {}; return attende(m) ? html`<${Attesa} />` : html`<${FarmacoPieno} m=${id ? m : null} chiudi=${chiudi} />`; }
+/** Il titolo dell'avviso, con le parole di `dose_title` in ponte/src/avvisi.rs. */
+const titoloDose = (t) => f("Promemoria %@", !italiano ? t : t.startsWith("01:") ? "dell’" + t.slice(1) : "delle " + t);
 let conta = 0; const conChiave = (x) => ({ k: ++conta, ...x });
 function FarmacoPieno({ m, chiudi }) {
   const [x, set] = useState(() => ({ tipo: m?.kind ?? "medicine", nome: m?.name ?? "", dose: m?.dose ?? "", unita: m?.unit ?? "", quando: m?.taken ?? "", altri: (m?.other_days ?? []).flatMap((o) => (o.days ?? []).map((g) => conChiave({ g, dose: o.dose ?? "", quando: o.taken ?? "" }))), haInizio: !!m?.starts, inizio: m?.starts ?? oggi(), haFine: !!m?.ends, fine: m?.ends ?? oggi(), medico: m?.prescriber ?? "", stato: m?.status ?? "current", nota: m?.note ?? "", orari: (m?.remind_times ?? []).map((t) => conChiave({ t })), giorni: m?.remind_days ?? [], avvisa: !!m?.remind, nomeSu: !!m?.remind_name, dove: m?.remind_on || "both" })), y = (q) => set((o) => ({ ...o, ...q }));
@@ -77,7 +80,7 @@ function FarmacoPieno({ m, chiudi }) {
   const inCorso = x.stato === "current" && (!x.haFine || x.fine >= oggi()), orari = [...new Set(x.orari.map((o) => o.t).filter(Boolean))].sort();
   const pronto = pieno(x.nome) && (!x.haInizio || !!x.inizio) && (!x.haFine || !!x.fine) && !(x.haInizio && x.haFine && x.fine < x.inizio) && x.altri.every((o) => pieno(o.dose) || pieno(o.quando)) && (!inCorso || !x.avvisa || orari.length > 0);
   const salva = async () => { const r = await scrivi("health.medicines.save", { today: oggi(), kind: x.tipo, name: x.nome.trim(), dose: x.dose.trim(), unit: x.unita.trim(), taken: x.quando.trim(), prescriber: x.medico.trim(), note: x.nota.trim(), status: x.stato, starts: x.haInizio ? x.inizio : null, ends: x.haFine ? x.fine : null, other_days: x.altri.map((o) => ({ days: [+o.g], dose: o.dose.trim(), taken: o.quando.trim() })), remind: inCorso && x.avvisa, ...(inCorso && { remind_times: orari, remind_days: [...x.giorni].sort() }), ...(inCorso && x.avvisa && { remind_name: x.nomeSu, remind_on: x.dove }), ...(m && { id: m.id }) }); if (r !== null) chiudi(); };
-  const zitto = impostazione("reminders.quiet_from", "22:00"), voce = impostazione("reminders.quiet_to", "08:00"), tace = (t) => (zitto === voce ? false : zitto > voce ? t >= zitto || t < voce : t >= zitto && t < voce), altro = (k, q) => y({ altri: x.altri.map((o) => (o.k === k ? { ...o, ...q } : o)) });
+  const zitto = impostazione("reminders.quiet_from", "22:00"), voce = impostazione("reminders.quiet_to", "08:00"), tace = (t) => (zitto === voce ? false : zitto > voce ? t >= zitto || t < voce : t >= zitto && t < voce), muti = orari.filter(tace), altro = (k, q) => y({ altri: x.altri.map((o) => (o.k === k ? { ...o, ...q } : o)) });
   const nuovoOrario = () => y({ orari: [...x.orari, conChiave({ t: x.orari.length ? "20:00" : "08:00" })] });
   return html`<${ModuloSalute} titolo=${m ? "Modifica farmaco o integratore" : "Nuovo farmaco o integratore"} pronto=${pronto} salva=${salva} chiudi=${chiudi}>
     ${campo("Tipo", html`<${Menu} valore=${x.tipo} cambia=${(tipo) => y({ tipo })} voci=${Object.entries(TIPI).map(([k, t]) => [k, s(t)])} />`)}${campo("Nome", html`<${Testo} valore=${x.nome} cambia=${(nome) => y({ nome })} />`)}${campo("Dose", html`<${Testo} valore=${x.dose} cambia=${(v) => y({ dose: v })} />`)}
@@ -91,11 +94,11 @@ function FarmacoPieno({ m, chiudi }) {
       ${x.orari.length < 8 && html`<div><${Tasto} tipo="collega" onClick=${nuovoOrario}>Aggiungi un orario<//></div>`}${!x.orari.length && html`<${NotaModulo}>Senza un orario la segni quando vuoi, anche più volte al giorno.<//>`}<${NotaModulo}>Nessun giorno scelto vuol dire ogni giorno.<//><div class="gettoni-salute">${[1, 2, 3, 4, 5, 6, 7].map((g) => html`<${Gettone} key=${g} su=${x.giorni.includes(g)} aria-label=${maiuscola(nomeGiorno(g))} onClick=${() => y({ giorni: x.giorni.includes(g) ? x.giorni.filter((q) => q !== g) : [...x.giorni, g] })}>${html`${corto3(g)}`}<//>`)}</div></div>`}
     ${inCorso && html`<div key="avvisa" class="blocco-orari"><${Interruttore} titolo="Promemoria" acceso=${x.avvisa} cambia=${(avvisa) => y({ avvisa, ...(avvisa && !x.orari.length && { orari: [conChiave({ t: "08:00" })] }) })} />
       <${Presenza} su=${x.avvisa}>${x.avvisa && html`<div class="blocco-orari">${!orari.length && html`<${NotaModulo}>Per il promemoria serve almeno un orario.<//>`}${campo("Dove suona", html`<${Menu} valore=${x.dove} cambia=${(dove) => y({ dove })} voci=${[["phone", s("Solo su iPhone")], ["mac", s("Solo sul Mac")], ["both", s("Su tutti e due")]]} />`)}<${Interruttore} titolo="Mostra il nome nella notifica" acceso=${x.nomeSu} cambia=${(nomeSu) => y({ nomeSu })} />
-      <${NotaModulo}>${html`${x.nomeSu ? f("La notifica dirà: «%@». La può leggere chi vede il tuo schermo.", unisci(x.nome.trim() || s("Nome"), quantita(x.dose, x.unita))) : s("La notifica dirà: «Hai un promemoria in WellCraft». Niente nome né dose.")}`}<//>${orari.filter(tace).map((t) => html`<${NotaModulo} key=${t}>${html`${f("%@ è nelle ore di silenzio: arriva alle %@.", t, voce)}`}<//>`)}${!accesa("reminders.enabled") && html`<${NotaModulo}>I promemoria sono spenti in Impostazioni: questo non suona finché non li riaccendi.<//>`}</div>`}<//></div>`}<//>`;
+      <${NotaModulo}>${html`${x.nomeSu && pieno(x.nome) ? f("La notifica dirà: «%@». La può leggere chi vede il tuo schermo.", x.nome.trim()) : f("La notifica dirà solo l’ora: «%@». Niente nome né dose.", titoloDose(x.orari[0]?.t || "08:00"))}`}<//>${muti.length > 0 && html`<${NotaModulo}>${html`${f("%@ è nelle ore di silenzio: arriva alle %@.", muti.join(", "), voce)}`}<//>`}${avvisi.spenti && x.dove !== "phone" && html`<div class="nota-avviso"><${NotaModulo}>Le notifiche di WellCraft sono spente su questo Mac: l’avviso non può arrivare.<//><${Tasto} tipo="collega" onClick=${() => avvisi.impostazioni()}>Apri le impostazioni<//></div>`}${!accesa("reminders.enabled") && html`<${NotaModulo}>I promemoria sono spenti in Impostazioni: questo non suona finché non li riaccendi.<//>`}</div>`}<//></div>`}<//>`;
 }
 
 // ── Su di te
-const VOCI = { allergy: ["Allergia", "Allergie"], intolerance: ["Intolleranza", "Intolleranze"], condition: ["Condizione", "Condizioni"], surgery: ["Intervento o ricovero", "Interventi e ricoveri"], family: ["Familiarità", "Familiarità"], donation: ["Donazione", "Donazioni"], other: ["Altro", "Altro"] };
+const VOCI = { allergy: ["Allergia", "Allergie"], intolerance: ["Intolleranza", "Intolleranze"], condition: ["Condizione", "Condizioni"], surgery: ["Intervento o ricovero", "Interventi e ricoveri"], family: ["Familiarità", "Familiarità"], donation: ["Donazione", "Donazioni"], other: [specie("Altro"), specie("Altro")] };
 export const voceTipo = (k) => (VOCI[k] ?? VOCI.other).map((t) => s(t));
 /** «2019», «Marzo 2019» o il giorno intero. */
 export const quandoVoce = (d) => (!d ? "" : d.length === 4 ? d : d.length === 7 ? mese(d + "-01") : dataAnno(d));
@@ -140,5 +143,5 @@ export function ModuloComposizione({ voce: r, chiudi }) {
   const salva = async () => { const valori = Object.fromEntries(letti.filter(({ k, v }) => (r ? v !== (r[k] ?? null) : v !== null)).map(({ k, v }) => [k, v])); if ((await scrivi("health.composition.save", { date: x.data, method: x.metodo.trim(), note: x.nota.trim(), ...valori, ...(r && { id: r.id }) })) !== null) chiudi(); };
   return html`<${ModuloSalute} titolo=${r ? "Modifica rilevazione" : "Nuova rilevazione"} pronto=${!!x.data && x.data <= oggi() && letti.every((q) => q.ok) && letti.some((q) => q.v !== null)} salva=${salva} chiudi=${chiudi}>
     ${campo("Data", html`<${Data} valore=${x.data} max=${oggi()} cambia=${(v) => y({ data: v })} />`)}${campo("Metodo o apparecchio", html`<${Testo} autofocus valore=${x.metodo} cambia=${(metodo) => y({ metodo })} />`)}<${NotaModulo} key="solo">Scrivi solo i valori che hai. Il peso e la percentuale di massa grassa finiscono anche fra le tue misure.<//>
-    ${VALORI.map(([k, t, u]) => campo(t, html`<${Misurato} valore=${x[k]} cambia=${(v) => y({ [k]: v })} unita=${u} nome=${t} />`, { chiave: k }))}${campo("Nota", html`<${Lungo} valore=${x.nota} cambia=${(nota) => y({ nota })} da=${1} />`, { blocco: true })}<//>`;
+    ${VALORI.map(([k, t, u]) => campo(t, html`<${Misurato} male=${!letti.find((q) => q.k === k).ok} valore=${x[k]} cambia=${(v) => y({ [k]: v })} unita=${u} nome=${t} />`, { chiave: k }))}${campo("Nota", html`<${Lungo} valore=${x.nota} cambia=${(nota) => y({ nota })} da=${1} />`, { blocco: true })}<//>`;
 }

@@ -14,11 +14,59 @@ radice = pathlib.Path(__file__).resolve().parents[2]
 app, fuori = radice / "apple/App", radice / "windows/ui/lingue"
 
 
-def valore(v):
+def valore(chiave, v):
+    """Il testo di una lingua: una frase, oppure { "one": …, "other": … } quando un numero solo cambia tutta la frase."""
     if "stringUnit" in v:
-        return v["stringUnit"]["value"]
-    # Plurali: { "one": …, "other": … }
+        testo = v["stringUnit"]["value"]
+        return componi(chiave, testo, v["substitutions"]) if "substitutions" in v else testo
+    if set(v.get("variations", {})) != {"plural"}:
+        sys.exit(f"Catalogo: «{chiave}» ha una forma che non so leggere: {', '.join(v.get('variations', v))}")
     return {k: x["stringUnit"]["value"] for k, x in v["variations"]["plural"].items()}
+
+
+def componi(chiave, testo, parti):
+    """«%#@n1@ in %#@n2@.» con le parole di ogni numero → «%lld [alimenti|alimento] in %lld [giorni|giorno].», i segni che legge `f` in ui/lingua.js."""
+    def sbaglia(perche):
+        sys.exit(f"Catalogo: «{chiave}»: {perche}")
+
+    def una(m):
+        p = parti.get(m[1]) or sbaglia(f"manca la parte «{m[1]}»")
+        if set(p["variations"]) != {"plural"}:
+            sbaglia(f"«{m[1]}» non è un plurale")
+        forme = {k: x["stringUnit"]["value"] for k, x in p["variations"]["plural"].items()}
+        tanti, uno = forme["other"], forme.get("one", forme["other"])
+        if set(forme) - {"one", "other", "many"} or forme.get("many", tanti) != tanti:
+            sbaglia(f"«{m[1]}» ha più di due forme")
+        if tanti.count("%arg") != 1 or uno.count("%arg") != 1:
+            sbaglia(f"«{m[1]}» non dice il suo numero una volta sola")
+        (pt, dt), (pu, du) = tanti.split("%arg"), uno.split("%arg")
+        # `f` dà alla parola il numero che la precede; prima del numero può stare solo la parola che apre la frase.
+        if pt != pu and (p["argNum"] != 1 or "%" in testo[: m.start()]):
+            sbaglia(f"«{m[1]}» cambia una parola prima del suo numero, e non è il primo della frase")
+        return scelta(pt, pu) + f"%{p['argNum']}${p['formatSpecifier']}" + scelta(dt, du)
+
+    usate = re.findall(r"%#@(\w+)@", testo)
+    if sorted(usate) != sorted(parti):
+        sbaglia("le parti dette e quelle usate non sono le stesse")
+    testo = re.sub(r"%#@(\w+)@", una, testo)
+    # I posti in ordine non si scrivono, come nelle altre voci.
+    posti = re.findall(r"%(\d+)\$", testo)
+    return re.sub(r"%\d+\$", "%", testo) if posti == [str(i + 1) for i in range(len(posti))] else testo
+
+
+def scelta(tanti, uno):
+    if tanti == uno:
+        return tanti
+    a = " " if tanti[:1] == uno[:1] == " " else ""
+    b = " " if tanti[-1:] == uno[-1:] == " " else ""
+    return f"{a}[{tanti.strip(' ')}|{uno.strip(' ')}]{b}"
+
+
+def controlla(chiave, v, dove):
+    """Un segno che `f` non conosce arriverebbe alla persona com'è: meglio fermarsi qui."""
+    for x in v.values() if isinstance(v, dict) else [v]:
+        if re.search(r"%#|%arg|@n\d+@", x):
+            sys.exit(f"Segno non tradotto ({dove}): «{chiave}» → «{x}»")
 
 
 def modulo(d):
@@ -32,7 +80,7 @@ lingue = {"it": {}, "en": {}}
 for chiave, v in voci.items():
     for codice, x in v.get("localizations", {}).items():
         if codice in lingue:
-            testo = valore(x)
+            testo = valore(chiave, x)
             if codice == "en" or testo != chiave:
                 lingue[codice][chiave] = testo
 
@@ -44,6 +92,13 @@ REGOLE = {
 }
 # I motivi dei cambi di carico (core/src/calc.rs, training.rs, training_a.rs): sul Mac restano in italiano anche in inglese.
 MOTIVI = {
+    # Errori delle righe di un file importato con un numero o un nome: le stesse frasi di Mac e iPhone.
+    "Manca l’unità del carico: «%@»": "Load unit missing: “%@”",
+    "Manca nel ciclo %@": "Missing in cycle %@",
+    "Ciclo %@: ripetizioni o RIR non leggibili": "Cycle %@: reps or RIR not readable",
+    "Manca il ciclo %@": "Cycle %@ is missing",
+    "%@ non valide": "%@ not valid",
+    "Serie per serie": "Set by set",
     "Due sedute di fila sotto l'obiettivo": "Two workouts in a row below the goal",
     "Obiettivo non ancora raggiunto in tutte le serie": "Goal not reached in every set yet",
     "Tutte le serie all'obiettivo con le ripetizioni in riserva previste": "Every set at the goal with the planned reps in reserve",
@@ -69,10 +124,92 @@ MOTIVI = {
     "Un gradino dell'attrezzo sarebbe un salto troppo grande: il carico resta %@ kg.": "One step on this equipment would be too big a jump: the load stays at %@ kg.",
 }
 A_MANO = {
+    # La sigla del riscaldamento: sul Mac è «R» anche in inglese.
+    "R": ("R", "W"),
+    # «Annulla» ha due sensi: chiudere senza salvare resta «Cancel», rimettere com'era è «Undo». Stessi nomi sul Mac (2/1/2027).
+    "undo.action": ("Annulla", "Undo"),
+    "undo.done": ("Annullato", "Undone"),
+    # Nel catalogo del Mac dal ramo delle correzioni: qui finché i rami non si uniscono.
+    "Gli orari di questa notte non tornano con la durata nuova: se salvi, restano solo le ore.": ("Gli orari di questa notte non tornano con la durata nuova: se salvi, restano solo le ore.", "This night’s times don’t match the new duration: if you save, only the hours are kept."),
+    # Registrare un pasto del piano: stessi testi sul Mac (2/1/2027).
+    "Registrare fra i pasti?": ("Registrare fra i pasti?", "Log to your meals?"),
+    "Registrando il piano, queste voci previste escono dai pasti: %@.": ("Registrando il piano, queste voci previste escono dai pasti: %@.", "Logging the plan removes these planned items from your meals: %@."),
+    "Registra e togli": ("Registra e togli", "Log and remove"),
+    "Non registrati, perché non sono in catalogo: %@.": ("Non registrati, perché non sono in catalogo: %@.", "Not logged, because they aren’t in the catalog: %@."),
+    # Manca nel catalogo del Mac; «reps/side», accanto, c'è.
+    "kg/lato": ("kg/lato", "kg/side"),
+    "Non riesco a leggere i documenti in arrivo. Riprova.": ("Non riesco a leggere i documenti in arrivo. Riprova.", "I can’t read the incoming documents. Try again."),
+    "Questo documento non è più fra quelli da controllare.": ("Questo documento non è più fra quelli da controllare.", "This document is no longer waiting to be checked."),
+    "Questo documento è cambiato in un’altra finestra: guardalo e conferma di nuovo.": ("Questo documento è cambiato in un’altra finestra: guardalo e conferma di nuovo.", "This document changed in another window: look at it and confirm again."),
+    "Questa seduta è cambiata altrove: la proposta non vale più.": ("Questa seduta è cambiata altrove: la proposta non vale più.", "This session changed elsewhere, so the suggestion no longer applies."),
+    # Vista concentrata: le stesse voci di `5dbbdd5e`, finché il catalogo di questo ramo non le ha.
+    "Esercizio precedente": ("Esercizio precedente", "Previous exercise"),
+    "Esercizio successivo": ("Esercizio successivo", "Next exercise"),
+    "Torna all’esercizio in corso": ("Torna all’esercizio in corso", "Back to the current exercise"),
+    # Le risposte del nucleo nelle importazioni (`eb87df7b`).
+    "Nel frattempo c'è stata un'altra importazione. Non ho toccato nulla.": ("Nel frattempo c'è stata un'altra importazione. Non ho toccato nulla.", "Another import happened in the meantime. Nothing was changed."),
+    **{k: (k, v) for k, v in {"Serie non valide": "Invalid sets", "Ripetizioni non valide": "Invalid reps", "RIR non valido": "Invalid RIR", "Carico non valido": "Invalid load", "Recupero non valido": "Invalid rest"}.items()},
+    "I dati di prova non ci sono più: non è stato cancellato nulla.": ("I dati di prova non ci sono più: non è stato cancellato nulla.", "The sample data is no longer here: nothing was deleted."),
+    "Più valori che colonne: un numero con la virgola va tra virgolette": ("Più valori che colonne: un numero con la virgola va tra virgolette", "More values than columns: a number with a comma needs quotation marks"),
+    "Attività senza serie: da qui si importano solo i pesi": ("Attività senza serie: da qui si importano solo i pesi", "Activity without sets: only strength workouts are imported from here"),
+    "Per modificare un programma che c’è già serve «expected»: è la «revision» dell’anteprima. Mostra l’anteprima, poi salva.": ("Per modificare un programma che c’è già serve «expected»: è la «revision» dell’anteprima. Mostra l’anteprima, poi salva.", "Changing a plan that already exists needs “expected”: it’s the “revision” from the preview. Show the preview, then save."),
+    "Questa scheda è cambiata altrove dopo che l’hai aperta: non è stato salvato nulla. Chiudi e riaprila per vedere com’è ora.": ("Questa scheda è cambiata altrove dopo che l’hai aperta: non è stato salvato nulla. Chiudi e riaprila per vedere com’è ora.", "This program changed elsewhere after you opened it: nothing was saved. Close it and open it again to see it as it is now."),
+    "Questa programmazione è cambiata altrove dopo che l’hai aperta: non è stato salvato nulla. Chiudi e riaprila per vedere com’è ora.": ("Questa programmazione è cambiata altrove dopo che l’hai aperta: non è stato salvato nulla. Chiudi e riaprila per vedere com’è ora.", "This plan changed elsewhere after you opened it: nothing was saved. Close it and open it again to see it as it is now."),
+    "La bozza di questa scheda è cambiata in un’altra finestra: le modifiche fatte qui non sono al sicuro finché non salvi.": ("La bozza di questa scheda è cambiata in un’altra finestra: le modifiche fatte qui non sono al sicuro finché non salvi.", "This program’s draft changed in another window: the changes made here aren’t safe until you save."),
     "Ora, %@": ("Ora, %@", "Time, %@"),
+    # La fila della chat, la chiusura della finestra e l'annullo dei documenti (revisione del 1/1/2027).
+    "Il messaggio non è partito: %@ non è attivo in WellCraft. Scegli un altro modello qui sotto.": ("Il messaggio non è partito: %@ non è attivo in WellCraft. Scegli un altro modello qui sotto.", "The message wasn’t sent: %@ isn’t active in WellCraft. Choose another model below."),
+    "Non riesco a salvare la conversazione su questo PC: forse il disco è pieno. Riprovo da sola. Se chiudi WellCraft adesso, gli ultimi messaggi si perdono.": ("Non riesco a salvare la conversazione su questo PC: forse il disco è pieno. Riprovo da sola. Se chiudi WellCraft adesso, gli ultimi messaggi si perdono.", "This conversation can’t be saved on this PC: the disk may be full. WellCraft keeps trying. If you close it now, the latest messages will be lost."),
+    "Nella chat c’è un testo o un allegato non inviato.": ("Nella chat c’è un testo o un allegato non inviato.", "The chat has text or an attachment that hasn’t been sent."),
+    "Non inviato": ("Non inviato", "Not sent"),
+    "In un documento importato c’è una correzione che non si può salvare.": ("In un documento importato c’è una correzione che non si può salvare.", "An imported document has an edit that can’t be saved."),
+    "Questa scheda potrebbe essere cambiata altrove.": ("Questa scheda potrebbe essere cambiata altrove.", "This program may have been changed elsewhere."),
+    "Questa scheda potrebbe essere cambiata altrove. Se salvi, vale la tua versione.": ("Questa scheda potrebbe essere cambiata altrove. Se salvi, vale la tua versione.", "This program may have been changed elsewhere. If you save, your version is kept."),
+    "Nella chat ci sono messaggi in fila, non ancora partiti.": ("Nella chat ci sono messaggi in fila, non ancora partiti.", "The chat has queued messages that haven’t been sent yet."),
+    "Questa distanza è cambiata altrove: è rimasta com’è ora.": ("Questa distanza è cambiata altrove: è rimasta com’è ora.", "This distance was changed elsewhere: it stays as it is now."),
+    "Questa scheda è cambiata altrove.": ("Questa scheda è cambiata altrove.", "This program was changed elsewhere."),
+    "Puoi tenere la tua versione, che sostituisce l’altra, oppure aprire quella salvata e perdere le modifiche fatte qui.": ("Puoi tenere la tua versione, che sostituisce l’altra, oppure aprire quella salvata e perdere le modifiche fatte qui.", "You can keep your version, which replaces the other one, or open the saved one and lose the changes you made here."),
+    "Salva la mia versione": ("Salva la mia versione", "Save my version"),
+    "Apri quella salvata": ("Apri quella salvata", "Open the saved one"),
+    "Cambiare lingua senza salvare?": ("Cambiare lingua senza salvare?", "Change language without saving?"),
+    "Ciò che hai appena scritto non è ancora salvato. Se cambi lingua adesso, si perde.": ("Ciò che hai appena scritto non è ancora salvato. Se cambi lingua adesso, si perde.", "What you just wrote isn’t saved yet. If you change language now, it will be lost."),
+    "Cambia senza salvare": ("Cambia senza salvare", "Change without saving"),
+    "C’è un check-in non ancora salvato.": ("C’è un check-in non ancora salvato.", "There’s a check-in that isn’t saved yet."),
+    "Nel frattempo questa notte è cambiata, e i suoi orari non tornano con la durata nuova. Controlla, poi salva di nuovo.": ("Nel frattempo questa notte è cambiata, e i suoi orari non tornano con la durata nuova. Controlla, poi salva di nuovo.", "This night changed in the meantime, and its times don’t match the new duration. Check it, then save again."),
+    "Queste ore vengono da Salute: qui non si possono togliere.": ("Queste ore vengono da Salute: qui non si possono togliere.", "These hours come from Health: you can’t remove them here."),
+    "Se salvi, questa notte si toglie dal Diario, orari compresi.": ("Se salvi, questa notte si toglie dal Diario, orari compresi.", "If you save, this night is removed from the Journal, times included."),
+    "Intanto in credenza la quantità è cambiata: resta quella nuova.": ("Intanto in credenza la quantità è cambiata: resta quella nuova.", "The quantity in the pantry has changed in the meantime: the new one stays."),
+    "Nel frattempo questa notte è cambiata. Controlla quella nuova, poi salva di nuovo.": ("Nel frattempo questa notte è cambiata. Controlla quella nuova, poi salva di nuovo.", "This night has changed in the meantime. Check the new one, then save again."),
+    "Intanto qui è stato scritto altro: resta quello.": ("Intanto qui è stato scritto altro: resta quello.", "Something else was written here in the meantime: that stays."),
+    "Intanto per questa notte sono state scritte altre ore: restano quelle.": ("Intanto per questa notte sono state scritte altre ore: restano quelle.", "Other hours were entered for this night in the meantime: those stay."),
+    "Intanto per questo giorno è stato scritto un altro check-in: resta quello.": ("Intanto per questo giorno è stato scritto un altro check-in: resta quello.", "Another check-in was entered for this day in the meantime: that one stays."),
+    "Il check-in è aggiornato, le ore di sonno no: %@": ("Il check-in è aggiornato, le ore di sonno no: %@", "The check-in is updated, the hours of sleep are not: %@"),
+    "senza risposta": ("senza risposta", "no answer"),
+    "Togliere tutte le copie di «%@»?": ("Togliere tutte le copie di «%@»?", "Remove every copy of “%@”?"),
+    "Questo esercizio è più volte nella seduta: si tolgono tutte le copie, con le serie già segnate.": ("Questo esercizio è più volte nella seduta: si tolgono tutte le copie, con le serie già segnate.", "This exercise appears more than once in the workout: every copy is removed, along with the sets you’ve already logged."),
+    "Sostituire tutte le copie di «%@»?": ("Sostituire tutte le copie di «%@»?", "Replace every copy of “%@”?"),
+    "Questo esercizio è più volte nella seduta: cambiano tutte le copie, nelle serie ancora da fare.": ("Questo esercizio è più volte nella seduta: cambiano tutte le copie, nelle serie ancora da fare.", "This exercise appears more than once in the workout: every copy changes, in the sets still to do."),
+    "Togli tutte": ("Togli tutte", "Remove all"),
+    "Gli avvisi delle scadenze sono spenti in Impostazioni: questo resta salvato ma non suona.": ("Gli avvisi delle scadenze sono spenti in Impostazioni: questo resta salvato ma non suona.", "Deadline alerts are off in Settings: this one stays saved but won’t ring."),
+    "Non partita: %@ non è attivo in WellCraft": ("Non partita: %@ non è attivo in WellCraft", "Not sent: %@ is not active in WellCraft"),
+    "Non partita: adesso è chiuso %@": ("Non partita: adesso è chiuso %@", "Not sent: %@ is now closed"),
+    "Preparo l’allegato: potrai inviare appena è pronto.": ("Preparo l’allegato: potrai inviare appena è pronto.", "Preparing the attachment: you can send as soon as it’s ready."),
+    "Nel frattempo questo check-in è cambiato, e non è stato eliminato. Controlla quello nuovo, poi eliminalo di nuovo.": ("Nel frattempo questo check-in è cambiato, e non è stato eliminato. Controlla quello nuovo, poi eliminalo di nuovo.", "This check-in has changed in the meantime and was not deleted. Check the new one, then delete it again."),
+    "Nel frattempo questa notte è cambiata, e non è stata tolta. Controlla quella nuova, poi toglila di nuovo.": ("Nel frattempo questa notte è cambiata, e non è stata tolta. Controlla quella nuova, poi toglila di nuovo.", "This night has changed in the meantime and was not removed. Check the new one, then remove it again."),
+    "Chiudere senza salvare?": ("Chiudere senza salvare?", "Close without saving?"),
+    "Ciò che hai appena scritto non è ancora salvato. Se chiudi adesso, si perde.": ("Ciò che hai appena scritto non è ancora salvato. Se chiudi adesso, si perde.", "What you just wrote isn’t saved yet. If you close now, it will be lost."),
+    "Non riesco a leggere i documenti in arrivo: la correzione non è salvata. Riprova.": ("Non riesco a leggere i documenti in arrivo: la correzione non è salvata. Riprova.", "The incoming documents can’t be read: your correction isn’t saved. Try again."),
+    "Non riesco a leggere i documenti in arrivo: non ho tolto niente. Riprova.": ("Non riesco a leggere i documenti in arrivo: non ho tolto niente. Riprova.", "The incoming documents can’t be read: nothing was removed. Try again."),
     "Scegli qualcosa, oppure salta questo passo.": ("Scegli qualcosa, oppure salta questo passo.", "Choose something, or skip this step."),
     **{k: (k, v) for k, v in MOTIVI.items()},
     "compresse, gocce, mg…": ("compresse, gocce, mg…", "tablets, drops, mg…"),
+    "«%@» può voler dire migliaia o decimali. Scrivi %@ oppure %@.": ("«%@» può voler dire migliaia o decimali. Scrivi %@ oppure %@.", "“%@” could mean thousands or decimals. Write %@ or %@."),
+    "La scheda è salvata, ma non riesco a rileggerla.": ("La scheda è salvata, ma non riesco a rileggerla.", "The program is saved, but it can’t be read back."),
+    "Un numero segnato è fuori dai limiti o non è intero: correggilo e salva.": ("Un numero segnato è fuori dai limiti o non è intero: correggilo e salva.", "A marked number is out of range or not whole: correct it, then save."),
+    "Con le tue ore di silenzio questo avviso non può suonare.": ("Con le tue ore di silenzio questo avviso non può suonare.", "With your quiet hours, this reminder can’t sound."),
+    "L’ora di questo avviso è già passata: non suonerà.": ("L’ora di questo avviso è già passata: non suonerà.", "This reminder’s time has already passed, so it won’t sound."),
+    "Il file è cambiato dopo l’anteprima: non è stato importato nulla. Sceglilo di nuovo.": ("Il file è cambiato dopo l’anteprima: non è stato importato nulla. Sceglilo di nuovo.", "The file changed after the preview: nothing was imported. Choose it again."),
+    "CSV o JSON.": ("CSV o JSON.", "CSV or JSON."),   # la Desk non legge i file Excel
     "ORA": ("ORA", "TIME"),
     "TIPO": ("TIPO", "TYPE"),
     "CHI": ("CHI", "WHO"),
@@ -87,9 +224,16 @@ A_MANO = {
     "%@ kcal a porzione · 1 porz.": ("%@ kcal a porzione · 1 porz.", "%@ kcal per serving · 1 serving"),
     "Esportato, ma senza %lld tra foto e documenti: su questo PC il file manca o non si legge. %@": ("Esportato, ma senza %lld tra foto e documenti: su questo PC il file manca o non si legge. %@", "Exported, but without %lld photos or documents: on this PC the file is missing or can’t be read. %@"),
     "I dati su questo PC sono cancellati, ma non è riuscito a scollegarsi dagli altri dispositivi. La sincronizzazione resta ferma, così i dati non tornano. Tocca «Riprova» per scollegarlo.": ("I dati su questo PC sono cancellati, ma non è riuscito a scollegarsi dagli altri dispositivi. La sincronizzazione resta ferma, così i dati non tornano. Tocca «Riprova» per scollegarlo.", "The data on this PC is deleted, but it couldn’t disconnect from your other devices. Sync stays off, so the data won’t come back. Select “Try again” to disconnect it."),
-    "Dati importati. Nella cartella mancavano %lld tra foto e documenti: %@": ("Dati importati. Nella cartella mancavano %lld tra foto e documenti: %@", "Data imported. The folder was missing %lld photos or documents: %@"),
+    "Dati importati. Non ho trovato %lld tra foto e documenti: %@": ("Dati importati. Non ho trovato %lld tra foto e documenti: %@", "Data imported. I couldn’t find %lld photos or documents: %@"),
+    "Il file è salvato, ma non è stato scritto nel Registro delle uscite.": ("Il file è salvato, ma non è stato scritto nel Registro delle uscite.", "The file is saved, but it wasn’t written to the log of exports."),
+    "Recupero finito, tocca a te": ("Recupero finito, tocca a te", "Rest is over, you’re up"),
+    "Sono salvate in una cartella del PC, non cifrate: chi usa il tuo account di Windows può leggerle.": ("Sono salvate in una cartella del PC, non cifrate: chi usa il tuo account di Windows può leggerle.", "They’re saved in a folder on this PC, unencrypted: anyone using your Windows account can read them."),
+    "Le pagine dell’app sono mostrate da WebView2, un componente di Microsoft. Windows può inviare a Microsoft dati di diagnosi su questo componente, secondo le tue impostazioni in Privacy e sicurezza › Diagnostica e feedback.": ("Le pagine dell’app sono mostrate da WebView2, un componente di Microsoft. Windows può inviare a Microsoft dati di diagnosi su questo componente, secondo le tue impostazioni in Privacy e sicurezza › Diagnostica e feedback.", "The app’s pages are shown by WebView2, a Microsoft component. Windows may send Microsoft diagnostic data about this component, depending on your settings in Privacy & security › Diagnostics & feedback."),
+    "Esportato un file: %@": ("Esportato un file: %@", "Exported a file: %@"),
+    "Questa voce è cambiata altrove. Se salvi, vale la tua versione.": ("Questa voce è cambiata altrove. Se salvi, vale la tua versione.", "This item changed elsewhere. If you save, your version wins."),
+    "Questa voce è stata eliminata altrove. Se salvi, torna come nuova.": ("Questa voce è stata eliminata altrove. Se salvi, torna come nuova.", "This item was deleted elsewhere. If you save, it comes back as a new one."),
     "Non riesco a leggere le foto e i documenti della cartella: non è stato importato nulla.": ("Non riesco a leggere le foto e i documenti della cartella: non è stato importato nulla.", "I can’t read the photos and documents in the folder: nothing was imported."),
-    "Non riesco a copiare le foto e i documenti della cartella: non è stato importato nulla. Libera un po’ di spazio e riprova.": ("Non riesco a copiare le foto e i documenti della cartella: non è stato importato nulla. Libera un po’ di spazio e riprova.", "I can’t copy the photos and documents in the folder: nothing was imported. Free up some space and try again."),
+    "Non riesco a copiare le foto e i documenti della cartella: non è stato importato nulla. Libera un po’ di spazio e riprova.": ("Non riesco a copiare le foto e i documenti della cartella: non è stato importato nulla. Libera un po’ di spazio e riprova.", "I can’t copy the photos and documents from the folder: nothing was imported. Free up some space and try again."),
     "Il disco di questo PC non è cifrato": ("Il disco di questo PC non è cifrato", "This PC’s disk isn’t encrypted"),
     "Chi prende il PC può leggere i dati di WellCraft anche senza la tua password. Puoi accendere la crittografia nelle impostazioni di Windows, se la tua versione la prevede.": ("Chi prende il PC può leggere i dati di WellCraft anche senza la tua password. Puoi accendere la crittografia nelle impostazioni di Windows, se la tua versione la prevede.", "Anyone who takes the PC can read your WellCraft data even without your password. You can turn on encryption in Windows settings, if your edition has it."),
     "Scrivi o detta quello che vuoi ricordare": ("Scrivi quello che vuoi ricordare", "Write a quick note"),
@@ -105,6 +249,17 @@ A_MANO = {
     "questo Mac": ("questo PC", "this PC"),
     "Impostazioni › Dati sul telefono › Cancella tutto. Chiede due conferme e non si può annullare: esporta prima una copia.": ("Impostazioni › Privacy › Cancella tutto. Chiede due conferme e non si può annullare: esporta prima una copia.", "Settings › Privacy › Delete everything. It asks two confirmations and can’t be undone: export a backup first."),
     "Non riesco a copiare il testo.": ("Non riesco a copiare il testo.", "I can’t copy the text."),
+    "Un numero scritto in una serie non è salvato: lo trovi segnato nel suo campo.": ("Un numero scritto in una serie non è salvato: lo trovi segnato nel suo campo.", "A number you typed in a set isn’t saved: it’s marked in its field."),
+    # Dove suonano i promemoria (68c778cd sul Mac).
+    "Questi promemoria suonano su questo Mac. Se colleghi un telefono, suonano lì.": ("Questi promemoria suonano su questo PC. Se colleghi un telefono, suonano lì.", "These reminders go off on this PC. If you connect a phone, they go off there instead."),
+    "Questi promemoria suonano sul telefono collegato, non su questo Mac.": ("Questi promemoria suonano sul telefono collegato, non su questo PC.", "These reminders go off on your connected phone, not on this PC."),
+    "Questi promemoria suonano su ogni computer collegato. Se colleghi un telefono, suonano lì.": ("Questi promemoria suonano su ogni computer collegato. Se colleghi un telefono, suonano lì.", "These reminders go off on every connected computer. If you connect a phone, they go off there instead."),
+    "Questo promemoria suona su questo Mac. Se colleghi un telefono, suona lì.": ("Questo promemoria suona su questo PC. Se colleghi un telefono, suona lì.", "This reminder goes off on this PC. If you connect a phone, it goes off there instead."),
+    "Questo promemoria suona sul telefono collegato, non su questo Mac.": ("Questo promemoria suona sul telefono collegato, non su questo PC.", "This reminder goes off on your connected phone, not on this PC."),
+    "Questo promemoria suona su ogni computer collegato. Se colleghi un telefono, suona lì.": ("Questo promemoria suona su ogni computer collegato. Se colleghi un telefono, suona lì.", "This reminder goes off on every connected computer. If you connect a phone, it goes off there instead."),
+    "Gli avvisi di allenamento e pasti arrivano su questo Mac. Se colleghi un telefono, arrivano lì. Quelli del Diario arrivano dove li accendi.": ("Gli avvisi di allenamento e pasti arrivano su questo PC. Se colleghi un telefono, arrivano lì. Quelli del Diario arrivano dove li accendi.", "Training and meal notifications arrive on this PC. If you connect a phone, they arrive there instead. Journal ones arrive where you turn them on."),
+    "Gli avvisi di allenamento e pasti arrivano sul telefono collegato, non su questo Mac. Quelli del Diario arrivano dove li accendi.": ("Gli avvisi di allenamento e pasti arrivano sul telefono collegato, non su questo PC. Quelli del Diario arrivano dove li accendi.", "Training and meal notifications arrive on your connected phone, not on this PC. Journal ones arrive where you turn them on."),
+    "Gli avvisi di allenamento e pasti arrivano su ogni computer collegato. Se colleghi un telefono, arrivano lì. Quelli del Diario arrivano dove li accendi.": ("Gli avvisi di allenamento e pasti arrivano su ogni computer collegato. Se colleghi un telefono, arrivano lì. Quelli del Diario arrivano dove li accendi.", "Training and meal notifications arrive on every connected computer. If you connect a phone, they arrive there instead. Journal ones arrive where you turn them on."),
     "Codice QR per collegare l'iPhone": ("Codice QR per collegare l'iPhone", "QR code to link the iPhone"),
     "Anticipo": ("Anticipo", "Notice"),
     "Invio": ("Invio", "Enter"),
@@ -147,6 +302,98 @@ A_MANO = {
     "%@: più": ("%@: più", "%@: more"),
     "Salva le modifiche, poi aggiungi: al diario va il pasto salvato.": ("Salva le modifiche, poi aggiungi: al diario va il pasto salvato.", "Save the changes, then add it: the diary gets the saved meal."),
 }
+# I conteggi: quale parola cambia quando il numero che la precede è 1. Nel testo diventa «[plurale|singolare]», e sceglie `f` in ui/lingua.js.
+# Sul Mac molti di questi testi hanno solo il plurale («1 foods»): vedi DIFETTI-MAC.md. Italiano, poi inglese; vuoto se la parola non cambia.
+SINGOLARI = {
+    " · %lld giri": ("giri=giro", "rounds=round"),
+    "%@ kcal a porzione · %@ porz.": ("", "servings=serving"),
+    "%@ kg × %@ rip.": ("", "reps=rep"),
+    "%@ litri": ("litri=litro", "litres=litre"),
+    "%@ porzioni": ("porzioni=porzione", "servings=serving"),
+    "%@: da %lld a %lld serie": ("", "sets=set"),
+    "%lld / %lld serie · %@ kg": ("", "sets=set"),
+    "%lld alimenti in %lld giorni.": ("alimenti=alimento giorni=giorno", "foods=food days=day"),
+    "%lld alimenti · %@ kcal": ("alimenti=alimento", "foods=food"),
+    "%lld attività": ("", "activities=activity"),
+    "%lld attività questa settimana": ("", "activities=activity"),
+    "%lld blocchi": ("blocchi=blocco", "blocks=block"),
+    "%lld di %lld sedute": ("sedute=seduta", "workouts=workout"),
+    "%lld di %lld sedute questa settimana": ("sedute=seduta", "workouts=workout"),
+    "%lld documenti": ("documenti=documento", "documents=document"),
+    "%lld documenti già aggiunti restano fra i documenti: non è certo che siano di questa importazione. Se non ti servono, eliminali da lì.": ("documenti=documento aggiunti=aggiunto restano=resta siano=sia servono=serve eliminali=eliminalo", "documents=document stay=stays they=it them=it them=it"),
+    "%lld es. · %lld serie": ("", "sets=set"),
+    "%lld esercizi": ("esercizi=esercizio", "exercises=exercise"),
+    "%lld esercizi selezionati": ("esercizi=esercizio selezionati=selezionato", "exercises=exercise"),
+    "%lld esercizi · %lld serie": ("esercizi=esercizio", "exercises=exercise sets=set"),
+    "%lld fatti": ("fatti=fatto", ""),
+    "%lld giorni": ("giorni=giorno", "days=day"),
+    "%lld giorni negli ultimi 28": ("giorni=giorno", "days=day"),
+    "%lld giorni prima": ("giorni=giorno", "days=day"),
+    "%lld giorni · %lld di allenamento · %lld serie in tutto": ("giorni=giorno", "days=day sets=set"),
+    "%lld giri segnati": ("giri=giro segnati=segnato", "rounds=round"),
+    "%lld minuti": ("minuti=minuto", "minutes=minute"),
+    "%lld minuti prima": ("minuti=minuto", "minutes=minute"),
+    "%lld modifiche da inviare, %@": ("modifiche=modifica", "changes=change"),
+    "%lld posizioni": ("posizioni=posizione", "positions=position"),
+    "%lld posizioni · %@": ("posizioni=posizione", "positions=position"),
+    "%lld righe non valide, saltate:": ("righe=riga valide=valida saltate=saltata", "rows=row"),
+    "%lld righe. I dati attuali vengono sostituiti da quelli del file. Una copia dei dati attuali resta accanto all'archivio. Se questo Mac è collegato ad altri dispositivi, la sostituzione arriva anche lì.": ("righe=riga", "rows=row"),
+    "%lld rip.": ("", "reps=rep"),
+    "%lld ripetizioni": ("ripetizioni=ripetizione", "reps=rep"),
+    "%lld ripetizioni con %@": ("ripetizioni=ripetizione", "reps=rep"),
+    "%lld risposte di partenza": ("risposte=risposta", "answers=answer"),
+    "%lld scelte": ("scelte=scelta", "choices=choice"),
+    "%lld secondi": ("secondi=secondo", "seconds=second"),
+    "%lld sedute · volume %@ kg": ("sedute=seduta", "workouts=workout"),
+    "%lld serie": ("", "sets=set"),
+    "%lld serie da fare · %@ rip. · %@": ("", "sets=set reps=rep"),
+    "%lld serie valide in %lld sedute (%lld righe).": ("valide=valida sedute=seduta righe=riga", "sets=set workouts=workout rows=row"),
+    "%lld serie · %@ a settimana": ("", "sets=set"),
+    "%lld settimane": ("settimane=settimana", "weeks=week"),
+    "%lld tipi di attrezzi": ("tipi=tipo", "types=type"),
+    "%lld valori erano già registrati: non sono stati scritti due volte.": ("valori=valore erano=era registrati=registrato sono=è stati=stato scritti=scritto", "values=value were=was they=it weren't=wasn't"),
+    "%lld voci ricevute non si possono ancora mostrare.": ("voci=voce ricevute=ricevuta possono=può", "items=item"),
+    "%lld volte": ("volte=volta", "times=time"),
+    "Aggiunti %lld alimenti a %@.": ("Aggiunti=Aggiunto alimenti=alimento", "foods=food"),
+    "Aggiunto: %@, %lld serie": ("", "sets=set"),
+    "Anticipo: %lld giorni": ("giorni=giorno", "days=day"),
+    "Circa %lld minuti": ("minuti=minuto", "minutes=minute"),
+    "Escono da WellCraft anche %lld documenti già aggiunti.": ("Escono=Esce documenti=documento aggiunti=aggiunto", "documents=document leave=leaves"),
+    "Importate %lld serie in %lld sedute.": ("Importate=Importata sedute=seduta", "sets=set workouts=workout"),
+    "In uso · %lld tipi di attrezzi": ("tipi=tipo", "types=type"),
+    "In corso: %lld serie fatte su %lld": ("fatte=fatta", "sets=set"),
+    "La seduta è in corso: %lld serie fatte su %lld": ("fatte=fatta", "sets=set"),
+    "Misto, %lld blocchi": ("blocchi=blocco", "blocks=block"),
+    "Obiettivo: %@ rip.%@, RIR %@": ("", "reps=rep"),
+    "Prossime serie: %@ rip.": ("", "reps=rep"),
+    "Questa settimana: %lld attività · %@ kg di volume · %@": ("", "activities=activity"),
+    "Registrati %lld alimenti fra i pasti.": ("Registrati=Registrato alimenti=alimento", "foods=food"),
+    "Restano %lld minuti e %lld secondi": ("Restano=Resta minuti=minuto secondi=secondo", "minutes=minute seconds=second"),
+    "Servono più giorni registrati e più pesate: finora %lld giorni e %lld pesate.": ("giorni=giorno pesate=pesata", "days=day weigh-ins=weigh-in"),
+    "Sostituisce il piano di %@ (%lld voci).": ("voci=voce", "items=item"),
+    "Troppe richieste a Open Food Facts: riprova fra %lld secondi.": ("secondi=secondo", "seconds=second"),
+    "Vale per %lld esercizi. I campi vuoti restano com'erano.": ("esercizi=esercizio", "exercises=exercise"),
+    "circa %lld minuti": ("minuti=minuto", "minutes=minute"),
+    "ogni %lld mesi": ("mesi=mese", "months=month"),
+    "promemoria %lld giorni prima": ("giorni=giorno", "days=day"),
+    "promemoria %lld minuti prima": ("minuti=minuto", "minutes=minute"),
+    "scaduto da %lld giorni": ("giorni=giorno", "days=day"),
+    "serie %@ · %@%lld rip.%@": ("", "reps=rep"),
+}
+
+
+def conta(testo, regole):
+    """Mette «[plurale|singolare]» al posto di ogni parola delle regole: prima quella subito dopo un numero, altrimenti la prima che si trova."""
+    fatte = []
+    for tanti, uno in (r.split("=") for r in regole.split()):
+        dove = re.search(r"(?:(?<=%lld )|(?<=%@ ))" + re.escape(tanti) + r"(?!\w)", testo) or re.search(r"(?<!\w)" + re.escape(tanti) + r"(?!\w)", testo)
+        if not dove:
+            sys.exit(f"Conteggio: «{tanti}» non è in «{testo}»")
+        fatte.append(f"[{tanti}|{uno}]")
+        testo = testo[: dove.start()] + chr(0xE000 + len(fatte) - 1) + testo[dove.end():]
+    return re.sub("[\ue000-\ue0ff]", lambda m: fatte[ord(m[0]) - 0xE000], testo)
+
+
 finestre = {"it": {}, "en": {}}
 for chiave in voci:
     for codice, regole in REGOLE.items():
@@ -160,6 +407,20 @@ for chiave in voci:
             finestre[codice][chiave] = nuovo
 for chiave, (it, en) in A_MANO.items():
     finestre["it"][chiave], finestre["en"][chiave] = it, en
+for chiave, regole in SINGOLARI.items():
+    if chiave not in voci and chiave not in A_MANO:
+        sys.exit(f"Conteggio: «{chiave}» non è nel catalogo")
+    for codice, r in zip(("it", "en"), regole):
+        v = finestre[codice].get(chiave, lingue[codice].get(chiave, chiave))
+        # Dove il catalogo ha già il suo singolare (`59b3ccc7`) vale quello; restano le parole che lui non cambia, come «rip.» dopo un testo.
+        gia = [] if isinstance(v, dict) else re.findall(r"\[([^[\]|]*)\|", v)
+        r = "" if isinstance(v, dict) else " ".join(x for x in r.split() if not any(re.search(r"(?<!\w)" + re.escape(x.split("=")[0]) + r"(?!\w)", g) for g in gia))
+        if r:
+            finestre[codice][chiave] = conta(v, r)
+for dove, gruppo in (("catalogo", lingue), ("Windows", finestre)):
+    for codice, d in gruppo.items():
+        for chiave, v in d.items():
+            controlla(chiave, v, f"{dove}, {codice}")
 
 swift = (app / "CoreMessages.swift").read_text()
 blocco = swift[swift.index("templates: [String] = ["):]

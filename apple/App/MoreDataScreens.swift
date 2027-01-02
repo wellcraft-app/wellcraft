@@ -10,6 +10,8 @@ struct MoreExportState {
     var name = "wellcraft"
     var type: UTType = .json
     var summary = "Esportati tutti i dati in un file"
+    /// Foto e documenti che mancano nella cartella: si dicono quando è salvata.
+    var lacking = ""
     var show = false
 }
 
@@ -22,6 +24,7 @@ private struct MoreExporterModifier: ViewModifier {
             case .success:
                 // L'uscita di un file resta nel registro: lo sa solo chi guarda «Registro delle uscite».
                 _ = try? core.run("settings.mcp_log.add", ["client": "Tu", "command": "file.export", "summary": state.summary, "at": String(localized: "\(core.today)T\(core.nowTime):00")])
+                if !state.lacking.isEmpty { core.failure = CoreFailure(code: "export", message: state.lacking) }
             case .failure(let e):
                 if (e as? CocoaError)?.code != .userCancelled { core.failure = CoreFailure(code: "export", message: String(localized: "Il file non è stato salvato: \(e.localizedDescription)")) }
             }
@@ -36,12 +39,13 @@ extension CoreStore {
     func prepareFullExport(into s: inout MoreExportState) {
         do {
             s.doc = MoreFile(data: try MoreData.exportAll(self))
-            s.name = "wellcraft-\(MoreFmt.stamp(Date()))"; s.type = .json; s.summary = "Esportati tutti i dati in un file"
+            s.name = "wellcraft-\(MoreFmt.stamp(Date()))"; s.type = .json; s.summary = "Esportati tutti i dati in un file"; s.lacking = ""
             let n = MoreData.attachmentCount(self)
             if n > 0, let root = MoreData.filesRoot(self) {
-                s.doc.package = try DataFiles.package(dump: s.doc.data, root: root, only: try MoreData.ownedFiles(self))
+                let (wrapper, missing) = try DataFiles.package(dump: s.doc.data, root: root, only: try MoreData.ownedFiles(self))
+                s.doc.package = wrapper; s.lacking = MoreData.lacking(missing, in: s.doc.data)
                 s.type = .folder; s.summary = String(localized: "Esportati tutti i dati, con \(n) \(n == 1 ? "file" : L10n.s("file tra foto e documenti"))")
-            }
+            } else { s.lacking = MoreData.lacking(try MoreData.ownedFiles(self), in: s.doc.data) } // nessun file da mettere accanto: si dice quali restano fuori
             s.show = true
         } catch let e as CoreFailure { failure = e } catch { failure = CoreFailure(code: "export", message: String(localized: "Non riesco a preparare i file da esportare: \(error.localizedDescription)")) }
     }
@@ -62,6 +66,7 @@ struct MoreFullerNote: View {
 struct MorePrivacyScreen: View {
     @EnvironmentObject private var router: CraftRouter
     @EnvironmentObject private var core: CoreStore
+    @ObservedObject private var sync = SyncModel.shared
     @State private var export = MoreExportState()
     @State private var confirming: Bool
     @State private var understood = false
@@ -120,6 +125,7 @@ struct MorePrivacyScreen: View {
                 }
                 if let putBack { MoreNote(text: putBack) }
                 if let afterWipe { MoreNote(text: afterWipe) }
+                if let note = sync.copyNote { MoreWarn(lead: note) }
             } foot: {
                 MoreFullerNote(storage: st)
                 MoreButton(title: "Esporta tutto") { core.prepareFullExport(into: &export) }
@@ -153,14 +159,29 @@ struct MorePrivacyScreen: View {
         .alert("Ultima conferma", isPresented: $lastAsk) {
             Button("Cancella tutto", role: .destructive) { wipe() }
             Button("Annulla", role: .cancel) {}
-        } message: { Text(String(localized: "Tutti i dati di WellCraft su \(MoreFmt.deviceArticle) verranno cancellati subito.") + (linked ? L10n.s(" Si scollega dalla sincronizzazione: gli altri dispositivi e il server tengono i loro dati.") : "") + L10n.s(" Non si può annullare.")) }
+        } message: { Text(String(localized: "Tutti i dati di WellCraft su \(MoreFmt.deviceArticle) verranno cancellati subito.") + (linked ? L10n.s(" Si scollega dalla sincronizzazione: gli altri dispositivi e il server tengono i loro dati.") + copyGoes : "") + L10n.s(" Non si può annullare.")) }
         .alert("Cancellare ovunque?", isPresented: $everywhereAsk) {
             TextField("CANCELLA", text: $typed)
             Button("Cancella ovunque", role: .destructive) { if typed.trimmingCharacters(in: .whitespaces).uppercased() == L10n.s("CANCELLA") { wipe(everywhere: true) } }
             Button("Annulla", role: .cancel) {}
-        } message: { Text("Tutti i dati di WellCraft spariscono da \(MoreFmt.deviceArticle) e dal server; gli altri dispositivi collegati ti chiedono conferma. Non si può annullare. Per confermare scrivi CANCELLA.") }
+        } message: {
+            #if os(macOS)
+            // La copia per il recupero la toglie solo il telefono, dopo il sì della persona.
+            Text("Tutti i dati di WellCraft spariscono da \(MoreFmt.deviceArticle) e dal server; gli altri dispositivi collegati ti chiedono conferma. La copia per il recupero, se c’è, va via dal server quando confermi sul telefono. Non si può annullare. Per confermare scrivi CANCELLA.")
+            #else
+            Text("Tutti i dati di WellCraft spariscono da \(MoreFmt.deviceArticle) e dal server; gli altri dispositivi collegati ti chiedono conferma. Non si può annullare. Per confermare scrivi CANCELLA.")
+            #endif
+        }
     }
 
+    /// Scollegando un telefono, la sua copia per il recupero sparisce dal server (`wipeCopy`); dal Mac non parte nessuna copia.
+    private var copyGoes: String {
+        #if os(iOS)
+        L10n.s(" La copia per recuperare i dati di questo telefono, se c’è, si cancella dal server.")
+        #else
+        ""
+        #endif
+    }
     private var linked: Bool { SyncModel.shared.state != "unlinked" }
 
     private func usage(_ icon: String, _ area: MoreArea, _ title: String, _ bytes: Int) -> some View {
@@ -186,8 +207,9 @@ struct MorePrivacyScreen: View {
 
     /// Ciò che «Cancella tutto» non può raggiungere: si dice prima, non dopo.
     private var wipeKeeps: String {
-        (linked ? String(localized: "«Solo su \(MoreFmt.deviceArticle)» lo scollega: i dati restano sugli altri dispositivi collegati e sul server. «Su tutti i dispositivi e sul server» li cancella anche dal server; ogni altro dispositivo ti chiede conferma quando riceve la richiesta, uno spento quando si riaccende. ") : "")
-            + L10n.s("Restano i file che hai esportato o condiviso, ") + (CraftStore.noHealth ? "" : L10n.s("i dati in Apple Salute, ")) + L10n.s("i backup del dispositivo e ciò che la tua IA ha già letto.")
+        let here: String = linked ? String(localized: "«Solo su \(MoreFmt.deviceArticle)» lo scollega: i dati restano sugli altri dispositivi collegati e sul server. «Su tutti i dispositivi e sul server» li cancella anche dal server; ogni altro dispositivo ti chiede conferma quando riceve la richiesta, uno spento quando si riaccende.") + copyGoes : ""
+        let kept: String = L10n.s("Restano i file che hai esportato o condiviso, ") + (CraftStore.noHealth ? "" : L10n.s("i dati in Apple Salute, ")) + L10n.s("i backup del dispositivo e ciò che la tua IA ha già letto.")
+        return here.isEmpty ? kept : here + " " + kept
     }
     private func wipe(everywhere: Bool = false) {
         afterWipe = nil
@@ -273,7 +295,7 @@ struct MoreTransferScreen: View {
             if !onlyDemo { MoreCard(spacing: 0) {
                 MoreRow(icon: "down2", title: "Importa da un file", detail: "Cartella, .json o .csv esportati da te") { importing = true }
                 MoreRow(icon: "upload", title: "Esporta tutto", detail: MoreData.attachmentCount(core) > 0 ? L10n.s("Cartella con dati, foto e documenti") : String(localized: "File .json, circa \(MoreFmt.bytes(max(total, 1)))")) { core.prepareFullExport(into: &export) }
-                MoreRow(icon: "swap", title: "Esporta una sola area", detail: "File .csv") { router.open("s4f") }
+                MoreRow(icon: "swap", title: "Esporta una sola area", detail: L10n.s("File .csv")) { router.open("s4f") }
             } }
             if !onlyDemo { MoreFullerNote(storage: st) }
             MoreLabel(text: "Per provare l’app")
@@ -362,6 +384,8 @@ final class MoreImportSession: ObservableObject {
     var bad: [J] = []
     var summary: MoreDumpSummary?
     var resultSets = 0, resultSessions = 0, resultRows = 0
+    /// L'importazione appena fatta: «Annulla» riguarda solo lei.
+    var importId: String?
     /// Sessione solo per mostrare uno stato (confronto con il design): non scrive niente.
     var isSample = false
 
@@ -375,6 +399,8 @@ final class MoreImportSession: ObservableObject {
             load(data: try Data(contentsOf: url), name: url.lastPathComponent, core: core); return
         }
         let data = try Data(contentsOf: url.appendingPathComponent(DataFiles.dumpName))
+        // Una cartella che non si legge non è una cartella vuota.
+        guard DataFiles.closed(in: url).isEmpty else { throw CocoaError(.fileReadNoPermission) }
         // Il permesso sulla cartella finisce qui: i file si mettono da parte e si rimettono solo dopo il sì.
         let tmp = FileManager.default.temporaryDirectory.appendingPathComponent("wellcraft-import-\(UUID().uuidString)", isDirectory: true)
         staged = tmp
@@ -409,16 +435,14 @@ final class MoreImportSession: ObservableObject {
         try? await Task.sleep(nanoseconds: 150_000_000)
         do {
             if kind == .archive {
-                try MoreData.importAll(core, data: data)
-                if let staged, let root = MoreData.filesRoot(core) {
-                    do { try DataFiles.restore(from: staged, to: root, only: MoreData.ownedFiles(core)) }
-                    catch { throw CoreFailure(code: "files", message: String(localized: "I dati sono importati, ma non tutte le foto e i documenti: \(error.localizedDescription)")) }
-                }
+                let missing = try MoreData.importAll(core, data: data, from: staged)
+                if !missing.isEmpty { core.failure = CoreFailure(code: "files", message: MoreData.imported(missing, folder: staged != nil)) }
                 dropStaged()
                 resultRows = summary?.totalRows ?? 0; resultSessions = summary?.areas.count ?? 0
             } else {
                 try MoreData.safetyCopyOrStop(core)
                 let r = try core.run("settings.import.csv_apply", ["csv": text])
+                importId = r["id"].string
                 resultSets = r["sets"].int ?? 0; resultSessions = r["sessions"].int ?? 0; bad = r["bad"].array
                 core.refresh()
             }
@@ -428,7 +452,7 @@ final class MoreImportSession: ObservableObject {
 
     func undo(core: CoreStore) {
         guard !isSample else { return }
-        if core.perform("settings.import.undo") != nil { core.refresh(); phase = .idle }
+        if core.perform("settings.import.undo", importId.map { ["id": $0] } ?? [:]) != nil { core.refresh(); phase = .idle }
     }
 
     /// Stati di confronto con il design, con il file di esempio.
@@ -534,7 +558,7 @@ struct MoreImportFlow: View {
                 MoreLabel(text: String(localized: "\(session.bad.count) righe da correggere"))
                 MoreCard(spacing: 6) {
                     ForEach(Array(session.bad.prefix(50).enumerated()), id: \.offset) { _, b in
-                        MoreInfoRow(title: String(localized: "Riga \(b["line"].int ?? 0) · \(L10n.s(b["exercise"].str))"), detail: b["reason"].str)
+                        MoreInfoRow(title: String(localized: "Riga \(b["line"].int ?? 0) · \(L10n.s(b["exercise"].str))"), detail: L10n.core(b["reason"].str))
                     }
                 }
                 if session.bad.count > 50 { MoreNote(text: String(localized: "…e altre \(session.bad.count - 50) righe.")) }
@@ -556,7 +580,7 @@ struct MoreImportFlow: View {
             MoreLabel(text: "Anteprima")
             MoreCard(spacing: 6) {
                 ForEach(Array((s?.areas ?? []).enumerated()), id: \.offset) { _, a in
-                    MoreInfoRow(title: MoreData.areaTitles[a.area] ?? a.area, value: "\(a.rows) righe")
+                    MoreInfoRow(title: MoreData.areaTitles[a.area] ?? a.area, value: String(localized: "\(a.rows) righe"))
                 }
             }
             MoreWarn(lead: "Importare ", strong: "sostituisce tutti i dati", tail: String(localized: " di WellCraft su \(MoreFmt.deviceArticle). Prima l’app ne salva una copia."))
@@ -570,7 +594,7 @@ struct MoreImportFlow: View {
         MorePage(title: "Importazione", kind: .modal) {
             MoreCard(pad: true, spacing: 0) {
                 VStack(spacing: 4) {
-                    Text(L10n.s(session.kind == .workouts ? "\(a) serie" : "\(a) righe")).todayFont(34, .semibold).tracking(-1.3)
+                    Text(L10n.s(session.kind == .workouts ? String(localized: "\(a) serie") : String(localized: "\(a) righe"))).todayFont(34, .semibold).tracking(-1.3)
                     SubText(session.kind == .workouts ? String(localized: "di \(b) serie") : String(localized: "di \(b) righe"))
                     ProgressView(value: Double(a), total: Double(max(b, 1))).tint(MoreStyle(.light).t.ink).padding(.vertical, 8)
                     SubText("Tieni aperta l’app")
@@ -578,7 +602,7 @@ struct MoreImportFlow: View {
             }
             MoreNote(text: "Se annulli, non viene salvato nulla.")
         } foot: {
-            if session.isSample { MoreButton(title: "Annulla importazione", style: .ghost, action: close) }
+            if session.isSample { MoreButton(title: "import.cancel", style: .ghost, action: close) }
         }
     }
 
@@ -598,7 +622,7 @@ struct MoreImportFlow: View {
             }
             if session.kind == .workouts {
                 MoreCard(spacing: 12) {
-                    MoreInfoRow(title: "Righe escluse", value: session.bad.isEmpty ? L10n.s("Nessuna") : "\(session.bad.count) righe")
+                    MoreInfoRow(title: "Righe escluse", value: session.bad.isEmpty ? L10n.s("Nessuna") : String(localized: "\(session.bad.count) righe"))
                 }
             }
         } foot: {

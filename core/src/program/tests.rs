@@ -677,3 +677,37 @@ fn a_free_session_or_a_deleted_plan_asks_nothing() {
     run(&c, "training.workout.add_exercises", json!({ "workout_id": free, "exercise_ids": [ids[4]] }));
     assert!(kinds(&diff(&c, free)).is_empty(), "seduta senza scheda");
 }
+
+/// L'editor salva la scheda intera: con `expected` non copre ciò che intanto ha scritto un altro.
+#[test]
+fn an_open_editor_does_not_cover_a_program_changed_meanwhile() {
+    let c = db();
+    let ex = |sets: i64| json!({ "name": names(&c, 1)[0], "sets": sets, "reps_min": 8, "reps_max": 10, "load_kg": 40 });
+    let id = run(&c, "training.programs.save", json!({ "name": "Scheda inventata", "days": [{ "name": "Uno", "exercises": [ex(3)] }] }))["id"].clone();
+    let get = || run(&c, "training.programs.get", json!({ "id": id }));
+    let with = |p: &Value, name: &str| { let mut a = p.clone(); a["name"] = json!(name); a["expected"] = p["revision"].clone(); a };
+    let opened = get();
+    assert!(opened["revision"].is_string());
+    // L'IA rilegge, cambia e applica: la revisione che ha letto non è un campo sconosciuto.
+    let mut ai = opened.clone();
+    ai["days"][0]["exercises"][0]["sets"] = json!(5);
+    let keep = ["id", "name", "revision"].map(|k| (k.to_string(), ai[k].clone()));
+    let mut doc = Value::Object(keep.into_iter().collect());
+    doc["days"] = json!([{ "id": ai["days"][0]["id"], "name": "Uno", "exercises": [ex(5)] }]);
+    assert_eq!(run(&c, "training.programs.apply", json!({ "program": doc, "dry_run": false }))["applied"], true);
+    let now = get();
+    assert_ne!(now["revision"], opened["revision"]);
+    assert_eq!(dispatch(&c, "training.programs.save", &with(&opened, "Mia")).unwrap_err().code, "changed");
+    assert_eq!(get(), now, "non ha scritto niente");
+    let saved = run(&c, "training.programs.save", with(&now, "Mia"));
+    assert_eq!(saved["revision"], get()["revision"]);
+    // Spostare un giorno nella settimana o attivarla non è una modifica della scheda.
+    run(&c, "training.programs.activate", json!({ "id": id }));
+    let mut days = get();
+    days["days"][0]["weekdays"] = json!([2]);
+    run(&c, "training.programs.save", days);
+    assert_eq!(saved["revision"], get()["revision"]);
+    // Senza `expected`, come le app già uscite.
+    run(&c, "training.programs.save", opened.clone());
+    assert_eq!(get()["name"], "Scheda inventata");
+}

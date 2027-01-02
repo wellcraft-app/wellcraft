@@ -128,6 +128,8 @@ struct NutAddScreen: View {
     @State private var adopted: [Int: Int] = [:]
     /// «Cerca online»: solo con un tocco, mai mentre si scrive. Vale per il testo che c'era quando si è toccato.
     @State private var online: OnlineState = .idle
+    /// Il giro di ricerca in corso: una risposta arrivata dopo che il testo è cambiato si butta.
+    @State private var round = 0
     @FocusState private var focused: Bool
     private let source: NutFoodSource = NutLocalFoodSource()
 
@@ -167,7 +169,7 @@ struct NutAddScreen: View {
             NutField(icon: "search", placeholder: "Cerca un alimento", text: $query, trailing: {
                 if hasQuery { Button { query = "" } label: { CraftIcon(name: "close", size: 18).frame(width: 44, height: 44) }.buttonStyle(CraftPressStyle(scale: 1)).accessibilityLabel("Cancella la ricerca").padding(.trailing, picking ? -12 : -8) }
                 // Una ricerca sola: il nome si scrive, il codice si inquadra.
-                if !picking { Button { router.nutOpen("codice", ["meal": meal, "date": route["date"]]) } label: { CraftIcon(name: "barcode", size: 22).foregroundStyle(t.nutFood).frame(width: 44, height: 44) }.buttonStyle(CraftPressStyle(scale: 1)).accessibilityLabel("Codice a barre").padding(.trailing, -12) }
+                if !picking { Button { router.nutOpen("codice", ["meal": meal, "date": route["date"], "scelti": kept()]) } label: { CraftIcon(name: "barcode", size: 22).foregroundStyle(t.nutFood).frame(width: 44, height: 44) }.buttonStyle(CraftPressStyle(scale: 1)).accessibilityLabel("Codice a barre").padding(.trailing, -12) }
             }).focused($focused)
             // Le altre vie per registrare, a un tocco: solo calorie, alimento nuovo, ciò che è già salvato.
             if !picking {
@@ -194,7 +196,7 @@ struct NutAddScreen: View {
                     edit: { editing = NutPicked(id: $0.food ?? 0, grams: $0.grams) }, open: { sheetOf($0.food ?? 0, $0.grams) }, remove: { x in order.removeAll { $0 == x.food }; if let f = x.food { selected[f] = nil } }) { add(items) }
             }
         }
-        .onChange(of: query) { _, _ in if online != .loading { online = .idle } }
+        .onChange(of: query) { _, _ in round += 1; online = .idle }
         // Con una scelta non ancora aggiunta, chiudere chiede prima.
         .environment(\.nutLeave, order.isEmpty ? nil : { focused = false; leaving = true })
         .craftHoldsBack(!order.isEmpty) { focused = false; leaving = true }
@@ -251,16 +253,20 @@ struct NutAddScreen: View {
     }
 
     private func startOnline(_ text: String) {
-        if NutOnline.isOn(core) { runOnline(text) } else { online = .asking }
+        if let f = NutOnline.known(text, core: core) { openOnline(f) } else if NutOnline.isOn(core) { runOnline(text) } else { online = .asking }
     }
 
     private func runOnline(_ text: String) {
+        // «Riprova» dopo aver spento la ricerca online: si chiede di nuovo.
+        guard NutOnline.isOn(core) else { online = .asking; return }
         focused = false
-        online = .loading
+        online = .loading; round += 1; let now = round
         Task {
-            do { online = .hits(for: text, try await NutOnline.search(text)) }
-            catch let e as NutOnline.Failure { online = .failed(e.message) }
-            catch { online = .failed(NutOnline.Failure.offline.message) }
+            let end: OnlineState
+            do { end = .hits(for: text, try await NutOnline.search(text)) }
+            catch let e as NutOnline.Failure { end = .failed(e.message) }
+            catch { end = .failed(NutOnline.Failure.offline.message) }
+            if now == round { online = end }
         }
     }
 
@@ -268,23 +274,32 @@ struct NutAddScreen: View {
     private func chooseOnline(_ p: J) {
         guard let r = NutOnline.store(p, code: p["code"].str, core: core) else { return }
         switch r["status"].str {
-        case "saved", "known":
-            let f = r["food"]
-            if browsing { router.nutOpen("scheda", ["food": f.id]); return }
-            if picking { NutPicker.shared.onPick?(f); router.back(); return }
-            router.nutOpen("scheda", ["food": f.id, "meal": meal, "date": route["date"], "pop": order.isEmpty ? "2" : "1"])
+        case "saved", "known": openOnline(r["food"])
         case "incomplete":
             let d = r["draft"]
-            var args: [String: String?] = ["barcode": d["barcode"].string, "name": d["name"].string, "brand": d["brand"].string, "meal": meal, "date": route["date"], "then": "scheda"]
+            var args: [String: String?] = ["barcode": d["barcode"].string, "name": d["name"].string, "brand": d["brand"].string, "meal": meal, "date": route["date"], "then": "scheda", "scelti": kept()]
             for k in ["kcal", "protein", "carbs", "fat", "fiber", "sugar", "saturated", "salt"] { args[k] = d[k].double.map { String($0) } }
             router.nutOpen("nuovo", args)
         default: break
         }
     }
 
-    private func create(_ named: Bool) { router.nutOpen("nuovo", ["name": named ? query.trimmingCharacters(in: .whitespaces) : nil, "meal": meal, "date": route["date"], "then": "scheda"]) }
+    private func openOnline(_ f: J) {
+        if browsing { router.nutOpen("scheda", ["food": f.id]); return }
+        if picking { NutPicker.shared.onPick?(f); router.back(); return }
+        router.nutOpen("scheda", ["food": f.id, "meal": meal, "date": route["date"], "pop": order.isEmpty ? "2" : "1"])
+    }
+
+    private func create(_ named: Bool) { router.nutOpen("nuovo", ["name": named ? query.trimmingCharacters(in: .whitespaces) : nil, "meal": meal, "date": route["date"], "then": "scheda", "scelti": kept()]) }
+    /// Con una scelta a metà l'alimento nuovo si aggiunge alla scelta, che altrimenti si chiuderebbe con la pagina.
+    private func kept() -> String? {
+        router.nutKeep(!order.isEmpty) { id in
+            guard !order.contains(id) else { return }
+            order.append(id); selected[id] = start(core.get("nutrition.foods.get", ["id": id]))
+        }
+    }
     /// Da dove si parte: l'ultima quantità usata, se c'è; altrimenti la porzione.
-    private func start(_ f: J) -> Double { f["last_g"].double.flatMap { $0 > 0 ? $0 : nil } ?? f["default_g"].double ?? 100 }
+    private func start(_ f: J) -> Double { f["last_g"].double.flatMap { $0 > 0 ? $0 : nil } ?? f["default_g"].double ?? f["portion_g"].double.flatMap { $0 > 0 ? $0 : nil } ?? 100 }
 
     private func way(_ icon: String, _ title: String, _ t: CraftTheme, action: @escaping () -> Void) -> some View {
         Button(action: action) {
@@ -408,8 +423,12 @@ struct NutQuickScreen: View {
     @State private var loaded = false
     @State private var error: String?
     @State private var confirmDelete = false
+    /// La voce da modificare non si è letta: salvarla la svuoterebbe.
+    @State private var unread = false
     /// I numeri con cui i campi sono stati riempiti, con tutte le cifre.
     @State private var was: [String: Double] = [:]
+    /// L'alcol già salvato, che qui non ha un campo.
+    @State private var alcohol: [String: Any] = [:]
 
     init(route: NutRoute) {
         self.route = route
@@ -419,8 +438,12 @@ struct NutQuickScreen: View {
     private var entryId: Int? { route.int("id") }
     private var date: String { route["date"] ?? core.today }
 
+    /// Va ridetto al nucleo: se no, tolte le calorie, quelle calcolate dai macro lo saltano.
+    static func alcohol(_ q: J) -> [String: Any] { q["alcohol"].double.map { ["alcohol": $0] } ?? [:] }
+
     private var args: [String: Any] {
         var a: [String: Any] = ["date": date, "meal": meal, "label": label]
+        a.merge(alcohol) { $1 }
         for (key, text) in [("kcal", kcal), ("protein", protein), ("carbs", carbs), ("fat", fat)] {
             if !text.trimmingCharacters(in: .whitespaces).isEmpty { a[key] = Fmt.read(text, was: was[key], digits: 1) ?? -1 }
         }
@@ -449,10 +472,10 @@ struct NutQuickScreen: View {
                 if !preview.isNull, let after = preview["after"].double {
                     Text(String(localized: "Dopo: \(NutFormat.int(after))") + (preview["goal_kcal"].double.map { String(localized: " di \(NutFormat.int($0))") } ?? "") + " kcal").nutFont(17, .semibold).padding(.bottom, 8)
                 }
-                NutButton(title: entryId == nil ? String(localized: "Aggiungi a \(L10n.s(meal))") : L10n.s("Salva le modifiche"), enabled: typed) { save() }
+                NutButton(title: entryId == nil ? String(localized: "Aggiungi a \(L10n.s(meal))") : L10n.s("Salva le modifiche"), enabled: typed && !unread) { save() }
             }
         }
-        .onAppear(perform: load)
+        .onAppear(perform: load).leaveAsks([meal, label, kcal, protein, carbs, fat])
         .confirmationDialog("Eliminare questa voce?", isPresented: $confirmDelete, titleVisibility: .visible) {
             Button("Elimina dai pasti", role: .destructive) { if let id = entryId, core.perform("nutrition.diary.quick_delete", ["id": id]) != nil { router.nutPop(1) } }
             Button("Annulla", role: .cancel) {}
@@ -474,9 +497,9 @@ struct NutQuickScreen: View {
         guard !loaded else { return }
         loaded = true
         guard let id = entryId else { return }
-        let q = core.nutGet("nutrition.diary.quick_get", ["id": id])
+        guard let q = core.opened("nutrition.diary.quick_get", ["id": id]) else { unread = true; error = CoreStore.unread; return }
         meal = q["meal"].string ?? meal
-        label = q["label"].str
+        label = q["label"].str; alcohol = Self.alcohol(q)
         func typed(_ k: String) -> String { q[k].double.map { was[k] = $0; return Fmt.typed($0, digits: 1) } ?? "" }
         kcal = typed("kcal"); protein = typed("protein"); carbs = typed("carbs"); fat = typed("fat")
     }
@@ -553,7 +576,7 @@ struct NutFoodScreen: View {
                         fact("Grassi", vals["fat"].double, bold: true).nutTopRule()
                         if let s = vals["saturated"].double { fact("di cui saturi", s, indent: true).nutTopRule() }
                         if let f = vals["fiber"].double, f > 0 { fact("Fibre", f, bold: true).nutTopRule() }
-                        if let s = vals["salt"].double { fact("Sale", s, bold: true).nutTopRule() }
+                        if let s = vals["salt"].double { fact("Sale", s, bold: true, digits: 2).nutTopRule() }
                     }
                 }
                 NutCard {
@@ -647,12 +670,12 @@ struct NutFoodScreen: View {
         }
     }
 
-    private func fact(_ name: String, _ v: Double?, bold: Bool = false, indent: Bool = false) -> some View {
+    private func fact(_ name: String, _ v: Double?, bold: Bool = false, indent: Bool = false, digits: Int = 1) -> some View {
         let t = CraftTheme(dark: scheme == .dark)
         return HStack {
             Text(L10n.s(name)).nutFont(15, bold ? .semibold : .regular).foregroundStyle(indent ? t.sub : t.ink).padding(.leading, indent ? 16 : 0)
             Spacer()
-            Text(L10n.s(NutFormat.g(v))).nutFont(13).foregroundStyle(t.sub)
+            Text(L10n.s(NutFormat.g(v, digits: digits))).nutFont(13).foregroundStyle(t.sub)
         }.frame(minHeight: 36).accessibilityElement(children: .combine)
     }
 
@@ -692,7 +715,9 @@ struct NutKeypad: View {
 
     /// La quantità esatta dietro a ciò che è scritto dopo un cambio di unità.
     @State private var exact: Double?
-    private var value: Double? { Fmt.read(text, was: exact, digits: 2) }
+    private var value: Double? { Self.number(text, was: exact) }
+    /// Il tastierino scrive sempre la virgola, e solo per i decimali: «1,250» è uno e un quarto anche in inglese.
+    static func number(_ text: String, was: Double? = nil) -> Double? { Fmt.read(text, was: was, digits: 2, thousands: false) }
 
     var body: some View {
         let t = CraftTheme(dark: scheme == .dark)

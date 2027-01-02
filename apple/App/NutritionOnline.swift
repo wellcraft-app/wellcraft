@@ -6,6 +6,7 @@ import SwiftUI
 // - Spenta di base. Si accende da Impostazioni › Dati sul telefono o, la prima volta, dall'avviso che dice cosa esce dal telefono.
 // - Esce solo il codice del prodotto (o il testo cercato), mai altro. Nessun account, nessun cookie, nessuna email della persona.
 // - Mai mentre si scrive: la ricerca per nome parte solo dal tocco su «Cerca online».
+// - Per nome si usa search.openfoodfacts.org, come su Windows: il vecchio /cgi/search.pl dal 31-12-2026 chiede un account.
 // - I limiti di frequenza del servizio sono rispettati qui (finestra mobile) e, se risponde 429, ci si ferma per un minuto.
 
 enum NutOnline {
@@ -71,7 +72,11 @@ enum NutOnline {
     private static let fields = "code,product_name,product_name_it,brands,serving_quantity,nutriments"
 
     static func userAgent(version: String = Bundle.main.infoDictionary?["CFBundleShortVersionString"] as? String ?? "0") -> String {
-        String(localized: "WellCraft/\(version) (app per iPhone)") + (projectContact.map { " (\($0))" } ?? "")
+        #if os(macOS)
+        return "WellCraft/\(version) (app per Mac)"
+        #else
+        return String(localized: "WellCraft/\(version) (app per iPhone)") + (projectContact.map { " (\($0))" } ?? "")
+        #endif
     }
 
     static func productURL(code: String) -> URL? {
@@ -82,23 +87,34 @@ enum NutOnline {
         return c?.url
     }
 
+    /// Le parole della persona e i prodotti venduti in Italia. I segni che la ricerca leggerebbe come comandi diventano spazi.
     static func searchURL(query: String) -> URL? {
-        let q = query.trimmingCharacters(in: .whitespacesAndNewlines)
-        guard q.count >= 2, q.count <= 80 else { return nil }
-        var c = URLComponents(string: "https://world.openfoodfacts.org/cgi/search.pl")
+        let q = query.trimmingCharacters(in: .whitespacesAndNewlines).precomposedStringWithCanonicalMapping
+        let words = q.split { !($0.isLetter || $0.isNumber || "%,.".contains($0)) }.filter { $0.contains { $0.isLetter || $0.isNumber } }.map { $0.lowercased() }
+        guard q.count >= 2, q.count <= 80, !words.isEmpty else { return nil }
+        var c = URLComponents(string: "https://search.openfoodfacts.org/search")
         c?.queryItems = [
-            URLQueryItem(name: "search_terms", value: q), URLQueryItem(name: "search_simple", value: "1"), URLQueryItem(name: "action", value: "process"),
-            URLQueryItem(name: "json", value: "1"), URLQueryItem(name: "page_size", value: "20"), URLQueryItem(name: "fields", value: fields),
-            // Prodotti venduti in Italia.
-            URLQueryItem(name: "tagtype_0", value: "countries"), URLQueryItem(name: "tag_contains_0", value: "contains"), URLQueryItem(name: "tag_0", value: "italy"),
+            URLQueryItem(name: "q", value: words.joined(separator: " ") + " countries:\"en:italy\""), URLQueryItem(name: "langs", value: "it,en"),
+            URLQueryItem(name: "page_size", value: "20"), URLQueryItem(name: "fields", value: fields),
         ]
         return c?.url
+    }
+
+    /// Le cifre, se il testo è un codice a barre.
+    static func barcode(in text: String) -> String? {
+        let c = text.filter { !$0.isWhitespace && $0 != "-" }
+        return (8...14).contains(c.count) && c.allSatisfy { $0.isASCII && $0.isNumber } ? c : nil
+    }
+    /// L'alimento di qui con il codice scritto nella ricerca: allora non si chiede niente al servizio.
+    @MainActor static func known(_ text: String, core: CoreStore) -> J? {
+        guard let code = barcode(in: text), let f = try? core.call("nutrition.foods.barcode", ["code": code]), !f.isNull else { return nil }
+        return f
     }
 
     /// Chi scarica: sostituibile nei test, che non usano mai la rete.
     typealias Transport = (URLRequest) async throws -> (Data, HTTPURLResponse)
 
-    static let live: Transport = { request in
+    static var live: Transport = { request in
         let cfg = URLSessionConfiguration.ephemeral
         cfg.httpCookieStorage = nil
         cfg.urlCache = nil
@@ -129,11 +145,28 @@ enum NutOnline {
         return try await get(url, gate: productGate, transport: transport)
     }
 
-    /// Prodotti che corrispondono a un testo (nome, marca): ognuno è già nella forma che `save_off` accetta.
+    /// Prodotti che corrispondono a un testo (nome, marca, o le cifre di un codice a barre): ognuno è già nella forma che `save_off` accetta.
     static func search(_ text: String, transport: Transport = live) async throws -> [J] {
+        if let code = barcode(in: text) {
+            let p = try await product(code: code, transport: transport)["product"]
+            guard !title(p).isEmpty else { throw Failure.unknown }
+            return [J((p.raw as? [String: Any] ?? [:]).merging(["code": code]) { $1 })]
+        }
         guard let url = searchURL(query: text) else { throw Failure.unknown }
-        let r = try await get(url, gate: searchGate, transport: transport)
-        return r["products"].array.filter { !$0["code"].str.isEmpty && !($0["product_name_it"].str + $0["product_name"].str).trimmingCharacters(in: .whitespaces).isEmpty }
+        return try products(try await get(url, gate: searchGate, transport: transport))
+    }
+    /// Una risposta senza `hits` non è una ricerca senza risultati. Qui le marche arrivano come elenco («xx:tre-mulini»): diventano un testo.
+    static func products(_ answer: J) throws -> [J] {
+        guard let hits = answer["hits"].raw as? [Any] else { throw Failure.server }
+        return hits.compactMap { h in
+            guard var p = h as? [String: Any], !J(p)["code"].str.isEmpty, !title(J(p)).isEmpty else { return nil }
+            if let l = p["brands"] as? [Any] {
+                p["brands"] = l.compactMap { $0 as? String }.map { b in
+                    (b.firstIndex(of: ":").map { String(b[b.index(after: $0)...]) } ?? b).split { $0 == "-" || $0.isWhitespace }.map { $0.prefix(1).uppercased() + $0.dropFirst() }.joined(separator: " ")
+                }.filter { !$0.isEmpty }.joined(separator: ", ")
+            }
+            return J(p)
+        }
     }
 
     /// Salva con il nucleo un prodotto scaricato. `saved` e `known` hanno `food`, `incomplete` ha `draft`.

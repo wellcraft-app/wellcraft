@@ -113,7 +113,7 @@ struct TrainingCDashboard: View {
                         VStack(spacing: 0) {
                             ForEach(Array(list.prefix(6).enumerated()), id: \.offset) { _, m in
                                 HStack {
-                                    Text(L10n.s(m["muscle"].str)).taFont(15, .medium).frame(maxWidth: .infinity, alignment: .leading)
+                                    Text(L10n.kind(m["muscle"].str)).taFont(15, .medium).frame(maxWidth: .infinity, alignment: .leading)
                                     Text("\(m["sets"].int ?? 0)").taFont(15).foregroundStyle(t.sub)
                                 }.frame(minHeight: 28).accessibilityElement(children: .combine)
                             }
